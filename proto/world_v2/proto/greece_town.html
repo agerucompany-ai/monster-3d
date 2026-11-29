@@ -3050,7 +3050,7 @@ function fcSet(src){ const el=$('stFc'); const f=src.split('/').pop().split('?')
 async function runScene(lines,opt){ opt=opt||{}; lines=grNoEpNo(lines); if(Array.isArray(lines)) lines=lines.filter(L=>!(L&&L.w==null&&typeof L.t==='string'&&(L.t.startsWith('【プロフィール】')||L.t.startsWith('【字幕】'))));   /* 2026-11-20 オーナー「新しいテリオンの紹介、名前のあと●○○とか入ってて、それやったらいらん。なしでいい」: 台本の【プロフィール】(アニメのテロップ用)は出さない */ const field=!!opt.field; if(opt.prologue&&OPEN_SKIP){ for(const L of lines){ if(L.fn&&!VISUAL_FN.test(String(L.fn))&&(!L.if||L.if())) await L.fn(); } return; } STORY=true; objUpdate(); enterEl.classList.remove('on'); talkClose(); IN.active=false; IN.sx=IN.sy=0; stick.style.display='none'; AUTO=null;
   stShow(field?'field':'full',opt.bg); if(!field) PAUSED=true; SKIP_SCENE=!!(opt.prologue&&OPEN_SKIP)||performance.now()-SKIP_CHAIN_T<8000; ST_FF.style.display='block'; ST.skip.style.display='block'; ST.skip.textContent=opt.prologue?'冒頭をスキップ':'スキップ'; ST_FF.style.right=(14+ST.skip.offsetWidth+8)+'px'; VC.btn.style.display=vcHas()?'block':'none'; VC.btn.style.right=(14+ST.skip.offsetWidth+8+ST_FF.offsetWidth+8)+'px'; { const bb=$('stBgm'); bb.style.display='block'; bb.style.right=(14+ST.skip.offsetWidth+8+ST_FF.offsetWidth+8+(vcHas()?VC.btn.offsetWidth+8:0))+'px'; }
   ST.skip.onclick=e=>{ e.stopPropagation(); SKIP_SCENE=true; vcStop(); if(opt.prologue) OPEN_SKIP=true; advance(); };
-  ST.el.classList.toggle('cg',!field); ST.box.classList.remove('fc');
+  ST.el.classList.remove('cg'); ST.box.classList.remove('fc');   /* 2026-11-29 オーナー「顔が小さくなって会話ボックスの中に入ってる。外に出すで全部統一」: 枠の中の顔はやめ、立ち絵は枠の外(全場面) */
   if(Array.isArray(lines)&&!lines.some(x=>x&&x.w==='hero'&&x.t)) ST.L.classList.add('off');   /* 2026-11-29 ヤマトが出ない場面(悪役だけの部屋など)では、前の場面のヤマトの立ち絵を残さない */
   if(ST.L.classList.contains('off')) ST.L.removeAttribute('src'); ST.R.removeAttribute('src'); ST.R2.removeAttribute('src');   // 2026-11-13 続けて始まる場面ではヤマトの立ち絵を消さない(場面の切れ目でぱかぱか出入りしない)
   if(!SKIP_SCENE){ const ps=[]; for(const L of lines){ const q=L.w&&L.w!=='partner'?pSrc(L.w,lineFace(L)):null; if(q&&!ps.includes(q)) ps.push(q); } await Promise.race([Promise.all(ps.map(u=>new Promise(r=>{ const im=new Image(); PIMG[u]=im; im.onload=im.onerror=r; im.src=u; }))),sleep(1500)]); }
@@ -3065,7 +3065,6 @@ async function runScene(lines,opt){ opt=opt||{}; lines=grNoEpNo(lines); if(Array
     const src=w&&w!=='partner'&&!L.np?pSrc(w,lineFace(L)):null;   // np=絵の中に本人が描いてある時は立ち絵を出さない
     // 置き方(style_v3 10章): 主人公=左(右向き)。相手=右(反転して左向き)。右に2人目が来たら、前の人は右のうしろの枠へ。電話は右上の画面
     ST.ph.style.display=L.ph&&src?'block':'none';
-    if(!field&&src&&!L.ph){ fcSet(src); ST.box.classList.add('fc'); } else ST.box.classList.remove('fc');
     if(L.ph&&src){ const im=ST.ph.querySelector('img'); if(im.getAttribute('src')!==src) im.src=src; im.style.transform=w==='ryo'?'':'scale(2.1)'; im.style.transformOrigin='50% 30%'; ST.L.classList.add('dim'); ST.R.classList.add('dim'); ST.R2.classList.add('dim'); }
     else if(src&&w==='hero'){ if(ST.L.getAttribute('src')!==src) ST.L.src=src; ST.L.classList.remove('off','dim'); ST.R.classList.add('dim'); ST.R2.classList.add('dim'); }
     else if(src){ const R=ST.R, R2=ST.R2;
