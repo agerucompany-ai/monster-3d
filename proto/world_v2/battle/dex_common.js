@@ -41,7 +41,7 @@ function dxParseMd(md){   // テリオン_編ごとの表.md → 編・ふるさ
 DX.load = async function(){
   const j=u=>fetch(u).then(r=>{ if(!r.ok) throw new Error(u+' '+r.status); return r.json(); });
   const t=u=>fetch(u).then(r=>{ if(!r.ok) throw new Error(u+' '+r.status); return r.text(); });
-  const [mons, stats, moves, md, bjs] = await Promise.all([ j('data/monsters.json'), j('data/stats_v2.json'), j('data/moves.json'), t(encodeURI('../テリオン_編ごとの表.md')), t('battle.js') ]);
+  const [mons, stats, moves, md, bjs, app] = await Promise.all([ j('data/monsters.json'), j('data/stats_v2.json'), j('data/moves.json'), t(encodeURI('../テリオン_編ごとの表.md')), t('battle.js'), j('data/appear.json').catch(()=>({})) ]);
   DX.TYPES=dxGrab(bjs,'TYPES'); DX.TYPE_COL=dxGrab(bjs,'TYPE_COL'); DX.STRONG=dxGrab(bjs,'STRONG'); DX.WEAK=dxGrab(bjs,'WEAK');
   DX.TYPE_TERR=dxGrab(bjs,'TYPE_TERR'); DX.TERR_JP=dxGrab(bjs,'TERR_JP');
   DX.RANK_STEP=dxNum(bjs,'RANK_STEP',0.02); DX.LV_MAX=dxNum(bjs,'LV_MAX',99);
@@ -49,6 +49,8 @@ DX.load = async function(){
   DX.no={}; mons.forEach((m,i)=>{ DX.no[m.id]=i; });   // 2026-11-13 オーナー「図鑑の並びもふるいまま」: 並びは data/monsters.json の順(新しい番号の順)。編ごとの表.md は編・ふるさと・メモだけに使う
   DX.S=(stats&&stats.creatures)||stats; DX.MV=(moves&&moves.moves)||moves;
   DX.md=dxParseMd(md);
+  DX.APP=app||{};   // 2026-11-29 出る所はゲームの本物(地図の野生・古代・人との勝負・物語の勝負)から。tools/make_appear.py で作る
+  DX.root={}; DX.lineOf={}; for(const m of mons) if(!(m.recipe||m.recipe3) && m.level===1){ let c=m.id; const seen={}; while(c!=null&&DX.M[c]&&!seen[c]){ seen[c]=1; DX.root[c]=m.id; (DX.lineOf[m.id]||(DX.lineOf[m.id]=[])).push(c); c=DX.M[c].evolves_to; } }
   // 融合のレシピ(2体・3体)
   DX.fusions=mons.filter(m=>m.recipe||m.recipe3).map(m=>({id:m.id, parents:(m.recipe||m.recipe3).slice()}));
   DX.fusions.sort((a,b)=>(DX.no[a.id]??9999)-(DX.no[b.id]??9999));   // monsters.json の順
@@ -57,7 +59,17 @@ DX.load = async function(){
 
 DX.types=m=>m.type2?[m.type,m.type2]:[m.type];
 DX.isFusion=m=>!!(m.recipe||m.recipe3);
-DX.arcOf=id=>{ const a=DX.md.arc[id]; if(a) return a; const m=DX.M[id]; if(m&&m.starter) return 'starter'; return null; };
+// 2026-11-29 オーナー「図鑑のテリオン表が登場するとこぐちゃぐちゃ」: 編は「ゲームで野生(古代)として出る編」。出ない子だけ 編ごとの表.md の編
+DX.AK=['greece','china','egypt','norse'];
+DX.idsOf=id=>{ const r=DX.root[id]; return r!=null?DX.lineOf[r]:[id]; };
+DX.appOf=ids=>{ const o={}; for(const id of ids){ const a=DX.APP[id]; if(a) for(const k in a){ o[k]=o[k]||new Set(); a[k].forEach(x=>o[k].add(x)); } } return o; };
+DX.isStarter=id=>{ const r=DX.root[id]??id; return DX.md.arc[r]==='starter'||!!(DX.M[r]&&DX.M[r].starter); };
+DX.wildArcs=id=>{ const o=DX.appOf(DX.idsOf(id)); return DX.AK.filter(k=>o[k]&&(o[k].has('野生')||o[k].has('古代'))); };
+DX.arcOf=id=>{ if(DX.isStarter(id)) return 'starter'; const w=DX.wildArcs(id); if(w.length) return w[0]; return DX.md.arc[DX.root[id]??id]||DX.md.arc[id]||null; };
+DX.inArc=(id,a)=>{ const p=DX.arcOf(id); if(a==='starter'||p==='starter') return p===a; return p===a||DX.wildArcs(id).includes(a); };
+DX.whereTxt=id=>{ if(DX.isStarter(id)) return '最初の相棒'; const o=DX.appOf(DX.idsOf(id)); const J=t=>DX.AK.filter(k=>o[k]&&o[k].has(t)).map(k=>DX.ARC_JP[k]).join('・');
+  const w=J('野生'), an=J('古代'); return w?'野生 '+w:an?'古代 '+an:'野生では出ない'; };
+DX.WHERE_JP={'野生':'野生','古代':'古代テリオン(1体だけ)','人':'人との勝負','物語':'物語の勝負'};
 DX.makeArc=id=>DX.md.make[id]||DX.arcOf(id);
 DX.god=id=>(DX.S[id]&&DX.S[id].god)||null;
 DX.ancientArcs=id=>{ const a=(DX.S[id]&&DX.S[id].ancient)||[]; const out=[]; for(const p of a){ const k=/^cn_/.test(p)?'china':/^eg_/.test(p)?'egypt':/^nr_/.test(p)?'norse':'greece'; if(!out.includes(k)) out.push(k); } return out; };
@@ -107,7 +119,7 @@ DX.rangeStr=mv=>{ if(mv.target==='map'||mv.target==='self'||mv.target==='fallen'
 
 // ---- 画面の部品 ----
 DX.esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-DX.img=id=>`img/${id}.webp`;
+DX.img=id=>`img/${id}.webp?v=20261129`;
 DX.big=id=>`../../img/ci/${id}.webp`;
 DX.tyb=t=>`<span class="tyb" style="background:${DX.TYPE_COL[t]||'#666'}">${t}</span>`;
 DX.tybs=m=>DX.types(m).map(DX.tyb).join('');
@@ -130,7 +142,13 @@ DX.detailHtml=id=>{ const m=DX.M[id], s=DX.S[id]||{}; if(!m) return '';
   const a=DX.arcOf(id), home=DX.md.home[id], god=DX.god(id), role=DX.roleTag(id), anc=DX.ancientArcs(id);
   let h=`<div class="hero"><img src="${DX.big(id)}" alt="" decoding="async"><h3>${DX.esc(m.name)}</h3>
     <div class="sub">${DX.tybs(m)}<span>${m.level}段</span>${m.line_name?`<span>${DX.esc(m.line_name)}</span>`:''}${DX.isFusion(m)?'<span>融合</span>':''}${m.archetype?`<span>${DX.esc(m.archetype)}</span>`:''}</div>
-    <div class="sub" style="margin-top:4px">${a?`<span class="mk arc">${DX.ARC_JP[a]}</span>`:''}${home?`<span class="mk arc">ふるさと ${DX.esc(home)}</span>`:''}${god?`<span class="mk god">神 ${DX.esc(god)}</span>`:''}${role?`<span class="mk role">${DX.esc(role)}</span>`:''}</div></div>`;
+    ${god||role?`<div class="sub" style="margin-top:4px">${god?`<span class="mk god">神 ${DX.esc(god)}</span>`:''}${role?`<span class="mk role">${DX.esc(role)}</span>`:''}</div>`:''}</div>`;
+  { const own=DX.APP[id]||{}; const rows=DX.AK.filter(k=>own[k]).map(k=>`<div class="kv"><b>${DX.ARC_JP[k]}</b><span class="tx">${own[k].map(x=>DX.WHERE_JP[x]||x).join('・')}</span></div>`);   /* 2026-11-29 出る所(ゲームの本物)。編とふるさとを札で並べていたのをやめた */
+    const pre=Object.keys(DX.M).find(k=>DX.M[k].evolves_to==id); const mk=DX.md.make[id];
+    if(!rows.length&&!DX.isFusion(m)) rows.push(`<div class="kv"><b>—</b><span class="tx">${DX.isStarter(id)&&m.level===1?'最初の相棒でえらぶ':pre!=null?DX.esc(DX.M[pre].name)+'から進化':'野生では出ない'}</span></div>`);
+    if(DX.isFusion(m)) rows.push(`<div class="kv"><b>融合</b><span class="tx">${mk?'作れるのは'+DX.ARC_JP[mk]+'編から':(a&&a!=='starter'?DX.ARC_JP[a]+'編から作れる':'作れる')}</span></div>`);
+    if(home) rows.push(`<div class="kv"><b>ふるさと</b><span class="tx">${DX.esc(home)}</span></div>`);
+    h+=`<section><h2><img src="img/ui/map.webp" alt="">出る所</h2>${rows.join('')}</section>`; }
   const s1=DX.stats(id,1), s50=DX.stats(id,50);
   h+=`<section><h2><img src="img/ui/atk.webp" alt="">ステータス</h2><table class="tbl"><thead><tr><th></th><th>Lv1</th><th>Lv50</th></tr></thead><tbody>`
     +[['HP','hp'],['攻撃','atk'],['防御','def'],['素早さ','spd'],['機動','mob']].map(([l,k])=>`<tr><td>${l}</td><td>${s1[k]}</td><td>${s50[k]}</td></tr>`).join('')+`</tbody></table></section>`;
