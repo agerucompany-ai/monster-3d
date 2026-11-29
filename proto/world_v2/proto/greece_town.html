@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>テリオンモンスター</title>
 <style>
@@ -16,6 +17,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#dbe8ee;touch-action:n
   font-weight:800;font-size:15px;letter-spacing:.12em;box-shadow:0 3px 12px rgba(80,60,30,.16);border:1px solid var(--line);opacity:0;transition:opacity .7s,transform .7s;pointer-events:none;white-space:nowrap}
 #area.on{opacity:1;transform:translateX(-50%) translateY(0)}
 @media (max-width:520px){#area{top:calc(62px + env(safe-area-inset-top))}}
+/* 2026-11-30 オーナー「マップの文字はスマホのただの文字。エフェクト文字の方が良い」: 地図の上の文字(場所の名前・ボタン・名札)はゲームの字体＋ふちどり。会話(#talk・話の画面)はそのまま */
+#area,#btSave,#btBgm,#pgHud button,#btMap,#enter,.lbl,#tod button,.mapc .ml,.mapc .bh b,.mapc .btns button{font-family:"Mochiy Pop One","Hiragino Maru Gothic ProN",sans-serif!important;font-weight:400!important}
+#area{top:calc(17vh + env(safe-area-inset-top))!important;background:none!important;border:0!important;box-shadow:none!important;padding:0 10px!important;font-size:30px!important;letter-spacing:.08em!important;color:#fff7d6!important;
+  -webkit-text-stroke:5px #3a2a14;paint-order:stroke fill;text-shadow:0 3px 0 #3a2a14,0 6px 14px rgba(0,0,0,.45)}
+#area.zone{font-size:20px!important;-webkit-text-stroke:4px #2c3e66;text-shadow:0 2px 0 #2c3e66,0 4px 10px rgba(0,0,0,.35);color:#ffffff!important}
+#area img{display:block;height:min(19vw,96px);max-width:92vw;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+#enter,#btSave,#btBgm,#pgHud button,#btMap{letter-spacing:.06em;-webkit-text-stroke:0;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.lbl{-webkit-text-stroke:0;font-size:12px}
 #tod{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;display:none;gap:4px;padding:4px;border-radius:999px;background:var(--cream);border:1px solid var(--line);box-shadow:0 2px 8px rgba(80,60,30,.12)}
 #tod button{border:0;background:transparent;color:#6b5a44;font:inherit;font-weight:800;font-size:13px;width:34px;height:30px;border-radius:999px;cursor:pointer}
 #tod button.sel{background:var(--ink);color:#fff}
@@ -76,6 +85,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#dbe8ee;touch-action:n
 #bar{width:180px;height:8px;border-radius:9px;background:rgba(44,62,102,.15);overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:6px 16px;border-radius:999px;background:rgba(40,40,50,.72);color:#fff;font-weight:700;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none}
 #talk{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,520px);padding:14px 18px 16px;border-radius:18px;background:rgba(255,250,240,.95);border:2px solid #fff;box-shadow:0 6px 18px rgba(60,50,30,.2);display:none;z-index:6}
+#talk .tx{position:absolute;top:6px;right:8px;width:34px;height:34px;line-height:32px;text-align:center;border-radius:50%;font-style:normal;font-size:20px;font-weight:800;color:#2c3e66;background:rgba(44,62,102,.1);cursor:pointer}
 #talk b{display:inline-block;margin-bottom:6px;padding:2px 12px;border-radius:999px;background:#2c3e66;color:#fff;font-size:13px}
 #talk p{margin:0;color:#3e3428;font-size:15px;line-height:1.6;font-weight:700}
 #bang{position:fixed;left:0;top:0;transform:translate(-50%,-100%);font:900 34px/1 sans-serif;color:#e2574c;text-shadow:0 2px 0 #fff,0 0 6px #fff;display:none;pointer-events:none;z-index:5}
@@ -232,7 +242,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 <div id="stick"><div id="knob"></div></div>
 <div id="toast"></div>
 <div id="fps"></div>
-<div id="talk"><b></b><p></p></div><div id="bang">!</div><div id="flash"></div>
+<div id="talk"><b></b><i class="tx" aria-label="とじる">×</i><p></p></div><div id="bang">!</div><div id="flash"></div>
 <div id="obj"></div><div id="fade"></div>
 <div id="cload"><div>よみこみ中</div><div class="cb"><i></i></div></div>
 <div id="load" style="display:none"><b>オリーヴァ村</b><div id="bar"><i></i></div></div>
@@ -2228,7 +2238,7 @@ const stick=document.getElementById('stick'), knob=document.getElementById('knob
 addEventListener('keydown',e=>{ KEYS.add(e.code); if(e.code==='Digit1') setTime('morning'); if(e.code==='Digit2') setTime('noon'); if(e.code==='Digit3') setTime('evening'); });
 addEventListener('keyup',e=>KEYS.delete(e.code));
 const pointers=new Map();
-cv.addEventListener('pointerdown',e=>{ cv.setPointerCapture(e.pointerId); pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+cv.addEventListener('pointerdown',e=>{ if(TALK) talkClose(); cv.setPointerCapture(e.pointerId); pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pointers.size>=2) return;
   IN.active=true; IN.id=e.pointerId; IN.ox=e.clientX; IN.oy=e.clientY; IN.sx=IN.sy=0; stick.style.left=e.clientX+'px'; stick.style.top=e.clientY+'px'; knob.style.transform=''; stick.style.display='block'; });
 cv.addEventListener('pointermove',e=>{ const p=pointers.get(e.pointerId); if(p){ p.x=e.clientX; p.y=e.clientY; }
@@ -2310,7 +2320,8 @@ function applyTod(v){ SKY_U.uTop.value.copy(v.top); SKY_U.uMid.value.copy(v.mid)
 const areaEl=document.getElementById('area'), enterEl=document.getElementById('enter'), toastEl=document.getElementById('toast'); let AREA='', areaT=0, ENTER=null;
 function zoneAt(x,z){ for(const a of D.areas){ if(a.c&&Math.hypot(x-a.c[0],z-a.c[1])<a.c[2]) return a.n; if(a.r&&x>a.r[0]&&x<a.r[2]&&z>a.r[1]&&z<a.r[3]) return a.n;
     if(a.seg){ const p=a.seg; if(segDT(x,z,p[0][0],p[0][1],p[1][0],p[1][1])[0]<a.w) return a.n; } if(a.stream&&TER.streamQ(x,z)[0]<a.stream) return a.n; if(a.coast&&TER.coastD(x,z)<a.coast) return a.n; } return ''; }
-function showArea(n){ areaEl.textContent=n; areaEl.classList.add('on'); clearTimeout(showArea.t); showArea.t=setTimeout(()=>areaEl.classList.remove('on'),2600); }
+const MAP_TITLE_IMG={};   // 2026-11-30 地図の名前の飾り文字の絵(ChatGPTで作った・proto/maptitle/<id>.webp)。ある地図だけ絵で出す
+function showArea(n){ const isMap=!!(D&&n===D.name); areaEl.classList.toggle('zone',!isMap); if(isMap&&MAP_TITLE_IMG[MAP]){ areaEl.innerHTML=`<img src="maptitle/${MAP}.webp?v=${MAP_TITLE_IMG[MAP]}" alt="">`; const im=areaEl.firstChild; im.onerror=()=>{ areaEl.textContent=n; }; } else areaEl.textContent=n; areaEl.classList.add('on'); clearTimeout(showArea.t); showArea.t=setTimeout(()=>areaEl.classList.remove('on'),2600); }
 enterEl.addEventListener('click',()=>{ if(!ENTER||STORY) return; if(ENTER.spot){ onSpot(ENTER.spot); return; } if(ENTER.npc){ npcTalk(ENTER.npc); return; } if(ENTER.mon){ if(!ENC&&!TRANS) startEncounter({type:'wild',m:ENTER.mon}); return; } enterPlace(ENTER.n); });
 function enterPlace(n){ const f=SAVE?SAVE.flags:{}; if(chasing()) return;   // ---- 物語(gr_story.js): 逃げている間は建物に入れない
   if(n==='テリオン研究所'&&storyOn()){ if(!f.ep2){ toast('研究所は今、入れない'); return; } if(f.home28&&!f.lab28){ ep28Lab(); return; } }
@@ -2332,7 +2343,8 @@ function entUseful(n){ const f=SAVE?SAVE.flags:{}, P=!!(window.Progress&&Progres
   return P&&['店','テリオン研究所','ムネモ研究所','アーク研究所','オスロ研究所','ナイル研究所'].includes(n); }
 function grSign(){ const R=['oliva_hill','arcadia','dig','facility','nafria','liongate','cloudroad','corinth','marble','athens'], J={oliva_hill:'オリーブの丘',arcadia:'アルカディアの森',dig:'森の外れの発掘場',facility:'森の奥の施設',nafria:'港町ナフリア',liongate:'獅子門の丘',cloudroad:'雲の山道',corinth:'運河の町コリンタ',marble:'大理石の谷',athens:'白い都'};   // ギリシャの道しるべ=今いる所から先の道の順(23話版の地図の順・2026-11-05)
   const i=R.indexOf(MAP); return '→ '+R.slice(i<0?1:i+1).slice(0,4).map(k=>J[k]).join(' → '); }
-function npcTalk(n){ if(n.o.brief){ talkClose(); HERO.yaw=Math.atan2(n.x-HERO.x,n.z-HERO.z); briefShow(n.o.brief,'info'); return; }   // 案内の人=地図の案内(せりふなし)
+function npcTalk(n){ if(trainerLive(n)&&!ENC&&!TRANS){ talkClose(); HERO.yaw=Math.atan2(n.x-HERO.x,n.z-HERO.z); startEncounter({type:'trainer',n}); return; }
+  if(n.o.brief){ talkClose(); HERO.yaw=Math.atan2(n.x-HERO.x,n.z-HERO.z); briefShow(n.o.brief,'info'); return; }   // 案内の人=地図の案内(せりふなし)
   const f=SAVE?SAVE.flags:{};   // ---- 物語(gr_story.js): 勝ったあとの場面の続き(afterFlag)・勝負しない人の一言・NPC_RULE
   if(storyOn()&&n.beaten&&n.o.after&&n.o.afterFlag&&!f[n.o.afterFlag]&&SC[n.o.after]){ storyField(n.o.after); return; }
   { const rr=ruleOf(n.o); if(rr&&rr.off&&rr.line){ talkTo(n,rr.line); return; } }
@@ -2380,7 +2392,7 @@ function talkTo(n,line){ TALK=n; n.talkT=4; const ty=Math.atan2(n.x-HERO.x,n.z-H
   const P=splitT(line||n.o.line||'……'); TALK_Q=P.slice(1); talkEl.querySelector('b').textContent=n.o.n; talkEl.querySelector('p').textContent=P[0]; talkEl.style.display='block'; }
 let TALK_Q=[];   // 2026-11-06 長い一言は短く分けて、さわると次へ
 function talkClose(){ TALK=null; TALK_Q=[]; talkEl.style.display='none'; }
-talkEl.addEventListener('click',()=>{ if(TALK_Q.length){ talkEl.querySelector('p').textContent=TALK_Q.shift(); if(TALK) TALK.talkT=4; return; } talkClose(); });
+talkEl.addEventListener('click',(ev)=>{ if(ev.target.closest('.tx')){ talkClose(); return; } if(TALK_Q.length){ talkEl.querySelector('p').textContent=TALK_Q.shift(); if(TALK) TALK.talkT=4; return; } talkClose(); });
 // ---- 自然の中の出会い → 盤のバトル(world_v2/battle/battle.js の startBattle) ----
 let PARTY=[{mid:7,rank:5}], BOX={7:{rank:5}}; let ITEMS={};   // 2026-10-29 盤 v4: 回復の水筒・おやつはなくした(もちものはジェムだけ)
 let ENC=null, encCool=0;
@@ -2391,7 +2403,7 @@ function inTown(x,z){ if(!D) return true; if(D.quiet) return D.quiet.some(r=>x>r
 function encBusy(){ if(GR_RUN||SPOT_BUSY||EVOFX||PAUSED||document.getElementById('crewFx')||document.getElementById('evoFx')||document.getElementById('fuseFx')) return true; try{ const s=grCur(); if(s&&s.map===MAP&&s.at&&s.at!=='*'&&grHere(s)) return true; }catch(e){} return false; }
 function encounterCheck(dt){ encCool-=dt; if(WORLD.noEnc||ENC||STORY||TRANS||BRIEF||encCool>0||!READY.hero||encBusy()) return; const town=inTown(HERO.x,HERO.z);
   if(!town) for(const m of MONS){ if(!m.wild||!m.inst||m.gone||m.rematch||!grShown(m.o)||(!(m.o.ancient||m.o.boss)&&!grWildOk())) continue; if(Math.hypot(m.x-HERO.x,m.z-HERO.z)<(m.o.ancient||m.o.boss?2.8:1.5)){ startEncounter({type:'wild',m}); return; } }
-  if(!chasing()) for(const n of NPCS){ if(!n.rig||!trainerLive(n)||!npcShown(n)) continue; const dn=Math.hypot(n.x-HERO.x,n.z-HERO.z); if(n.loseCool){ if(dn>4.2) n.loseCool=false; continue; } if(dn<3.4){ startEncounter({type:'trainer',n}); return; } } }   // ---- 物語(gr_story.js): TRAINER_RULE・負けたら一度はなれるまで勝負しない
+  /* 2026-11-30 オーナー「なんで2回戦うん？意味がない」: 道の人は近づいただけでは勝負しない(話しかけた時だけ) */ }   // ---- 物語(gr_story.js): TRAINER_RULE・負けたら一度はなれるまで勝負しない
 async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false; bgmMoodReset(); AUTO=null; IN.active=false; IN.sx=IN.sy=0; stick.style.display='none'; enterEl.classList.remove('on');
   const who=e.m?e.m:e.n; const P=new THREE.Vector3(who.x,groundAt(who.x,who.z)+(e.m?e.m.o.h+0.3:1.9),who.z).project(camera);
   bangEl.style.left=((P.x*0.5+0.5)*innerWidth)+'px'; bangEl.style.top=((-P.y*0.5+0.5)*innerHeight)+'px'; bangEl.style.display='block';
@@ -2512,8 +2524,8 @@ function uiUpdate(dt){ evoFxTick(dt); fuseLvTick(dt); autosaveTick(dt); areaT-=d
     ic.sp.visible=false; if(ic.sp.visible){ const y=groundAt(p[0],p[1]); ic.sp.position.set(p[0],y+3.1+Math.sin(NOW*0.002+p[0])*0.08,p[1]); } if(d<bd&&entUseful(e.n)){ bd=d; best=e; } }   // 2026-11-27 オーナー「iPhoneで使うような文字(地図の上の丸い印)をやめて」「入れもしない建物名を表示するのもやめて」
   { const q=grSpots(best,bd); best=q.best; bd=q.bd; }   // ---- 物語(gr_story.js): 調べる場所(spots)
   // 話しかけられる人(入口より優先)
-  let tn=null, td=2.3; if(!chasing()) for(const n of NPCS){ if(!n.rig||trainerLive(n)||!npcShown(n)) continue; const d=Math.hypot(HERO.x-n.x,HERO.z-n.z); if(d<td){ td=d; tn=n; } }
-  if(tn){ best={n:'話す',npc:tn}; }
+  let tn=null, td=2.3; if(!chasing()) for(const n of NPCS){ if(!n.rig||!npcShown(n)) continue; const d=Math.hypot(HERO.x-n.x,HERO.z-n.z); if(d<td){ td=d; tn=n; } }
+  if(tn){ best={n:trainerLive(tn)?'勝負':'話す',npc:tn}; }
   if(!tn&&!inTown(HERO.x,HERO.z)){ let rd=3.2; for(const m of MONS){ if(!m.rematch||!m.inst||m.gone||!grShown(m.o)) continue; const d=Math.hypot(HERO.x-m.x,HERO.z-m.z); if(d<rd){ rd=d; best={n:'再戦',mon:m}; } } }   // 2026-10-28 古代テリオン・ボスの再戦(覚えるまで)
   if(STORY||TRANS||BRIEF) best=null; briefHud();
   if(best!==ENTER&&!(best&&ENTER&&((best.npc&&best.npc===ENTER.npc)||(best.mon&&best.mon===ENTER.mon)||(best.spot&&best.spot===ENTER.spot)))){ ENTER=best; if(best){ enterEl.textContent=best.n; enterEl.classList.add('on'); } else enterEl.classList.remove('on'); }
@@ -2704,7 +2716,7 @@ function briefNeed(e){ return !!(SAVE&&!BRIEF_NO[e.to]&&!SAVE.flags['brief_'+e.t
 function briefInside(e,R){ const rv=R&&(R.exits||[]).find(x=>x.to===MAP); const p=rv&&D.arrive&&D.arrive[rv.at]; if(p) return [p[0],p[1]];
   const r=e.r, cx=(r[0]+r[2])/2, cz=(r[1]+r[3])/2, s=D.spawn, dx=s[0]-cx, dz=s[1]-cz, L=Math.hypot(dx,dz)||1; return [cx+dx/L*3.5, cz+dz/L*3.5]; }
 async function briefAsk(e){ BRIEF={e}; AUTO=null; IN.active=false; IN.sx=IN.sy=0; stick.style.display='none'; let r='go', R=null;
-  try{ R=await briefRegion(e.to); if(briefHas(R)) r=await briefShow(e.to,'ask'); else BRIEF_NO[e.to]=1; }catch(err){ console.warn('brief',err&&err.message); }
+  /* 2026-11-30 オーナー「Lv4-7 1段目とか盤・戻るとか全部いらない。ただアルカディアの森と表示されれば」: 行く前の札は出さず そのまま行く(着いたら名前だけ) */
   if(r==='go'){ BRIEF=null; goMap(e.to,e.at); return; }
   const rc=e.r, cx=(rc[0]+rc[2])/2, cz=(rc[1]+rc[3])/2, P=briefInside(e,R); let dx=P[0]-cx, dz=P[1]-cz; const Ln=Math.hypot(dx,dz)||1; dx/=Ln; dz/=Ln;
   const inR=m=>HERO.x>rc[0]-m&&HERO.x<rc[2]+m&&HERO.z>rc[1]-m&&HERO.z<rc[3]+m;
@@ -2760,7 +2772,7 @@ async function mapShow(){ if(briefEl.classList.contains('on')||!D) return; BRIEF
   const L=ex.map(l=>{ const p=pct(l.x,l.z,14); put.push([+p[0],+p[1],l.t.length]); return `<span class="ml mx" style="left:${p[0]}%;top:${p[1]}%">${l.t}</span>`; }).join('')+labs.map(l=>{ const p=pct(l.x,l.z,10); if(hit([+p[0],+p[1]],l.t)) return ''; put.push([+p[0],+p[1],l.t.length]); return `<span class="ml" style="left:${p[0]}%;top:${p[1]}%">${l.t}</span>`; }).join('');
   const hp=pct(HERO.x,HERO.z); const TG=objTarget(); const tp=TG&&pct(TG.x,TG.z,8);
   briefEl.innerHTML=`<div class="bc mapc" role="dialog"><div class="bh">${BRIEF_IC('map')}<b>${D.name||id}</b></div><div class="mapw" style="aspect-ratio:${W}/${H}"><span class="ml me" style="left:${hp[0]}%;top:${hp[1]}%;transform:translate(-50%,-50%) rotate(${(-HERO.yaw/DEG).toFixed(0)}deg)"></span>${L}${TG?`<span class="ml tg" style="left:${tp[0]}%;top:${tp[1]}%">${TG.t}</span>`:''}</div>
-    <div class="btns">${briefHas(D)?'<button data-b="info">盤</button>':''}<button data-b="close" class="pri">とじる</button></div></div>`;
+    <div class="btns"><button data-b="close" class="pri">とじる</button></div></div>`;
   const wrap=briefEl.querySelector('.mapw'); cv.className='mapcv'; wrap.prepend(cv);
   briefEl.classList.add('on'); briefEl.scrollTop=0; { const bc=briefEl.querySelector('.bc'), cw=bc.clientWidth-28, mh=Math.max(160,innerHeight-190); wrap.style.width=Math.min(cw,mh*W/H)+'px'; }
   const r=await new Promise(res=>{ briefEl.onclick=ev=>{ const b=ev.target.closest('[data-b]'); if(!b) return; ev.stopPropagation(); briefEl.classList.remove('on'); briefEl.onclick=null; res(b.dataset.b); }; });
@@ -3058,7 +3070,12 @@ function grStageOff(L,t){ if(L.w!=null) return t.replace(/^\s*[（(][^）)]*[）
 const FC={alek:[152,122,180],ana:[163,110,150],dimi:[150,75,130],elly:[155,58,90],hao:[150,80,130],hero_f:[145,130,190],hero_m:[155,122,190],kasia:[150,75,130],marco:[175,85,130],marina:[150,95,150],nina:[140,90,140],nomos:[155,90,150],oba:[160,95,170],stavros:[160,85,170],victor:[150,70,130],zeno:[155,80,140]},
   FC_F={alek_serious:[160,170,210],alek_angry:[160,175,210],alek_sad:[170,140,210],alek_surprised:[150,140,210],hero_m_serious:[148,135,200]};   // 顔の切り抜き [中心x,中心y,幅] (立ち絵を320四方としたとき)
 function fcSet(src){ const el=$('stFc'); const f=src.split('/').pop().split('?')[0].replace(/\.webp$/,''); const [cx,cy,w]=FC_F[f]||FC[f.replace(/_[a-z]+$/,'')]||[160,100,180]; el.style.backgroundImage=`url(${src})`; el.style.backgroundSize=(32000/w)+'%'; el.style.backgroundPosition=`${(cx-w/2)/(320-w)*100}% ${(cy-w/2)/(320-w)*100}%`; }
-async function runScene(lines,opt){ opt=opt||{}; lines=grNoEpNo(lines); if(Array.isArray(lines)) lines=lines.filter(L=>!(L&&L.w==null&&typeof L.t==='string'&&(L.t.startsWith('【プロフィール】')||L.t.startsWith('【字幕】'))));   /* 2026-11-20 オーナー「新しいテリオンの紹介、名前のあと●○○とか入ってて、それやったらいらん。なしでいい」: 台本の【プロフィール】(アニメのテロップ用)は出さない */ const field=!!opt.field; if(opt.prologue&&OPEN_SKIP){ for(const L of lines){ if(L.fn&&!VISUAL_FN.test(String(L.fn))&&(!L.if||L.if())) await L.fn(); } return; } STORY=true; objUpdate(); enterEl.classList.remove('on'); talkClose(); IN.active=false; IN.sx=IN.sy=0; stick.style.display='none'; AUTO=null;
+// 2026-11-30 オーナー「こぶしをつきあげるとか絵で見てわかることはナレーションに入れない」: 人・テリオンの動きや様子のナレーション(名前が入る行)はゲームでは出さない。音・声・におい・時と場所・第N話・「」の文は残す。絵の切りかえ(bg)は次の行へ
+const NAR_NM=['ヤマト','エリー','アレク','アナ','ニーナ','マルコ','ヴィクター','レン','ヤニス','おばあさん','カシア','ゼノ','男','女','フォルン','フォルコン','フォルレオン','ピリポン','ナルカミ','クロッコ','クロベク','クロコディロス','ワニの子','狐','毛玉','三人','二人','ふたり','グリフォ','ラッコン','ヘラツノ','ヨルフク','ゴッドヘラク','ミノタス','ヴァンプロード','ノモス','ピーグル'];
+function narDrop(lines){ if(!Array.isArray(lines)||!lines.some(L=>L&&L.w!=null)) return lines; const nm=NAR_NM.concat(Object.values(WHO).filter(x=>x&&x.length>1)); const RX=new RegExp('('+nm.join('|')+')'), KEEP=/音|声|におい|鳴|ひびく|聞こえ|ぴこん/, HEAD=/^(第[0-9０-９]+話|[^、。]{0,8}(日目|夜明け|夕方|その夜|次の日|翌朝|同じころ|同じ日))/;
+  const out=[]; let carry=null; for(const L of lines){ const drop=L&&L.w==null&&!L.hint&&!L.fn&&!L.if&&typeof L.t==='string'&&!/^[「『（]/.test(L.t)&&!KEEP.test(L.t)&&!HEAD.test(L.t)&&RX.test(L.t);
+    if(drop){ if(L.bg) carry=L.bg; continue; } if(carry&&L&&!L.bg){ out.push(Object.assign({},L,{bg:carry})); } else out.push(L); carry=null; } return out; }
+async function runScene(lines,opt){ opt=opt||{}; if(Array.isArray(lines)&&!lines.length) return; lines=narDrop(grNoEpNo(lines)); if(Array.isArray(lines)) lines=lines.filter(L=>!(L&&L.w==null&&typeof L.t==='string'&&(L.t.startsWith('【プロフィール】')||L.t.startsWith('【字幕】'))));   /* 2026-11-20 オーナー「新しいテリオンの紹介、名前のあと●○○とか入ってて、それやったらいらん。なしでいい」: 台本の【プロフィール】(アニメのテロップ用)は出さない */ const field=!!opt.field; if(opt.prologue&&OPEN_SKIP){ for(const L of lines){ if(L.fn&&!VISUAL_FN.test(String(L.fn))&&(!L.if||L.if())) await L.fn(); } return; } STORY=true; objUpdate(); enterEl.classList.remove('on'); talkClose(); IN.active=false; IN.sx=IN.sy=0; stick.style.display='none'; AUTO=null;
   stShow(field?'field':'full',opt.bg); if(!field) PAUSED=true; SKIP_SCENE=!!(opt.prologue&&OPEN_SKIP)||performance.now()-SKIP_CHAIN_T<8000; ST_FF.style.display='block'; ST.skip.style.display='block'; ST.skip.textContent=opt.prologue?'冒頭をスキップ':'スキップ'; ST_FF.style.right=(14+ST.skip.offsetWidth+8)+'px'; VC.btn.style.display=vcHas()?'block':'none'; VC.btn.style.right=(14+ST.skip.offsetWidth+8+ST_FF.offsetWidth+8)+'px'; { const bb=$('stBgm'); bb.style.display='block'; bb.style.right=(14+ST.skip.offsetWidth+8+ST_FF.offsetWidth+8+(vcHas()?VC.btn.offsetWidth+8:0))+'px'; }
   ST.skip.onclick=e=>{ e.stopPropagation(); SKIP_SCENE=true; vcStop(); if(opt.prologue) OPEN_SKIP=true; advance(); };
   ST.el.classList.remove('cg'); ST.box.classList.remove('fc');   /* 2026-11-29 オーナー「顔が小さくなって会話ボックスの中に入ってる。外に出すで全部統一」: 枠の中の顔はやめ、立ち絵は枠の外(全場面) */
@@ -3690,7 +3707,7 @@ function grBuild(){ GR_STEPS.length=0; for(const k in GR_BY) delete GR_BY[k];
     if(P.end&&!P.end.after) grS({id:'g'+pad2g(ep)+'_e', ep, kind:'go', map, to:P.end.to, toAt:P.end.at, at:'*', wobj:P.end.obj}); }
   GR_STEPS.forEach((s,i)=>{ const n=GR_STEPS[i+1]; s.last=!n||n.ep!==s.ep; });
   // 2026-11-20 行き先は会話で: 歩く段の前の場面の終わりに、行き先を一行(声なし)
-  GR_STEPS.forEach((s,i)=>{ const n=GR_STEPS[i+1]; const ob=n&&(n.wobj||(n.head&&n.at&&n.at!=='*'&&n.obj)); if(s.kind!=='scene'||!ob) return; const L=GR_SC[s.key]; if(!Array.isArray(L)||L._hint) return; L.push({w:null,t:ob.replace(/。?$/,'。'),hint:1}); L._hint=1; }); }
+  GR_STEPS.forEach((s,i)=>{ const n=GR_STEPS[i+1]; const ob=n&&(n.wobj||(n.head&&n.at&&n.at!=='*'&&n.obj)); if(s.kind!=='scene'||!ob) return; let L=GR_SC[s.key]; if(Array.isArray(L)&&!L.length){ for(let j=i-1;j>=0;j--){ const q=GR_STEPS[j]; if(q.kind!=='scene') break; const Lq=GR_SC[q.key]; if(Array.isArray(Lq)&&Lq.length){ L=Lq; break; } } } /* 2026-11-30 ゲームで外した場面(空)の行き先の一行は、前の場面の最後へ */ if(!Array.isArray(L)||L._hint||!L.length) return; L.push({w:null,t:ob.replace(/。?$/,'。'),hint:1}); L._hint=1; }); }
 
 // ---- 段を進める ----
 let GR_RUN=false, GR_RETRY=false;
@@ -5382,6 +5399,8 @@ const GAME_CUT_STALE=[];
     //  ゲームだけ(台本は変えない)。時計が行き先を教える行を外し、人に教わる形に。足した行は声なし(n1)。頭の字が合わない時はその場面をいじらない
     try{ const S=GR_SC, idx=(k,h)=>(S[k]||[]).findIndex(y=>y&&typeof y.t==='string'&&y.t.startsWith(h)), N=(w,t,o)=>Object.assign({w,t,n1:1},o||{});
       const cut=(k,hs)=>{ for(const h of hs){ const i=idx(k,h); if(i>=0) S[k].splice(i,1); } };
+      // 2026-11-30 オーナー「アルカディアの森で出る会話シーンはエリーの家付近で違和感。虫除けスプレーも変なとこ。この会話のシーンいる？」: 3話のホテルの裏口(夜)はゲームでは出さない(台本はそのまま)
+      if(S.g03_02) S.g03_02.length=0;
       // 2026-11-29 オーナー「登場人物にバトルの攻撃の順番・タイプ・相性・融合・レベルで覚える技・相手陣で闘気・自陣で回復・野生は仲間になるかも…を少しずつ喋らせて。最初のニーナ戦は動き方のチュートリアル」
       //   「リーダーを倒すと勝ち＝リーダーをねらう」「相手陣に深入りすると危ない」も。勝負の中の吹き出し(GR_BT[話].mid=自分の番ごとに1かたまり・grInbStart)に、ゲームだけの台詞で入れる
       { const T=(w,t)=>({w,t}); const TEACH={
