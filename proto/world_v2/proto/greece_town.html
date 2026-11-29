@@ -2895,7 +2895,7 @@ function fillT(t){ const g=SAVE?SAVE.g:'m'; return t.replace(/\{hero\}/g,SAVE?SA
 const PFACE={}; fetch(PDIR+'index.json').then(r=>r.json()).then(j=>{ for(const k in j.chars){ const f=j.chars[k].facing||{}; for(const e in f) PFACE[PDIR+k+'_'+e+'.webp']=f[e]; } }).catch(()=>{});
 function pFace(img,side){ const src=(img.getAttribute('src')||'').split('?')[0]; const f=PFACE[src]||'right'; const want=side==='L'?'right':'left'; img.style.setProperty('--fx',(f==='front'||f===want)?'1':'-1'); }
 function pSrc(who,face){ const k=who==='hero'?'hero_'+(SAVE?SAVE.g:'m'):who; const f=FACES[k]; if(!f) return null; return PDIR+k+'_'+(f.includes(face)?face:'normal')+'.webp'+(PVER[k]?'?v='+PVER[k]:''); }
-const PVER={marina:'20261118w', alek:'20261120c', ana:'20261129'};   /* 2026-11-29 オーナー「アナの身体だけ途中で切れてる・下の会話ボックスまで」: 胸までの絵の切れ目を箱の下へ(絵の中で下げた) */   // 2026-11-20 オーナー「アレクが明らかに古いデザイン。同じ顔ばっかり」: 同じ名前の古い絵(黒パーカー)がスマホに残っていた → 版をつけ、6つの顔(紺T・PixAI Tsubaki.3)に
+const PVER={marina:'20261118w', alek:'20261130', ana:'20261129', marco:'20261130'};   /* 2026-11-30 オーナー「アレクの普通と笑った顔が別人・白抜きが甘い・角度も変」「マルコの白抜きも甘い」: 6つの顔を同じ角度で描き直し・マルコの縁を切り直し */   /* 2026-11-29 オーナー「アナの身体だけ途中で切れてる・下の会話ボックスまで」: 胸までの絵の切れ目を箱の下へ(絵の中で下げた) */   // 2026-11-20 オーナー「アレクが明らかに古いデザイン。同じ顔ばっかり」: 同じ名前の古い絵(黒パーカー)がスマホに残っていた → 版をつけ、6つの顔(紺T・PixAI Tsubaki.3)に
 // 台本に顔の指定が無い(normal)アレクの台詞は、言葉から顔を選ぶ(台詞の字は変えない)
 const ALEK_MOOD=[['surprised',/^(え[っ、！？…]|は[あっ]?[？?]|なっ|うそ|ちょ[、っ]|マジ)|[！!][？?]|[？?][！!]/],['angry',/バカ|ふざけんな|ぶっとば|うるせ|なめんな|待てよ|やめろ|ちがうって|知らねえ|アホ|ボケ|なめ|ふざけ|こら|コラ|どつ|しばく|待てや|やめえ|ええかげん|見いや|せえや|やめや|言うなや|ちゃうわ|なんでやねん|あほか|知らんわ/],['sad',/悪い。|悪かった|しかたねえ|だめだった|すまん|ごめん|しゃあない|悪かった|あかんかった/],['smile',/サンキュ|いいじゃん|やるじゃん|へへ|元取れ|もうけ|ラッキー|だろ？|っす|ええで|任せ|余裕|やったで|勝った|でかなった|へへ|ええやん|まいど|儲|おおきに|やるやん|ええな|ラッキー|ジェム|コイン|貸し|ほな、|やろ？|せやろ/],['serious',/[！!]$|まだや|気を抜く|下がれ|出ろ|撃て|せえ[！!]|行くで/]];
 // 2026-11-20 アナも作り直した絵(明るい栗色・6つの顔)に合わせて、言葉から顔を選ぶ
@@ -3058,7 +3058,7 @@ function waitAdvFF(n){ return new Promise(r=>{ ADV=r; if(FF) setTimeout(()=>{ if
 async function typeOut(el,t){ el.textContent=''; if(FF||SKIP_SCENE){ el.textContent=t; return; } let skip=false; const prev=ADV; ADV=()=>{ skip=true; };
   for(let i=1;i<=t.length;i++){ if(skip){ el.textContent=t; break; } el.textContent=t.slice(0,i); await sleep(22); } ADV=null; }
 // 背景の絵: 'anime_…' はアニメの背景(intro/anime_*.webp・オーナー 2026-10-26)、それ以外は intro/bg_*.webp
-const BG_VER={anime_ep2c_S5_08e:'20261129',anime_ep1n_market:'20261129',anime_ep1n_olive:'20261129',anime_ep1_25:'20261129'};   // 2026-11-29 描き直した絵(ヤマトの長ズボン→短パン)を古い絵の覚えで出さない
+const BG_VER={anime_ep04g_01:'20261130',anime_ep04g_05:'20261130',anime_ep06g_01:'20261130',anime_ep06g_02:'20261130',anime_ep06g_03:'20261130',anime_ep06g_04:'20261130',/* 2026-11-30 オーナー「ニーナの作画が違う」: 赤紫の長い髪の大人→オレンジ髪のパーカーの子に */anime_ep2c_S5_08e:'20261129',anime_ep1n_market:'20261129',anime_ep1n_olive:'20261129',anime_ep1_25:'20261129'};   // 2026-11-29 描き直した絵(ヤマトの長ズボン→短パン)を古い絵の覚えで出さない
 function bgUrl(b){ const k=String(b).startsWith('anime_')?b:'bg_'+b; return 'intro/'+k+'.webp'+(BG_VER[k]?'?v='+BG_VER[k]:''); }
 function stShow(mode,bg){ ST.el.style.display='block'; ST.el.classList.toggle('field',mode==='field'); if(bg) ST.bg.style.backgroundImage=`url(${bgUrl(grBg(bg))})`;
   ST.el.classList.remove('trio'); for(const k of ['card','title','pick','ph']) ST[k].style.display='none'; ST.box.style.display='none'; const keepL=mode!=='field'&&performance.now()-ST_END<1500; for(const k of ['L','R','R2']){ if(k==='L'&&keepL){ ST.L.classList.add('dim'); continue; } ST[k].classList.add('off'); ST[k].dataset.w=''; } ST.skip.style.display='none'; if(typeof bgReset==='function') bgReset(); }
@@ -5401,6 +5401,7 @@ const GAME_CUT_STALE=[];
       const cut=(k,hs)=>{ for(const h of hs){ const i=idx(k,h); if(i>=0) S[k].splice(i,1); } };
       // 2026-11-30 オーナー「アルカディアの森で出る会話シーンはエリーの家付近で違和感。虫除けスプレーも変なとこ。この会話のシーンいる？」: 3話のホテルの裏口(夜)はゲームでは出さない(台本はそのまま)
       if(S.g03_02) S.g03_02.length=0;
+      cut('g22_04',['赤紫の長い髪の女']);   // 2026-11-30 ニーナの古いデザインの名残り(ゲームだけ)
       // 2026-11-29 オーナー「登場人物にバトルの攻撃の順番・タイプ・相性・融合・レベルで覚える技・相手陣で闘気・自陣で回復・野生は仲間になるかも…を少しずつ喋らせて。最初のニーナ戦は動き方のチュートリアル」
       //   「リーダーを倒すと勝ち＝リーダーをねらう」「相手陣に深入りすると危ない」も。勝負の中の吹き出し(GR_BT[話].mid=自分の番ごとに1かたまり・grInbStart)に、ゲームだけの台詞で入れる
       { const T=(w,t)=>({w,t}); const TEACH={
