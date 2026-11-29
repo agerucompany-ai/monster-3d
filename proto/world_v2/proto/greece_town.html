@@ -2604,7 +2604,7 @@ function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false
 addEventListener('resize',resize);
 
 // ---------------------------------------------------------------- マップ(街と自然を分けて、そのマップの分だけ読む。出入口で暗転して切り替え)
-const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
+const REG_VER='20261130';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fadeEl=document.getElementById('fade'), objEl=document.getElementById('obj');
 function clearMap(){
@@ -2620,7 +2620,7 @@ function clearMap(){
   for(const ic of ICONS){ scene.remove(ic.sp); ic.sp.material.map.dispose(); ic.sp.material.dispose(); } ICONS.length=0;
   talkClose(); ENTER=null; enterEl.classList.remove('on'); AREA=''; }
 async function loadMap(id,at,pos){ const t0=performance.now();
-  const nd=MAPC[id]||(MAPC[id]=await fetch('regions/'+id+'.json').then(r=>r.json()));
+  const nd=MAPC[id]||(MAPC[id]=await fetch('regions/'+id+'.json?v='+REG_VER).then(r=>r.json()));
   clearMap(); D=nd; MAP=id; CFG.loadR=D.loadR||52; CFG.unloadR=D.unloadR||76; U.uWhite.value=(D.white!=null?+D.white:(id==='oliva_town'?1:0)); if(typeof TODN!=='undefined'&&TOD[TODN]&&typeof setTime==='function') try{ setTime(TODN,true); }catch(e){}   // 2026-11-21 オーナー「オリーヴァ村がアニメの白い感じと全然違う」
   if(TESTMODE&&window.Progress&&Progress.state()){ const a=id.startsWith('cn_')?'china':id.startsWith('eg_')?'egypt':id.startsWith('nr_')?'norse':'greece'; if(Progress.arc()!==a) Progress.setArc(a); }   // 全部ためす: 編はマップから(開始の段・野生のレベルの既定)
   if(D.lv&&window.Progress) Progress.config.areas[id]=Object.assign({},Progress.config.areas[id]||{},{lv:D.lv},D.startStage?{startStage:D.startStage}:{});   // 野生のレベル帯はマップの lv(progress.js の config.areas)   // 読み込み半径はマップごと(アテネは見晴らしで遠くの神殿まで組み立てる)
@@ -2657,7 +2657,7 @@ function exitCheck(){ if(TRANS||STORY||ENC||BRIEF||!D||!D.exits) return; for(con
 //  出る所: ①出口の手前の「案内」の人(話す) ②初めての土地への出口を踏んだ時(行く/もどる) ③HUD の「地図」(今いるマップ)。見た記録は SAVE.flags['brief_'+マップid]
 let BRIEF=null; const briefEl=document.getElementById('brief'), btMapEl=document.getElementById('btMap');
 const BRIEF_NO={};   // 野生のいない土地(村)
-const briefRegion=id=>MAPC[id]?Promise.resolve(MAPC[id]):fetch('regions/'+id+'.json').then(r=>r.json()).then(j=>(MAPC[id]=j));
+const briefRegion=id=>MAPC[id]?Promise.resolve(MAPC[id]):fetch('regions/'+id+'.json?v='+REG_VER).then(r=>r.json()).then(j=>(MAPC[id]=j));
 const briefHas=R=>!!(R&&(R.wild||[]).some(w=>!w.ancient&&!w.boss));
 const briefArc=id=>id.startsWith('cn_')?'china':id.startsWith('eg_')?'egypt':id.startsWith('nr_')?'norse':'greece';
 async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261130a'); await MONS_P; return window.MonBattle; }
