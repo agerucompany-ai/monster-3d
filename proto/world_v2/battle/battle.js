@@ -156,11 +156,15 @@ const HIDE_T={ 水:{terr:WET_T, turns:2, hit:'雷', nm:'潜水', c:'#6ec8ff'}, �
 function hideCell(k,r,c){ const H=HIDE_T[k]; if(!H||!state||!state.terrain) return false; try{ if(H.terr[state.terrain[r][c]]) return true; if(H.dark&&BT.darkB&&!darkLit(r,c)) return true; }catch(e){} return false; }
 function hideKind(u){ if(!u) return null; for(const k in HIDE_T) if(uHasType(u,k)&&hideCell(k,u.r,u.c)) return k; return null; }
 function onWet(u){ try{ return !!(u && state && state.terrain && WET_T[state.terrain[u.r][u.c]]); }catch(e){ return false; } }
-function canDive(u){ return !!u && !!hideKind(u) && !(u.dug>0) && !u.acted && !u.wait && !u.anc; }
+// 2026-11-29 オーナー「潜水のバグ。一生終わらん。地中に潜るも潜水も1ターン潜ったあとに移動ができ、その後自分のターンがきたら地上にあがり、その次のターンは再びもぐれないように」:
+//   潜った手番はそこで終わり → 次の自分の手番は潜ったまま動ける → その次の自分の手番の始めに上がる。上がった手番と次の手番は潜れない(u.noHide)
+const HIDE_COOL=2;
+function hideCoolTick(u){ if(u.noHide>0) u.noHide--; if(u.dug>0){ u.dug--; if(u.dug<=0){ u.hideK=null; u.noHide=HIDE_COOL; floatText(u.r,u.c,IC('dig')+'浮上','#e0c060'); } else { floatText(u.r,u.c,`${IC('dig')}潜行(残${u.dug})`,'#c9a24a'); } } }
+function canDive(u){ return !!u && !!hideKind(u) && !(u.dug>0) && !(u.noHide>0) && !u.acted && !u.wait && !u.anc; }
 function hidFrom(t, att, mv){ if(!(t&&t.dug>0)) return false; const H=HIDE_T[t.hideK]; if(!H) return true;
   const tys=mv?mvTypes(mv):(att?monTypes(mon(att)):[]); if(tys.includes(H.hit)) return false;
   if(att && uHasType(att,t.hideK) && hideCell(t.hideK,att.r,att.c)) return false; return true; }   // 同じ地形の中の同じタイプには見える
-function hideOut(u){ if(u&&u.dug>0&&u.hideK&&!hideCell(u.hideK,u.r,u.c)){ u._hk=u.hideK; u.dug=0; const H=HIDE_T[u.hideK]; u.hideK=null; floatText(u.r,u.c,'見つかった！','#ffd24a'); if(!BT.headless) toast(`${mon(u).name}が${u._hk==='水'?'水':u._hk==='森'?'森':'闇'}から出て、見つかった！`); } }
+function hideOut(u){ if(u&&u.dug>0&&u.hideK&&!hideCell(u.hideK,u.r,u.c)){ u._hk=u.hideK; u.dug=0; u.noHide=HIDE_COOL; const H=HIDE_T[u.hideK]; u.hideK=null; floatText(u.r,u.c,'見つかった！','#ffd24a'); if(!BT.headless) toast(`${mon(u).name}が${u._hk==='水'?'水':u._hk==='森'?'森':'闇'}から出て、見つかった！`); } }
 function doDive(u){ const k=hideKind(u); if(!k||!canDive(u)) return; const H=HIDE_T[k]; u.dug=H.turns; u.hideK=k; u.acted=true; healFx(u.r,u.c); floatText(u.r,u.c,H.nm+'！',H.c);
   toast(`${mon(u).name}が${H.nm}！ ${H.turns}ターン ${H.hit}の技しか当たらない(外へ出たら見つかる)`); syncUnits(); afterAction(); }
 const LIGHT_HEAL_RANGE = 4;     // 光の回復魔法の射程
@@ -449,7 +453,7 @@ function zoneEvoOK(u, fr, fc){ if(!u || !state.units[u.uid] || u.anc) return fal
   if(!evoZoneOK(u,u.r,u.c) || evoZoneOK(u,fr,fc)) return false; return aiCanEvo(u); }
 function evoHintOf(u){ const m=mon(u); try{ const P=(typeof window!=='undefined')&&window.Progress; let cl=0; try{ cl=lvOf(u); }catch(e){} const t=P&&P.evoHint?P.evoHint(m.evolves_to,cl):''; if(t) return t; }catch(e){} return 'まだこの進化を覚えていない'; }
 // 2026-11-17 オーナー「クロッコが進化のマスに行っても進化しなかった・条件がわからない」: 覚えていない子が進化のマスに入った時に わけを出す(1戦に1体1回)
-function zoneEvoWhyNot(u, fr, fc){ if(!u||u.owner!==0||ONLINE||BT.headless||u.anc) return; const m=mon(u); if(m.evolves_to==null||m.role==='fusion') return;
+function zoneEvoWhyNot(u, fr, fc){ return;   /* 2026-11-29 オーナー「ビーグルはまだ進化できないとか全然ださんくていい」: 出さない */ if(!u||u.owner!==0||ONLINE||BT.headless||u.anc||BT.noEvoWhy) return; const m=mon(u); if(m.evolves_to==null||m.role==='fusion') return;
   if(!evoZoneOK(u,u.r,u.c) || evoZoneOK(u,fr,fc) || aiCanEvo(u)) return; if(u._whyEvo) return; u._whyEvo=1;
   toast(`${m.name}はまだ進化できない：${evoHintOf(u)}`); }
 function zoneEvolve(u, fr, fc){ if(!zoneEvoOK(u,fr,fc)){ zoneEvoWhyNot(u,fr,fc); return false; } if(state.stats){ const s=state.stats.zoneEvo||(state.stats.zoneEvo=[0,0]); s[u.owner]++; } return evolveUnit(u,true,'zone'); }
@@ -495,7 +499,7 @@ function addGauge(u, n){
   u.g=Math.min(GAUGE_MAX, before+Math.round(v*cx));
   const need=evoNeed(u);
   if(need!=null && before<need && u.g>=need && canEverEvolve(u.owner,u.mid,!!u.isBoss)){ floatText(u.r,u.c,'闘気MAX','#ffd24a');
-    if(u.owner===0 && tutOnce('t_gauge')) tutToast(IC('hint')+'闘気MAX！ '+(mon(u).level===1?'中央':'相手の陣')+'で'+IC('evolve')+'進化'); }
+    if(u.owner===0 && !BT.noEvoWhy && tutOnce('t_gauge')) tutToast(IC('hint')+'闘気MAX！ '+(mon(u).level===1?'中央':'相手の陣')+'で'+IC('evolve')+'進化'); }
 }
 // リーダー: 自軍=先頭の1体(主人公の相棒) / 敵=ボス(いなければ最も体力の高い1体)
 function leaderOf(o){ return alive(o).find(u=>u.leader)||null; }
@@ -1045,7 +1049,7 @@ function supportReady(u, mv){ if(!moveUsable(u,mv)) return false; const e=mv.eff
   if(mv.category==='revive') return ((state.fallen&&state.fallen[u.owner])||[]).length>0 && gaugeOf(u)>=(e.gauge||REVIVE_GAUGE) && !!freeCastleCell(u.owner);
   if(mv.category==='heal' && mv.target!=='self') return supportTargets(u,mv).length>0;
   if(mv.category==='cure') return supportTargets(u,mv).length>0;
-  if(e.dig) return !(u.dug>0) && !onWet(u);   // 2026-11-20 水のマスでは地中に潜れない
+  if(e.dig) return !(u.dug>0) && !(u.noHide>0) && !onWet(u);   // 2026-11-20 水のマスでは地中に潜れない
   if(e.jump) return jumpCells(u,mv).length>0;
   return true; }
 function jumpCells(u, mv){ const n=(mv.effect&&mv.effect.jump)||3, out=[]; for(let r=0;r<NR;r++) for(let c=0;c<NC;c++){ const d=Math.abs(r-u.r)+Math.abs(c-u.c); if(d<1||d>n||unitAt(r,c)) continue; if(state.terrain[r][c]==='lava') continue; if(state.sp && spBlk(r,c)) continue; out.push([r,c]); } return out; }
@@ -1062,8 +1066,7 @@ function doSupport(u, mv, tgt, cell){
   else if(mv.category==='revive'){ const fl=state.fallen[u.owner].shift(); const cl=freeCastleCell(u.owner); const baseId=baseFormId(fl.mid);
     u.g=gaugeOf(u)-(e.gauge||REVIVE_GAUGE); const nu=addUnit(u.owner,baseId,cl[0],cl[1]); unitMul(nu, fl.rank, u.owner===1&&BT.diff?BT.diff.hpX:1, u.owner===1&&BT.diff?BT.diff.atkX:1); if(fl.lv) nu.lv=fl.lv; nu.src=(fl.src||[]).slice(); nu.mid0=baseId;
     healFx(cl[0],cl[1]); floatText(cl[0],cl[1],IC('revive')+'蘇生','#ffe6a0'); msg=`${nm}の「${mvNameR(mv)}」→ ${MID[baseId].name} が復活！`; }
-  else if(e.dig){ u.dug=e.dig; spendMove(u,mv); healFx(u.r,u.c); floatText(u.r,u.c,IC('dig')+'潜行！','#c9a24a'); toast(`${nm}の「${mvNameR(mv)}」 ${e.dig}ターン無敵`);
-    syncUnits(); updateUI(); return true; }   // 潜行は今まで通り行動を終えない(地中を移動できる)
+  else if(e.dig){ u.dug=DIG_TURNS; u.hideK=null; healFx(u.r,u.c); floatText(u.r,u.c,IC('dig')+'潜行！','#c9a24a'); msg=`${nm}の「${mvNameR(mv)}」 地中へ(次の手番は地中を動ける・その次に上がる)`; }   // 2026-11-29 潜った手番はそこで終わり
   else if(e.jump){ const cs=jumpCells(u,mv); const to=cell&&cs.find(p=>p[0]===cell[0]&&p[1]===cell[1]); if(!to) return false; const fr=u.r, fc=u.c; state.board[u.r][u.c]=null; u.r=to[0]; u.c=to[1]; state.board[to[0]][to[1]]=u.uid; u.moved=true; msg=`${nm}の「${mvNameR(mv)}」`; spendMove(u,mv); u.acted=true; zoneEvolve(u,fr,fc); toast(msg); afterAction(); return true; }
   else if(e.buff){ const list = mv.target==='ally_all' ? alive(u.owner).filter(a=>cheby(a,u)<=mv.range[1]) : [u]; for(const a of list){ setBuf(a,'buf',e.buff,false); if(e.buff2) setBuf(a,'buf',e.buff2,false); floatText(a.r,a.c,'強化','#ffe680','tag'); } msg=`${nm}の「${mvNameR(mv)}」`; }
   u.acted=true; spendMove(u,mv); toast(msg); afterAction(); return true; }
@@ -1272,7 +1275,7 @@ function doDig(u){
   if(netGuestIntercept('dig',{uid:u.uid})) return;
   if(!canAtkMP(u)){ toast('攻撃MPが切れた'); return; }
   spendAtkMP(u);                               // 潜行は攻撃MP枠を消費
-  u.dug=DIG_TURNS;
+  u.dug=DIG_TURNS; u.acted=true;
   healFx(u.r,u.c); floatText(u.r,u.c,IC('dig')+'潜行！','#c9a24a');
   toast(`${mon(u).name}が地中へ潜行！ ${DIG_TURNS}ターン無敵で移動（攻撃・海/溶岩越え不可）`);
   syncUnits(); updateUI();
@@ -1473,7 +1476,7 @@ function startTurn(side){
   repairBoard();   // ターン開始ごとに盤を健全化(重なり/ゴースト/盤外を修復)
   state.cur=side; state.ht=(state.ht||0)+1; if(side===0) windTick();   // 2026-11-29 風の決まり(交互の順番)   // 技 v2: 半ターンの数(強化・弱体が切れる時)
   for(const u of alive(side)){ u.moved=false; u.acted=false; if(u.ancTired) u.ancTired=false;   // 古代テリオンの「隙」は自分の手番の始めまで
-    if(u.dug>0){ u.dug--; if(u.dug<=0){ u.hideK=null; floatText(u.r,u.c,IC('dig')+'浮上','#e0c060'); } else { floatText(u.r,u.c,`${IC('dig')}潜行(残${u.dug})`,'#c9a24a'); } }
+    hideCoolTick(u);
   }
   for(const u of alive(side).slice()){ applyStatusTick(u); }   // 状態異常の解決（撃破あり得る）
   if(state.sp) spTurnStart(side);   // 2026-10-31 専用の盤(水が上がる)
@@ -1605,7 +1608,7 @@ function spdAct(u){ const S=state.spd;
   S.cur=u.uid; S.n++; state.cur=u.owner;
   if(u.owner===0 && !BT.headless){ const d=$id('ovDetail'); if(d) d.style.display='none'; }
   u.wait=false; u.moved=false; u.acted=false; if(u.ancTired) u.ancTired=false;
-  if(u.dug>0){ u.dug--; if(u.dug<=0){ u.hideK=null; floatText(u.r,u.c,IC('dig')+'浮上','#e0c060'); } else { floatText(u.r,u.c,`${IC('dig')}潜行(残${u.dug})`,'#c9a24a'); } }
+  hideCoolTick(u);
   applyStatusTick(u);
   if(!state.units[u.uid]){ syncUnits(); if(checkWin()) return; spdNext(); return; }   // 毒・やけどで倒れた
   if(T3()){ u.sr=u.r; u.sc=u.c; u.away=0; }
@@ -4989,8 +4992,8 @@ function guideCheck(){ if(BT.headless||ONLINE||!state||state.phase!=='battle'||s
   if(G.evo && state.stats.evo[0]>0) G.evo=false; if(G.fuse && state.stats.fuse[0]>0) G.fuse=false;   // 押したら光るのはおしまい
   { const el=$id('guide'); if(el && el.classList.contains('show')) return; }   // 1つずつ(出ている間は次を出さない)
   const mine=alive(0).filter(u=>!u.acted&&!(u.dug>0)&&!u.anc);
-  if(!G.cellDone){ G.cellDone=true; if(!guideSeen('cell') && EVO_CELLS.length && mine.some(u=>(mon(u).level||1)<=2&&canEverEvolve(0,u.mid,false))){ guideMark('cell'); guideCellPulse(); guideShow('cell'); return; } }
-  if(!G.evoShown && !guideSeen('evo')){ const u=mine.find(x=>gaugeReady(x)&&canEverEvolve(0,x.mid,false)); if(u){ guideMark('evo'); G.evo=G.evoShown=true; floatText(u.r,u.c,IC('evolve')+'進化','#ffe680','tag'); guideShow('evo'); return; } }
+  if(!G.cellDone){ G.cellDone=true; if(!BT.noEvoWhy && !guideSeen('cell') && EVO_CELLS.length && mine.some(u=>(mon(u).level||1)<=2&&canEverEvolve(0,u.mid,false))){ guideMark('cell'); guideCellPulse(); guideShow('cell'); return; } }
+  if(!G.evoShown && !BT.noEvoWhy && !guideSeen('evo')){ const u=mine.find(x=>gaugeReady(x)&&canEverEvolve(0,x.mid,false)); if(u){ guideMark('evo'); G.evo=G.evoShown=true; floatText(u.r,u.c,IC('evolve')+'進化','#ffe680','tag'); guideShow('evo'); return; } }
   if(BT.fusionOn && !G.fuseShown && !guideSeen('fuse')){ const u=mine.find(guideFusable); if(u){ guideMark('fuse'); G.fuse=G.fuseShown=true; floatText(u.r,u.c,IC('fuse')+'融合','#e8b0ff','tag'); guideShow('fuse'); return; } } }
 function showBanner(text){ if(BT.headless) return; const b=$id('turnBanner'); setIc(b,text); b.classList.add('show'); clearTimeout(showBanner._t); showBanner._t=setTimeout(()=>b.classList.remove('show'),1000); }
 function floatText(r,c,text,color,cls){ if(BT.headless) return;
@@ -5035,7 +5038,7 @@ function updateUI(){ if(BT.headless) return;
   guideCheck();   // 2026-10-31 はじめての案内(融合・進化ボタン・進化のマス)
   // チュートリアル: 進化・融合の「今できるぞ」を初回だけ知らせる
   if(CAMP.on && state.phase==='battle' && state.cur===0){
-    if(Object.values(state.units).some(u=>u.owner===0&&gaugeReady(u)&&STORY.owned.includes(mon(u).evolves_to)) && tutOnce('t_evoready'))
+    if(!BT.noEvoWhy && Object.values(state.units).some(u=>u.owner===0&&gaugeReady(u)&&STORY.owned.includes(mon(u).evolves_to)) && tutOnce('t_evoready'))
       setTimeout(()=>toast(IC('hint')+'闘気MAX！ '+IC('evolve')+'進化できる'),200);
     if(sel && selMoves && selMoves.fuse && selMoves.fuse.length && tutOnce('t_fuseready'))
       setTimeout(()=>toast(IC('hint')+IC('fuse')+'融合できる！ 紫のマスへ'),200);
@@ -5130,7 +5133,7 @@ function updateUI(){ if(BT.headless) return;
       }
       // 地タイプ：潜行（2ターン地中で無敵移動）
       if(!V2ON() && uHasType(sel,'地') && sel.dug<=0){
-        const digOk = canAttack(sel) && !sel.moved && !onWet(sel);
+        const digOk = canAttack(sel) && !sel.moved && !onWet(sel) && !(sel.noHide>0);
         ac.appendChild(mkbt(`${IC('dig')}潜行(${DIG_TURNS}T無敵)`,'evo', !!digOk, ()=>{ pushUndo(); doDig(sel); reselectAfter(); }));
       }
       if(V2ON() && !canEvolveSomeday(sel) && !sel.anc){ const ok=canAwaken(sel);
@@ -6422,7 +6425,7 @@ function startBattle(opts){ windFx(false);
   opts=opts||{};
   return init(opts.init||{}).then(()=>new Promise((resolve)=>{
     const kind=KIND_DEFAULTS[opts.kind]?opts.kind:'trainer'; const KD=KIND_DEFAULTS[kind];
-    BT.kind=kind; BT.opts=opts; BT.order=(opts.turnOrder==='alt'||ONLINE)?null:'spd';   /* 2026-11-15 オーナー「素早さ順に行動してターン終了をなくす」: 素早さ順を既定に(turnOrder:'alt' で今までの交互) */ BT.v2=(opts.moveSystem?opts.moveSystem!=="v1":!(IS_NODE&&process.env.MOVESYS==="v1")); setStatMode(V2ON()); BT.onEnd=opts.onEnd||null; BT.resolve=resolve; BT.fusedNew=[]; BT.auto=false; BT._autoRun=false; BT.fxUntil=0; CAMV.ptrs.clear(); CAMV.pinch=null; CAMV.drag=null; CAMV.dragged=false;   /* 2026-11-20 前の勝負で残った指の数を持ち越さない */
+    BT.kind=kind; BT.opts=opts; BT.noEvoWhy=!!(opts&&opts.noEvoWhy); BT.order=(opts.turnOrder==='alt'||ONLINE)?null:'spd';   /* 2026-11-15 オーナー「素早さ順に行動してターン終了をなくす」: 素早さ順を既定に(turnOrder:'alt' で今までの交互) */ BT.v2=(opts.moveSystem?opts.moveSystem!=="v1":!(IS_NODE&&process.env.MOVESYS==="v1")); setStatMode(V2ON()); BT.onEnd=opts.onEnd||null; BT.resolve=resolve; BT.fusedNew=[]; BT.auto=false; BT._autoRun=false; BT.fxUntil=0; CAMV.ptrs.clear(); CAMV.pinch=null; CAMV.drag=null; CAMV.dragged=false;   /* 2026-11-20 前の勝負で残った指の数を持ち越さない */
     try{ BT.fastPref=localStorage.getItem('mb_auto_fast')==='1'; }catch(e){ BT.fastPref=false; } BT.fast=false;
     setBoardSize(+opts.size||KD.size);
     const pl=opts.player||{}, en=opts.enemy||{};
@@ -6491,7 +6494,7 @@ const HELP_PAGES=[
   ['地形','得意な地形から撃つと<b>+30%</b>、苦手な地形からは−30%。例：炎=森、水=水辺と海、雷=海と遺跡、地=荒地と遺跡。光る足もとが得意なマス。'],
   ['進化','盤の<b>まん中の3列</b>に入ると二段目、<b>相手の陣</b>に入ると三段目に進化できる。闘気がたまればどこでも「進化」。進化した子は次の技が必殺技になる。'],
   ['融合','覚えた組み合わせの二段目・三段目の子どうしを<b>となりに並べる</b>と「融合」。二体が一体になり、とても強くなる（倒れる時は二体いっぺん）。'],
-  ['かくれる','地の子は地中へ。水の子は水のマスで潜水（雷だけ当たる）。森の子は森、闇の子は闇で1ターンかくれる（炎／光は当たる）。<b>その地形から出たら見つかる</b>。'],
+  ['かくれる','地の子は地中へ。水の子は水のマスで潜水（雷だけ当たる）。森の子は森、闇の子は闇で1ターンかくれる（炎／光は当たる）。<b>その地形から出たら見つかる</b>。潜った手番はそこで終わり、次の手番は潜ったまま動ける。その次の手番で上がり、上がってから2手番は潜れない。'],
   ['オート','上の「手動」を押すと<b>オート</b>（もう一度で速いオート）。迷ったら「待った」で一手もどせる。']];
 function helpOpen(){ let el=$id('mb-help'); if(!el){ el=document.createElement('div'); el.id='mb-help'; (ROOT||document.body).appendChild(el);
     if(!$id('mb-help-css')){ const st=document.createElement('style'); st.id='mb-help-css'; st.textContent=`#mb-help{position:fixed;inset:0;z-index:${(CFG.zIndex||9000)+50};display:flex;align-items:flex-end;justify-content:center;background:rgba(5,8,16,.55);padding:0 12px calc(18px + env(safe-area-inset-bottom))}
@@ -6845,7 +6848,7 @@ function simulate(opts){
   const prevHeadless=BT.headless; let res=null;
   BT.headless=true;
   const kind=KIND_DEFAULTS[opts.kind]?opts.kind:'trainer'; const KD=KIND_DEFAULTS[kind];
-  BT.kind=kind; BT.opts=opts; BT.order=(opts.turnOrder==='alt'||ONLINE)?null:'spd';   /* 2026-11-15 オーナー「素早さ順に行動してターン終了をなくす」: 素早さ順を既定に(turnOrder:'alt' で今までの交互) */ BT.v2=(opts.moveSystem?opts.moveSystem!=="v1":!(IS_NODE&&process.env.MOVESYS==="v1")); setStatMode(V2ON()); BT.fusedNew=[]; BT.auto=false; setBoardSize(+opts.size||KD.size);
+  BT.kind=kind; BT.opts=opts; BT.noEvoWhy=!!(opts&&opts.noEvoWhy); BT.order=(opts.turnOrder==='alt'||ONLINE)?null:'spd';   /* 2026-11-15 オーナー「素早さ順に行動してターン終了をなくす」: 素早さ順を既定に(turnOrder:'alt' で今までの交互) */ BT.v2=(opts.moveSystem?opts.moveSystem!=="v1":!(IS_NODE&&process.env.MOVESYS==="v1")); setStatMode(V2ON()); BT.fusedNew=[]; BT.auto=false; setBoardSize(+opts.size||KD.size);
   if(opts.rules){ BT.rules=Object.assign({},BT.rules,opts.rules); MAX_TURN=BT.rules.maxTurn; BT.dmgX=BT.rules.dmgX; }
   const pl=opts.player||{}, en=opts.enemy||{};
   BT.party=normParty(pl.party||pl); BT.enemyParty=normParty(en.party||en); applyStartStage(opts); setOwned(pl, en); ancientSetup(en); alignMinions(opts);

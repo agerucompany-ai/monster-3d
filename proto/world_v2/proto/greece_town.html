@@ -199,6 +199,13 @@ button,a{-webkit-tap-highlight-color:transparent}
 .stXfer{border:1px solid rgba(255,255,255,.7);border-radius:999px;background:rgba(20,30,60,.55);color:#fff;font:inherit;font-weight:800;font-size:13px;padding:9px 18px;min-height:40px;cursor:pointer}
 #xfer{position:fixed;inset:0;z-index:9500;display:none;align-items:center;justify-content:center;background:rgba(8,12,24,.72);padding:16px}
 #xfer.on{display:flex}
+#slotP{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;background:rgba(8,12,24,.72);padding:16px}
+#slotP .xb{width:min(380px,100%);background:#fbf6ea;color:#2a2116;border-radius:18px;border:2px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.4);padding:18px;font-size:15px;line-height:1.5}
+#slotP h3{margin:0 0 6px;font-size:18px;text-align:center}
+#slotP .xgo{display:block;width:100%;margin-top:10px;font:inherit;font-weight:800;font-size:15px;border-radius:16px;border:2px solid var(--ui-main-ln);background:linear-gradient(180deg,var(--ui-main-a),var(--ui-main-b));color:var(--ui-main-tx);cursor:pointer}
+#slotP .xgo.risk{background:linear-gradient(180deg,var(--ui-risk-a),var(--ui-risk-b));color:#fff;border-color:#e08a70}
+#slotP .xgo:disabled{opacity:.45;cursor:default}
+#slotP .xs{display:block;width:100%;margin-top:10px;font:inherit;font-weight:800;font-size:14px;padding:9px;border-radius:999px;border:2px solid #d7c9a8;background:#efe5cf;color:#5a4a30;cursor:pointer}
 #xfer .xb{width:min(380px,100%);max-height:92vh;overflow:auto;background:#fbf6ea;color:#2a2116;border-radius:18px;border:2px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.4);padding:18px 18px 16px;font-size:15px;line-height:1.6}
 #xfer h3{margin:0 0 10px;font-size:18px;text-align:center}
 #xfer .xt{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
@@ -2391,7 +2398,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   if(e.n){ HERO.yaw=Math.atan2(e.n.x-HERO.x,e.n.z-HERO.z); e.n.yaw=Math.atan2(HERO.x-e.n.x,HERO.z-e.n.z); talkTo(e.n,e.n.o.n+'が勝負をしかけてきた！'); { const sc0=grTrainerScene(e.n); if(sc0&&SC[sc0]&&!(SAVE&&SAVE.flags['seen_'+sc0])){ await sleep(500); bangEl.style.display='none'; talkClose(); await grScene(sc0,e.n); if(SAVE) SAVE.flags['seen_'+sc0]=1; } } }
   if(e.m) toast(e.m.o.ancient?'古代テリオン・'+monName(e.m.o.id)+'が、こちらを見た！':(e.m.o.boss?monName(e.m.o.id)+'が、嵐の中から現れた！':'野生の'+monName(e.m.o.id)+'が飛び出してきた！'));
   if(e.m&&e.m.o.scene&&SC[e.m.o.scene]&&!(SAVE&&SAVE.flags['seen_'+e.m.o.scene])){ await sleep(500); bangEl.style.display='none'; await storyField(e.m.o.scene); if(SAVE) SAVE.flags['seen_'+e.m.o.scene]=1; }   // 古代テリオン(守り)・ボスに会う場面
-  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261129b');
+  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261129c');
   await new Promise(r=>setTimeout(r,e.n?1300:700)); bangEl.style.display='none'; talkClose();
   flashEl.style.opacity=1; await load; await new Promise(r=>setTimeout(r,350));
   PAUSED=true; flashEl.style.opacity=0; const place=placeAt(HERO.x,HERO.z); STATS.battles=(STATS.battles||0)+1;
@@ -2413,6 +2420,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   if(D.battle){ const bt=(D.battle.byArea&&D.battle.byArea[zoneAt(HERO.x,HERO.z)])||D.battle[place]||D.battle.default; if(bt) Object.assign(opt,bt); }   // マップごとの盤の見た目(遺跡・海辺など)。バランスは触らない
   grBattleOpt(e,opt);   // ---- 物語(gr_story.js): 盤・強さ・相棒一体(one)・借りる子(guests)
   Object.assign(opt,WORLD.battleOpt||{});
+  if(SAVE&&SAVE.unlock&&!SAVE.unlock.evo) opt.noEvoWhy=true;   /* 2026-11-29 オーナー「最初ではフォルンが進化できないとか表示させなくていい」: 進化を覚える4話までは進化の知らせを出さない */
   let res=null; try{ res=await startBattle(opt); }catch(err){ console.error('battle',err); }
   endEncounter(e,res); }
 const npcKey=n=>'beat_'+n.o.n+'@'+MAP+':'+n.o.x+','+n.o.z;   // 同じ名前の人(ヴィクターの手下)が同じマップに何人もいるので、位置まで含めて記録する
@@ -2640,7 +2648,7 @@ const BRIEF_NO={};   // 野生のいない土地(村)
 const briefRegion=id=>MAPC[id]?Promise.resolve(MAPC[id]):fetch('regions/'+id+'.json').then(r=>r.json()).then(j=>(MAPC[id]=j));
 const briefHas=R=>!!(R&&(R.wild||[]).some(w=>!w.ancient&&!w.boss));
 const briefArc=id=>id.startsWith('cn_')?'china':id.startsWith('eg_')?'egypt':id.startsWith('nr_')?'norse':'greece';
-async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261129b'); await MONS_P; return window.MonBattle; }
+async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261129c'); await MONS_P; return window.MonBattle; }
 const BRIEF_TK=['plain','forest','wasteland','sea','water','ruins','lava','snow','gloom'];
 function briefBoards(R){ const B=R.battle, out=[]; const add=(tt,a)=>{ if(!tt||typeof tt!=='string') return; let o=out.find(x=>x.tt===tt); if(!o){ o={tt,areas:[]}; out.push(o); } if(a&&!o.areas.includes(a)) o.areas.push(a); };
   if(!B){ add('meadow'); add('olive'); if(R.terrain&&(R.terrain.streams||[]).length) add('stream','川ぞい'); if(R.terrain&&(R.terrain.coast||[]).length) add('seaside','海ぞい'); return out; }   // 盤の指定が無いマップ(オリーブの丘)は placeAt と同じ(草原・オリーブ畑・小川・海辺)
@@ -2776,12 +2784,14 @@ function partnerUpdate(dt){ let lx=HERO.x, lz=HERO.z; const ls=HERO.realSpeed||0
 // ---------------------------------------------------------------- 記録(端末に保存: 街に入った時・バトルのあと・会話の区切り)
 let SKEY='w2_save_v1'; let SAVE=null, NOSAVE=false;
 // 全部ためす(2026-10-27 確認用): 別のセーブ(w2_save_test_v1)・全154体・全解禁・ジェム・ワープ。ふつうのセーブ(w2_save_v1)には触らない
-const SKEY_MAIN='w2_save_v1', SKEY_TEST='w2_save_test_v1'; let TESTMODE=false;
+// 2026-11-29 オーナー「セーブデータ一つしかもてないので、3つまで持てるように」: 記録は3つ(1つ目=前からの w2_save_v1)。タイトルで選ぶ
+const SLOT_KEYS=['w2_save_v1','w2_save_v1_s2','w2_save_v1_s3'];
+let SKEY_MAIN=SLOT_KEYS[(()=>{ try{ const i=+localStorage.getItem('w2_slot'); return i>=0&&i<3?i:0; }catch(e){ return 0; } })()]; const SKEY_TEST='w2_save_test_v1'; let TESTMODE=false;
 function loadSave(){ try{ const s=JSON.parse(localStorage.getItem(SKEY)); return s&&s.v===1?s:null; }catch(e){ return null; } }
 function saveGame(){ if(!SAVE||NOSAVE) return; if(D&&MAP&&READY.scene) Object.assign(SAVE,{map:MAP,x:+HERO.x.toFixed(2),z:+HERO.z.toFixed(2),yaw:+HERO.yaw.toFixed(3)});
   if(window.Progress&&Progress.state()&&SAVE.items&&typeof SAVE.items==='object') ITEMS=SAVE.items;   // 2026-10-30 店で買った物(progress.js が SAVE.items に書く)を消さない
   Object.assign(SAVE,{items:ITEMS,tod:TODN,t:Date.now()}); if(!(window.Progress&&Progress.state())) Object.assign(SAVE,{party:PARTY,box:BOX});   // 進行(progress.js)が動いていれば party/box/gems はそれが今の形で書く(古い読み方も壊れない)
-  try{ localStorage.setItem(SKEY,JSON.stringify(SAVE)); STATS.saves=(STATS.saves||0)+1; }catch(e){} }
+  SAVE.ts=Date.now(); try{ localStorage.setItem(SKEY,JSON.stringify(SAVE)); STATS.saves=(STATS.saves||0)+1; }catch(e){} }
 function flag(k){ if(SAVE&&!SAVE.flags[k]){ SAVE.flags[k]=1; onFlag(k); objUpdate(); } }
 // 旗が立った時の解禁とクエストのジェム(progress.js: 同じ id は1回だけ)。ミッション120・守り150・王300・雷のボス120・古印100・新しい土地40
 const QUEST_GEMS={mission:120,guard1:150,guard2:150,guard3:150,guard4:150,king:300,thunder:120,stavros:100,mihalis:100,sophia:100,bella:150,bridge:60,arcadia:40,corinth:40,cloudroad:40,delphi:40,stadium_under:40,
@@ -2814,7 +2824,7 @@ async function progInit(){ if(!window.Progress) return;
       Progress.on('ui',d=>{ if(d.open){ PAUSED=true; IN.active=false; IN.sx=IN.sy=0; stick.style.display='none'; talkClose(); } else { PAUSED=false; LAST=performance.now(); followersSet(); } hudRefresh(); });
       Progress.on('title',()=>{ if(!SAVE||STORY||TRANS||ENC) return; saveGame(); AUTO=null; IN.active=false; IN.sx=IN.sy=0; stick.style.display='none'; enterEl.classList.remove('on'); AUTOSAVE_T=0; saveBtn.style.display='none'; pgHud.style.display='none'; document.getElementById('btBgm').style.display='none'; toTitle(); });   /* 2026-11-13 オーナー「タイトル画面に戻るがないな」: メニューの「タイトルへ」(progress.js)→ セーブしてタイトル(はじめから/つづきから)へ */ hudRefresh(); }); await PROG; }
   else { await PROG; Progress.attachSave(SAVE,saveGame); hudRefresh(); } }
-document.getElementById('btMenu').addEventListener('click',async()=>{ if(!canSave()) return; try{ await briefLib(); }catch(_){} if(!canSave()) return; Progress.ui.open('menu',{canSwap:TESTMODE||inTown(HERO.x,HERO.z)}); });   // メニュー(パーティ・牧場・ずかん・もちもの 2026-10-27)。入れかえは今までどおり街(静域)の中だけ・地形の表を出すため battle.js を先に読む
+document.getElementById('btMenu').addEventListener('click',async()=>{ if(!canSave()) return; try{ await briefLib(); }catch(_){} if(!canSave()) return; Progress.ui.open('menu',{canSwap:true});   /* 2026-11-29 オーナー「入れ替えは街の中じゃなくても良いようにしてっていったよな」: どこでも入れかえ */ });   // メニュー(パーティ・牧場・ずかん・もちもの 2026-10-27)。入れかえは今までどおり街(静域)の中だけ・地形の表を出すため battle.js を先に読む
 const MONN={1001:'フォルン',70:'ピリポン',1011:'クロッコ'};   // 御三家(2026-10-28 決定54: ヤマト=フォルン・エリー=ピリポン・アレク=クロッコ)
 let MNAME={}, MEVO={}, MMODEL={}, MTYPE={}, MLV={}; const MONS_P=fetch('../battle/data/monsters.json?v=20261121s').then(r=>r.json()).then(a=>{ for(const m of a){ MNAME[m.id]=m.name; MTYPE[m.id]=[m.type,m.type2]; MEVO[m.id]=m.evolves_to; MMODEL[m.id]=m.model3d!==false; MLV[m.id]=m.level; } }).catch(()=>{});
 // 持っている種類(owned): 仲間にした子は、その系統(次の段・その次の段)を全部持っている扱い(game_design 9-2)。バトルでの進化の判定に渡す
@@ -5372,6 +5382,52 @@ const GAME_CUT_STALE=[];
     //  ゲームだけ(台本は変えない)。時計が行き先を教える行を外し、人に教わる形に。足した行は声なし(n1)。頭の字が合わない時はその場面をいじらない
     try{ const S=GR_SC, idx=(k,h)=>(S[k]||[]).findIndex(y=>y&&typeof y.t==='string'&&y.t.startsWith(h)), N=(w,t,o)=>Object.assign({w,t,n1:1},o||{});
       const cut=(k,hs)=>{ for(const h of hs){ const i=idx(k,h); if(i>=0) S[k].splice(i,1); } };
+      // 2026-11-29 オーナー「登場人物にバトルの攻撃の順番・タイプ・相性・融合・レベルで覚える技・相手陣で闘気・自陣で回復・野生は仲間になるかも…を少しずつ喋らせて。最初のニーナ戦は動き方のチュートリアル」
+      //   「リーダーを倒すと勝ち＝リーダーをねらう」「相手陣に深入りすると危ない」も。勝負の中の吹き出し(GR_BT[話].mid=自分の番ごとに1かたまり・grInbStart)に、ゲームだけの台詞で入れる
+      { const T=(w,t)=>({w,t}); const TEACH={
+        1:[[T('elly','フォルンをさわってみて。行けるマスが光るから、行きたいマスをさわるの。'),
+             T('elly','動いたら「技」。赤いマスにいる相手をさわれば、撃てるよ。')],
+           [T('elly','王冠がついてるのが「リーダー」。相手のリーダーを倒したら勝ち！'),
+             T('elly','炎は森によく効くの。クマッパは森の子だから、フォルンの火がよく効くよ。')],
+           [T('elly','オリーブの木の根もとは、炎の子の得意な場所。得意な地形から撃つと、強くなるの。'),
+             T('elly','こまったら「待った」で一手もどせるよ。上の「？」で、遊び方も見られるからね。')]],
+        2:[[T('elly','水は炎に強いの。クロッコの水には気をつけて。')],
+           [T('elly','反対に、炎の技は水の子にはあんまり効かないの。')],
+           [T('elly','技を選ぶ前に、相手の子のタイプを見てね。')]],
+        3:[[T('elly','ピリポンの雷は、水によく効くよ！')],
+           [T('elly','上の列が、動く順番。すばやい子から動くの。')],
+           [T('elly','どの子が先に動くか見て、つぎの手を決めるといいよ。')]],
+        4:[[T('alek','まん中の三列は、闘気がたまりやすい。一・五倍だ。')],
+           [T('alek','相手の陣に入ると、闘気は二倍。手番ごとにも、どんどんたまる。'),
+             T('alek','けど、相手の陣は敵のど真ん中だ。深入りしすぎると、囲まれてやられるぞ。')],
+           [T('alek','自分の陣にいれば、手番ごとに体力が少し戻る。あぶなくなったら、下がれ。')]],
+        5:[[T('alek','相手のリーダーさえ倒せば、勝ちだ。手下は、無理に全部倒さなくていい。')],
+           [T('alek','ただ、リーダーは体力が多い。何体かで囲んで撃て。')],
+           [T('elly','勝負に勝つと、レベルが上がるの。上がると、新しい技を覚える子もいるよ。')]],
+        6:[[T('elly','野生のテリオンはね、勝つと仲間になってくれることがあるの。')],
+           [T('elly','一段目の子ほど、仲間になりやすいよ。店の肉をあげると、もっとなりやすくなるの。')]],
+        7:[[T('alek','地の子は、地中にもぐる。もぐってる間は、技が当たらない。')],
+           [T('alek','出てきたところを、ねらえ。')],
+           [T('elly','石にされたり、しびれたりしても、三ターンで治るよ。進化しても治るの。')]],
+        8:[[T('elly','森や遺跡のマスは「かげ」。はなれた所からの攻撃が、弱くなるの。')],
+           [T('alek','逆に、こっちがかげに入れば、遠くから撃たれても平気だ。')]],
+        9:[[T('alek','闘気がいっぱいになったら、どこにいても「進化」できる。')],
+           [T('alek','進化したあとの一発は、必殺技になる。ここぞって時に使え。')]],
+        10:[[T('alek','押されて体力が減ってる時ほど、闘気は早くたまる。あきらめるなよ。')],
+            [T('elly','攻撃の技は、使える回数があるの。技の名前の横の数が、残りの回数だよ。')]],
+        11:[[T('elly','覚えた組み合わせの子どうしを、となりに並べると「融合」できるの。')],
+            [T('elly','融合した子は、すごく強い。でも、倒れる時は二体いっしょだからね。')],
+            [T('alek','融合の仕方は、古代テリオンに勝つと覚えることがある。')]],
+        12:[[T('alek','相手の陣の三列まで入れば、三段目に進化できる。')],
+            [T('alek','けど、リーダーで深入りはするな。リーダーが倒れたら、そこで負けだ。')]],
+        13:[[T('alek','風の子は、攻撃したあとに、もう少し動ける。撃って、下がれ。')],
+            [T('alek','たくさん動いてから撃つと、勢いがついて強くなる。')]],
+        15:[[T('alek','残りのターンが少なくなると「決戦」だ。おたがいのダメージが上がる。')],
+            [T('alek','長引かせるより、早めにリーダーをねらえ。')]],
+        19:[[T('alek','レベル15になった子は、近くの仲間と「合体攻撃」ができる。')],
+            [T('alek','合体は、一つの勝負で一種類一回だけ。闘気も使う。強い相手に取っとけ。')]],
+        20:[[T('elly','上の「手動」を押すと、オートになるよ。もう一回押すと、速いオート。')]]};
+        for(const ep in TEACH){ const B=GR_BT[ep]||(GR_BT[ep]={}); B.mid=TEACH[ep]; } }
       // 1話: 黒い部屋の画面。「アレク」が白く光る、は分かりにくい(オーナー 11/29「意味わからん」) → 名前が出るだけ
       { const i=idx('g01_13','写真から細い線がのびて'), j=idx('g01_13','「アレク」が、白く光る'); if(i>=0&&j===i+1){ const o=S.g01_13[i]; S.g01_13.splice(i,2,Object.assign(N(null,'写真の下に、名前が出る。「アレク」。'),o&&o.bg?{bg:o.bg}:{})); } }
       // 2話: アレクへの連絡は、望遠鏡をのぞくアレクの絵のまま(時計のアップだと、ヤマトの時計にアレクが出たように見えた)
@@ -5972,10 +6028,24 @@ function xferShow(mode, data){ const R=$('xfer'); const ex=TherionPay.transfer.i
     busy($('xRedeem'),async()=>{ const r=await TherionPay.transfer.redeem(code,p); if(r.ok){ NOSAVE=true; xferShow('inok',r); } else msg(xferWhy(r)); }); }; }
   if($('xReload')) $('xReload').onclick=()=>TherionPay.transfer.reload();
 }
+// ---- 記録を3つ(2026-11-29) ----
+function slotRead(k){ try{ const s=JSON.parse(localStorage.getItem(k)); return s&&s.v===1?s:null; }catch(e){ return null; } }
+function slotInfo(s){ if(!s) return 'からっぽ'; const f=s.flags||{}; let ep=0; for(const k in f){ const m=/^a(\d\d)$/.exec(k); if(m&&f[k]) ep=Math.max(ep,+m[1]); }
+  const nm=(s.name||'')+'　'+(ep?('第'+Math.min(22,ep+1)+'話'):'第1話'); const d=s.ts?new Date(s.ts):null; return nm+(d?`<br><span style="font-size:12px;color:#7a6a50">${d.getMonth()+1}月${d.getDate()}日 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}</span>`:''); }
+function slotOpen(mode, go){ let R=$('slotP'); if(!R){ R=document.createElement('div'); R.id='slotP'; R.className='on'; document.body.appendChild(R); R.addEventListener('click',e=>{ if(e.target===R) R.remove(); }); }
+  let ask=-1; const draw=()=>{ let h=`<div class="xb"><h3>${mode==='new'?'どの記録ではじめる？':'どの記録のつづき？'}</h3>`;
+    SLOT_KEYS.forEach((k,i)=>{ const s=slotRead(k); const dis=mode==='cont'&&!s; h+=`<button class="${ask===i?'xgo risk':'xgo'}" data-i="${i}" ${dis?'disabled':''} style="text-align:left;padding:10px 16px">記録${i+1}　${ask===i?'上書きしてはじめる？ もう一度おす':slotInfo(s)}</button>`; });
+    h+='<button class="xs" id="slotX">とじる</button></div>'; R.innerHTML=h; $('slotX').onclick=()=>R.remove();
+    R.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i, k=SLOT_KEYS[i], s=slotRead(k);
+      if(mode==='new'&&s&&ask!==i){ ask=i; draw(); return; }
+      SKEY_MAIN=k; SKEY=k; try{ localStorage.setItem('w2_slot',String(i)); }catch(e){} try{ if(window.Progress&&Progress.config&&Progress.config.cfg) Progress.config.cfg.key=k; }catch(e){}
+      if(mode==='new'&&s){ try{ localStorage.removeItem(k); }catch(e){} }
+      R.remove(); go(k,s); }); };
+  draw(); }
 function titleScreen(){ BGM.sc=null; if(TESTMODE){ saveGame(); SAVE=null; } SKEY=SKEY_MAIN; TESTMODE=false; testHud();   // 全部ためすから戻った時: テストの記録はテストの鍵に書いてから外す(ふつうのセーブに混ぜない) for(const c of INTRO){ const im=new Image(); PIMG[c.bg]=im; im.src=bgUrl(c.bg); for(const m of c.mons||[]){ const j=new Image(); PIMG['m'+m[0]]=j; j.src='../battle/img/'+m[0]+'.webp'; } }
-  stShow('full'); titleBgSet(); ST.bg.style.opacity=1; ST.el.classList.add('ttl'); ST.title.style.display='flex'; bgmTryAuto(); const sv=loadSave(); const bc=$('btCont'); bc.disabled=!sv; bc.classList.toggle('sub',!sv); $('btNew').classList.toggle('sub',!!sv);
+  stShow('full'); titleBgSet(); ST.bg.style.opacity=1; ST.el.classList.add('ttl'); ST.title.style.display='flex'; bgmTryAuto(); const any=SLOT_KEYS.some(k=>slotRead(k)); const bc=$('btCont'); bc.disabled=!any; bc.classList.toggle('sub',!any); $('btNew').classList.toggle('sub',!!any);
   const off=()=>{ ST.el.classList.remove('ttl'); ST.bg.style.backgroundPosition=''; };
-  $('btNew').onclick=()=>{ vcUnlock(); off(); newGame().catch(e=>console.error(e)); }; bc.onclick=()=>{ if(sv){ cload(true); vcUnlock(); off(); contGame(sv).catch(e=>console.error(e)); } };
+  $('btNew').onclick=()=>{ vcUnlock(); slotOpen('new',k=>{ off(); newGame().catch(e=>console.error(e)); }); }; bc.onclick=()=>{ if(!any) return; vcUnlock(); slotOpen('cont',(k,sv)=>{ cload(true); off(); contGame(sv).catch(e=>console.error(e)); }); };
   $('btTest').onclick=()=>{ off(); testGame().catch(e=>console.error(e)); }; $('btXfer').onclick=()=>xferOpen(); }
 
 // ---------------------------------------------------------------- 起動
