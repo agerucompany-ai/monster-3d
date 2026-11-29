@@ -1145,7 +1145,7 @@ function comboFor(u){
     let clustered=true;
     for(let i=0;i<members.length&&clustered;i++) for(let j=i+1;j<members.length;j++){ if(cheby(members[i],members[j])>cb.within){ clustered=false; break; } }
     if(!clustered) continue;                                // 互いにwithin内に集まっていない
-    if(members.some(m=>m.acted||m.dug>0)) continue;         // 全員が行動可能でないと撃てない
+    if(members.some(m=>m.acted||m.dug>0||lvOf(m)<COMBO_LV)) continue;         // 全員が行動可能でないと撃てない・Lv15から(2026-11-29)
     return {cb, members};
   }
   return null;
@@ -5597,7 +5597,9 @@ function applySeries(data){ SERIES=((data&&data.series)||[]).slice(); for(const 
 function seriesOf(mid){ return SERIES_OF[mid]||[]; }
 function lineKey(mid){ const m=MID[mid]; return (m&&m.role==='fusion')?m.id:baseFormId(mid); }
 function comboUsed(o, c){ return !!(state && state.comboUsed && state.comboUsed[o] && state.comboUsed[o][c.id]); }
-function comboOk(x){ return !!x && !x.acted && !(x.dug>0) && !x.anc && !(x.freeze>0) && !firstNoAtk(x); }
+// 2026-11-29 オーナー「合体攻撃ができるレベルも設定しないと。序盤でされたらきつい」: 合体に入れるのは Lv15 から(敵も味方も)。覚えた時は progress.js が勝負のあとに出す
+const COMBO_LV=15; window.COMBO_LV=COMBO_LV;
+function comboOk(x){ return !!x && !x.acted && !(x.dug>0) && !x.anc && !(x.freeze>0) && !firstNoAtk(x) && lvOf(x)>=COMBO_LV; }
 // 合体の組(呼んだ子 u ＋ 2マス以内の同じシリーズの仲間)。need/needAny を満たす組の中で攻撃の合計がいちばん大きい物
 function comboCost(c){ const n=Math.max(2,c.n||2); return (TACT.combo.cost&&TACT.combo.cost[n>=3?3:2])||0; }
 function comboTeam(u, c){ const s=c._s; if(!s || !s._ids.has(u.mid) || !comboOk(u)) return null; const n=Math.max(2,c.n||2); const cost=comboCost(c); if(gaugeOf(u)<cost) return null;

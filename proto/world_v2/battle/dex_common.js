@@ -65,12 +65,15 @@ DX.idsOf=id=>{ const r=DX.root[id]; return r!=null?DX.lineOf[r]:[id]; };
 DX.appOf=ids=>{ const o={}; for(const id of ids){ const a=DX.APP[id]; if(a) for(const k in a){ o[k]=o[k]||new Set(); a[k].forEach(x=>o[k].add(x)); } } return o; };
 DX.isStarter=id=>{ const r=DX.root[id]??id; return DX.md.arc[r]==='starter'||!!(DX.M[r]&&DX.M[r].starter); };
 DX.wildArcs=id=>{ const o=DX.appOf(DX.idsOf(id)); return DX.AK.filter(k=>o[k]&&(o[k].has('野生')||o[k].has('古代'))); };
-DX.arcOf=id=>{ if(DX.isStarter(id)) return 'starter'; const w=DX.wildArcs(id); if(w.length) return w[0]; return DX.md.arc[DX.root[id]??id]||DX.md.arc[id]||null; };
+// 2026-11-29 オーナー「ツララジカとか北欧やろ？ガイアドラとかリュバーン使う系は全部北欧」: 融合の編は「親がそろう編」(いちばん後の親の編。最初の相棒はギリシャ扱い)
+DX.FUSE_ARC={2039:'norse'};   // オーナーの指示で北欧(親はレパルド＋クワダチだが、オーナー「北欧やろ」)
+DX.fuseArc=id=>{ if(DX.FUSE_ARC[id]) return DX.FUSE_ARC[id]; const m=DX.M[id]; const ps=(m&&(m.recipe||m.recipe3))||[]; let best=-1; for(const p of ps){ let a=DX.arcOf(p); if(a==='starter') a='greece'; const i=DX.AK.indexOf(a); if(i>best) best=i; } return best>=0?DX.AK[best]:(DX.md.arc[id]||null); };
+DX.arcOf=id=>{ const fm=DX.M[id]; if(fm&&(fm.recipe||fm.recipe3)) return DX.fuseArc(id); if(DX.isStarter(id)) return 'starter'; const w=DX.wildArcs(id); if(w.length) return w[0]; return DX.md.arc[DX.root[id]??id]||DX.md.arc[id]||null; };
 DX.inArc=(id,a)=>{ const p=DX.arcOf(id); if(a==='starter'||p==='starter') return p===a; return p===a||DX.wildArcs(id).includes(a); };
 DX.whereTxt=id=>{ if(DX.isStarter(id)) return '最初の相棒'; const o=DX.appOf(DX.idsOf(id)); const J=t=>DX.AK.filter(k=>o[k]&&o[k].has(t)).map(k=>DX.ARC_JP[k]).join('・');
   const w=J('野生'), an=J('古代'); return w?'野生 '+w:an?'古代 '+an:'野生では出ない'; };
 DX.WHERE_JP={'野生':'野生','古代':'古代テリオン(1体だけ)','人':'人との勝負','物語':'物語の勝負'};
-DX.makeArc=id=>DX.md.make[id]||DX.arcOf(id);
+DX.makeArc=id=>DX.arcOf(id);
 DX.god=id=>(DX.S[id]&&DX.S[id].god)||null;
 DX.ancientArcs=id=>{ const a=(DX.S[id]&&DX.S[id].ancient)||[]; const out=[]; for(const p of a){ const k=/^cn_/.test(p)?'china':/^eg_/.test(p)?'egypt':/^nr_/.test(p)?'norse':'greece'; if(!out.includes(k)) out.push(k); } return out; };
 DX.roleTag=id=>{ const s=DX.md.memo[id]||''; const m=s.match(/ラスボス|王|玄武|朱雀|青龍|白虎|大会の相手/g);   /* 2026-11-29 オーナーのGO「守りの札は消す」(今の22話の台本に守り①〜④は出てこない) */ return m?m.join('・'):''; };
@@ -131,7 +134,7 @@ DX.card=(id,cls)=>{ const m=DX.M[id]; if(!m) return ''; return `<button class="c
 DX.recipeHtml=(f, hi)=>{ const r3=f.parents.length>2; let s=`<div class="rc ${r3?'r3':''}">`;
   f.parents.forEach((p,i)=>{ if(i) s+='<span class="op">+</span>'; s+=DX.card(p, p===hi?'in':''); });
   s+='<span class="op">=</span>'+DX.card(f.id, f.id===hi?'in':'')+'</div>'; return s; };
-DX.fusionTags=f=>{ const id=f.id; let s=''; const a=DX.arcOf(id), mk=DX.md.make[id];
+DX.fusionTags=f=>{ const id=f.id; let s=''; const a=DX.arcOf(id), mk=null;
   if(a) s+=`<span class="mk arc">${DX.ARC_JP[a]}</span>`; if(mk && mk!==a) s+=`<span class="mk arc"><img class="ic" src="img/ui/fuse.webp" alt="" style="width:12px;height:12px;vertical-align:-2px">${DX.ARC_JP[mk]}から</span>`;
   if(f.parents.length>2) s+=`<span class="mk role">3体融合・3体とも3段目</span>`;
   const r=DX.roleTag(id); if(r) s+=`<span class="mk role">${DX.esc(r)}</span>`;
@@ -144,7 +147,7 @@ DX.detailHtml=id=>{ const m=DX.M[id], s=DX.S[id]||{}; if(!m) return '';
     <div class="sub">${DX.tybs(m)}<span>${m.level}段</span>${m.line_name?`<span>${DX.esc(m.line_name)}</span>`:''}${DX.isFusion(m)?'<span>融合</span>':''}${m.archetype?`<span>${DX.esc(m.archetype)}</span>`:''}</div>
     ${god||role?`<div class="sub" style="margin-top:4px">${god?`<span class="mk god">神 ${DX.esc(god)}</span>`:''}${role?`<span class="mk role">${DX.esc(role)}</span>`:''}</div>`:''}</div>`;
   { const own=DX.APP[id]||{}; const rows=DX.AK.filter(k=>own[k]).map(k=>`<div class="kv"><b>${DX.ARC_JP[k]}</b><span class="tx">${own[k].map(x=>DX.WHERE_JP[x]||x).join('・')}</span></div>`);   /* 2026-11-29 出る所(ゲームの本物)。編とふるさとを札で並べていたのをやめた */
-    const pre=Object.keys(DX.M).find(k=>DX.M[k].evolves_to==id); const mk=DX.md.make[id];
+    const pre=Object.keys(DX.M).find(k=>DX.M[k].evolves_to==id); const mk=DX.isFusion(m)?DX.arcOf(id):null;
     if(!rows.length&&!DX.isFusion(m)) rows.push(`<div class="kv"><b>—</b><span class="tx">${DX.isStarter(id)&&m.level===1?'最初の相棒でえらぶ':pre!=null?DX.esc(DX.M[pre].name)+'から進化':'野生では出ない'}</span></div>`);
     if(DX.isFusion(m)) rows.push(`<div class="kv"><b>融合</b><span class="tx">${mk?'作れるのは'+DX.ARC_JP[mk]+'編から':(a&&a!=='starter'?DX.ARC_JP[a]+'編から作れる':'作れる')}</span></div>`);
     if(home) rows.push(`<div class="kv"><b>ふるさと</b><span class="tx">${DX.esc(home)}</span></div>`);

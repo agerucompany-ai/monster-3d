@@ -245,7 +245,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 <script src="lib/v83char.js"></script>
 <script src="../chars/viewer/hero_v2.js"></script>
 <script src="../v3/chars/char_v3.js"></script>
-<script src="lib/progress.js?v=20261121f"></script>
+<script src="lib/progress.js?v=20261129a"></script>
 <script src="lib/pay.js"></script>
 <script>
 (function(){
@@ -2391,7 +2391,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   if(e.n){ HERO.yaw=Math.atan2(e.n.x-HERO.x,e.n.z-HERO.z); e.n.yaw=Math.atan2(HERO.x-e.n.x,HERO.z-e.n.z); talkTo(e.n,e.n.o.n+'が勝負をしかけてきた！'); { const sc0=grTrainerScene(e.n); if(sc0&&SC[sc0]&&!(SAVE&&SAVE.flags['seen_'+sc0])){ await sleep(500); bangEl.style.display='none'; talkClose(); await grScene(sc0,e.n); if(SAVE) SAVE.flags['seen_'+sc0]=1; } } }
   if(e.m) toast(e.m.o.ancient?'古代テリオン・'+monName(e.m.o.id)+'が、こちらを見た！':(e.m.o.boss?monName(e.m.o.id)+'が、嵐の中から現れた！':'野生の'+monName(e.m.o.id)+'が飛び出してきた！'));
   if(e.m&&e.m.o.scene&&SC[e.m.o.scene]&&!(SAVE&&SAVE.flags['seen_'+e.m.o.scene])){ await sleep(500); bangEl.style.display='none'; await storyField(e.m.o.scene); if(SAVE) SAVE.flags['seen_'+e.m.o.scene]=1; }   // 古代テリオン(守り)・ボスに会う場面
-  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261129a');
+  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261129b');
   await new Promise(r=>setTimeout(r,e.n?1300:700)); bangEl.style.display='none'; talkClose();
   flashEl.style.opacity=1; await load; await new Promise(r=>setTimeout(r,350));
   PAUSED=true; flashEl.style.opacity=0; const place=placeAt(HERO.x,HERO.z); STATS.battles=(STATS.battles||0)+1;
@@ -2640,7 +2640,7 @@ const BRIEF_NO={};   // 野生のいない土地(村)
 const briefRegion=id=>MAPC[id]?Promise.resolve(MAPC[id]):fetch('regions/'+id+'.json').then(r=>r.json()).then(j=>(MAPC[id]=j));
 const briefHas=R=>!!(R&&(R.wild||[]).some(w=>!w.ancient&&!w.boss));
 const briefArc=id=>id.startsWith('cn_')?'china':id.startsWith('eg_')?'egypt':id.startsWith('nr_')?'norse':'greece';
-async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261129a'); await MONS_P; return window.MonBattle; }
+async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261129b'); await MONS_P; return window.MonBattle; }
 const BRIEF_TK=['plain','forest','wasteland','sea','water','ruins','lava','snow','gloom'];
 function briefBoards(R){ const B=R.battle, out=[]; const add=(tt,a)=>{ if(!tt||typeof tt!=='string') return; let o=out.find(x=>x.tt===tt); if(!o){ o={tt,areas:[]}; out.push(o); } if(a&&!o.areas.includes(a)) o.areas.push(a); };
   if(!B){ add('meadow'); add('olive'); if(R.terrain&&(R.terrain.streams||[]).length) add('stream','川ぞい'); if(R.terrain&&(R.terrain.coast||[]).length) add('seaside','海ぞい'); return out; }   // 盤の指定が無いマップ(オリーブの丘)は placeAt と同じ(草原・オリーブ畑・小川・海辺)
@@ -2871,9 +2871,9 @@ const DEFN=g=>'ヤマト';   // 主人公はヤマトだけ(女の子版 hero_f 
 function fillT(t){ const g=SAVE?SAVE.g:'m'; return t.replace(/\{hero\}/g,SAVE?SAVE.name:DEFN(g)).replace(/\{partner\}/g,MONN[SAVE&&SAVE.partner]||'相棒').replace(/\{sib\}/g,g==='f'?'ねえね':'にいに'); }
 // 立ち絵の向き(絵ごと)。index.json を読むまでは全員右向きとして扱う
 const PFACE={}; fetch(PDIR+'index.json').then(r=>r.json()).then(j=>{ for(const k in j.chars){ const f=j.chars[k].facing||{}; for(const e in f) PFACE[PDIR+k+'_'+e+'.webp']=f[e]; } }).catch(()=>{});
-function pFace(img,side){ const src=img.getAttribute('src')||''; const f=PFACE[src]||'right'; const want=side==='L'?'right':'left'; img.style.setProperty('--fx',(f==='front'||f===want)?'1':'-1'); }
+function pFace(img,side){ const src=(img.getAttribute('src')||'').split('?')[0]; const f=PFACE[src]||'right'; const want=side==='L'?'right':'left'; img.style.setProperty('--fx',(f==='front'||f===want)?'1':'-1'); }
 function pSrc(who,face){ const k=who==='hero'?'hero_'+(SAVE?SAVE.g:'m'):who; const f=FACES[k]; if(!f) return null; return PDIR+k+'_'+(f.includes(face)?face:'normal')+'.webp'+(PVER[k]?'?v='+PVER[k]:''); }
-const PVER={marina:'20261118w', alek:'20261120c', ana:'20261120'};   // 2026-11-20 オーナー「アレクが明らかに古いデザイン。同じ顔ばっかり」: 同じ名前の古い絵(黒パーカー)がスマホに残っていた → 版をつけ、6つの顔(紺T・PixAI Tsubaki.3)に
+const PVER={marina:'20261118w', alek:'20261120c', ana:'20261129'};   /* 2026-11-29 オーナー「アナの身体だけ途中で切れてる・下の会話ボックスまで」: 胸までの絵の切れ目を箱の下へ(絵の中で下げた) */   // 2026-11-20 オーナー「アレクが明らかに古いデザイン。同じ顔ばっかり」: 同じ名前の古い絵(黒パーカー)がスマホに残っていた → 版をつけ、6つの顔(紺T・PixAI Tsubaki.3)に
 // 台本に顔の指定が無い(normal)アレクの台詞は、言葉から顔を選ぶ(台詞の字は変えない)
 const ALEK_MOOD=[['surprised',/^(え[っ、！？…]|は[あっ]?[？?]|なっ|うそ|ちょ[、っ]|マジ)|[！!][？?]|[？?][！!]/],['angry',/バカ|ふざけんな|ぶっとば|うるせ|なめんな|待てよ|やめろ|ちがうって|知らねえ|アホ|ボケ|なめ|ふざけ|こら|コラ|どつ|しばく|待てや|やめえ|ええかげん|見いや|せえや|やめや|言うなや|ちゃうわ|なんでやねん|あほか|知らんわ/],['sad',/悪い。|悪かった|しかたねえ|だめだった|すまん|ごめん|しゃあない|悪かった|あかんかった/],['smile',/サンキュ|いいじゃん|やるじゃん|へへ|元取れ|もうけ|ラッキー|だろ？|っす|ええで|任せ|余裕|やったで|勝った|でかなった|へへ|ええやん|まいど|儲|おおきに|やるやん|ええな|ラッキー|ジェム|コイン|貸し|ほな、|やろ？|せやろ/],['serious',/[！!]$|まだや|気を抜く|下がれ|出ろ|撃て|せえ[！!]|行くで/]];
 // 2026-11-20 アナも作り直した絵(明るい栗色・6つの顔)に合わせて、言葉から顔を選ぶ
@@ -3036,7 +3036,7 @@ function waitAdvFF(n){ return new Promise(r=>{ ADV=r; if(FF) setTimeout(()=>{ if
 async function typeOut(el,t){ el.textContent=''; if(FF||SKIP_SCENE){ el.textContent=t; return; } let skip=false; const prev=ADV; ADV=()=>{ skip=true; };
   for(let i=1;i<=t.length;i++){ if(skip){ el.textContent=t; break; } el.textContent=t.slice(0,i); await sleep(22); } ADV=null; }
 // 背景の絵: 'anime_…' はアニメの背景(intro/anime_*.webp・オーナー 2026-10-26)、それ以外は intro/bg_*.webp
-const BG_VER={anime_ep1n_olive:'20261129',anime_ep1_25:'20261129'};   // 2026-11-29 描き直した絵(ヤマトの長ズボン→短パン)を古い絵の覚えで出さない
+const BG_VER={anime_ep2c_S5_08e:'20261129',anime_ep1n_market:'20261129',anime_ep1n_olive:'20261129',anime_ep1_25:'20261129'};   // 2026-11-29 描き直した絵(ヤマトの長ズボン→短パン)を古い絵の覚えで出さない
 function bgUrl(b){ const k=String(b).startsWith('anime_')?b:'bg_'+b; return 'intro/'+k+'.webp'+(BG_VER[k]?'?v='+BG_VER[k]:''); }
 function stShow(mode,bg){ ST.el.style.display='block'; ST.el.classList.toggle('field',mode==='field'); if(bg) ST.bg.style.backgroundImage=`url(${bgUrl(grBg(bg))})`;
   ST.el.classList.remove('trio'); for(const k of ['card','title','pick','ph']) ST[k].style.display='none'; ST.box.style.display='none'; const keepL=mode!=='field'&&performance.now()-ST_END<1500; for(const k of ['L','R','R2']){ if(k==='L'&&keepL){ ST.L.classList.add('dim'); continue; } ST[k].classList.add('off'); ST[k].dataset.w=''; } ST.skip.style.display='none'; if(typeof bgReset==='function') bgReset(); }
@@ -5372,6 +5372,8 @@ const GAME_CUT_STALE=[];
     //  ゲームだけ(台本は変えない)。時計が行き先を教える行を外し、人に教わる形に。足した行は声なし(n1)。頭の字が合わない時はその場面をいじらない
     try{ const S=GR_SC, idx=(k,h)=>(S[k]||[]).findIndex(y=>y&&typeof y.t==='string'&&y.t.startsWith(h)), N=(w,t,o)=>Object.assign({w,t,n1:1},o||{});
       const cut=(k,hs)=>{ for(const h of hs){ const i=idx(k,h); if(i>=0) S[k].splice(i,1); } };
+      // 1話: 黒い部屋の画面。「アレク」が白く光る、は分かりにくい(オーナー 11/29「意味わからん」) → 名前が出るだけ
+      { const i=idx('g01_13','写真から細い線がのびて'), j=idx('g01_13','「アレク」が、白く光る'); if(i>=0&&j===i+1){ const o=S.g01_13[i]; S.g01_13.splice(i,2,Object.assign(N(null,'写真の下に、名前が出る。「アレク」。'),o&&o.bg?{bg:o.bg}:{})); } }
       // 2話: アレクへの連絡は、望遠鏡をのぞくアレクの絵のまま(時計のアップだと、ヤマトの時計にアレクが出たように見えた)
       for(const y of (S.g02_06||[])) if(y&&/anime_ep2c_S6_0[24]/.test(String(y.bg||''))) delete y.bg;
       // 2話: 競技場で時計の地図が「この真下」を教える → エリーにさそわれて扉へ
