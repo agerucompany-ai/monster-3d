@@ -1759,8 +1759,14 @@ function aiFuseCell(u){ if(u.acted) return null; if(u.owner===0 && !ONLINE && ((
   let best=null, bs=-1e9;
   for(const [r,c] of cells){ const p=unitAt(r,c); if(!p) continue; const t3=tripleResult(u,p); const f=t3?t3.id:fusionResult(u,p); if(f==null) continue; const sc=MID[f].atk+MID[f].hp*0.1+aiFuseWeakScore(u.owner,t3?[mon(u),mon(p),mon(t3.c)]:[mon(u),mon(p)],MID[f]); if(sc>bs){ bs=sc; best=[r,c]; } }
   return best; }
+// 2026-11-30 オーナー「オートでも攻めろとか守備的にとか指示を出せるように。今はリーダーが攻めていかない」: 自分の側のオートの作戦(攻め/ふつう/守り)
+const TAC_JP={atk:'攻め',nor:'ふつう',def:'守り'};
+function aiTac(me){ if(me!==0) return null; if(BT.auto) return BT.tac||'nor'; return (BT.headless && BT.opts && BT.opts.tac) || null; }   // シムは opts.tac で試す
+function setTac(t){ if(!TAC_JP[t]) return; BT.tac=t; try{ localStorage.setItem('mb_auto_tac', t); }catch(e){} if(state&&state.phase==='battle') toast('作戦：'+TAC_JP[t]); updateUI(); }
+function cycleTac(){ const k=['atk','nor','def']; setTac(k[(k.indexOf(BT.tac||'nor')+1)%3]); }
 function aiBestMove(u){
   const me=u.owner, foe=1-me, foes=alive(foe);
+  const tac=aiTac(me), fwd=r=>me===0?(NR-1-r):r;
   const cells=[[u.r,u.c]].concat(moveTargets(u).move);
   const myL=leaderOf(me), foeL=leaderOf(foe);
   const man=(a,b,r,c)=>Math.abs(a-r)+Math.abs(b-c);
@@ -1773,7 +1779,7 @@ function aiBestMove(u){
   const fp0=aiFusePartner(u); if(fp0 && Math.abs(fp0.p.r-u.r)+Math.abs(fp0.p.c-u.c)<=effMove(u)+effMove(fp0.p)+2){ goal=fp0.p; mode='fuse'; }   /* 2026-11-20 遠い相手を待って自陣に固まらない: 2体がこの手番で寄れる時だけ */   // 2026-11-19 オーナー「オートでは融合を積極的に狙う・敵も同じ」: 融合できる相手がいれば 進化のマスより先に そちらへ
   if(!goal && zoneGo){ let bd=1e9, bg=null; for(const [r,c] of evoZoneCells(u)){ const o=unitAt(r,c); if(o && o.uid!==u.uid) continue; const d=man(u.r,u.c,r,c); if(d<bd){ bd=d; bg={r,c}; } } if(bg && bd<=effMove(u)*2+1){ goal=bg; mode='evo'; } }   /* 2026-11-20 2段目も2手番で届くなら相手の陣へ(進化しに攻めこむ) */   // 1段目(中央)は2手番まで・2段目(相手の陣の奥)はこの手番で届く時だけ
   const fp=null;   // 盤 v4: 融合はどこでも → 相手のそばへ
-  if(!goal && myL && !u.leader){ let nd=1e9, nf=null; for(const e of foes){ const d=man(e.r,e.c,myL.r,myL.c); if(d<nd){ nd=d; nf=e; } } if(nf && nd<=effMove(nf)+effRange(nf)+1){ goal=nf; mode='guard'; } }
+  if(!goal && myL && !u.leader){ let nd=1e9, nf=null; for(const e of foes){ const d=man(e.r,e.c,myL.r,myL.c); if(d<nd){ nd=d; nf=e; } } if(nf && nd<=effMove(nf)+effRange(nf)+1+(tac==='def'?3:0)){ goal=nf; mode='guard'; } }
   if(!goal){ const near=foes.slice().sort((a,b)=>man(a.r,a.c,u.r,u.c)-man(b.r,b.c,u.r,u.c))[0]||null;
     goal = foeL || near; }   // 2026-11-20 オーナー「オートモードはお互い、相手のリーダーを狙う」: 進化・融合・自分のリーダーを守る時のほかは、いつも相手のリーダーへ   // 敵リーダーが近ければ狙う・遠ければ目の前の敵と戦う
   const hpR=u.hp/u.maxhp;
@@ -1782,7 +1788,7 @@ function aiBestMove(u){
   const lone = alive(me).length===1;
   const bossAdv = bossAdvance(u);   // 2026-10-30
   const idle = T3() ? Math.min(4, state.idle||0) : 0;   // 戦術v3: だれも当たらない手番が続いたら前へ(川・かげでにらみ合いのまま時間切れにしない)
-  const pullW = (u.anc ? 30 : (lone ? 40 : 12))*(1+idle*0.5);   // 古代テリオンは子分がいても前に出る
+  const pullW = (u.anc ? 30 : (lone ? 40 : 12))*(1+idle*0.5)*(tac==='atk'?1.7:tac==='def'?0.5:1);   // 古代テリオンは子分がいても前に出る
   let best=null, bs=-1e9; const cand=[];
   for(const [r,c] of cells){
     let sc=0;
@@ -1792,15 +1798,17 @@ function aiBestMove(u){
     if(goal) sc-=man(r,c,goal.r,goal.c)*(mode==='evo'?40:mode==='fuse'?TACT.ai.fusePull:pullW);
     if(mode==='evo' && evoZoneOK(u,r,c)) sc+=(TACT.ai.zoneEvo!=null?TACT.ai.zoneEvo:600);   // 2026-10-29: 入れば闘気なしで進化
     if(V2ON() && EVO_CELLS.length && inCenterRow(r)) sc+=25;   // 中央をとりあう
-    if(V2ON() && !u.leader){ const hr=u.hp/Math.max(1,u.maxhp); if(hr<0.4 && inCampRow(u.owner,r)) sc+=180; else if(hr>=0.6 && EVO_CELLS.length && inCampRow(1-u.owner,r)) sc+=30; }   // 2026-11-19 弱ったら自陣へ戻って回復・元気なら相手の陣で闘気
+    if(V2ON() && !u.leader){ const hr=u.hp/Math.max(1,u.maxhp); if(hr<(tac==='atk'?0.25:tac==='def'?0.5:0.4) && inCampRow(u.owner,r)) sc+=180; else if(hr>=0.6 && EVO_CELLS.length && inCampRow(1-u.owner,r)) sc+=30; }   // 2026-11-19 弱ったら自陣へ戻って回復・元気なら相手の陣で闘気
     if(mode==='fuse' && goal && man(r,c,goal.r,goal.c)===1) sc+=TACT.ai.fuseAdj;
     sc+=terrBonusM(mon(u), terrAt(r,c))*120;
     if(V2ON() && hasType(mon(u),'水') && nearWetFront(r,c,me)) sc+=WET.aiPos;   // 2026-11-01 水の子は 水の近くに陣取る。夕: 自陣の側の水では陣取らない(真ん中の3行か相手の側の水へ=攻めに出る)
     if(T3()){ if(TACT.cover.terr.includes(terrAt(r,c))) sc+=TACT.ai.cover*(u.leader?2:1); sc+=aiFormationScore(u,r,c); }   // 戦術v3: かげ・合体の陣形
     const th=threat(r,c)*(idle?Math.max(0.25,1-idle*0.25):1);
     if(u.dug>0 && u.digWhy==='flee') sc-=th*0.4;   // 2026-10-30: にげるために潜った子は 浮かぶ所も相手から離れる
-    const push = u.leader && !u.anc && ((BT.kind==='wild' && me===1) || (bossHoldOn(u) ? bossAdv : shPush(me)));   // 2026-11-20 オーナー「クマッパとか全然攻めてこないので進化せず弱い」: 野生の群れの頭は自陣の奥で待たず前へ出る   // 人の3段目: 押している/長引いたらリーダーも前へ(STAGE_HUMAN.push)。2026-10-30 相手のリーダーは bossAdvance(手下が減った・近づかれた・長引いた)
-    sc-=th*(u.anc?0.15:(u.leader?(lone?(me===0?0.7:0.2):(push?(hpR<0.35?0.6:0.25):(hpR<0.6?1.1:0.7))):(hpR<0.35?0.35:0.08)));   // 1体だけ: 自軍は相手の射程の外で待てる時は待つ(先手を取る)・敵(野生)は気にせず詰める。古代テリオンは恐れない
+    const push = u.leader && !u.anc && (tac ? (tac==='atk' || (tac==='nor' && hpR>=0.45)) : ((BT.kind==='wild' && me===1) || (bossHoldOn(u) ? bossAdv : shPush(me))));   // 2026-11-20 オーナー「クマッパとか全然攻めてこないので進化せず弱い」: 野生の群れの頭は自陣の奥で待たず前へ出る   // 人の3段目: 押している/長引いたらリーダーも前へ(STAGE_HUMAN.push)。2026-10-30 相手のリーダーは bossAdvance(手下が減った・近づかれた・長引いた)
+    sc-=th*(tac==='def'&&!u.leader?(hpR<0.35?0.5:0.25):tac==='atk'&&!u.leader?(hpR<0.25?0.3:0.03):u.anc?0.15:(u.leader?(lone?(me===0?0.7:0.2):(push?(hpR<0.35?0.6:0.25):(hpR<0.6?1.1:0.7))):(hpR<0.35?0.35:0.08)));   // 1体だけ: 自軍は相手の射程の外で待てる時は待つ(先手を取る)・敵(野生)は気にせず詰める。古代テリオンは恐れない
+    if(tac==='nor' && u.leader && push && alive(me).length>1){ const fr=Math.max(...alive(me).filter(a=>!a.leader).map(a=>fwd(a.r))); sc-=Math.max(0, fwd(r)-(fr-1))*60; }   // ふつう: リーダーも前へ。ただし仲間の一歩うしろ
+    if(tac==='def' && !u.leader && mode!=='guard' && mode!=='fuse'){ sc-=Math.max(0, fwd(r)-Math.floor(NR/2))*45; }   // 守り: まん中より前に出すぎない
     if(u.leader && !u.anc && !push && mode!=='evo' && alive(me).length>1){ const back=START_ROWS[me][0]; sc-=Math.max(0, (me===0?(back-r):(r-back))-2)*70; }
     else if(bossHoldOn(u) && !bossAdv){ const back=START_ROWS[me][0]; sc-=Math.max(0, Math.abs(r-back)-BOSS_HOLD.depth)*BOSS_HOLD.w; }   // 2026-10-30: 古代テリオン・ボス(1体だけの時も)は 前に出る時まで自陣の奥   // リーダーは前に出すぎない(進化に向かう時を除く・古代テリオンは除く)
     if(me===0 && BT.anc && BT.anc.charge && BT.anc.charge.set.has(r+','+c)){ const b=ancUnit(); if(b){ const d=ancBigDmg(b,u); sc-=(d/Math.max(1,u.maxhp))*1600*(u.leader?2.2:1.2)+(d>=u.hp?600:0); } }   // 古代テリオンの大技の赤いマスからにげる(かげなら半分)
@@ -5021,7 +5029,7 @@ function updateUI(){ if(BT.headless) return;
       if(o===1 && L && L.anc && BT.anc){ const n=BT.anc.T.phases, per=L.maxhp/n, ph=Math.max(1,Math.ceil(Math.max(0,L.hp)/per-1e-9)); p=Math.round(100*Math.max(0,L.hp-(ph-1)*per)/per); col=['#ff5a48','#ff9a30','#c050ff'][Math.min(2,n-ph)]; tail=`<b>×${ph}</b>`; }   // 古代テリオン: 体力ゲージ×本数
       return `<span class="meter ${o?'foe':''}">${LMK()}<span class="track"><i style="width:${p}%;background:${col}"></i></span>${o===0&&L?`<em class="hpn">${Math.ceil(Math.max(0,L.hp))}</em>`:''}${tail}${state.phase==='battle'&&behindOf(o)?icTag('clutch'):''}</span>`; };   // 戦術v3: 背水のアイコン
     const am=autoMode();
-    const autoB = BT.autoButton!==false && state.phase==='battle' ? `<button class="tbb ${am?'on':''}" data-m="cycleAuto">${am===2?'オート×2':am?'オート':'手動'}</button>` : '';
+    const autoB = BT.autoButton!==false && state.phase==='battle' ? `<button class="tbb ${am?'on':''}" data-m="cycleAuto">${am===2?'オート×2':am?'オート':'手動'}</button>`+(am?`<button class="tbb on" data-m="cycleTac">${TAC_JP[BT.tac||'nor']}</button>`:'') : '';
     const tbH = (state.phase==='battle'
       ? (state.sp?`<span class="tchip ${state.cur===0?'me':'foe'}">のこり<b>${Math.max(0,MAX_TURN-state.turn+1)}</b><i>${state.cur===0?'自分':'相手'}</i></span>`+spChip()+(state.sp.mode==='sneak'&&!state.sp.alert?'':lm(0)+lm(1)):`<span class="tchip ${state.cur===0?'me':'foe'}">T<b>${state.turn}</b>${noTL()?'':'/'+MAX_TURN}<i>${state.cur===0?'自分':(BT.kind==='wild'?'野生':'相手')}</i></span>`+lm(0)+lm(1))
       : `<span class="tchip">配置</span><span class="sp"></span>`)
@@ -5029,7 +5037,7 @@ function updateUI(){ if(BT.headless) return;
     if(tb._h!==tbH){ tb._h=tbH; tb.innerHTML=tbH; }   // 2026-11-18 オーナー「バトル中オートにできない」: 前は毎回作り直していた(オート中は6秒に27回)→押した指を離す前にボタンが消えて押せなかった。中身が同じなら作り直さない
     tb.classList.toggle('spdq', state.phase==='battle'&&!!state.spd);
     if(!tb._wired){ tb._wired=true; let downAt=0;
-      const act=(k)=>{ if(k==='help'){ helpOpen(); return; } if(k==='menu'){ menuOpen()?closeMenu():openMenu(); } else if(k==='cycleAuto'){ cycleAuto(); if(menuOpen()) renderMenu(); } };
+      const act=(k)=>{ if(k==='help'){ helpOpen(); return; } if(k==='menu'){ menuOpen()?closeMenu():openMenu(); } else if(k==='cycleAuto'){ cycleAuto(); if(menuOpen()) renderMenu(); } else if(k==='cycleTac'){ cycleTac(); if(menuOpen()) renderMenu(); } };
       // 2026-11-18: 指が触れた瞬間に効かせる(体力の数字などで帯が作り直されても押しそこねない)。そのあとの click は二度押しにしない
       tb.addEventListener('pointerdown',(e)=>{ const b=e.target.closest('[data-m]'); if(!b) return; e.stopPropagation(); e.preventDefault(); downAt=Date.now(); act(b.dataset.m); });
       tb.addEventListener('click',(e)=>{ const b=e.target.closest('[data-m]'); if(!b) return; e.stopPropagation(); if(Date.now()-downAt<800) return; act(b.dataset.m); }); }
@@ -6426,7 +6434,7 @@ function startBattle(opts){ windFx(false);
   return init(opts.init||{}).then(()=>new Promise((resolve)=>{
     const kind=KIND_DEFAULTS[opts.kind]?opts.kind:'trainer'; const KD=KIND_DEFAULTS[kind];
     BT.kind=kind; BT.opts=opts; BT.noEvoWhy=!!(opts&&opts.noEvoWhy); BT.order=(opts.turnOrder==='alt'||ONLINE)?null:'spd';   /* 2026-11-15 オーナー「素早さ順に行動してターン終了をなくす」: 素早さ順を既定に(turnOrder:'alt' で今までの交互) */ BT.v2=(opts.moveSystem?opts.moveSystem!=="v1":!(IS_NODE&&process.env.MOVESYS==="v1")); setStatMode(V2ON()); BT.onEnd=opts.onEnd||null; BT.resolve=resolve; BT.fusedNew=[]; BT.auto=false; BT._autoRun=false; BT.fxUntil=0; CAMV.ptrs.clear(); CAMV.pinch=null; CAMV.drag=null; CAMV.dragged=false;   /* 2026-11-20 前の勝負で残った指の数を持ち越さない */
-    try{ BT.fastPref=localStorage.getItem('mb_auto_fast')==='1'; }catch(e){ BT.fastPref=false; } BT.fast=false;
+    try{ BT.fastPref=localStorage.getItem('mb_auto_fast')==='1'; BT.tac=localStorage.getItem('mb_auto_tac')||'nor'; }catch(e){ BT.fastPref=false; BT.tac='nor'; } BT.fast=false;
     setBoardSize(+opts.size||KD.size);
     const pl=opts.player||{}, en=opts.enemy||{};
     BT.party=normParty(pl.party||pl); BT.enemyParty=normParty(en.party||en); applyStartStage(opts); setOwned(pl, en); ancientSetup(en); alignMinions(opts);   // 2026-10-31 覚えた姿を先に(古代の「挑む側の段」が前の戦いの覚えた姿で決まっていた)・手下の段
@@ -6495,7 +6503,7 @@ const HELP_PAGES=[
   ['進化','盤の<b>まん中の3列</b>に入ると二段目、<b>相手の陣</b>に入ると三段目に進化できる。闘気がたまればどこでも「進化」。進化した子は次の技が必殺技になる。'],
   ['融合','覚えた組み合わせの二段目・三段目の子どうしを<b>となりに並べる</b>と「融合」。二体が一体になり、とても強くなる（倒れる時は二体いっぺん）。'],
   ['かくれる','地の子は地中へ。水の子は水のマスで潜水（雷だけ当たる）。森の子は森、闇の子は闇で1ターンかくれる（炎／光は当たる）。<b>その地形から出たら見つかる</b>。潜った手番はそこで終わり、次の手番は潜ったまま動ける。その次の手番で上がり、上がってから2手番は潜れない。'],
-  ['オート','上の「手動」を押すと<b>オート</b>（もう一度で速いオート）。迷ったら「待った」で一手もどせる。']];
+  ['オート','上の「手動」を押すと<b>オート</b>（もう一度で速いオート）。オートの間は横の「作戦」ボタンで<b>攻め／ふつう／守り</b>を切りかえ（攻め＝リーダーも前へ、守り＝リーダーを囲んで待つ）。迷ったら「待った」で一手もどせる。']];
 function helpOpen(){ let el=$id('mb-help'); if(!el){ el=document.createElement('div'); el.id='mb-help'; (ROOT||document.body).appendChild(el);
     if(!$id('mb-help-css')){ const st=document.createElement('style'); st.id='mb-help-css'; st.textContent=`#mb-help{position:fixed;inset:0;z-index:${(CFG.zIndex||9000)+50};display:flex;align-items:flex-end;justify-content:center;background:rgba(5,8,16,.55);padding:0 12px calc(18px + env(safe-area-inset-bottom))}
 #mb-help .hc{width:100%;max-width:460px;background:#fbf7ee;color:#2d2620;border-radius:14px;padding:14px 16px 12px;box-shadow:0 8px 30px rgba(0,0,0,.45);font-size:15px;line-height:1.65}
@@ -6519,7 +6527,7 @@ function renderMenu(){ const box=$id('menuBox'); if(!box||!state) return;
   const am=autoMode(), ci=cutinOn();
   box.innerHTML = row('flee', flee, '', (state.phase==='battle'||state.phase==='place') && myT && !BT.auto)
     + row('title', 'タイトルに戻る', '', state.phase!=='end')
-    + (BT.autoButton!==false ? `<div class="mrow"><span class="mlab">オート</span><span class="seg">${['切','オート','×2'].map((t,i)=>`<button class="bt ${am===i?'on':''}" data-m="auto-${i}">${t}</button>`).join('')}</span></div>` : '')
+    + (BT.autoButton!==false ? `<div class="mrow"><span class="mlab">オート</span><span class="seg">${['切','オート','×2'].map((t,i)=>`<button class="bt ${am===i?'on':''}" data-m="auto-${i}">${t}</button>`).join('')}</span></div><div class="mrow"><span class="mlab">作戦</span><span class="seg">${['atk','nor','def'].map(t=>`<button class="bt ${(BT.tac||'nor')===t?'on':''}" data-m="tac-${t}">${TAC_JP[t]}</button>`).join('')}</span></div>` : '')
     + `<div class="mrow"><button class="bt mbig" data-m="tbl-type" style="flex:1">相性</button><button class="bt mbig" data-m="tbl-terr" style="flex:1">地形</button></div>`
     + `<div class="mrow"><span class="mlab">大技の演出</span><span class="seg"><button class="bt ${ci?'on':''}" data-m="ci-1">ON</button><button class="bt ${ci?'':'on'}" data-m="ci-0">OFF</button></span></div>`
     + `<div class="mrow"><span class="mlab">揺れ</span><span class="seg"><button class="bt ${FX2.motion?'on':''}" data-m="mo-1">ON</button><button class="bt ${FX2.motion?'':'on'}" data-m="mo-0">OFF</button></span></div>`
@@ -6530,6 +6538,7 @@ function menuClick(k){
   if(k==='no'){ BT._menuAsk=null; renderMenu(); return; }
   if(k==='yes-flee'){ closeMenu(); resignNow(); return; }
   if(k==='yes-title'){ closeMenu(); quitToTitle(); return; }
+  if(/^tac-/.test(k)){ setTac(k.slice(4)); renderMenu(); return; }
   if(/^auto-/.test(k)){ const m=+k.slice(5); if(m) BT.fastPref=(m===2); setAutoMode(m); renderMenu(); return; }
   if(k==='tbl-type'||k==='tbl-terr'){ closeMenu(); showTable(k==='tbl-type'?'type':'terr'); return; }
   if(/^ci-/.test(k)){ const on=k==='ci-1'; if(on!==cutinOn()) cutinToggle(); renderMenu(); return; }
@@ -6883,6 +6892,7 @@ function estSeconds(r){ const T=TIME_MODEL; return Math.round(T.setup + r.act[0]
 // ---- 外に出すもの ----
 const API={ init, startBattle, simulate, _fxFalcon:(a,b)=>fxFalcon(a,b), TACT, PVE_STAGE, PVE_EVO, get guideLog(){ return (BT.guideLog||[]).slice(); }, get minionStage(){ return BT.minionSt; }, get SERIES(){ return SERIES; }, seriesOf:(mid)=>seriesOf(+mid).map(s=>s.id),   /* 2026-10-28 戦術v3 */ V2, FINAL_V2, TYPE_TERR, TERR_FX, TERR_BONUS, TERR_WEAK, dropDominated:(ids)=>dropDominated(ids.map(id=>MV2[id]).filter(Boolean),null).map(m=>m.id), get MOVES2(){ return MV2; }, get v2Ready(){ return V2DATA; }, learnedIds:(mid,lv)=>learnedIds(mid,lv,false), estSeconds, TIME_MODEL, SIZE_RULES, KIND_DEFAULTS, ANCIENT, STAGE_HUMAN, TUNE, STAGE_DMGX, WILD_STAGE, packCount, PLACES, THEME_LOOK, BRIEF:{TERR_JP, TERR_HEX, TERR_X, CAMP_THEMES, THEME_JP, STRONG, WEAK, TYPES, TYPE_COL},   /* 2026-10-27 地図の案内(greece_town.html の briefing)が読むだけの表。ルールは変えない */ rankX, STACK_RANK, STACK_GEM, LV_MAX, lvRank, stageForm:(mid,stage,owned)=>stageForm(mid,stage,owned),
   get MID(){ return MID; }, get MONSTERS(){ return MONSTERS; }, baseFormId:(m)=>baseFormId(m), lineOf:(m)=>lineUpIds(m),
+  setTac(t){ setTac(t); return BT.tac; },
   setAuto(v){ if(v===2||v==='fast'){ BT.fastPref=true; setAutoMode(2); } else if(!!v!==BT.auto) toggleAuto(); return BT.auto; },
   // 確認用(test.html・puppeteer)
   _dbg:{ get state(){ return state; }, dive(u){ return {can:canDive(u), wet:onWet(u)}; }, mvTo(u,r,c){ moveUnit(u,r,c); }, doDive(u){ doDive(u); }, tg(u){ return attackTargetsV2(u,null).map(e=>e.uid); }, hid(t,a){ return hidFrom(t,a,null); }, cond(u){ return condHtml(u); }, detail(u){ showMonsterDetail(u.mid,u); }, sync(){ syncUnits(); updateUI(); }, busy(){ try{ return !!(animBusy()||(_seq&&!_seq.done)); }catch(e){ return false; } },   // 2026-11-06 演出・技の帯・ダメージの数字が出ている間(物語の勝負の中の吹き出しを待たせる)
