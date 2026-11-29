@@ -282,7 +282,31 @@ function setBuf(u, key, e, foe){ const t=(e.turns||1); const o={x:e.x, add:e.add
 // ---- 射程: [min, max + 地形の+1]。凍結/マヒは max=1。地形の+1 は技のタイプ(水・氷=海 / 炎・森=森 / 闇=瘴気) ----
 function terrRangeUp(u, ty){ const f=TYPE_TERR[ty]&&TYPE_TERR[ty].fx.range; if(!f) return 0; for(const t of f) if(nearTerrain(u,t)) return 1; return 0; }   // 技のタイプの地形に隣接/上で射程+1
 function terrRangeUpMv(u, mv){ for(const t of mvTypes(mv)) if(terrRangeUp(u,t)) return 1; return 0; }   // 2つのタイプの技は どれかで+1
-function moveRange(u, mv){ let a=mv.range[0], b=mv.range[1]; if(isOffense(mv) && mv.target!=='map') b+=terrRangeUpMv(u, mv); if(isOffense(mv) && (u.freeze>0||u.para>0)) b=Math.min(b,1); return [a,b]; }
+// 2026-11-29 風の決まり(オーナー決定・中国編 呉17話〜。仕様 テリオンアニメ/ゲーム_風の決まり_中国編_20261129.md)。勝負ごとに opts.wind で入/切
+//  3ターン目の頭に 真ん中の5行(r=4〜8)で 西→東 か 東→西(ランダム)に吹き出し、3〜5ターン(ランダム)でやむ。1回の勝負で1回だけ。
+//  帯の中の風タイプ: 攻撃力×1.2・射程+1(全方向)。帯の中の子の移動: 行き先が風下へずれる=+1(風タイプ+2)・風上へずれる=-1(最低1マス)・たてだけは変わらない
+const WIND={rows:[4,8], from:3, len:[3,5], atkX:1.2, rng:1, tail:1, tailW:2, head:-1};
+function windOn(){ return !!(state&&state.wind&&state.wind.on); }
+function windBand(r){ return r>=WIND.rows[0] && r<=WIND.rows[1]; }
+function windBuff(u){ return windOn() && !!u && windBand(u.r) && hasType(mon(u),'風'); }
+function windAtkX(u){ return windBuff(u)?WIND.atkX:1; }
+function windMoveAdj(u, dc){ if(!windOn()||!u||!windBand(u.r)||!dc) return 0; return Math.sign(dc)===state.wind.dir ? (hasType(mon(u),'風')?WIND.tailW:WIND.tail) : WIND.head; }
+function windTick(){ if(!state||!BT.opts||!BT.opts.wind||state.phase!=='battle') return; const W=state.wind||(state.wind={on:false,done:false});
+  if(W.on && state.turn>=W.end){ W.on=false; W.done=true; windFx(false); if(!BT.headless) showBanner('風がやんだ'); return; }
+  if(!W.on && !W.done && state.turn>=WIND.from){ W.on=true; W.dir=Math.random()<0.5?1:-1; W.start=state.turn; W.end=state.turn+WIND.len[0]+Math.floor(Math.random()*(WIND.len[1]-WIND.len[0]+1)); W.n=(W.n||0)+1;
+    windFx(true); if(!BT.headless) showBanner(W.dir>0?'風が吹き出した！ 西→東':'風が吹き出した！ 東→西'); } }
+let _windG=null;
+function windFx(on){ if(_windG){ try{ scene.remove(_windG); _windG.traverse(o=>{ if(o.material) o.material.dispose(); if(o.geometry) o.geometry.dispose(); }); }catch(e){} _windG=null; }
+  if(!on||BT.headless||typeof THREE==='undefined'||!scene||!state||!state.wind) return;
+  const cv=document.createElement('canvas'); cv.width=128; cv.height=64; const x=cv.getContext('2d'); x.fillStyle='rgba(255,255,255,1)'; x.strokeStyle='rgba(40,90,140,0.9)'; x.lineWidth=4;
+  x.beginPath(); x.moveTo(8,24); x.lineTo(78,24); x.lineTo(78,8); x.lineTo(122,32); x.lineTo(78,56); x.lineTo(78,40); x.lineTo(8,40); x.closePath(); x.fill(); x.stroke();
+  const tex=new THREE.CanvasTexture(cv); const dir=state.wind.dir; const G=_windG=new THREE.Group(); const items=[];
+  for(let r=WIND.rows[0]; r<=WIND.rows[1]; r++) for(let k=0;k<3;k++){ const mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:0,depthWrite:false,depthTest:false}); mat.toneMapped=false;
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(0.95,0.48),mat); m.rotation.set(-Math.PI/2,0,dir<0?Math.PI:0); m.renderOrder=30; G.add(m); items.push({m,r,ph:k/3+((r*0.37)%1)}); }
+  scene.add(G);
+  ambient.push(t=>{ if(_windG!==G) return; const span=NC+1.5; for(const it of items){ const p=(it.ph+t*0.32)%1; const cx=dir>0?(-0.75+p*span):(NC-0.25-p*span); const z=cell2world(it.r,0).z; const cc=Math.max(0,Math.min(NC-1,Math.round(cx)));
+    it.m.position.set(cx-(NC-1)/2, cellH(it.r,cc)+0.14, z); it.m.material.opacity=0.8*Math.sin(Math.PI*p); } }); }
+function moveRange(u, mv){ let a=mv.range[0], b=mv.range[1]; if(isOffense(mv) && mv.target!=='map') b+=terrRangeUpMv(u, mv)+(windBuff(u)?WIND.rng:0); if(isOffense(mv) && (u.freeze>0||u.para>0)) b=Math.min(b,1); return [a,b]; }
 // 地形の範囲(雷×海の通電・炎×森の延焼・闇×瘴気)は技のタイプで(攻撃の技だけ・2つのタイプの技は どれかで)
 // 2026-10-30 オーナー: 森×森(つる)・水×海/水辺(波)・雷×水辺(海と同じく電気)・氷×海/水辺(水が凍る=こおりの判定)・地×荒地(地割れ) を足した。'wet'=海と水辺のひと続き
 const SPREAD_T = {雷:'wet', 炎:'forest', 闇:'gloom', 森:'forest', 氷:'wet', 地:'wasteland'};   // 2026-11-01 水は 広がる→「水の近くで みんな」(wetMv)に
@@ -338,7 +362,7 @@ function calcDamageV2(att, def, mv, o){
   const pen = legacy ? typePenaltyM(ma,md) : typePenaltyT(tyD, md);
   const trb = legacy ? terrBonusM(ma, state.terrain[att.r][att.c]) : terrBonusMv(ma, state.terrain[att.r][att.c], mv);
   const chg = (!legacy && att.buf && bufOn(att.buf.charge)) ? 1+(att.buf.charge.x||0.5) : 1;
-  const A = ma.atk*(att.atkX||1)*Math.max(0.2,1+statMod(att,'atk'))*chg*balX(ma,'atk');   // 戦術v3: balX=タイプごとのつまみ(TACT.bal)
+  const A = ma.atk*(att.atkX||1)*Math.max(0.2,1+statMod(att,'atk'))*chg*balX(ma,'atk')*windAtkX(att);   // 2026-11-29 風の決まり: 帯の中の風タイプ×1.2   // 戦術v3: balX=タイプごとのつまみ(TACT.bal)
   const sxA=rankX(att.rank||1), sxD=rankX(def.rank||1);
   let D=(md.def!=null?md.def:30)*balX(md,'def')*sxD*Math.max(0,1+statMod(def,'def'))*(1-((mv.effect&&mv.effect.pierce)||0)); if(tb>0) D*=0.3;
   const red=Math.min(0.62, D/(D+100*sxA));
@@ -789,7 +813,8 @@ function moveTargets(u){
   // 戦術v3(2026-10-28): 深い海・溶岩は2歩(moveCost)。歩数の少ない順に広げる
   const seen={}, res=[], fuse=[], fz=new Set();
   const start=u.r+','+u.c; seen[start]=0;
-  const q=[[0,u.r,u.c]]; const maxd=effMove(u);
+  const q=[[0,u.r,u.c]]; const base=effMove(u); const wnd=windOn() && windBand(u.r) && !(u.freeze>0||u.para>0); const maxd=wnd?base+WIND.tailW:base;   // 2026-11-29 風の決まり: 行き先ごとに上で絞る
+  const fzd={};
   while(q.length){
     let bi=0; for(let i=1;i<q.length;i++) if(q[i][0]<q[bi][0]) bi=i; const [d,r,c]=q.splice(bi,1)[0];
     if(d>seen[r+','+c] || d>=maxd) continue;
@@ -801,7 +826,7 @@ function moveTargets(u){
       if(state.sp && spBlk(rr,cc)) continue;   // 2026-10-31 専用の盤: 守る相手・壁のマス
       const occ=unitAt(rr,cc);
       if(occ){
-        if(occ.owner===u.owner && !fz.has(k) && (fusionResult(u,occ)!=null || tripleResult(u,occ))){ fz.add(k); fuse.push([rr,cc]); }
+        if(occ.owner===u.owner && !fz.has(k) && (fusionResult(u,occ)!=null || tripleResult(u,occ))){ fz.add(k); fuse.push([rr,cc]); fzd[k]=nd; }
         continue; // 占有マスは通過不可・終点不可(融合除く)
       }
       if(k in seen && seen[k]<=nd) continue;
@@ -809,6 +834,7 @@ function moveTargets(u){
       seen[k]=nd; q.push([nd,rr,cc]);
     }
   }
+  if(wnd){ const ok=(r,c,d)=>d<=Math.max(1, base+windMoveAdj(u, c-u.c)); return {move:res.filter(([r,c])=>ok(r,c,seen[r+','+c])), fuse:fuse.filter(([r,c])=>ok(r,c,fzd[r+','+c]))}; }
   return {move:res, fuse};
 }
 function fuseWindow(o){ const T=BT.tune||TUNE; if(!state) return false; return T.fuseBehind==null || hpShare(o)<T.fuseBehind; }   // 既定は勝ち負けを問わない(2026-10-27)
@@ -1445,7 +1471,7 @@ function startTurn(side){
   if(BT.order==='spd' && !state.spd && state.phase==='battle'){ spdBegin(); return; }   // 2026-10-31 素早さ順(試し)
   if(side===0 && !BT.headless){ const d=$id('ovDetail'); if(d) d.style.display='none'; }
   repairBoard();   // ターン開始ごとに盤を健全化(重なり/ゴースト/盤外を修復)
-  state.cur=side; state.ht=(state.ht||0)+1;   // 技 v2: 半ターンの数(強化・弱体が切れる時)
+  state.cur=side; state.ht=(state.ht||0)+1; if(side===0) windTick();   // 2026-11-29 風の決まり(交互の順番)   // 技 v2: 半ターンの数(強化・弱体が切れる時)
   for(const u of alive(side)){ u.moved=false; u.acted=false; if(u.ancTired) u.ancTired=false;   // 古代テリオンの「隙」は自分の手番の始めまで
     if(u.dug>0){ u.dug--; if(u.dug<=0){ u.hideK=null; floatText(u.r,u.c,IC('dig')+'浮上','#e0c060'); } else { floatText(u.r,u.c,`${IC('dig')}潜行(残${u.dug})`,'#c9a24a'); } }
   }
@@ -1546,7 +1572,8 @@ function spdRound(first){ const S=state.spd; if(!first) S.tie=1-S.tie; state.ht=
   for(const u of Object.values(state.units)){ u.sdone=false; u.wait=true; u.moved=false; u.acted=false; }
   if(state.sp) spTurnStart(0);   // 水の盤: ラウンドごとに水位
   if(T3()){ const tot=Object.values(state.units).reduce((a,x)=>a+Math.max(0,x.hp),0)+Object.keys(state.units).length*1e6; state.idle=(state._idleHp===tot)?(state.idle||0)+2:0; state._idleHp=tot; }   // 交互の2手番ぶん
-  if(!BT.headless){ const fx=finalX(); if(fx>1){ showBanner(`${IC('warn')}決戦 ダメージ+${Math.round((fx-1)*100)}%`); if(state.turn===finalStart()) toast(`決戦！ 残り${MAX_TURN-state.turn+1}ターン・ダメージが上がる`); } } }
+  if(!BT.headless){ const fx=finalX(); if(fx>1){ showBanner(`${IC('warn')}決戦 ダメージ+${Math.round((fx-1)*100)}%`); if(state.turn===finalStart()) toast(`決戦！ 残り${MAX_TURN-state.turn+1}ターン・ダメージが上がる`); } }
+  windTick(); }   // 2026-11-29 風の決まり(素早さ順: ラウンドの頭)
 function spdNext(){ const S=state.spd; if(!S||state.phase!=='battle') return;
   const pu=state.units[S.cur]; if(pu){ pu.sdone=true; pu.wait=true; pu.moved=true; pu.acted=true; pu.away=0; }
   S.cur=null;
@@ -6389,7 +6416,7 @@ function spawnEnemy(){
 }
 
 // ---- バトルを始める(外から呼ぶ) ----
-function startBattle(opts){
+function startBattle(opts){ windFx(false);
   opts=opts||{};
   return init(opts.init||{}).then(()=>new Promise((resolve)=>{
     const kind=KIND_DEFAULTS[opts.kind]?opts.kind:'trainer'; const KD=KIND_DEFAULTS[kind];
@@ -6525,7 +6552,7 @@ function quitToTitle(){ if(!state||state.phase==='end') return;
   state.endHow='quit'; endGame(-1, 'タイトルに戻る'); }
 
 // ---- 決着 ----
-function endGame(winner,msg){
+function endGame(winner,msg){ windFx(false);
   if(!state.endHow) state.endHow='leader';
   if(BT.headless){ state.phase='end'; state.winner=winner; state.endMsg=msg; return; }
   if(state.endHow!=='quit' && animBusy() && !endGame._go){ state.phase='end'; pickEnabled=false; clearHL(); const wait=()=>{ if(animBusy()){ setTimeout(wait,90); return; } endGame._go=true; try{ endGame(winner,msg); } finally{ endGame._go=false; } }; setTimeout(wait,90); return; }

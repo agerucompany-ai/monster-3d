@@ -139,6 +139,7 @@ details .wrap{display:flex;flex-wrap:wrap;gap:6px;padding:0 8px 8px}
       <button data-k="fuse"><img src="img/ui/fuse.webp" alt="">融合</button>
       <button data-k="triple"><img src="img/ui/fuse3.webp" alt="">3体融合</button>
       <button data-k="evo"><img src="img/ui/evolve.webp" alt="">進化</button>
+      <button data-k="wind"><img src="img/ui/move.webp" alt="">風</button>
       <button data-k="shake"><img src="img/ui/area.webp" alt="">揺れ</button>
       <button data-k="sfx"><img src="img/ui/combo.webp" alt="">音</button>
       <button data-k="cutin"><img src="img/ui/atk.webp" alt="">大技の演出</button>
@@ -433,6 +434,7 @@ function buildOpt(){ const allIds=MON.map(m=>m.id);
   if(!S.rule.evo){ opt.enemy.ai=Object.assign({}, opt.enemy.ai||{}, {evo:0}); opt.enemy.party.forEach(e=>{ delete e.evo; }); }
   strApply(opt);
   if(S.board.turn) opt.maxTurn=S.board.turn;
+  if(S.rule.wind) opt.wind=true;   // 2026-11-29 風の決まり(中国編 呉17話〜)の試し
   return opt; }
 // 自分の隊の段(いちばん多い段・同じ数なら低い方)。開始の段を決めた時はその段まで上げた姿で数える
 function myStage(me, owned){ const cnt={}; for(const p of me){ const id=S.me.stage?MB.stageForm(p.mid, S.me.stage, owned):p.mid; const q=mon(id); const s=q?(q.role==='fusion'?3:(q.level||1)):1; cnt[s]=(cnt[s]||0)+1; } let best=1, bn=-1; for(const s of [1,2,3]) if((cnt[s]||0)>bn){ bn=cnt[s]||0; best=s; } return best; }
