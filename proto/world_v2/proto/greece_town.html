@@ -256,7 +256,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 <script src="lib/v83char.js"></script>
 <script src="../chars/viewer/hero_v2.js"></script>
 <script src="../v3/chars/char_v3.js"></script>
-<script src="lib/progress.js?v=20261129a"></script>
+<script src="lib/progress.js?v=20261130a"></script>
 <script src="lib/pay.js"></script>
 <script>
 (function(){
@@ -2407,7 +2407,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   if(e.n){ HERO.yaw=Math.atan2(e.n.x-HERO.x,e.n.z-HERO.z); e.n.yaw=Math.atan2(HERO.x-e.n.x,HERO.z-e.n.z); talkTo(e.n,e.n.o.n+'が勝負をしかけてきた！'); { const sc0=grTrainerScene(e.n); if(sc0&&SC[sc0]&&!(SAVE&&SAVE.flags['seen_'+sc0])){ await sleep(500); bangEl.style.display='none'; talkClose(); await grScene(sc0,e.n); if(SAVE) SAVE.flags['seen_'+sc0]=1; } } }
   if(e.m) toast(e.m.o.ancient?'古代テリオン・'+monName(e.m.o.id)+'が、こちらを見た！':(e.m.o.boss?monName(e.m.o.id)+'が、嵐の中から現れた！':'野生の'+monName(e.m.o.id)+'が飛び出してきた！'));
   if(e.m&&e.m.o.scene&&SC[e.m.o.scene]&&!(SAVE&&SAVE.flags['seen_'+e.m.o.scene])){ await sleep(500); bangEl.style.display='none'; await storyField(e.m.o.scene); if(SAVE) SAVE.flags['seen_'+e.m.o.scene]=1; }   // 古代テリオン(守り)・ボスに会う場面
-  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261130a');
+  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261130b');
   await new Promise(r=>setTimeout(r,e.n?1300:700)); bangEl.style.display='none'; talkClose();
   flashEl.style.opacity=1; await load; await new Promise(r=>setTimeout(r,350));
   PAUSED=true; flashEl.style.opacity=0; const place=placeAt(HERO.x,HERO.z); STATS.battles=(STATS.battles||0)+1;
@@ -2458,7 +2458,7 @@ function endEncounter(e,res){ BGM.res=false; if(res&&res.result==='quit'){ WORLD
 let EVOFX=false, evoFxT=0;
 function evoFxTick(dt){ evoFxT-=dt; if(evoFxT>0) return; evoFxT=0.5; if(EVOFX||STORY||TRANS||ENC||PAUSED||!SAVE||TESTMODE&&!SAVE) return; const P=window.Progress; if(!P||!P.evoAvail||!P.state||!P.state()) return;
   const av=P.evoAvail(); if(!SAVE.evoFx){ SAVE.evoFx={}; for(const id of av) SAVE.evoFx[id]=1; return; }   // 前からのセーブ: 今できる分は見せたことにする
-  const id=av.find(x=>!SAVE.evoFx[x]); if(id==null) return; SAVE.evoFx[id]=1; saveGame(); evoFxShow(id); }
+  const id=av.find(x=>!SAVE.evoFx[x]); if(id==null) return; SAVE.evoFx[id]=1; saveGame(); if(grStoryForm(id)) return; { const ln=P.lineOf(id), fr=ln[Math.max(0,ln.indexOf(+id)-1)]; toast('レベルが上がって、'+monName(fr)+'が進化できるようになった！'); } }   // 2026-11-30 オーナー: 進化した姿は、勝負の中で初めて進化した時に見せる(ここでは名前も絵も出さない)
 function evoFxCss(){ if(document.getElementById('evoFxCss')) return; const st=document.createElement('style'); st.id='evoFxCss'; st.textContent=`
 #evoFx{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 45%,#3a2a10 0%,#120c1e 55%,#05040a 100%);opacity:0;transition:opacity .35s;overflow:hidden;font-family:inherit}
 #evoFx.on{opacity:1}
@@ -2499,8 +2499,54 @@ function fuseFxShow(fid){ return new Promise(res=>{ const P=window.Progress; con
   try{ if(typeof seBeep==='function') seBeep('lvup'); }catch(e){}
   const t0=performance.now(); const close=e=>{ if(e) e.stopPropagation(); if(performance.now()-t0<3600) return; W.classList.remove('on'); setTimeout(()=>{ W.remove(); EVOFX=false; PAUSED=wasP&&(STORY||TRANS||!!ENC||!READY.scene); LAST=performance.now(); res(); },360); };
   for(const ev of ['pointerdown','touchstart']) W.addEventListener(ev,e=>e.stopPropagation()); W.addEventListener('click',close); }); }
-async function grFuseFx(F){ if(!SAVE||!F||!F.fuse||!F.fuse.length) return; SAVE.fuseFx=SAVE.fuseFx||{}; for(const fid of F.fuse){ try{ if(window.Progress&&Progress.learnFusion) Progress.learnFusion(fid); }catch(e){}   // 2026-11-19 物語で見せた融合は覚える
-    if(SAVE.fuseFx[fid]) continue; SAVE.fuseFx[fid]=1; saveGame(); await fuseFxShow(fid); } }
+async function grFuseFx(F){ if(SAVE) formSeen(); if(!SAVE||!F||!F.fuse||!F.fuse.length) return; SAVE.fuseFx=SAVE.fuseFx||{}; for(const fid of F.fuse){ try{ if(window.Progress&&Progress.learnFusion) Progress.learnFusion(fid); }catch(e){}   // 2026-11-19 物語で見せた融合は覚える
+    if(SAVE.fuseFx[fid]) continue; SAVE.fuseFx[fid]=1; saveGame(); if(!ENC&&F.told) fuseToast(fid); } }
+function fuseToast(fid){ const m=window.Progress&&Progress.mon(fid), q=m&&(m.recipe3||m.recipe||m.fusion_from)||[]; if(q.length>1) toast(q.slice(0,3).map(x=>monName(x)).join('と')+'が融合できるようになった！'); }
+// この先の物語の勝負で初めて見せる姿か(お知らせも出さない)
+function grStoryForm(id){ try{ const s=grCur(); if(!s) return false; for(const k in GR_FIGHTS){ if(+k<+s.ep||(SAVE.flags['g'+pad2g(+k)+'_b']||0)) continue; if((GR_FIGHTS[k].own||[]).includes(+id)||(GR_FIGHTS[k].fuse||[]).includes(+id)) return true; } }catch(e){} return false; }
+// ---- 2026-11-30 オーナー「基本的にバトル中に融合・進化の仕方、そのあとの姿が初めて出てきて。そこにいったら進化してしまった、という演出に」 ----
+//  battle.js が、自分の側の子が進化・融合した瞬間に呼ぶ。初めての姿だけ全画面で見せる(見せた印=SAVE.formSeen)。盤は演出が終わるまで止まる
+let FORM_Q=Promise.resolve();
+function formSeen(){ if(!SAVE) return {}; if(!SAVE.formSeen){ SAVE.formSeen={}; for(const o of [SAVE.evoFx||{},SAVE.fuseFx||{}]) for(const k in o) if(!grStoryForm(k)) SAVE.formSeen[k]=1; const pv=SAVE.prog&&SAVE.prog.fusedLog; if(pv) for(const k of pv) SAVE.formSeen[k]=1; } return SAVE.formSeen; }
+window.W2FirstForm=(kind,froms,to)=>{ if(!SAVE||TESTMODE) return null; const S=formSeen(); if(S[to]) return null; S[to]=1; const p=FORM_Q.then(()=>formShow(kind,froms,to)); FORM_Q=p.catch(()=>{}); return p; };
+function formCss(){ if(document.getElementById('formFxCss')) return; const st=document.createElement('style'); st.id='formFxCss'; st.textContent=`
+#formFx{position:fixed;inset:0;z-index:2147483000;background:rgba(4,6,14,.97);overflow:hidden;transition:background .2s,opacity .4s;touch-action:none}
+#formFx.s1{background:rgba(4,6,14,.96)}#formFx.off{opacity:0}
+#formFx .stg{position:absolute;left:50%;top:44%;width:min(66vh,78vw,420px);height:min(66vh,78vw,420px);transform:translate(-50%,-50%)}
+#formFx .stg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#formFx .ray{position:absolute;inset:-90%;border-radius:50%;opacity:0;transition:opacity .8s;-webkit-mask:radial-gradient(circle,#000 18%,transparent 66%);mask:radial-gradient(circle,#000 18%,transparent 66%);background:repeating-conic-gradient(rgba(255,214,130,.5) 0 5deg,transparent 5deg 18deg);animation:ffR 14s linear infinite}
+#formFx.fu .ray{background:repeating-conic-gradient(rgba(170,205,255,.5) 0 5deg,transparent 5deg 18deg)}
+#formFx.s2 .ray{opacity:.5}#formFx.s4 .ray{opacity:1}
+#formFx .fr{transition:filter 1s,transform 1s ease-in,opacity .25s}
+#formFx.s2 .fr{filter:brightness(1.7) drop-shadow(0 0 24px #ffd27a);animation:ffS .09s linear infinite}
+#formFx.s3 .fr{filter:brightness(0) invert(1) drop-shadow(0 0 40px #ffd27a);animation:ffP .42s ease-in-out infinite alternate}
+#formFx.s4 .fr{opacity:0}
+#formFx.fu .f0{transform:translateX(-46%) scale(.72)}#formFx.fu .f1{transform:translateX(46%) scale(.72)}#formFx.fu .f2{transform:translateY(-34%) scale(.6)}
+#formFx.fu.s2 .fr{animation:none}#formFx.fu.s3 .fr{animation:none;transform:translateX(0) scale(.62)}
+#formFx .to{opacity:0}
+#formFx.s4 .to{opacity:1;animation:ffT 1.5s cubic-bezier(.2,.9,.2,1) both}
+#formFx .wh{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#formFx.s4 .wh{animation:ffW 1.3s ease-out}
+#formFx .rg{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;border:4px solid #ffe3a0;opacity:0}
+#formFx.s2 .rg{animation:ffI .8s ease-in infinite}#formFx.s4 .rg{animation:ffO 1.1s ease-out}
+#formFx .t{position:absolute;left:0;right:0;bottom:max(5vh,14px);text-align:center;color:#fff;font:800 clamp(18px,5.2vh,30px)/1.4 "M PLUS 1","Hiragino Sans",sans-serif;letter-spacing:.06em;text-shadow:0 2px 12px #000,0 0 3px #000;padding:0 14px}
+#formFx .t b{display:block;font-size:1.35em;color:#ffe08a}
+#formFx.fu .t b{color:#bfe0ff}
+@keyframes ffR{to{transform:rotate(360deg)}}@keyframes ffS{0%{transform:translate(-3px,1px)}100%{transform:translate(3px,-1px)}}
+@keyframes ffP{from{transform:scale(.94)}to{transform:scale(1.1)}}
+@keyframes ffT{0%{transform:scale(1.7);filter:brightness(0) invert(1)}45%{transform:scale(.96);filter:brightness(0) invert(1) drop-shadow(0 0 40px #fff)}100%{transform:scale(1);filter:brightness(1) drop-shadow(0 0 22px rgba(255,215,130,.7))}}
+@keyframes ffW{0%{opacity:1}35%{opacity:.9}100%{opacity:0}}@keyframes ffI{0%{transform:scale(16);opacity:0}40%{opacity:.8}100%{transform:scale(1);opacity:0}}
+@keyframes ffO{0%{transform:scale(1);opacity:1}100%{transform:scale(34);opacity:0}}`; document.head.appendChild(st); }
+function formShow(kind,froms,to){ return new Promise(async res=>{ formCss(); const img=id=>'../battle/img/'+id+'.webp', nm=froms.map(x=>monName(x));
+  await Promise.race([Promise.all(froms.concat(to).map(id=>new Promise(r=>{ const im=new Image(); im.onload=im.onerror=r; im.src=img(id); }))),sleep(2500)]);
+  const W=document.createElement('div'); W.id='formFx'; if(kind==='fuse') W.className='fu';
+  W.innerHTML=`<div class="stg"><div class="ray"></div>${froms.slice(0,3).map((id,i)=>`<img class="fr f${i}" src="${img(id)}" alt="">`).join('')}<img class="to" src="${img(to)}" alt=""><div class="rg"></div></div><div class="t"></div><div class="wh"></div>`;
+  const T=W.querySelector('.t'), root=document.fullscreenElement||document.body; root.appendChild(W); for(const ev of ['pointerdown','pointerup','touchstart','touchend','mousedown','click']) W.addEventListener(ev,e=>e.stopPropagation());
+  await sleep(30); W.classList.add('s1'); T.textContent=kind==='fuse'?nm.join('と')+'が、ひびき合っている……！':nm[0]+'の ようすが……！'; await sleep(1500);
+  W.classList.add('s2'); T.textContent=kind==='fuse'?'ふたつの光が、ひとつに……！'.replace('ふたつ',froms.length>2?'みっつ':'ふたつ'):'体が、光りだした……！'; await sleep(1500); W.classList.add('s3'); T.textContent=''; await sleep(1300);
+  W.classList.add('s4'); try{ if(typeof seBeep==='function') seBeep('lvup'); }catch(e){} await sleep(900);
+  T.innerHTML=kind==='fuse'?`<b>${monName(to)}</b>融合で、新しいすがたが生まれた！`:`${nm[0]}は<b>${monName(to)}</b>に進化した！`;
+  let ok=false; const fin=()=>{ if(ok) return; ok=true; W.classList.add('off'); setTimeout(()=>{ W.remove(); res(); },400); }; await sleep(700); W.addEventListener('click',fin); setTimeout(fin,2600); }); }
 function evoFxShow(to){ const P=window.Progress; const ln=P.lineOf(to); const from=ln[Math.max(0,ln.indexOf(+to)-1)]; EVOFX=true; const wasP=PAUSED; PAUSED=true; IN.active=false;
   evoFxCss();
   const W=document.createElement('div'); W.id='evoFx'; const img=id=>P.img(id);
@@ -2515,7 +2561,7 @@ let fuseLvT=0, FUSELV_BUSY=false;
 async function fuseLvTick(dt){ fuseLvT-=dt; if(fuseLvT>0) return; fuseLvT=1.0; if(FUSELV_BUSY||EVOFX||STORY||TRANS||ENC||PAUSED||!SAVE||document.getElementById('fuseFx')||document.getElementById('evoFx')) return; const P=window.Progress; if(!P||!P.fusionLearnCheck||!P.state||!P.state()) return;
   const nw=P.fusionLearnCheck(); if(!nw.length) return; saveGame(); SAVE.fuseFx=SAVE.fuseFx||{};
   if(!SAVE.fuseLv0){ SAVE.fuseLv0=1; for(const f of nw) SAVE.fuseFx[f]=1; saveGame(); toast('融合の仕方を覚えた：'+nw.length+'しゅるい（材料の2体がどちらもLv'+P.FUSE_LV+'以上）'); return; }
-  FUSELV_BUSY=true; try{ for(const f of nw){ if(SAVE.fuseFx[f]) continue; SAVE.fuseFx[f]=1; saveGame(); await fuseFxShow(f); } } finally { FUSELV_BUSY=false; } }
+  FUSELV_BUSY=true; try{ for(const f of nw){ if(SAVE.fuseFx[f]) continue; SAVE.fuseFx[f]=1; saveGame(); fuseToast(f); await sleep(1800); } } finally { FUSELV_BUSY=false; } }
 function uiUpdate(dt){ evoFxTick(dt); fuseLvTick(dt); autosaveTick(dt); areaT-=dt; if(areaT<=0){ areaT=0.3; const z=zoneAt(HERO.x,HERO.z); if(z&&z!==AREA){ AREA=z; showArea(z); onAreaEnter(z); } else if(AREA_WAIT&&z===AREA_WAIT&&!STORY&&!TRANS&&!SPOT_BUSY&&!ENC) onAreaEnter(z); }
   let best=null, bd=1.9; for(const ic of ICONS){ const e=ic.e; const p=e.x!=null?[e.x,e.z]:DOORS[e.door]; if(!p){ ic.sp.visible=false; continue; } const d=Math.hypot(HERO.x-p[0],HERO.z-p[1]);
     ic.sp.visible=false; if(ic.sp.visible){ const y=groundAt(p[0],p[1]); ic.sp.position.set(p[0],y+3.1+Math.sin(NOW*0.002+p[0])*0.08,p[1]); } if(d<bd&&entUseful(e.n)){ bd=d; best=e; } }   // 2026-11-27 オーナー「iPhoneで使うような文字(地図の上の丸い印)をやめて」「入れもしない建物名を表示するのもやめて」
@@ -2659,7 +2705,7 @@ const BRIEF_NO={};   // 野生のいない土地(村)
 const briefRegion=id=>MAPC[id]?Promise.resolve(MAPC[id]):fetch('regions/'+id+'.json?v='+REG_VER).then(r=>r.json()).then(j=>(MAPC[id]=j));
 const briefHas=R=>!!(R&&(R.wild||[]).some(w=>!w.ancient&&!w.boss));
 const briefArc=id=>id.startsWith('cn_')?'china':id.startsWith('eg_')?'egypt':id.startsWith('nr_')?'norse':'greece';
-async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261130a'); await MONS_P; return window.MonBattle; }
+async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261130b'); await MONS_P; return window.MonBattle; }
 const BRIEF_TK=['plain','forest','wasteland','sea','water','ruins','lava','snow','gloom'];
 function briefBoards(R){ const B=R.battle, out=[]; const add=(tt,a)=>{ if(!tt||typeof tt!=='string') return; let o=out.find(x=>x.tt===tt); if(!o){ o={tt,areas:[]}; out.push(o); } if(a&&!o.areas.includes(a)) o.areas.push(a); };
   if(!B){ add('meadow'); add('olive'); if(R.terrain&&(R.terrain.streams||[]).length) add('stream','川ぞい'); if(R.terrain&&(R.terrain.coast||[]).length) add('seaside','海ぞい'); return out; }   // 盤の指定が無いマップ(オリーブの丘)は placeAt と同じ(草原・オリーブ畑・小川・海辺)
@@ -3661,11 +3707,11 @@ const GR_FIGHT_BGM={ 1:'battle_grunt', 2:'battle_elite', 3:'battle_elite', 4:'ba
   13:'battle_boss', 15:'battle_grunt', 16:'battle_elite', 17:'battle_ancient', 18:'battle_elite', 19:'battle_boss_big', 20:'battle_grunt', 21:'battle_boss_big', 22:'battle_final' };
 // 勝負の前のひとこと(作戦。台本の台詞から)。[だれ, 表情, 台詞]
 const GR_SAY={ 1:['elly','surprised','あの大きな木の根もとだと、火が大きくなってた！'], 2:['hero','serious','水のそばじゃ、火が細る……。'],
-  3:['hero','serious','森＝フォルン、水＝ピリポン……じゃんけんじゃん。'], 4:['alek','normal','まん中の三列まで行けば、変われるかもしれない。'],
+  3:['hero','serious','森＝フォルン、水＝ピリポン……じゃんけんじゃん。'],
   5:['elly','serious','石の床の上なら、雷は遠くまで走る。'], 6:['hero','serious','おう！　フォルン、前だ！'],
   7:['alek','serious','……やばいぞ、こいつ。'], 8:['elly','normal','毎年、残りのぶどうを食べに来るの。'],
   9:['hero','serious','フォルコン、あの緑のでかいのに一発だけ！'], 10:['elly','normal','穴から出た所をねらって。'],
-  11:['alek','normal','くっつけたら、やられる時は二体いっぺんだぞ。'], 12:['hero','serious','待ってくれ、フォルコン。目を合わせるな。'],
+   12:['hero','serious','待ってくれ、フォルコン。目を合わせるな。'],
   13:['alek','serious','羽の音がしねえ。目、離すなよ、ヤマト！'],
   15:['alek','normal','木の中に入られたら、当たらねえぞ。'], 16:['hero','normal','左の羽には撃つなよ。逃げ道に先に立て。'],
   17:['alek','serious','クロベク、まだだ！　気を抜くな！'], 18:['hero','normal','大波は二回。数えて、撃ちつくさせる。'],
@@ -3953,9 +3999,10 @@ window.GR_FR_DBG=()=>GR_FRS&&{x:GR_FRS.x,z:GR_FRS.z,st:GR_FRS.st,pi:GR_FRS.pi,n:
 const GR_CREW={elly:ep=>(ep>=2&&ep<=13)||ep>=18, alek:ep=>ep>=6||(ep===5&&!!(SAVE&&SAVE.flags&&SAVE.flags.g05_08))};   // 2026-11-20 オーナー「アレクが仲間になる描写がない」: アレクの「仲間になった」は5話の勝負のあと(「やめますわ。今日で」)のあとに
 function grCrewTick(s){ if(!SAVE||!s||EVOFX||STORY||TRANS||ENC||PAUSED) return; const ep=+s.ep||0; if(!ep) return;
   if(!SAVE.crew){ SAVE.crew={}; for(const w in GR_CREW) if(GR_CREW[w](ep)) SAVE.crew[w]=1; return; }   // 前からのセーブ: 今の連れは見せたことにする
+  if(SAVE.crew.alek&&!SAVE.crew.alekV){ SAVE.crew.alekV=1; saveGame(); if(ep<=6&&GR_CREW.alek(ep)){ crewFxShow('alek'); return; } if(!GR_CREW.alek(ep)) { delete SAVE.crew.alek; delete SAVE.crew.alekV; } }   // 見ないまま印だけ付いていたセーブ
   for(const w in GR_CREW){ const inn=GR_CREW[w](ep);   // 一度見せたら二度と出さない(抜けて戻っても出さない 2026-11-17 オーナー「毎回ださなくてもわかる」)
-    if(inn&&!SAVE.crew[w]&&(w!=='elly'||grEllyWith(s))){ SAVE.crew[w]=1; saveGame(); crewFxShow(w); return; } } }
-function crewFxShow(who){ const A=GR_GUIDE_ART[who]; if(!A) return; EVOFX=true; const wasP=PAUSED; PAUSED=true; IN.active=false;
+    if(inn&&!SAVE.crew[w]&&(w!=='elly'||grEllyWith(s))){ SAVE.crew[w]=1; if(w==='alek') SAVE.crew.alekV=1; saveGame(); crewFxShow(w); return; } } }
+function crewFxShow(who){ return new Promise(async res=>{ const A=GR_GUIDE_ART[who]; if(!A){ res(); return; } EVOFX=true; const wasP=PAUSED; PAUSED=true; IN.active=false; await Promise.race([new Promise(r=>{ const im=new Image(); im.onload=im.onerror=r; im.src=A.img; }),sleep(6000)]);
   if(!document.getElementById('crewFxCss')){ const st=document.createElement('style'); st.id='crewFxCss'; st.textContent=`
 #crewFx{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 42%,#2a3f6a 0%,#101a33 55%,#05070f 100%);opacity:0;transition:opacity .35s;overflow:hidden}
 #crewFx.on{opacity:1}
@@ -3976,8 +4023,8 @@ function crewFxShow(who){ const A=GR_GUIDE_ART[who]; if(!A) return; EVOFX=true; 
   W.innerHTML=`<div class="bd"></div><div class="st"><img src="${A.img}" alt=""></div><div class="tx">${A.n}が仲間になった！</div><div class="sub">これから いっしょに旅をする</div><div class="go">タップでとじる</div>`;
   for(let k=0;k<26;k++){ const d=document.createElement('i'); d.className='sp'; const a=Math.random()*Math.PI*2, r=120+Math.random()*180; d.style.cssText=`left:50%;top:42%;--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px;animation:cwS ${1+Math.random()}s ease-out ${0.9+Math.random()*0.6}s forwards`; W.appendChild(d); }
   document.body.appendChild(W); requestAnimationFrame(()=>{ W.classList.add('on'); W.querySelector('.st img').classList.add('in'); }); setTimeout(()=>{ const im=W.querySelector('.st img'); if(im) im.classList.add('col'); },1100);
-  const t0=performance.now(); const close=e=>{ if(e) e.stopPropagation(); if(performance.now()-t0<3000) return; W.classList.remove('on'); setTimeout(()=>{ W.remove(); EVOFX=false; PAUSED=wasP&&(STORY||TRANS||!!ENC||!READY.scene); LAST=performance.now(); },360); };
-  for(const ev of ['pointerdown','touchstart']) W.addEventListener(ev,e=>e.stopPropagation()); W.addEventListener('click',close); }
+  const t0=performance.now(); const close=e=>{ if(e) e.stopPropagation(); if(performance.now()-t0<3000) return; W.classList.remove('on'); setTimeout(()=>{ W.remove(); EVOFX=false; PAUSED=wasP&&(STORY||TRANS||!!ENC||!READY.scene); LAST=performance.now(); res(); },360); };
+  for(const ev of ['pointerdown','touchstart']) W.addEventListener(ev,e=>e.stopPropagation()); W.addEventListener('click',close); }); }
 // ---- 2026-11-17 オーナー「大会も闘技場じゃない」: 大会の間(10話の受付〜12話のおわり)は、大競技場に出場者が立っている(話す時は GR_GUIDE の方が前に出る) ----
 const GR_EXTRA=[];   // 2026-11-18 オーナー「おくのなら会話が必要」: 話しかけても何も言わない立ち人(大競技場のタリク・ハオ・レン)はやめた   // 大競技場(regions/athens.json の arena 44,-68)の床のはし
 const GR_EXM={};
@@ -4018,6 +4065,7 @@ async function grRun(){ if(GR_RUN) return; GR_RUN=true;
 async function grStep(s){ const f=GF();
   if(s.tod&&TODN!==s.tod&&TOD[s.tod]) setTime(s.tod,true);
   if(s.kind==='scene'){ bgmScene(s.key); if(GR_HOOK[s.key]) await GR_HOOK[s.key](); if(SC[s.key]){ if(s.bg) await runScene(SC[s.key],{bg:s.bg}); else await storyField(s.key); }
+    if(s.key==='g05_08'&&!(SAVE.crew&&SAVE.crew.alekV)){ SAVE.crew=SAVE.crew||{elly:1}; SAVE.crew.alek=1; SAVE.crew.alekV=1; await crewFxShow('alek'); }   // 2026-11-30 オーナー「アレクが仲間になったというとこで、エリーみたいに画像出てこなかった」: 場面の終わりに必ず出す
     const A=(GR_PLAN[s.ep]||{}).after; if(A&&A[s.key]==='bond'&&!SAVE.flags.gr_bond) grBond(); }
   else if(s.kind==='go'){ if(MAP!==s.to){ if(grNextHop(MAP,s.to)) return false; await goMap(s.to,s.toAt); if(MAP!==s.to) return false; } }   // 道の無い時だけ前のように移す
   else if(s.kind==='tp'){ await grTp(s.x,s.z,s.yaw); }
@@ -4028,7 +4076,7 @@ async function grStep(s){ const f=GF();
     const win=b===2;
     if(!win&&s.F.must){ delete f[s.id+'_b']; GR_RETRY=true; saveGame(); await runScene(grLoseLines(s.F),{field:true}); objUpdate(); return false; }
     const B=GR_BT[s.ep]; if(B&&B.post&&B.post.length) await runScene(B.post,B.postBg?{bg:B.postBg}:{field:true}); }   // 2026-11-21 場面絵がある勝負のあと(17話ミノタス)は全画面   // 2026-11-05 台本の勝負の場面の、決着から後の台詞
-  if(s.kind==='battle'&&f[s.id+'_b']===2&&GR_LEARN_FUSE[s.ep]){ const id=grLearnId(GR_LEARN_FUSE[s.ep]); if(id&&!(SAVE.fuseFx&&SAVE.fuseFx[id])) await grFuseFx({fuse:[id]}); }   // 勝ったあとに、融合を覚える(演出)
+  if(s.kind==='battle'&&f[s.id+'_b']===2&&GR_LEARN_FUSE[s.ep]){ const id=grLearnId(GR_LEARN_FUSE[s.ep]); if(id&&!(SAVE.fuseFx&&SAVE.fuseFx[id])) await grFuseFx({fuse:[id],told:1}); }   // 勝ったあとに、融合を覚える(演出)
   flag(s.id); if(s.last){ if(GR_DONE[s.ep]) GR_DONE[s.ep](); flag('a'+pad2g(s.ep)); } saveGame(); return true; }
 async function grTp(x,z,yaw){ TRANS=true; fadeEl.classList.add('on'); await sleep(260);
   HERO.x=x; HERO.z=z; if(yaw!=null) HERO.yaw=yaw; HERO.speed=0; HERO.dir=null; CAM.tx=x; CAM.tz=z; HERO.y=groundAt(x,z); CAM.ty=HERO.y; partnerPlace();
@@ -4115,7 +4163,7 @@ window._grLearnId=(v)=>grLearnId(v); window._mfuse=()=>MFUSE;
 function grLearnId(v){ if(typeof v==='string') return +Object.keys(MNAME).find(k=>MNAME[k]===v)||0; return MFUSE[v.slice().sort().join(',')]||0; }
 // 2026-11-20 オーナー「全然決めた通りのボス戦じゃなかった。アニメのシナリオと違う」: 台本(バトル_第NN話.md の「双方の手持ち」)どおりの段取り。battle.js の opts.script
 //  head:1=表の隊は一段目(戻り)で出て、頭の「進化！」の合図で表の姿へ(12話から) / nohead=戻りをしない子(グリフォ) / evo=その番に台本の初進化 / fuse=その番に台本の融合
-const GR_SCRIPT={ 12:{head:1, evo:[{mid:1002,turn:3}]}, 13:{head:1}, 15:{head:1}, 16:{head:1}, 17:{head:1, nohead:[1054], fuse:[{a:1003,b:1012,turn:3}]},
+const GR_SCRIPT={ 4:{head:0, evo:[{mid:1001,turn:4}]}, 11:{head:1, fuse:[{a:1002,b:71,turn:3}]}, 12:{head:1, evo:[{mid:1002,turn:3}]}, 13:{head:1}, 15:{head:1}, 16:{head:1}, 17:{head:1, nohead:[1054], fuse:[{a:1003,b:1012,turn:3}]},
   18:{head:1, nohead:[1054], fuse:[{a:1003,b:1012,turn:2}]}, 19:{head:1, evo:[{mid:71,turn:2}], fuse:[{a:1003,b:1012,turn:3}]}, 20:{head:1, evo:[{mid:1012,turn:3}]}, 21:{head:1} };
 // 2026-11-21 オーナー「ギリシャの融合モンスターもつくったから中盤から後半出してほしい」: 13話からの人の勝負の助っ人に融合の子(16話から2体)。神話・ギリシャの生き物の姿の子を話の順に
 const GR_FUSE_FOES={15:[2042],16:[2006],21:[2059]};   /* 2026-11-24 18話のイーグリズはニーナとマルコの融合で出る(gr_fights 18 の fuseAt) */   // 2026-11-21 フォルン(フォルコン)が親の融合はヤマトの側なので相手に出さない。16話=クワクレス(クワダチ＋ヘラツノ)   // イカヅジカは13話カシアの隊に・フレアホークはヤマトが使う融合なので相手に出さない   // 2026-11-21 オーナー「作った融合から出せ」: 親がギリシャの子だけの融合(作り直し済み)を人の勝負の助っ人に。イカヅジカ・ライジンドリ・ブレイグリオ・イーグリズ・フレアホーク・エクリオン(闇は後半)。セラホエルは22話のレン

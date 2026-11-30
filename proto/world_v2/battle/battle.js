@@ -1374,13 +1374,14 @@ function tryFusion(a, b, r, c){
   nu.moved=true; spdAdopt(nu);               // 融合は移動扱い＝この後すぐ攻撃できる
   (state.stats||(state.stats={evo:[0,0],fuse:[0,0]})).fuse[nu.owner]++;
   (state.stats.ev||(state.stats.ev=[])).push({k:'fuse', o:nu.owner, sh:hpShare(nu.owner), t:state.turn});
+  firstFormShow('fuse',nu.owner,[am,bm],fid);
   fusionFx(r,c,ca,cb);
   nu.spReady=true; nu.fz=true;   // 融合した子の次の攻撃=必殺技(いちばん豪華なカットイン)
   if(!BT.headless){ showBanner('融合！ '+MID[fid].name); screenFlash('#ffffff',0.55); addShake(0.35); fxRing(r,c,0xffffff,{max:6.5,dur:900,y:0.07}); setTimeout(()=>{ fxPillar(r,c,0xffe0ff,{dur:1300}); fxRing(r,c,0xc080ff,{max:5,dur:900}); },220); }
   setTimeout(()=>{ if(state.units[nu.uid]) animUnit(nu.uid,'cast',{dur:900,flash:true}); },0);
   let first=false;
   if(a.owner===0 && !BT.fusedNew.includes(fid)){ BT.fusedNew.push(fid); first=true; }   // world_v2: 作った融合は結果の fusions で返す(融合の記録)
-  toast(`融合！ ${MID[fid].name} 誕生！`+(nu._s3>1?` 3段目の融合 +${Math.round((nu._s3-1)*100)}%`:'')+fuseNoteShow(nu, fnote)+learnedNote(nu, []));
+  ffToast(`融合！ ${MID[fid].name} 誕生！`+(nu._s3>1?` 3段目の融合 +${Math.round((nu._s3-1)*100)}%`:'')+fuseNoteShow(nu, fnote)+learnedNote(nu, []));
   afterAction();
 }
 // 3体融合(v3 2026-10-25): a が b のマスに重なり、b に隣接する c も一緒に重なって recipe3 の子になる(物語の最後。startBattle の tripleUnlocked で解禁)
@@ -1401,6 +1402,7 @@ function tryTriple(a, b, c, r, cc){
   nu.moved=true; spdAdopt(nu);               // 融合は移動扱い＝この後すぐ攻撃できる
   (state.stats||(state.stats={evo:[0,0],fuse:[0,0]})).fuse[nu.owner]++;
   (state.stats.ev||(state.stats.ev=[])).push({k:'fuse', n:3, o:nu.owner, sh:hpShare(nu.owner), t:state.turn});
+  firstFormShow('fuse',nu.owner,[a.mid,b.mid,c.mid],fid);
   fusionFx(r,cc,ca,cb);
   nu.spReady=true; nu.fz=true;
   if(!BT.headless){ showBanner('3体融合！ '+MID[fid].name); screenFlash('#ffffff',0.7); addShake(0.5); fxRing(r,cc,0xffffff,{max:8,dur:1100,y:0.07}); setTimeout(()=>{ fxPillar(r,cc,0xffe0ff,{dur:1600}); fxRing(r,cc,0xc080ff,{max:6.5,dur:1000}); },220); }
@@ -1441,11 +1443,12 @@ function evolveUnit(u, free, why){
   u.evo=true;                                // 戦闘中に進化した印(融合の条件)
   (state.stats||(state.stats={evo:[0,0],fuse:[0,0]})).evo[u.owner]++;
   u.moved=true;                              // 進化は移動扱い＝この後すぐ攻撃できる(攻撃したら終了)
+  firstFormShow('evo',u.owner,[m.id],nm.id);
   evolveFx(u.r,u.c,{from:m.id,to:nm.id,clutch:clutchShow});
   u.spReady=true;    // 進化した子の次の攻撃=必殺技(カットイン)
   setTimeout(()=>{ if(state.units[u.uid]) animUnit(u.uid,'cast',{dur:900,flash:true}); },0);
   syncUnits();
-  toast(`${m.name} → ${nm.name} に進化！`+learnedNote(u, mv0));
+  ffToast(`${m.name} → ${nm.name} に進化！`+learnedNote(u, mv0));
   if(ONLINE&&isHost()) netPush();
   return true;
 }
@@ -2078,7 +2081,12 @@ const CUTIN_MS={atk:1100, evo:1400, fuse:1500, sp:2000, combo:1800};   // combo=
 const _ci={on:false, timer:0, q:[], after:[]};
 function cutinOn(){ try{ return localStorage.getItem('ms3d_cutin')!=='off'; }catch(e){ return true; } }
 function cutinToggle(){ try{ localStorage.setItem('ms3d_cutin', cutinOn()?'off':'on'); }catch(e){} updateUI(); }
-function cutinBusy(){ return _ci.on; }
+function cutinBusy(){ return _ci.on||_ff.n>0; }
+// 2026-11-30 オーナー「進化・融合はバトル中に初めて出てきて、そこにいったら進化してしまったという演出に」: 自分の側の初めての姿は、町の側(window.W2FirstForm)の全画面の演出を見せ、その間は盤を止める
+const _ff={n:0};
+function ffToast(t){ if(_ff.n>0){ setTimeout(()=>ffToast(t),150); return; } toast(t); }
+function firstFormShow(kind,owner,froms,to){ if(owner!==0||BT.headless||ONLINE||window._SIM||!window.W2FirstForm) return false;
+  try{ const p=window.W2FirstForm(kind,froms,to); if(!p) return false; _ff.n++; let d=false; const end=()=>{ if(d) return; d=true; _ff.n=Math.max(0,_ff.n-1); }; p.then(end,end); setTimeout(end,25000); return true; }catch(e){ return false; } }
 function cutinAfter(fn){ if(_ci.on) _ci.after.push(fn); else fn(); }
 function cutin(kind, o){ if(BT.headless) return;
   if(!window._CUTIN_OLD) return;   // 2026-10-29 オーナー「実際のマップ上で出るように」: 画面を切りかえるカットインは使わない(大技は bigIntro で盤の上)。確認用に _CUTIN_OLD=true で前のを出せる
