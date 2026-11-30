@@ -2643,6 +2643,8 @@ async function goMap(to,at){ if(TRANS) return; TRANS=true; const t0=performance.
   if(D.nature) flag('hill'); flag(to); objUpdate(); saveGame(); showArea(D.name); AREA=D.name; grArrive(); }
 function exitCheck(){ if(TRANS||STORY||ENC||BRIEF||!D||!D.exits) return; for(const e of D.exits){ const r=e.r; if(HERO.x>r[0]&&HERO.x<r[2]&&HERO.z>r[1]&&HERO.z<r[3]){
     // todo=まだ作っていない土地(道しるべだけ)。need=物語の旗が立つまで通れない(迷路の入口はアレクに勝つまで)。手前へ押し戻す
+    { const g4=(MAP==='oliva_town'&&storyOn()&&!TESTMODE)?grEp4():null; if(g4){ if(!(exitCheck.t>NOW-2500)){ exitCheck.t=NOW; toast(g4.head?'アナのホテルへ行こう':'マルコが、アナのホテルの前で待っている'); }
+      const dz=HERO.z-(r[1]+r[3])/2; moveHero(HERO.x,HERO.z+(dz<0?-0.5:0.5)); return; } }   // 2026-11-30 オーナー「どこにマルコおんねん」: 4話の間は村を出られない(出ると話が進まず、マルコがどこにもいなかった)
     if(e.todo||(e.need&&!TESTMODE&&!(SAVE&&SAVE.flags[e.need])&&!grExitOk(e))){ if(!(exitCheck.t>NOW-2500)){ exitCheck.t=NOW; toast(e.todo?e.todo+'へ。（まだ作っていない）':(e.lock||'まだ進めない')); }
       const cx=(r[0]+r[2])/2, cz=(r[1]+r[3])/2; const dx=HERO.x-cx, dz=HERO.z-cz, L=Math.hypot(dx,dz)||1; moveHero(HERO.x+dx/L*0.5,HERO.z+dz/L*0.5); return; }
     if(briefNeed(e)){ briefAsk(e); return; }   // 初めての土地: 地図の案内(行く/もどる)
@@ -3816,7 +3818,8 @@ function grLabel(m,txt,arrowOK){ const W=innerWidth, H=innerHeight, v=new THREE.
 //   場面が終わったら立たせた人は消す(話しかけても何も言わない人を残さない)
 function grCastTick(s){ const ellyF=grEllyWith(s);
   const live=!!((STORY||GR_RUN)&&s&&s.map===MAP&&grHere(s));
-  const need=live?grWho(s).filter(w=>!(w==='elly'&&ellyF)):[];
+  const stay=live||!!(GR_RETRY&&s&&s.kind==='battle'&&s.map===MAP&&grHere(s)&&!ENC&&!TRANS);   // 2026-11-30 オーナー「どこにマルコおんねん」: 負けたあとも、もう一度勝負するまで相手はその場に立っている
+  const need=stay?grWho(s).filter(w=>!(w==='elly'&&ellyF)):[];
   let g=GR_GUIDE; if(g&&(g.map!==MAP||!need.length)){ grGuideDrop(); g=null; }
   grDestTick(s,live);
   if(!need.length){ grFoeTick(s,false); return; }
@@ -3994,7 +3997,13 @@ function grGoMarkTick(){ const s=grGoStep(), e=s&&!ENC?grExitTo(s.to):null;
   if(!GR_GOMK){ const mk=grMark(); mk.scale.set(0.9,0.9,1); GR_GOMK={k,mk,lbl:makeLabel(''),x,z,h:1.6,grp:{position:{y:0}}}; }
   const g=GR_GOMK, y=groundAt(x,z); g.grp.position.y=y; g.mk.position.set(x,y+2.2+Math.sin(performance.now()/260)*0.12,z); g.mk.visible=!STORY&&!TRANS;
   grLabel(g,(GR_MAPJ[e.to]||e.to)+'へ',true); }
-function grGuideTick(){ try{ if(!SAVE||!HERO) return; const s=grCur(); grCrewTick(s); grCastTick(s); grEllyTick(s); grGoMarkTick(); grExtrasTick(s);
+// 行き先がアナのホテルの時だけ、建物の上に名前を出す(どの建物か分からなかった)
+let GR_HOTEL=null;
+function grHotelTick(s){ const on=!!(s&&s.at==='ホテル'&&s.map==='oliva_town'&&MAP==='oliva_town'&&!ENC&&!TRANS&&!STORY&&!grHere(s));
+  if(!on){ if(GR_HOTEL){ GR_HOTEL.lbl.remove(); GR_HOTEL=null; } return; }
+  if(!GR_HOTEL) GR_HOTEL={lbl:makeLabel(''),x:-4.8,z:17.4,h:3.2,grp:{position:{y:groundAt(-4.8,17.4)}}};
+  grLabel(GR_HOTEL,'アナのホテル',true); }
+function grGuideTick(){ try{ if(!SAVE||!HERO) return; const s=grCur(); grHotelTick(s); grCrewTick(s); grCastTick(s); grEllyTick(s); grGoMarkTick(); grExtrasTick(s);
   if(GR_GUIDE) Object.values(GR_GUIDE.mem).forEach(grFace); grFace(GR_ELLY);
   if(s&&s.wobj&&!STORY&&!TRANS&&!ENC&&!GR_RUN&&!SPOT_BUSY&&grHere(s)) grRun(); }catch(e){ console.warn('grGuide',e&&e.message); } }
 setInterval(grGuideTick,50);
@@ -4221,6 +4230,8 @@ function grNextHop(from,to){ if(!from||!to||from===to) return null; const prev={
   if(!(to in prev)) return null; let c=to; while(prev[c]!==from) c=prev[c]; return c; }
 function grGoStep(){ const s=typeof grOn==='function'&&grOn()?grCur():null; return s&&s.kind==='go'&&MAP!==s.to?s:null; }
 function grExitTo(to){ const h=grNextHop(MAP,to); return h?(D.exits||[]).find(e=>e.to===h&&!e.todo)||null:null; }
+// 4話の最中か(勝負が終わるまで)
+function grEp4(){ const s=grCur(); return s&&+s.ep===4?s:null; }
 function grExitOk(e){ const s=grGoStep(); return !!(s&&grNextHop(MAP,s.to)===e.to); }
 // その場所(D.areas の名前)の中の、歩ける所(まん中から外へさがす)
 function grAreaPt(n){ const a=(D.areas||[]).find(a=>a.n===n); if(!a) return null; const c=a.c?[a.c[0],a.c[1]]:a.r?[(a.r[0]+a.r[2])/2,(a.r[1]+a.r[3])/2]:null; if(!c) return null;
@@ -4239,7 +4250,7 @@ function grInit(){ Object.assign(SC,GR_SC); setTimeout(()=>{ try{ const f=GF(); 
   if(!TOD.dawn) TOD.dawn=Object.assign({},TOD.morning,{top:'#7d94c2',mid:'#c9bcd0',hor:'#ffd9b8',sunD:[0.7,0.18,0.6],sunC:'#ffc896',sunI:0.62,hS:'#b4bcd8',hI:0.42,fog:'#d8ccd4',expo:0.9,sat:1.05});
   grBuild(); window.GR_REBUILD=grBuild;   // 2026-11-20 ゲームの1話の組みかえ(下の GAME_CUT のあと)で作り直す
   { const _at=arriveTown; arriveTown=async function(){ await _at(); grArrive(); }; }   // 第1話: 村に下りたら、そのまま続きを流す
-  for(const m of new Set(GR_STEPS.map(s=>s.map).concat(GR_STEPS.map(s=>s.to).filter(Boolean)))) AREA_RULE[m+':*']=f=>{ const s=grCur(); return (s&&grHere(s))?grRun:null; };
+  for(const m of new Set(GR_STEPS.map(s=>s.map).concat(GR_STEPS.map(s=>s.to).filter(Boolean)))) AREA_RULE[m+':*']=f=>{ const s=grCur(); return (s&&grHere(s)&&!(GR_RETRY&&s.kind==='battle'))?grRun:null; };   /* 負けたあとは「もう一度勝負」を押すまで始めない */
   window.GR_DBG={ talkNear:()=>{ let b=null,bd=1e9; for(const n of NPCS){ if(!n.rig||trainerLive(n)) continue; const d=Math.hypot(HERO.x-n.x,HERO.z-n.z); if(d<bd){ bd=d; b=n; } } if(b) npcTalk(b); return b&&b.o.n; }, grif:id=>grGrifLocked(id), shown:o=>grShown(o), scene:(L,o)=>runScene(L,o), noFace:()=>{ const o={}; for(const s of GR_STEPS){ const L=(s.kind==='scene'?(GR_SC[s.key]||SC[s.key]):null)||[]; for(const x of L){ if(!x||!x.w||!x.t||x.w==='partner'||x.np) continue; if(!pSrc(x.w,x.f||'normal')){ const k=x.w+'/'+(x.n||''); o[k]=(o[k]||0)+1; } } } return o; }, enc:()=>{ const m=MONS.filter(m=>m.wild&&!m.gone).map(m=>({id:m.o.id,d:Math.hypot(m.x-HERO.x,m.z-HERO.z)})).sort((a,b)=>a.d-b.d)[0]; return {noEnc:!!WORLD.noEnc,ENC:!!ENC,STORY:!!STORY,TRANS:!!TRANS,BRIEF:!!BRIEF,encCool,hero:!!READY.hero,town:inTown(HERO.x,HERO.z),wildOk:grWildOk(),near:m}; }, cur:()=>{ const s=grCur(); return s&&{id:s.id,ep:s.ep,map:s.map,at:s.at,kind:s.kind}; }, steps:GR_STEPS, run:()=>grRun(), here:()=>grHere(grCur()), obj:()=>grObjText(GF()), retry:()=>GR_RETRY, art:GR_GUIDE_ART, elly:()=>GR_ELLY, onScreen:(x,z)=>grOnScreen(x,z), auto:(v)=>{ AUTO=v; }, cast:(w,x,z)=>{ const m=grSprite(w); grPlace(m,x,z); return m; },
     goal:()=>{ const s=grCur(); if(!s||s.kind!=='go') return null; const e=grExitTo(s.to); const w=D.walk||D.bounds, r=e&&e.r, cl=(v,a,b)=>Math.max(a+0.05,Math.min(b-0.05,v)); return {map:MAP,to:s.to,hop:grNextHop(MAP,s.to),r, p:r?[cl(cl((r[0]+r[2])/2,r[0],r[2]),w[0],w[2]),cl(cl((r[1]+r[3])/2,r[1],r[3]),w[1],w[3])]:null}; }, extras:()=>Object.keys(GR_EXM), gnd:(x,z)=>groundAt(x,z), path:(x0,z0,x1,z1)=>grFrPath(x0,z0,x1,z1), areaPt:(n)=>{ delete GR_CASTPT[MAP+':'+n]; return grCastPt(n); }, guide:()=>GR_GUIDE&&{id:GR_GUIDE.id,x:GR_GUIDE.x,z:GR_GUIDE.z,walk:GR_GUIDE.walk,lead:!!GR_GUIDE.lead,mem:Object.fromEntries(Object.entries(GR_GUIDE.mem).map(([k,m])=>[k,[+m.x.toFixed(1),+m.z.toFixed(1)]]))}, st:()=>({TRANS:!!TRANS,STORY:!!STORY,ENC:!!ENC,BRIEF:!!BRIEF,PAUSED:!!PAUSED,EVOFX:!!EVOFX,hero:[HERO.x,HERO.z],ok:D.exits.map(e=>e.to+':'+(e.need||'')+':'+grExitOk(e))}),
     fuseFx:(id)=>fuseFxShow(id), skipTo:(ep)=>{ const f=GF(); f.g22=1; f.g22b=1; f.g22c=1; for(const s of GR_STEPS){ if(s.ep>=ep) break; f[s.id]=1; if(s.last) f['a'+pad2g(s.ep)]=1; } f.gr_bond=1; if(ep>4&&SAVE.unlock) SAVE.unlock.evo=true; if(ep>11&&SAVE.unlock) SAVE.unlock.fusion=true; saveGame(); objUpdate(); } }; }
@@ -5972,6 +5983,7 @@ async function contGame0(sv){ ST.title.style.display='none'; SAVE=sv; if(sv.g!==
   grMigrate(); { const f=SAVE.flags||{}; if(f.corinth&&!f.evo19&&!f.ep18) SAVE.unlock.evo=true; if(f.g04_05||f.a04) SAVE.unlock.evo=true; }   /* 2026-11-20 4話を過ぎたセーブは進化を解禁(トールキッドが進化を覚えなかった) */   // ---- 物語(gr_story.js): 古いセーブの手当て(進化の解禁は第19話へ移した)
   if(!SAVE.flags||!SAVE.flags.arrived||!sv.map){ SAVE.flags=SAVE.flags||{}; stShow('full'); LOADP=loadMap('oliva_town','start');   // 判定はぜんぶ SAVE.stage で見る(第1話 2-3)
     cload(false); await ep1Open(); await arriveTown(); return; }   // 古いセーブ(tokyo/skyport/airship)も v11 の頭から
+  { const g4=grEp4(); if(g4&&sv.map!=='oliva_town'){ sv.map='oliva_town'; sv.x=sv.z=null; GR_RESCUE_AT='ホテル'; } }   // 4話の途中で村の外に出て止まったセーブは、ホテルの前から
   fadeEl.classList.add('on'); stHide(); await loadMap(sv.map,null,sv.x!=null&&sv.z!=null?[sv.x,sv.z,sv.yaw||0]:null); followersSet(); if(sv.tod) setTime(sv.tod,true);   // 位置の無いセーブ(grRescue で地図を移した時)はその地図の入口
   await settleMap(4000); LAST=performance.now(); PAUSED=false; await sleep(60); fadeEl.classList.remove('on'); showArea(D.name); AREA=D.name; objUpdate(); grArrive(); }
 // ---- 全部ためす(2026-10-27 オーナー「操作性を確かめたい・全部モンスターが使える・全マップ」) ----
