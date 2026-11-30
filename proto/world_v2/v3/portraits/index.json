@@ -187,9 +187,7 @@
    "faces": {
     "normal": "alek_normal.webp"
    },
-   "facing": {
-    "normal": "front"
-   }
+   "facing": {"normal": "left", "smile": "left", "serious": "left", "surprised": "left", "angry": "left", "sad": "left"}
   },
   "kasia": {
    "name": "カシア",
