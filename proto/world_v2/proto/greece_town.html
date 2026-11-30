@@ -2497,7 +2497,7 @@ function fuseFxShow(fid){ return new Promise(res=>{ const P=window.Progress; con
   const stg=W.querySelector('.st'); for(let k=0;k<22;k++){ const d=document.createElement('i'); d.className='sp'; const a=Math.random()*Math.PI*2, r=90+Math.random()*120; d.style.cssText=`left:50%;top:50%;--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px;animation:evS ${1+Math.random()*0.8}s ease-out ${2.2+Math.random()*0.5}s forwards`; stg.appendChild(d); }
   document.body.appendChild(W); requestAnimationFrame(()=>W.classList.add('on')); setTimeout(()=>{ const bi=W.querySelector('.b'); if(bi) bi.classList.add('col'); },2700);
   try{ if(typeof seBeep==='function') seBeep('lvup'); }catch(e){}
-  const t0=performance.now(); const close=e=>{ if(e) e.stopPropagation(); if(performance.now()-t0<3600) return; W.classList.remove('on'); setTimeout(()=>{ W.remove(); EVOFX=false; PAUSED=wasP; LAST=performance.now(); res(); },360); };
+  const t0=performance.now(); const close=e=>{ if(e) e.stopPropagation(); if(performance.now()-t0<3600) return; W.classList.remove('on'); setTimeout(()=>{ W.remove(); EVOFX=false; PAUSED=wasP&&(STORY||TRANS||!!ENC||!READY.scene); LAST=performance.now(); res(); },360); };
   for(const ev of ['pointerdown','touchstart']) W.addEventListener(ev,e=>e.stopPropagation()); W.addEventListener('click',close); }); }
 async function grFuseFx(F){ if(!SAVE||!F||!F.fuse||!F.fuse.length) return; SAVE.fuseFx=SAVE.fuseFx||{}; for(const fid of F.fuse){ try{ if(window.Progress&&Progress.learnFusion) Progress.learnFusion(fid); }catch(e){}   // 2026-11-19 物語で見せた融合は覚える
     if(SAVE.fuseFx[fid]) continue; SAVE.fuseFx[fid]=1; saveGame(); await fuseFxShow(fid); } }
@@ -2508,7 +2508,7 @@ function evoFxShow(to){ const P=window.Progress; const ln=P.lineOf(to); const fr
   const stg=W.querySelector('.st'); for(let k=0;k<22;k++){ const d=document.createElement('i'); d.className='sp'; const a=Math.random()*Math.PI*2, r=90+Math.random()*120; d.style.cssText=`left:50%;top:50%;--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px;animation:evS ${1+Math.random()*0.8}s ease-out ${2.2+Math.random()*0.5}s forwards`; stg.appendChild(d); }
   document.body.appendChild(W); requestAnimationFrame(()=>W.classList.add('on')); setTimeout(()=>{ const bi=W.querySelector('.b'); if(bi) bi.classList.add('col'); },2700);
   try{ if(typeof seBeep==='function') seBeep('lvup'); }catch(e){}
-  const t0=performance.now(); const close=e=>{ if(e) e.stopPropagation(); if(performance.now()-t0<3600) return; W.classList.remove('on'); setTimeout(()=>{ W.remove(); EVOFX=false; PAUSED=wasP; LAST=performance.now(); },360); };
+  const t0=performance.now(); const close=e=>{ if(e) e.stopPropagation(); if(performance.now()-t0<3600) return; W.classList.remove('on'); setTimeout(()=>{ W.remove(); EVOFX=false; PAUSED=wasP&&(STORY||TRANS||!!ENC||!READY.scene); LAST=performance.now(); },360); };
   for(const ev of ['pointerdown','touchstart']) W.addEventListener(ev,e=>e.stopPropagation()); W.addEventListener('click',close); }
 // 2026-11-19 材料の2体をどちらも Lv10 まで育てた融合を覚える(progress.js fusionLearnCheck)。町で一度だけ融合の演出を見せる。前からのセーブは初回だけ黙って覚えて数を知らせる
 let fuseLvT=0, FUSELV_BUSY=false;
@@ -3572,12 +3572,12 @@ const GR_PLAN={
   //  walk={場面: {at:場所, obj:目的}} = その場面は、ヤマトを歩かせてその場所に着いた時に始まる(field:1 は全画面の絵を使わず、その場の地図の上で)。'B'=勝負。
   //  pre=N = 勝負の前に、台本の勝負の場面の頭 N かたまり(出会いの台詞)を流す。after={場面:'bond'} = その場面のあとでフォルンが仲間になってついてくる
   1: {map:'oliva_town', at:'*', tod:'noon', pro:['g01_01','g01_02','g01_03'], after:{g01_06:'bond'},
-      walk:{g01_05:{at:'神殿の丘', obj:'狐を追って、村の上の神殿のあとへ'}, g01_07:{at:'いこいの広場', obj:'フォルンをつれて、村の広場へもどろう', field:1}, g01_12:{at:'ホテル', obj:'エリーと、村の門のそばの、アナのホテルへ'}}},   // 2026-11-30 オーナー「ニーナと戦ったあとは池の周りでなくアナのホテルへ。会話と場所が合ってない」: 夜の部屋はホテルに着いてから・2話の朝もホテルで続けて始まる
+      walk:{g01_05:{at:'神殿の丘', obj:'狐を追って、村の上の神殿のあとへ'}, g01_07:{at:'神殿の丘', field:1}, g01_12:{at:'ホテル', obj:'エリーと、村の門のそばの、アナのホテルへ'}}},   // 2026-11-30 オーナー「ニーナと戦ったあとは池の周りでなくアナのホテルへ。会話と場所が合ってない」: 夜の部屋はホテルに着いてから・2話の朝もホテルで続けて始まる
   2: {map:'oliva_town', at:'ホテル', chain:1, tod:'morning', obj:'あくる朝。アナのホテルへ', go:{after:'g02_03', to:'oliva_hill', at:'from_town', obj:'エリーと、村の坂を上って丘へ'}, pre:2,
       walk:{g02_04:{at:'研究所あと', obj:'エリーと、丘の上のため池へ'}, g02_07:{at:'競技場の跡', obj:'次の日。村の外れの、古代の競技場へ'}, g02_09:{at:'競技場の下の扉', obj:'競技場の下の、石の扉へ'}, B:{at:'小川', obj:'通路を出て、丘のすその水路へ'}}},
-  3: { walk:{'g03_03': {'at': 'ラドン川の渓流', 'obj': '夜の森の道を、小川の方へ'}, 'g03_05': {'at': 'ラドン川の淵', 'obj': 'アレクについて、川の淵へ'}},map:'arcadia', at:'森の入口', tod:'evening', obj:'村の裏の、森の小川へ', end:{to:'oliva_town', at:'start', after:'g03_07', obj:'夜ふけ。森を出て、村のホテルへ帰ろう'}},
-  4: { walk:{'g04_05': {'at': '港の見える丘', 'obj': 'マルコと、林のそばの畑へ'}},map:'oliva_town', at:'いこいの広場', tod:'dawn', obj:'あくる朝。村の広場へ'},
-  5: { walk:{'g05_03': {'at': '研究所あと', 'obj': '丘のいちばん上の、ヤニスさんの畑へ'}, 'g05_09': {'at': '道しるべ', 'obj': '夕方。丘の奥の、道しるべまで行こう'}},map:'oliva_hill', at:['オリーブ畑','花の野原','小川'], tod:'dawn', obj:'丘の畑を通って、東へ'},
+  3: { walk:{'g03_08': {'at': 'ホテル', 'obj': '夜ふけ。村の門のそばの、アナのホテルへ'}, 'g03_03': {'at': 'ラドン川の渓流', 'obj': '夜の森の道を、小川の方へ'}, 'g03_05': {'at': 'ラドン川の淵', 'obj': 'アレクについて、川の淵へ'}},map:'arcadia', at:'森の入口', tod:'evening', obj:'村の裏の、森の小川へ', end:{to:'oliva_town', at:'start', after:'g03_07', obj:'夜ふけ。森を出て、村のホテルへ帰ろう'}},
+  4: { map:'oliva_town', at:'ホテル', chain:1, tod:'dawn', obj:'あくる朝。村の門のそばの、アナのホテルへ'},   // 2026-11-30 オーナー「4話でどこに行ったらいいかわからん」: 「林のそばの畑へ」なのに始まる所が港の見える丘だった。4話は台本どおり全部ホテル(と裏の畑)で、その場で続ける
+  5: { walk:{'g05_03': {'at': '研究所あと', 'obj': '丘のいちばん上の、ヤニスさんの畑へ'}, 'g05_09': {'at': '道しるべ', 'obj': '夕方。丘の奥の、道しるべまで行こう'}},map:'oliva_hill', at:['オリーブ畑','花の野原','小川'], tod:'dawn', obj:'村の門を出て、丘のオリーブ畑へ'},
   6: { walk:{'g06_03': {'at': '森の空き地', 'obj': '焦げたにおいの方へ。森の奥の空き地へ'}, 'g06_07': {'at': 'ラドン川の淵', 'obj': '森は通れない。川の船着き場へ'}},map:'arcadia', at:'森の入口', tod:'noon', obj:'アルカディアの森の入口へ', end:{to:'dig', at:'from_forest', obj:'船を下りた。森の外れの発掘場へ歩こう'}},
   7: { walk:{'g07_03': {'at': '研究者の小屋', 'obj': 'ふるいの係。小屋の前へ'}, 'g07_04': {'at': '発掘場', 'obj': '骨の型の前の、レンの所へ'}}, pre:2,map:'dig', at:'発掘場', tod:'night', obj:'森の外れの、発掘場へ', end:{to:'oliva_hill', at:'from_town', obj:'森を通って、オリーブの丘へ帰ろう'}},
   8: { walk:{'g08_03': {'at': '花の野原', 'obj': '村はずれの、エリーのぶどう小屋へ'}},map:'oliva_hill', at:['オリーブ畑','花の野原','小川'], tod:'morning', obj:'村はずれの、ぶどう畑へ', end:{to:'nafria', at:'from_lion', obj:'港町ナフリアへ。森と発掘場を通っていこう'}},   // 11/08 新: エリーのぶどう小屋(丘の畑で)
@@ -3973,7 +3973,7 @@ function crewFxShow(who){ const A=GR_GUIDE_ART[who]; if(!A) return; EVOFX=true; 
   W.innerHTML=`<div class="bd"></div><div class="st"><img src="${A.img}" alt=""></div><div class="tx">${A.n}が仲間になった！</div><div class="sub">これから いっしょに旅をする</div><div class="go">タップでとじる</div>`;
   for(let k=0;k<26;k++){ const d=document.createElement('i'); d.className='sp'; const a=Math.random()*Math.PI*2, r=120+Math.random()*180; d.style.cssText=`left:50%;top:42%;--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px;animation:cwS ${1+Math.random()}s ease-out ${0.9+Math.random()*0.6}s forwards`; W.appendChild(d); }
   document.body.appendChild(W); requestAnimationFrame(()=>{ W.classList.add('on'); W.querySelector('.st img').classList.add('in'); }); setTimeout(()=>{ const im=W.querySelector('.st img'); if(im) im.classList.add('col'); },1100);
-  const t0=performance.now(); const close=e=>{ if(e) e.stopPropagation(); if(performance.now()-t0<3000) return; W.classList.remove('on'); setTimeout(()=>{ W.remove(); EVOFX=false; PAUSED=wasP; LAST=performance.now(); },360); };
+  const t0=performance.now(); const close=e=>{ if(e) e.stopPropagation(); if(performance.now()-t0<3000) return; W.classList.remove('on'); setTimeout(()=>{ W.remove(); EVOFX=false; PAUSED=wasP&&(STORY||TRANS||!!ENC||!READY.scene); LAST=performance.now(); },360); };
   for(const ev of ['pointerdown','touchstart']) W.addEventListener(ev,e=>e.stopPropagation()); W.addEventListener('click',close); }
 // ---- 2026-11-17 オーナー「大会も闘技場じゃない」: 大会の間(10話の受付〜12話のおわり)は、大競技場に出場者が立っている(話す時は GR_GUIDE の方が前に出る) ----
 const GR_EXTRA=[];   // 2026-11-18 オーナー「おくのなら会話が必要」: 話しかけても何も言わない立ち人(大競技場のタリク・ハオ・レン)はやめた   // 大競技場(regions/athens.json の arena 44,-68)の床のはし
