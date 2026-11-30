@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@700;800&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>テリオンモンスター</title>
 <style>
@@ -17,12 +17,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#dbe8ee;touch-action:n
   font-weight:800;font-size:15px;letter-spacing:.12em;box-shadow:0 3px 12px rgba(80,60,30,.16);border:1px solid var(--line);opacity:0;transition:opacity .7s,transform .7s;pointer-events:none;white-space:nowrap}
 #area.on{opacity:1;transform:translateX(-50%) translateY(0)}
 @media (max-width:520px){#area{top:calc(62px + env(safe-area-inset-top))}}
-/* 2026-11-30 オーナー「マップの文字はスマホのただの文字。エフェクト文字の方が良い」: 地図の上の文字(場所の名前・ボタン・名札)はゲームの字体＋ふちどり。会話(#talk・話の画面)はそのまま */
-#area,#btSave,#btBgm,#pgHud button,#btMap,#enter,.lbl,#tod button,.mapc .ml,.mapc .bh b,.mapc .btns button{font-family:"Mochiy Pop One","Hiragino Maru Gothic ProN",sans-serif!important;font-weight:400!important}
-#area{top:calc(17vh + env(safe-area-inset-top))!important;background:none!important;border:0!important;box-shadow:none!important;padding:0 10px!important;font-size:30px!important;letter-spacing:.08em!important;color:#fff7d6!important;
-  -webkit-text-stroke:5px #3a2a14;paint-order:stroke fill;text-shadow:0 3px 0 #3a2a14,0 6px 14px rgba(0,0,0,.45)}
-#area.zone{font-size:20px!important;-webkit-text-stroke:4px #2c3e66;text-shadow:0 2px 0 #2c3e66,0 4px 10px rgba(0,0,0,.35);color:#ffffff!important}
-#area img{display:block;height:min(19vw,96px);max-width:92vw;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+/* 2026-11-30 オーナー「ポップ体が超ダサい。もうちょい控えめで、街に合う色、タイトルと近い、シンプルでスタイリッシュなフォントに」: 角ゴシック＋題字と同じ色の流れ(上が明るく下が濃い)。色は --a1/--a2 を地図ごとに(AREA_COL) */
+#area,#btSave,#btBgm,#pgHud button,#btMap,#enter,.lbl,#tod button,.mapc .ml,.mapc .bh b,.mapc .btns button{font-family:"M PLUS 1","Hiragino Sans",sans-serif!important;font-weight:700!important}
+#area{top:calc(15vh + env(safe-area-inset-top))!important;background:none!important;border:0!important;box-shadow:none!important;padding:4px 10px!important;font-size:clamp(20px,3.4vh + 6px,30px)!important;font-weight:800!important;letter-spacing:.16em!important;text-indent:.16em}
+#area span{display:block;background:linear-gradient(to bottom,var(--a1,#ffe98f) 15%,var(--a2,#f3a93a) 90%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 1px var(--a3,#6b4312)) drop-shadow(0 0 1px var(--a3,#6b4312)) drop-shadow(0 1px 5px rgba(30,24,16,.6))}
 #enter,#btSave,#btBgm,#pgHud button,#btMap{letter-spacing:.06em;-webkit-text-stroke:0;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 .lbl{-webkit-text-stroke:0;font-size:12px}
 #tod{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;display:none;gap:4px;padding:4px;border-radius:999px;background:var(--cream);border:1px solid var(--line);box-shadow:0 2px 8px rgba(80,60,30,.12)}
@@ -2316,8 +2314,11 @@ function applyTod(v){ SKY_U.uTop.value.copy(v.top); SKY_U.uMid.value.copy(v.mid)
 const areaEl=document.getElementById('area'), enterEl=document.getElementById('enter'), toastEl=document.getElementById('toast'); let AREA='', areaT=0, ENTER=null;
 function zoneAt(x,z){ for(const a of D.areas){ if(a.c&&Math.hypot(x-a.c[0],z-a.c[1])<a.c[2]) return a.n; if(a.r&&x>a.r[0]&&x<a.r[2]&&z>a.r[1]&&z<a.r[3]) return a.n;
     if(a.seg){ const p=a.seg; if(segDT(x,z,p[0][0],p[0][1],p[1][0],p[1][1])[0]<a.w) return a.n; } if(a.stream&&TER.streamQ(x,z)[0]<a.stream) return a.n; if(a.coast&&TER.coastD(x,z)<a.coast) return a.n; } return ''; }
-const MAP_TITLE_IMG={arcadia:'20261130',athens:'20261130',cloudroad:'20261130',cn_bamboo:'20261130',cn_bund:'20261130',cn_capital:'20261130',cn_fossil:'20261130',cn_gorges:'20261130',cn_karst:'20261130',cn_kunlun:'20261130',cn_pillars:'20261130',cn_plateau:'20261130',cn_sea:'20261130',cn_thunder:'20261130',corinth:'20261130',crete_maze:'20261130',crete:'20261130',delphi:'20261130',dig:'20261130',eg_abusimbel:'20261130',eg_aswan:'20261130',eg_cairo:'20261130',eg_delta:'20261130',eg_giza:'20261130',eg_luxor:'20261130',eg_redsea:'20261130',eg_tomb:'20261130',eg_valley:'20261130',eg_white:'20261130',facility:'20261130',greece_oliva:'20261130',liongate:'20261130',marble:'20261130',nafria:'20261130',nr_core:'20261130',nr_fjord:'20261130',nr_glacier:'20261130',nr_iceland:'20261130',nr_lofoten:'20261130',nr_oslo:'20261130',nr_svalbard:'20261130',nr_uppsala:'20261130',nr_ygg:'20261130',oliva_hill:'20261130',oliva_maze:'20261130',oliva_town:'20261130',stadium_under:'20261130'};   // 2026-11-30 地図の名前の飾り文字の絵(ChatGPTで作った・proto/maptitle/<id>.webp)。ある地図だけ絵で出す
-function showArea(n){ const isMap=!!(D&&n===D.name); areaEl.classList.toggle('zone',!isMap); if(isMap&&MAP_TITLE_IMG[MAP]){ areaEl.innerHTML=`<img src="maptitle/${MAP}.webp?v=${MAP_TITLE_IMG[MAP]}" alt="">`; const im=areaEl.firstChild; im.onerror=()=>{ areaEl.textContent=n; }; } else areaEl.textContent=n; areaEl.classList.add('on'); clearTimeout(showArea.t); showArea.t=setTimeout(()=>areaEl.classList.remove('on'),2600); }
+// 地図の名前は、その地図に着いた時に一度だけ(いる間は、場所が変わっても出さない)。文字の色=[上,下,ふち]
+const AREA_COL={gold:['#fff0a8','#f3a93a','#6b4312'],sea:['#f4fcff','#7cc8ee','#1c4468'],green:['#f6ffd8','#9fce5a','#2c4a1c'],stone:['#ffffff','#e2d3b2','#5a4a34'],ice:['#ffffff','#a9d6f2','#2a4a70'],sand:['#fff3cc','#e9a55a','#6a3c18'],red:['#ffeccb','#ee8a5a','#6a2418'],night:['#f2ecff','#a99be0','#2c2454']};
+const AREA_COLK={arcadia:'green',cn_bamboo:'green',cn_thunder:'green',cn_karst:'green',oliva_hill:'green',dig:'sand',nafria:'sea',crete:'sea',corinth:'sea',cn_sea:'sea',cn_gorges:'sea',cn_bund:'sea',eg_redsea:'sea',eg_delta:'sea',athens:'stone',marble:'stone',delphi:'stone',liongate:'stone',crete_maze:'stone',oliva_maze:'stone',stadium_under:'stone',cloudroad:'ice',cn_kunlun:'ice',cn_pillars:'ice',cn_plateau:'ice',cn_fossil:'red',cn_capital:'red',facility:'night',nr_core:'night',nr_lapland:'night',nr_ygg:'green'};
+function showArea(n){ if(!D||n!==D.name||showArea.m===MAP) return; showArea.m=MAP; const c=AREA_COL[AREA_COLK[MAP]||(/^eg_/.test(MAP)?'sand':/^nr_/.test(MAP)?'ice':'gold')]; c.forEach((v,i)=>areaEl.style.setProperty('--a'+(i+1),v));
+  areaEl.textContent=''; const sp=document.createElement('span'); sp.textContent=n; areaEl.appendChild(sp); areaEl.classList.add('on'); clearTimeout(showArea.t); showArea.t=setTimeout(()=>areaEl.classList.remove('on'),2400); }
 enterEl.addEventListener('click',()=>{ if(!ENTER||STORY) return; if(ENTER.spot){ onSpot(ENTER.spot); return; } if(ENTER.npc){ npcTalk(ENTER.npc); return; } if(ENTER.mon){ if(!ENC&&!TRANS) startEncounter({type:'wild',m:ENTER.mon}); return; } enterPlace(ENTER.n); });
 function enterPlace(n){ const f=SAVE?SAVE.flags:{}; if(chasing()) return;   // ---- 物語(gr_story.js): 逃げている間は建物に入れない
   if(n==='テリオン研究所'&&storyOn()){ if(!f.ep2){ toast('研究所は今、入れない'); return; } if(f.home28&&!f.lab28){ ep28Lab(); return; } }
