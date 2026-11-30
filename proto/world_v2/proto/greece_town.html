@@ -2601,7 +2601,7 @@ function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false
 addEventListener('resize',resize);
 
 // ---------------------------------------------------------------- マップ(街と自然を分けて、そのマップの分だけ読む。出入口で暗転して切り替え)
-const REG_VER='20261130';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
+const REG_VER='20261130b';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fadeEl=document.getElementById('fade'), objEl=document.getElementById('obj');
 function clearMap(){
@@ -3578,7 +3578,7 @@ const GR_PLAN={
   2: {map:'oliva_town', at:'ホテル', chain:1, tod:'morning', obj:'あくる朝。アナのホテルへ', go:{after:'g02_03', to:'oliva_hill', at:'from_town', obj:'エリーと、村の坂を上って丘へ'}, pre:2,
       walk:{g02_04:{at:'研究所あと', obj:'エリーと、丘の上のため池へ'}, g02_07:{at:'競技場の跡', obj:'次の日。村の外れの、古代の競技場へ'}, g02_09:{at:'競技場の下の扉', obj:'競技場の下の、石の扉へ'}, B:{at:'小川', obj:'通路を出て、丘のすその水路へ'}}},
   3: { walk:{'g03_08': {'at': 'ホテル', 'obj': '夜ふけ。村の門のそばの、アナのホテルへ'}, 'g03_03': {'at': 'ラドン川の渓流', 'obj': '夜の森の道を、小川の方へ'}, 'g03_05': {'at': 'ラドン川の淵', 'obj': 'アレクについて、川の淵へ'}},map:'arcadia', at:'森の入口', tod:'evening', obj:'村の裏の、森の小川へ', end:{to:'oliva_town', at:'start', after:'g03_07', obj:'夜ふけ。森を出て、村のホテルへ帰ろう'}},
-  4: { map:'oliva_town', at:'ホテル', chain:1, tod:'dawn', obj:'あくる朝。村の門のそばの、アナのホテルへ'},   // 2026-11-30 オーナー「4話でどこに行ったらいいかわからん」: 「林のそばの畑へ」なのに始まる所が港の見える丘だった。4話は台本どおり全部ホテル(と裏の畑)で、その場で続ける
+  4: { map:'oliva_town', at:'*', chain:1, tod:'dawn', obj:'あくる朝。村の門のそばの、アナのホテルへ'},   // 2026-11-30 オーナー「4話でどこに行ったらいいかわからん」: 「林のそばの畑へ」なのに始まる所が港の見える丘だった。4話は台本どおり全部ホテル(と裏の畑)で、その場で続ける
   5: { walk:{'g05_03': {'at': '研究所あと', 'obj': '丘のいちばん上の、ヤニスさんの畑へ'}, 'g05_09': {'at': '道しるべ', 'obj': '夕方。丘の奥の、道しるべまで行こう'}},map:'oliva_hill', at:['オリーブ畑','花の野原','小川'], tod:'dawn', obj:'村の門を出て、丘のオリーブ畑へ'},
   6: { walk:{'g06_03': {'at': '森の空き地', 'obj': '焦げたにおいの方へ。森の奥の空き地へ'}, 'g06_07': {'at': 'ラドン川の淵', 'obj': '森は通れない。川の船着き場へ'}},map:'arcadia', at:'森の入口', tod:'noon', obj:'アルカディアの森の入口へ', end:{to:'dig', at:'from_forest', obj:'船を下りた。森の外れの発掘場へ歩こう'}},
   7: { walk:{'g07_03': {'at': '研究者の小屋', 'obj': 'ふるいの係。小屋の前へ'}, 'g07_04': {'at': '発掘場', 'obj': '骨の型の前の、レンの所へ'}}, pre:2,map:'dig', at:'発掘場', tod:'night', obj:'森の外れの、発掘場へ', end:{to:'oliva_hill', at:'from_town', obj:'森を通って、オリーブの丘へ帰ろう'}},
@@ -3998,14 +3998,17 @@ function grGoMarkTick(){ const s=grGoStep(), e=s&&!ENC?grExitTo(s.to):null;
   const g=GR_GOMK, y=groundAt(x,z); g.grp.position.y=y; g.mk.position.set(x,y+2.2+Math.sin(performance.now()/260)*0.12,z); g.mk.visible=!STORY&&!TRANS;
   grLabel(g,(GR_MAPJ[e.to]||e.to)+'へ',true); }
 // 行き先がアナのホテルの時だけ、建物の上に名前を出す(どの建物か分からなかった)
-let GR_HOTEL=null;
+let GR_HOTEL=null, GR_IDLE=0;
 function grHotelTick(s){ const on=!!(s&&s.at==='ホテル'&&s.map==='oliva_town'&&MAP==='oliva_town'&&!ENC&&!TRANS&&!STORY&&!grHere(s));
   if(!on){ if(GR_HOTEL){ GR_HOTEL.lbl.remove(); GR_HOTEL=null; } return; }
   if(!GR_HOTEL) GR_HOTEL={lbl:makeLabel(''),x:-4.8,z:17.4,h:3.2,grp:{position:{y:groundAt(-4.8,17.4)}}};
   grLabel(GR_HOTEL,'アナのホテル',true); }
 function grGuideTick(){ try{ if(!SAVE||!HERO) return; const s=grCur(); grHotelTick(s); grCrewTick(s); grCastTick(s); grEllyTick(s); grGoMarkTick(); grExtrasTick(s);
   if(GR_GUIDE) Object.values(GR_GUIDE.mem).forEach(grFace); grFace(GR_ELLY);
-  if(s&&s.wobj&&!STORY&&!TRANS&&!ENC&&!GR_RUN&&!SPOT_BUSY&&grHere(s)) grRun(); }catch(e){ console.warn('grGuide',e&&e.message); } }
+  if(s&&s.wobj&&!STORY&&!TRANS&&!ENC&&!GR_RUN&&!SPOT_BUSY&&grHere(s)) grRun();
+  // 2026-11-30 オーナー「永久にすすまん」: 話の続きがここで始まるはずなのに何も起きていない時は、1.5秒で必ず始める(負けて「もう一度勝負」を待っている間だけは始めない)
+  const idle=s&&!STORY&&!TRANS&&!ENC&&!GR_RUN&&!EVOFX&&!PAUSED&&!BRIEF&&!(GR_RETRY&&s.kind==='battle')&&s.kind!=='go'&&grHere(s)&&!document.getElementById('fuseFx');
+  if(!idle) GR_IDLE=0; else if(!GR_IDLE) GR_IDLE=performance.now(); else if(performance.now()-GR_IDLE>1500){ GR_IDLE=0; SPOT_BUSY=false; grRun(); } }catch(e){ console.warn('grGuide',e&&e.message); } }
 setInterval(grGuideTick,50);
 async function grRun(){ if(GR_RUN) return; GR_RUN=true;
   try{ for(let g=0;g<400;g++){ const s=grCur(); if(!s||!grHere(s)||STORY||TRANS||ENC) break; const ok=await grStep(s); if(!ok) break;
