@@ -4414,7 +4414,8 @@ const SFX={ _ctx:null, _noise:null,
   ctx(){ if(this._ctx) return this._ctx; try{ const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; this._ctx=new C(); const n=this._ctx.sampleRate*0.5|0; const b=this._ctx.createBuffer(1,n,this._ctx.sampleRate); const d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=Math.random()*2-1; this._noise=b; this.master=this._ctx.createGain(); this.master.gain.value=0.45; this.master.connect(this._ctx.destination); }catch(e){ this._ctx=null; } return this._ctx; },
   tone(f0,f1,dur,type,vol,t,q){ const c=this._ctx; const o=c.createOscillator(); o.type=type||'sine'; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur); const g=c.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.012); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(g); g.connect(this.master); o.start(t); o.stop(t+dur+0.02); },
   noise(dur,vol,t,f,qv){ const c=this._ctx; const s=c.createBufferSource(); s.buffer=this._noise; const bp=c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=f||1200; bp.Q.value=qv||0.8; const g=c.createGain(); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); s.connect(bp); bp.connect(g); g.connect(this.master); s.start(t); s.stop(t+dur+0.02); },
-  play(kind,ty){ if(!FX2.sfx||BT.headless) return; const c=this.ctx(); if(!c) return; if(c.state==='suspended'){ try{ c.resume(); }catch(e){} } const t=c.currentTime+0.005;
+  play(kind,ty){ if(!FX2.sfx||BT.headless||window.W2FormMovie) return;   /* 進化の動画の間は効果音なし(曲だけ) */
+     const c=this.ctx(); if(!c) return; if(c.state==='suspended'){ try{ c.resume(); }catch(e){} } const t=c.currentTime+0.005;
     const F={炎:900,水:1600,森:1300,雷:2600,風:2000,地:420,氷:3000,光:2400,闇:600,竜:700}[ty]||1200;
     try{ switch(kind){
       case 'hit': this.noise(0.14,0.5,t,F,0.9); this.tone(140,50,0.16,'sine',0.5,t); break;
