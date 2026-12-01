@@ -2826,13 +2826,14 @@ async function mapShow(){ if(briefEl.classList.contains('on')||!D) return; BRIEF
     if(!inW(p)) continue; if(!labs.some(l=>l.t===a.n)) labs.push({t:a.n,x:p[0],z:p[1]}); }
   const ex=[]; for(const e of D.exits||[]){ if(e.todo||(e.need&&!(SAVE&&SAVE.flags[e.need]))) continue; let nm=e.to; try{ const R=await briefRegion(e.to); nm=R.name||e.to; }catch(_){ } const r=e.r; if(!ex.some(q=>q.t===nm)) ex.push({t:nm, x:Math.max(w[0],Math.min(w[2],(r[0]+r[2])/2)), z:Math.max(w[1],Math.min(w[3],(r[1]+r[3])/2))}); }
   if(MAP!==id){ BRIEF=null; return; }
-  const pct=(x,z,m)=>{ m=m||0; return [Math.max(m,Math.min(100-m,(x-X0)/W*100)).toFixed(2),Math.max(m*0.6,Math.min(100-m*0.6,(z-Z0)/H*100)).toFixed(2)]; };
+  const FLP=camFlip();   // 2026-12-01 地図の絵も歩く画面と同じ向き(カメラが反対の地図=森・ナフリア・コリントスは180度回す)
+  const pct=(x,z,m)=>{ m=m||0; if(FLP){ x=2*X0+W-x; z=2*Z0+H-z; } return [Math.max(m,Math.min(100-m,(x-X0)/W*100)).toFixed(2),Math.max(m*0.6,Math.min(100-m*0.6,(z-Z0)/H*100)).toFixed(2)]; };
   const put=[], hit=(p,t)=>put.some(q=>Math.abs(q[0]-p[0])<(q[2]+t.length)*1.9&&Math.abs(q[1]-p[1])<6.5);   // 名前が重なる時は後の方(場所の名前)を出さない
   const L=ex.map(l=>{ const p=pct(l.x,l.z,14); put.push([+p[0],+p[1],l.t.length]); return `<span class="ml mx" style="left:${p[0]}%;top:${p[1]}%">${l.t}</span>`; }).join('')+labs.map(l=>{ const p=pct(l.x,l.z,10); if(hit([+p[0],+p[1]],l.t)) return ''; put.push([+p[0],+p[1],l.t.length]); return `<span class="ml" style="left:${p[0]}%;top:${p[1]}%">${l.t}</span>`; }).join('');
   const hp=pct(HERO.x,HERO.z); const TG=objTarget(); const tp=TG&&pct(TG.x,TG.z,8);
-  briefEl.innerHTML=`<div class="bc mapc" role="dialog"><div class="bh">${BRIEF_IC('map')}<b>${D.name||id}</b></div><div class="mapw" style="aspect-ratio:${W}/${H}"><span class="ml me" style="left:${hp[0]}%;top:${hp[1]}%;transform:translate(-50%,-50%) rotate(${(-HERO.yaw/DEG).toFixed(0)}deg)"></span>${L}${TG?`<span class="ml tg" style="left:${tp[0]}%;top:${tp[1]}%">${TG.t}</span>`:''}</div>
+  briefEl.innerHTML=`<div class="bc mapc" role="dialog"><div class="bh">${BRIEF_IC('map')}<b>${D.name||id}</b></div><div class="mapw" style="aspect-ratio:${W}/${H}"><span class="ml me" style="left:${hp[0]}%;top:${hp[1]}%;transform:translate(-50%,-50%) rotate(${(-HERO.yaw/DEG+(FLP?180:0)).toFixed(0)}deg)"></span>${L}${TG?`<span class="ml tg" style="left:${tp[0]}%;top:${tp[1]}%">${TG.t}</span>`:''}</div>
     <div class="btns"><button data-b="close" class="pri">とじる</button></div></div>`;
-  const wrap=briefEl.querySelector('.mapw'); cv.className='mapcv'; wrap.prepend(cv);
+  const wrap=briefEl.querySelector('.mapw'); cv.className='mapcv'; cv.style.transform=FLP?'rotate(180deg)':''; wrap.prepend(cv);
   briefEl.classList.add('on'); briefEl.scrollTop=0; { const bc=briefEl.querySelector('.bc'), cw=bc.clientWidth-28, mh=Math.max(160,innerHeight-190); wrap.style.width=Math.min(cw,mh*W/H)+'px'; }
   const r=await new Promise(res=>{ briefEl.onclick=ev=>{ const b=ev.target.closest('[data-b]'); if(!b) return; ev.stopPropagation(); briefEl.classList.remove('on'); briefEl.onclick=null; res(b.dataset.b); }; });
   if(cv.parentNode) cv.remove(); BRIEF=null; if(r==='info') briefShow(MAP,'info',true); }
