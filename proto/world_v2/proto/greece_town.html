@@ -2508,20 +2508,21 @@ function grStoryForm(id){ try{ const s=grCur(); if(!s) return false; for(const k
 //  battle.js が、自分の側の子が進化・融合した瞬間に呼ぶ。初めての姿だけ全画面で見せる(見せた印=SAVE.formSeen)。盤は演出が終わるまで止まる
 let FORM_Q=Promise.resolve();
 // 2026-12-01 進化の動画(オーナー「デジモンを超えるかっこいいやつ・音楽も・効果音はいらない」)。12-01 夜「1番最初の効果音なし版が1番良い」: 最初の版にもどした。曲は動画に合わせた FORM_CUE(効果音なし)。絵は無音の動画・名前の字は動画の中。読めない時は formShow
-const FORM_MOVIE={1002:'intro/evo_1002.mp4'}, FORM_CUE={1002:'cue_evo_1002'}, FORM_VER=2, FORM_BLOB={};
-function formMovieLoad(to){ return FORM_BLOB[to]||(FORM_BLOB[to]=fetch(FORM_MOVIE[to]+'?v=2').then(r=>r.ok?r.blob():Promise.reject(0)).then(b=>URL.createObjectURL(b)).catch(()=>{ delete FORM_BLOB[to]; return null; })); }
-function formMoviePre(){ if(!SAVE||TESTMODE) return; for(const k in FORM_MOVIE) if(!((SAVE.formMovie||{})[k]>=FORM_VER)) formMovieLoad(k); }
+const FORM_MOVIE={1002:'intro/evo_1002',1003:'intro/evo_1003'}, FORM_CUE={1002:'cue_evo_1002',1003:'cue_evo_1003'}, FORM_VER=3, FORM_BLOB={};   // 12-01 オーナー「ゲーム用の縦動画も。初めて進化する時だけ」: 縦持ち=_tate.mp4・横持ち=.mp4
+const formTate=()=>innerHeight>innerWidth;
+function formMovieLoad(to,tate){ if(tate==null) tate=formTate(); const k=to+(tate?'t':''); return FORM_BLOB[k]||(FORM_BLOB[k]=fetch(FORM_MOVIE[to]+(tate?'_tate':'')+'.mp4?v='+FORM_VER).then(r=>r.ok?r.blob():Promise.reject(0)).then(b=>URL.createObjectURL(b)).catch(()=>{ delete FORM_BLOB[k]; return null; })); }
+function formMoviePre(){ if(!SAVE||TESTMODE) return; const S=formSeen(); for(const k in FORM_MOVIE) if(!S[k]&&(!FORM_MOVIE[k-1]||S[k-1])) formMovieLoad(k); }   // 次に初めて見る姿の、いまの持ち方の動画だけ先に読む
 async function formMovie(froms,to){ formCss(); const W=document.createElement('div'); W.id='formFx'; W.className='mv';
   W.innerHTML='<video muted playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000"></video><div class="t" style="opacity:0;transition:opacity .5s"></div><div class="sk" style="position:absolute;right:16px;top:max(14px,env(safe-area-inset-top));color:#fff;font:700 14px \'M PLUS 1\',sans-serif;padding:8px 14px;border-radius:18px;background:rgba(0,0,0,.45)">スキップ</div>';
   W.style.background='#000'; for(const ev of ['pointerdown','pointerup','touchstart','touchend','mousedown','click']) W.addEventListener(ev,e=>e.stopPropagation());
   (document.fullscreenElement||document.body).appendChild(W); const v=W.querySelector('video'), T=W.querySelector('.t');
-  const url=await Promise.race([formMovieLoad(to),sleep(4000).then(()=>null)]); if(!url){ W.remove(); return false; }
+  const tate=formTate(); if(tate) W.querySelector('video').style.objectFit='cover'; const url=await Promise.race([formMovieLoad(to,tate),sleep(4000).then(()=>null)]); if(!url){ W.remove(); return false; }
   v.muted=true; v.src=url; try{ await Promise.race([v.play(),sleep(2500).then(()=>Promise.reject(0))]); }catch(e){ W.remove(); return false; }
   T.remove(); const cue=FORM_CUE[to]; if(cue&&BGM.k!==3&&BGM.unlocked){ bgmStart(BGM.c,cue,0,0.02); BGM.c.f=1; BGM.c.kind='evo2'; BGM.c.until=performance.now()+30000; }
   await new Promise(res=>{ let ok=false; const fin=()=>{ if(ok) return; ok=true; res(); }; v.onended=fin; v.onerror=fin; W.querySelector('.sk').addEventListener('click',()=>{ if(BGM.c.id===cue) bgmFadeOut(BGM.c,.6); fin(); }); setTimeout(fin,20000); });
   W.classList.add('off'); await sleep(400); v.pause(); W.remove(); return true; }
 function formSeen(){ if(!SAVE) return {}; if(!SAVE.formSeen){ SAVE.formSeen={}; for(const o of [SAVE.evoFx||{},SAVE.fuseFx||{}]) for(const k in o) if(!grStoryForm(k)) SAVE.formSeen[k]=1; const pv=SAVE.prog&&SAVE.prog.fusedLog; if(pv) for(const k of pv) SAVE.formSeen[k]=1; } return SAVE.formSeen; }
-window.W2FirstForm=(kind,froms,to)=>{ if(!SAVE||TESTMODE) return null; const S=formSeen(), mv=kind==='evo'&&FORM_MOVIE[to]; SAVE.formMovie=SAVE.formMovie||{}; if(S[to]&&(!mv||SAVE.formMovie[to]>=FORM_VER)) return null; S[to]=1; if(mv){ SAVE.formMovie[to]=FORM_VER; window.W2FormMovie=1; } const p=FORM_Q.then(async()=>{ try{ if(mv&&await formMovie(froms,to)) return; }finally{ if(mv) window.W2FormMovie=0; } await formShow(kind,froms,to); }); FORM_Q=p.catch(()=>{}); return p; };
+window.W2FirstForm=(kind,froms,to)=>{ if(!SAVE||TESTMODE) return null; const S=formSeen(), mv=kind==='evo'&&FORM_MOVIE[to]; if(S[to]) return null; S[to]=1; if(mv) window.W2FormMovie=1; const p=FORM_Q.then(async()=>{ try{ if(mv&&await formMovie(froms,to)) return; }finally{ if(mv) window.W2FormMovie=0; } await formShow(kind,froms,to); }); FORM_Q=p.catch(()=>{}); return p; };
 function formCss(){ if(document.getElementById('formFxCss')) return; const st=document.createElement('style'); st.id='formFxCss'; st.textContent=`
 #formFx{position:fixed;inset:0;z-index:2147483000;background:rgba(4,6,14,.97);overflow:hidden;transition:background .2s,opacity .4s;touch-action:none}
 #formFx.s1{background:rgba(4,6,14,.96)}#formFx.off{opacity:0}
