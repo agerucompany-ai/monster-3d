@@ -2661,7 +2661,7 @@ function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false
 addEventListener('resize',resize);
 
 // ---------------------------------------------------------------- マップ(街と自然を分けて、そのマップの分だけ読む。出入口で暗転して切り替え)
-const REG_VER='20261130b';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
+const REG_VER='20261201side';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fadeEl=document.getElementById('fade'), objEl=document.getElementById('obj');
 function clearMap(){
@@ -2830,7 +2830,7 @@ async function mapShow(){ if(briefEl.classList.contains('on')||!D) return; BRIEF
   const pct=(x,z,m)=>{ m=m||0; if(FLP){ x=2*X0+W-x; z=2*Z0+H-z; } return [Math.max(m,Math.min(100-m,(x-X0)/W*100)).toFixed(2),Math.max(m*0.6,Math.min(100-m*0.6,(z-Z0)/H*100)).toFixed(2)]; };
   const put=[], hit=(p,t)=>put.some(q=>Math.abs(q[0]-p[0])<(q[2]+t.length)*1.9&&Math.abs(q[1]-p[1])<6.5);   // 名前が重なる時は後の方(場所の名前)を出さない
   const L=ex.map(l=>{ const p=pct(l.x,l.z,14); put.push([+p[0],+p[1],l.t.length]); return `<span class="ml mx" style="left:${p[0]}%;top:${p[1]}%">${l.t}</span>`; }).join('')+labs.map(l=>{ const p=pct(l.x,l.z,10); if(hit([+p[0],+p[1]],l.t)) return ''; put.push([+p[0],+p[1],l.t.length]); return `<span class="ml" style="left:${p[0]}%;top:${p[1]}%">${l.t}</span>`; }).join('');
-  const hp=pct(HERO.x,HERO.z); const TG=objTarget(); const tp=TG&&pct(TG.x,TG.z,8);
+  const hp=pct(HERO.x,HERO.z); const TG=objTarget(); const tp=TG&&pct(TG.x,TG.z,8); if(tp){ const m=Math.min(30,TG.t.length*2.1+4); tp[0]=Math.max(m,Math.min(100-m,+tp[0])).toFixed(2); }   /* 端の札が切れない */
   briefEl.innerHTML=`<div class="bc mapc" role="dialog"><div class="bh">${BRIEF_IC('map')}<b>${D.name||id}</b></div><div class="mapw" style="aspect-ratio:${W}/${H}"><span class="ml me" style="left:${hp[0]}%;top:${hp[1]}%;transform:translate(-50%,-50%) rotate(${(-HERO.yaw/DEG+(FLP?180:0)).toFixed(0)}deg)"></span>${L}${TG?`<span class="ml tg" style="left:${tp[0]}%;top:${tp[1]}%">${TG.t}</span>`:''}</div>
     <div class="btns"><button data-b="close" class="pri">とじる</button></div></div>`;
   const wrap=briefEl.querySelector('.mapw'); cv.className='mapcv'; cv.style.transform=FLP?'rotate(180deg)':''; wrap.prepend(cv);
