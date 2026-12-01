@@ -18,7 +18,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#dbe8ee;touch-action:n
 #area.on{opacity:1;transform:translateX(-50%) translateY(0)}
 @media (max-width:520px){#area{top:calc(62px + env(safe-area-inset-top))}}
 /* 2026-11-30 オーナー「ポップ体が超ダサい。もうちょい控えめで、街に合う色、タイトルと近い、シンプルでスタイリッシュなフォントに」: 角ゴシック＋題字と同じ色の流れ(上が明るく下が濃い)。色は --a1/--a2 を地図ごとに(AREA_COL) */
-#area,#btSave,#btBgm,#pgHud button,#btMap,#enter,.lbl,#tod button,.mapc .ml,.mapc .bh b,.mapc .btns button{font-family:"M PLUS 1","Hiragino Sans",sans-serif!important;font-weight:700!important}
+#area,#btSave,#btBgm,#pgHud button,#btMap,#btView,#enter,.lbl,#tod button,.mapc .ml,.mapc .bh b,.mapc .btns button{font-family:"M PLUS 1","Hiragino Sans",sans-serif!important;font-weight:700!important}
 #area{top:calc(15vh + env(safe-area-inset-top))!important;background:none!important;border:0!important;box-shadow:none!important;padding:4px 10px!important;font-size:clamp(20px,3.4vh + 6px,30px)!important;font-weight:800!important;letter-spacing:.16em!important;text-indent:.16em}
 #area span{display:block;background:linear-gradient(to bottom,var(--a1,#ffe98f) 15%,var(--a2,#f3a93a) 90%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 1px var(--a3,#6b4312)) drop-shadow(0 0 1px var(--a3,#6b4312)) drop-shadow(0 1px 5px rgba(30,24,16,.6))}
 #enter,#btSave,#btBgm,#pgHud button,#btMap{letter-spacing:.06em;-webkit-text-stroke:0;text-shadow:0 1px 0 rgba(255,255,255,.6)}
@@ -33,6 +33,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#dbe8ee;touch-action:n
 #pgHud button{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--cream);color:var(--ink);font:inherit;font-weight:800;font-size:13px;box-shadow:0 2px 8px rgba(80,60,30,.12);cursor:pointer}
 #pgHud button img.ui-ic{width:1.5em;height:1.5em;vertical-align:-.42em;margin-right:.2em}
 #btMap{position:fixed;bottom:calc(136px + env(safe-area-inset-bottom));right:12px;min-height:44px;padding:5px 12px 5px 8px;border-radius:999px;border:1px solid var(--line);background:var(--cream);color:var(--ink);font:inherit;font-weight:800;font-size:13px;box-shadow:0 2px 8px rgba(80,60,30,.12);cursor:pointer;display:none;z-index:4}
+#btView{position:fixed;bottom:calc(188px + env(safe-area-inset-bottom));right:12px;min-height:44px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--cream);color:var(--ink);font:inherit;font-weight:800;font-size:13px;box-shadow:0 2px 8px rgba(80,60,30,.12);cursor:pointer;display:none;z-index:4}
 #btMap img.ui-ic{width:1.5em;height:1.5em;vertical-align:-.42em;margin-right:.2em}
 /* 地図の案内(2026-10-27) */
 #brief{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(30,36,52,.38);padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}
@@ -169,7 +170,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#dbe8ee;touch-action:n
 #btBgmT{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:rgba(20,30,60,.55);color:#fff;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
 #stSkip,#stFF,#stVc,#stBgm,#btWarp{min-height:40px}
 button,a{-webkit-tap-highlight-color:transparent}
-.stBtn,.stMini a,.stMini button,#btBgmT,#btSave,#btBgm,#pgHud button,#btMap,#btWarp,#stSkip,#stFF,#stVc,#stBgm,#brief .btns button,#tod button{transition:transform .16s cubic-bezier(.3,1.6,.5,1),filter .12s ease-out}
+.stBtn,.stMini a,.stMini button,#btBgmT,#btSave,#btBgm,#pgHud button,#btMap,#btView,#btWarp,#stSkip,#stFF,#stVc,#stBgm,#brief .btns button,#tod button{transition:transform .16s cubic-bezier(.3,1.6,.5,1),filter .12s ease-out}
 .stBtn:active:not(:disabled),.stMini a:active,.stMini button:active,#btBgmT:active,#btSave:active,#btBgm:active,#pgHud button:active,#btMap:active,#btWarp:active,#stSkip:active,#stFF:active,#stVc:active,#stBgm:active,#brief .btns button:active,#tod button:active{transform:scale(.96);filter:brightness(1.16);transition:transform .07s ease-out,filter .07s ease-out}
 #enter:active{filter:brightness(1.16)}
 #testBadge{position:fixed;top:calc(12px + env(safe-area-inset-top));left:12px;padding:4px 12px;border-radius:999px;background:#c0392b;color:#fff;font-weight:900;font-size:13px;letter-spacing:.1em;z-index:5;display:none;pointer-events:none}
@@ -231,7 +232,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 <canvas id="darkFx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none"></canvas><div id="vig"></div>
 <div id="area"></div>
 <div id="tod"><button data-t="morning">朝</button><button data-t="noon" class="sel">昼</button><button data-t="evening">夕</button></div><button id="btSave">セーブ</button><button id="btBgm">曲 大</button><div id="pgHud"><button id="btMenu">メニュー</button></div><div id="testBadge">テスト</div><button id="btWarp">ワープ</button><div id="warp"><div class="wt"><b>ワープ</b><button id="wpReset">リセット</button><button id="wpX">とじる</button></div><div class="wl" id="wpList"></div></div>
-<button id="btMap">地図</button><div id="brief"></div>
+<button id="btMap">地図</button><button id="btView">向き</button><div id="brief"></div>
 <button id="enter"></button>
 <div id="stick"><div id="knob"></div></div>
 <div id="toast"></div>
@@ -531,8 +532,8 @@ function patchLit(m,key,o){ o=o||{};
     sh.uniforms.uHeroF=U.uHero; sh.uniforms.uResY=U.uResY;
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWq; uniform vec3 uHeroF; uniform float uResY;').replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
       { float cd=distance(vWq,cameraPosition); vec3 ch=uHeroF+vec3(0.0,0.8,0.0)-cameraPosition; float L=length(ch); vec3 dir=ch/max(L,0.001); float t=dot(vWq-cameraPosition,dir);
-        float seg=length(vWq-cameraPosition-dir*clamp(t,0.0,L)); float k=max(1.0-smoothstep(1.2,3.2,cd), (t>0.0&&t<L-1.1)?(1.0-smoothstep(1.6,3.4,seg))*smoothstep(-0.2,1.0,vWq.y-uHeroF.y):0.0); k=max(k,(1.0-smoothstep(0.04,0.2,gl_FragCoord.y/uResY))*smoothstep(1.6,3.2,vWq.y-uHeroF.y)*0.92);
-        ${o.noDither?'k=0.0;':''}if(k>0.0){ vec2 q=mod(floor(gl_FragCoord.xy),4.0); float b=mod(q.x*8.0+q.y*4.0+mod(q.x+q.y,2.0)*2.0+q.x*q.y,16.0)/16.0; if(k*0.9>b) discard; } }`);
+        float seg=length(vWq-cameraPosition-dir*clamp(t,0.0,L)); float k=max(1.0-smoothstep(1.2,3.2,cd), (t>0.0&&t<L-1.1)?(1.0-smoothstep(1.6,3.4,seg))*smoothstep(0.8,1.3,vWq.y-uHeroF.y):0.0); k=smoothstep(0.42,0.62,k);   // 2026-12-02 点々(モザイク)の幅をせまく・画面の下の一律の点々はやめた
+        ${o.noDither?'k=0.0;':''}if(k>0.0){ vec2 q=mod(floor(gl_FragCoord.xy),4.0); float b=mod(q.x*8.0+q.y*4.0+mod(q.x+q.y,2.0)*2.0+q.x*q.y,16.0)/16.0; if(k*1.02>b) discard; } }`);
     sh.fragmentShader=sh.fragmentShader.replace('* getShadowMask()','* (0.30+0.70*getShadowMask())');
     if(o.white){ sh.uniforms.uWhite=U.uWhite; sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uWhite;').replace('#include <map_fragment>',`#include <map_fragment>
       if(uWhite>0.0){ vec3 c=diffuseColor.rgb; float l=dot(c,vec3(0.299,0.587,0.114)); float sat=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));
@@ -1042,6 +1043,7 @@ OB.busstop=(o)=>{ const y=G(o.x,o.z), M=T(o.x,y,o.z,(o.rot||0)*DEG); P_(rbox(3.4
   CUR.B.add(rbox(3.0,1.6,0.06,0.08,1),MAT.win,local(M,0,1.3,-0.7),{col:0x8fb3cc}); P_(rbox(2.4,0.08,0.45,0.03,1),PAL.wood,local(M,0,0.5,-0.4)); P_(rbox(0.12,0.42,0.12,0.03,1),0xd0d0d0,local(M,0,0.25,-0.4));
   CUR.B.add(rbox(0.8,1.1,0.05,0.1,1),MAT.holo,local(M,1.95,1.6,0.2),{col:0x7fd6ff}); P_(rbox(0.08,2.2,0.08,0.03,1),0xd8d8d8,local(M,1.95,1.1,0.15));
   addCol({t:'b',x:o.x,z:o.z,hw:1.8,hd:0.9,rot:(o.rot||0)*DEG,top:y+2.6});
+  if(o.nobus) return;   // 船着き場の待合所はバスなし
   // 停まっているホバーバス(ゆっくり浮く)
   const B=new Builder(); const save=CUR.B; CUR.B=B; P_(rbox(2.2,1.7,5.4,0.75,2),0xf6f4ef,T(0,1.15,0)); P_(rbox(2.24,0.5,5.0,0.25,1),0x3c9a9a,T(0,0.55,0)); CUR.B.add(rbox(2.26,0.6,4.4,0.3,1),MAT.win,T(0,1.45,0),{col:0x5a86b0}); CUR.B.add(rbox(2.0,0.1,4.6,0.05,1),MAT.glow,T(0,0.22,0),{col:0x9fe8ff});
   CUR.B=save; const g=new THREE.Group(); B.build(g); _v.set(0,0,3.2).applyMatrix4(M); g.position.set(_v.x,G(_v.x,_v.z)+0.35,_v.z); g.rotation.y=(o.rot||0)*DEG+Math.PI/2; CUR.extra.push(g); CUR.dyn.push({k:'hover',g,y:g.position.y}); addCol({t:'b',x:_v.x,z:_v.z,hw:2.8,hd:1.2,rot:(o.rot||0)*DEG,top:3}); };
@@ -1085,6 +1087,9 @@ OB.arch=(o)=>{ const y=G(o.x,o.z), M=T(o.x,y,o.z,(o.rot||0)*DEG), W=o.w||6, H=o.
 OB.jetty=(o)=>{ const w=o.x1-o.x0, L=o.z1-o.z0, cx=(o.x0+o.x1)/2, cz=(o.z0+o.z1)/2; P_(rbox(w,0.5,L,0.08,1),0xf3f1ea,T(cx,o.h-0.28,cz),{vary:0.03}); P_(rbox(w+0.3,0.14,L+0.3,0.05,1),0xfbfaf6,T(cx,o.h-0.05,cz));
   for(const s of [-1,1]){ CUR.B.add(cached('jl'+L.toFixed(1),()=>new THREE.BoxGeometry(0.14,0.05,L-0.4)),MAT.glow,T(cx+s*(w/2-0.25),o.h+0.03,cz),{col:0x8fe4ff,shadow:false}); for(let i=0;i<=Math.round(L/3);i++){ const z=o.z0+0.6+i*(L-1.2)/Math.round(L/3); P_(rbox(0.08,1.0,0.08,0.02,1),0xd8dde3,T(cx+s*(w/2-0.1),o.h+0.5,z)); } P_(rbox(0.06,0.06,L-1.0,0.02,1),0xd8dde3,T(cx+s*(w/2-0.1),o.h+1.0,cz)); }
   for(let z=o.z0+1.5;z<o.z1;z+=4) for(const s of [-1,1]) P_(cyl(0.18,0.2,4.0,8),0xe3e6ea,T(cx+s*(w/2-0.5),o.h-2.2,z)); };
+// 切符の機械・案内のロボット(6話 ラドン川の船着き場・2026-12-02)
+OB.ticket=(o)=>{ const y=G(o.x,o.z), M=T(o.x,y,o.z,(o.rot||0)*DEG); P_(rbox(1.0,1.75,0.6,0.14,2),0xf6f4ef,local(M,0,0.88,0),{ao:y}); P_(rbox(1.04,0.18,0.64,0.06,1),0x3c8f9a,local(M,0,1.62,0)); CUR.B.add(rbox(0.7,0.55,0.05,0.04,1),MAT.glow,local(M,0,1.15,0.31),{col:0x8fe4ff,shadow:false}); P_(rbox(0.3,0.06,0.08,0.02,1),0x2f3a48,local(M,0.18,0.72,0.31)); addCol({t:'b',x:o.x,z:o.z,hw:0.55,hd:0.35,rot:(o.rot||0)*DEG,top:y+1.8}); };
+OB.guidebot=(o)=>{ const y=G(o.x,o.z), M=T(o.x,y,o.z,(o.rot||0)*DEG); P_(cyl(0.26,0.32,0.16,16),0x3a4656,local(M,0,0.1,0),{ao:y}); P_(rbox(0.52,0.72,0.42,0.2,2),0xf6f4ef,local(M,0,0.55,0)); P_(rbox(0.56,0.42,0.46,0.2,2),0xf6f4ef,local(M,0,1.16,0)); P_(rbox(0.44,0.24,0.06,0.08,1),0x1f2a3a,local(M,0,1.16,0.22)); for(const q of [-1,1]){ CUR.B.add(sph(0.05,8,6),MAT.glow,local(M,q*0.1,1.17,0.26),{col:0x8fe4ff,shadow:false}); P_(rbox(0.1,0.12,0.4,0.05,1),0xe6e9ee,local(M,q*0.3,0.62,0.18)); } P_(rbox(0.5,0.2,0.32,0.06,1),0xb58a5a,local(M,0,0.6,0.42)); addCol({t:'c',x:o.x,z:o.z,r:0.4}); };
 // 浮く船(未来の連絡船)。海の上で上下に揺れる。{t:'skyboat',x,z,rot,s}
 OB.skyboat=(o)=>{ const B=new Builder(); const save=CUR.B; CUR.B=B; const s=o.s||1;
   P_(rbox(2.6,1.3,7.5,0.6,2),0xf6f4ef,T(0,1.1,0)); P_(rbox(2.0,0.9,3.2,0.35,1),0xf6f4ef,T(0,2.0,-0.6)); CUR.B.add(rbox(2.04,0.5,3.0,0.2,1),MAT.win,T(0,2.05,-0.6),{col:0x5a86b0});
@@ -1115,7 +1120,7 @@ OB.signpost=(o)=>{ const y=G(o.x,o.z), M=T(o.x,y,o.z,(o.rot||0)*DEG); P_(cyl(0.0
   for(let i=0;i<3;i++){ const sg=i%2?-1:1; P_(rbox(1.15,0.26,0.07,0.03,1),[0xe8d8b4,0xdfcfa8,0xe4d2ad][i],local(M,sg*0.36,2.0-i*0.36,0,0,1,1,1,0,sg*0.08)); }
   addCol({t:'c',x:o.x,z:o.z,r:0.14}); };
 // 迷宮の広間の台(段と光の輪)。{t:'dais',x,z,r}
-OB.dais=(o)=>{ const y=G(o.x,o.z), r=o.r||4; for(let i=0;i<3;i++) P_(cyl(r-i*0.7,r-i*0.7+0.15,0.3,28),[0xb3ada2,0xbdb7ac,0xc9c3b8][i],T(o.x,y+0.15+i*0.3,o.z),{vary:0.06});
+OB.dais=(o)=>{ const y=G(o.x,o.z), r=o.r||4; if(o.solid) addCol({t:'c',x:o.x,z:o.z,r:r+0.1}); for(let i=0;i<3;i++) P_(cyl(r-i*0.7,r-i*0.7+0.15,0.3,28),[0xb3ada2,0xbdb7ac,0xc9c3b8][i],T(o.x,y+0.15+i*0.3,o.z),{vary:0.06});
   CUR.B.add(cyl(r-1.9,r-1.9,0.07,28,1,true),MAT.glow,T(o.x,y+0.96,o.z),{col:0x7fd6ff,shadow:false}); addCol({t:'c',x:o.x,z:o.z,r:r+0.1}); };
 // ---- 本物の名所(低ポリ・形と色だけ合わせる。2026-10-25 オーナー指示) ----
 // ドーリア式の神殿(長い辺は x 方向)。nx=長い辺の柱の数・nz=短い辺・sp=柱の間隔・ch=柱の高さ。ruin=柱の欠ける割合(パルテノン)・roof=屋根(ヘファイストス神殿)
@@ -2245,7 +2250,7 @@ cv.addEventListener('pointerup',pend); cv.addEventListener('pointercancel',pend)
 const CAM={yaw:0,yawT:0,pitch:45*DEG,dist:27,tx:0,ty:3,tz:19,fixed:null,lead:0};
 // 進む向きが +z の地図(村→丘→森、施設→港町→獅子門、雲の道→コリントス→大理石): 出口と着く所の向きをそろえ、進む先がいつも画面の上になるようカメラを反対側に置く
 const CAM_FLIP={oliva_town:0, oliva_hill:0, oliva_maze:0, nafria:1, corinth:1};   // 2026-11-20 オーナー「最初はオリーヴァ村が北にあって南に下っていたのに、今は南にオリーヴァ村があって位置関係がおかしい」: オリーヴァ村・丘は北が上にもどす(村=上・丘=下。村の下の出口→丘の上に出る)
-function camFlip(){ return !!(typeof D!=='undefined'&&D&&(D.camFlip!=null?D.camFlip:CAM_FLIP[MAP])&&!(CAM.lv&&CAM.vk>0.01)); }
+function camFlip(){ return !!(typeof D!=='undefined'&&D&&((!!(D.camFlip!=null?D.camFlip:CAM_FLIP[MAP]))!==!!(typeof SAVE!=='undefined'&&SAVE&&SAVE.viewFlip&&SAVE.viewFlip[MAP]))&&!(CAM.lv&&CAM.vk>0.01)); }
 // 2026-11-20 オーナー「角度的に写ってない」「見えてない」(迷宮の入口の屋根でヤマトが隠れた): その場の会話(#st.field)の間は、寄って高めから写す。屋根つきの門の中にいたら門の前へ出す
 function camFieldTalk(){ try{ return camFieldTalk0(); }catch(e){ return false; } }
 function camFieldTalk0(){ const e=ST&&ST.el; const on=!!(e&&e.style.display==='block'&&e.classList.contains('field')&&!ENC);
@@ -2266,7 +2271,7 @@ function camUpdate(dt){ if(CAM.fixed){ const f=CAM.fixed; camera.position.set(f[
   const fl=camFlip()?-1:1; CAM.yaw=fl<0?Math.PI:0;   // 2026-11-18 オーナー「上に進んだら、画面の下からマップが広がるはず」: 物語で進む向きが南(+z)の地図は、カメラを北から見下ろす(進む先=画面の上)
   const fx=CAM.tx, fz=CAM.tz-fl*(ah*(1-tk)+vk*(lv.ahead||0)), fy=CAM.ty+0.6+vk*(lv.yOff||0);
   camera.position.set(fx,fy+Math.sin(p)*d,fz+fl*Math.cos(p)*d); camera.lookAt(fx,fy,fz);
-  POST.U.uFocus.value=d; POST.U.uDof.value=(cb&&cb.dof!=null?cb.dof:1)*(1-vk*0.9); }
+  POST.U.uFocus.value=d; POST.U.uDof.value=(cb&&cb.dof!=null?cb.dof:D&&D.dof!=null?D.dof:1)*(1-vk*0.9); }
 
 // ---------------------------------------------------------------- 時間帯(朝・昼・夕)
 const TOD={   // 光と色(post: 露出・にじみ・光の色・陰の色・彩度)
@@ -2661,7 +2666,7 @@ function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false
 addEventListener('resize',resize);
 
 // ---------------------------------------------------------------- マップ(街と自然を分けて、そのマップの分だけ読む。出入口で暗転して切り替え)
-const REG_VER='20261202';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
+const REG_VER='20261202b';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fadeEl=document.getElementById('fade'), objEl=document.getElementById('obj');
 function clearMap(){
@@ -2701,7 +2706,7 @@ async function goMap(to,at){ if(TRANS) return; TRANS=true; const t0=performance.
   await loadMap(to,at); await settleMap(3500); LAST=performance.now(); PAUSED=false; await sleep(40);
   fadeEl.classList.remove('on'); STATS.transMs=performance.now()-t0; await sleep(260); TRANS=false;
   if(D.nature) flag('hill'); flag(to); objUpdate(); saveGame(); showArea(D.name); AREA=D.name; grArrive(); }
-function exitCheck(){ if(TRANS||STORY||ENC||BRIEF||!D||!D.exits) return; for(const e of D.exits){ const r=e.r; if(HERO.x>r[0]&&HERO.x<r[2]&&HERO.z>r[1]&&HERO.z<r[3]){
+function exitCheck(){ if(TRANS||STORY||ENC||BRIEF||!D||!D.exits) return; for(const e of D.exits){ const r=e.r; if(e.step&&(grCur()||{}).id!==e.step) continue; if(HERO.x>r[0]&&HERO.x<r[2]&&HERO.z>r[1]&&HERO.z<r[3]){
     // todo=まだ作っていない土地(道しるべだけ)。need=物語の旗が立つまで通れない(迷路の入口はアレクに勝つまで)。手前へ押し戻す
     { const g4=(MAP==='oliva_town'&&storyOn()&&!TESTMODE)?grEp4():null; if(g4){ if(!(exitCheck.t>NOW-2500)){ exitCheck.t=NOW; toast(g4.head?'アナのホテルへ行こう':'マルコが、アナのホテルの前で待っている'); }
       const dz=HERO.z-(r[1]+r[3])/2; moveHero(HERO.x,HERO.z+(dz<0?-0.5:0.5)); return; } }   // 2026-11-30 オーナー「どこにマルコおんねん」: 4話の間は村を出られない(出ると話が進まず、マルコがどこにもいなかった)
@@ -2801,7 +2806,10 @@ function objTarget(){ try{ if(typeof grOn!=='function'||!grOn()) return null; co
 function briefFix(){ for(const n of NPCS){ const o=n.o; if(!o.cands) continue; const c=chunkAt(o.cands[0][0],o.cands[0][1]); if(!c||c.state!==2) continue;   // 区画(壁・建物の当たり)ができてから、ぶつからない所に立ち直す
     const q=o.cands.find(q=>{ const cc=chunkAt(q[0],q[1]); return cc&&cc.state===2&&walkOK(q[0],q[1])&&colFree(q[0],q[1],0.6); })||o.cands[0]; delete o.cands;
     n.x=o.x=+q[0].toFixed(2); n.z=o.z=+q[1].toFixed(2); o.rot=Math.atan2(o.face[0]-q[0],o.face[1]-q[1])/DEG; n.yaw=o.rot*DEG; } }
-function briefHud(){ briefFix(); btMapEl.style.display=(READY.scene&&D&&!STORY&&!TRANS&&!ENC&&!PAUSED&&!BRIEF)?'block':'none'; }
+// 2026-12-02 オーナー「画面切り替えができて、南と北逆転して見えるように」: 地図ごとに向きを覚える(SAVE.viewFlip)。地図の絵・スティックも同じ向きになる
+const btViewEl=document.getElementById('btView'); let VIEW_BUSY=false;
+btViewEl.addEventListener('click',async()=>{ if(VIEW_BUSY||BRIEF||STORY||TRANS||ENC||!D||!SAVE) return; VIEW_BUSY=true; IN.active=false; IN.sx=IN.sy=0; stick.style.display='none'; fadeEl.classList.add('on'); await sleep(240); SAVE.viewFlip=SAVE.viewFlip||{}; if(SAVE.viewFlip[MAP]) delete SAVE.viewFlip[MAP]; else SAVE.viewFlip[MAP]=1; try{ saveGame(); }catch(e){} await sleep(60); fadeEl.classList.remove('on'); VIEW_BUSY=false; });
+function briefHud(){ briefFix(); btViewEl.style.display=btMapEl.style.display=(READY.scene&&D&&!STORY&&!TRANS&&!ENC&&!PAUSED&&!BRIEF)?'block':'none'; }
 // ---- 地図(HUD の「地図」・2026-11-05): 今いる土地を上から見た絵。北が上(カメラと同じ)。地面・道・水・建物・場所の名前・出口の行き先・自分の位置だけ(行き先の印や矢印は出さない)
 //  前の「地図」は盤・地形・野生の表(briefShow)だった → その表は地図の中の「盤」ボタンから(野生のいる土地だけ)
 const MAPV={}; 
@@ -2824,7 +2832,7 @@ async function mapShow(){ if(briefEl.classList.contains('on')||!D) return; BRIEF
   const inW=p=>p[0]>=w[0]&&p[0]<=w[2]&&p[1]>=w[1]&&p[1]<=w[3];
   for(const a of D.areas||[]){ if(a.n===D.name||big(a)||(a.c&&a.c[2]<=5)) continue; let p=null; if(a.c) p=[a.c[0],a.c[1]]; else if(a.r) p=[(a.r[0]+a.r[2])/2,(a.r[1]+a.r[3])/2]; else if(a.seg) p=[(a.seg[0][0]+a.seg[a.seg.length-1][0])/2,(a.seg[0][1]+a.seg[a.seg.length-1][1])/2]; if(!p) continue;
     if(!inW(p)) continue; if(!labs.some(l=>l.t===a.n)) labs.push({t:a.n,x:p[0],z:p[1]}); }
-  const ex=[]; for(const e of D.exits||[]){ if(e.todo||(e.need&&!(SAVE&&SAVE.flags[e.need]))) continue; let nm=e.to; try{ const R=await briefRegion(e.to); nm=R.name||e.to; }catch(_){ } const r=e.r; if(!ex.some(q=>q.t===nm)) ex.push({t:nm, x:Math.max(w[0],Math.min(w[2],(r[0]+r[2])/2)), z:Math.max(w[1],Math.min(w[3],(r[1]+r[3])/2))}); }
+  const ex=[]; for(const e of D.exits||[]){ if(e.todo||e.step||(e.need&&!(SAVE&&SAVE.flags[e.need]))) continue; let nm=e.to; try{ const R=await briefRegion(e.to); nm=R.name||e.to; }catch(_){ } const r=e.r; if(!ex.some(q=>q.t===nm)) ex.push({t:nm, x:Math.max(w[0],Math.min(w[2],(r[0]+r[2])/2)), z:Math.max(w[1],Math.min(w[3],(r[1]+r[3])/2))}); }
   if(MAP!==id){ BRIEF=null; return; }
   const FLP=camFlip();   // 2026-12-01 地図の絵も歩く画面と同じ向き(カメラが反対の地図=森・ナフリア・コリントスは180度回す)
   const pct=(x,z,m)=>{ m=m||0; if(FLP){ x=2*X0+W-x; z=2*Z0+H-z; } return [Math.max(m,Math.min(100-m,(x-X0)/W*100)).toFixed(2),Math.max(m*0.6,Math.min(100-m*0.6,(z-Z0)/H*100)).toFixed(2)]; };
@@ -3641,7 +3649,7 @@ const GR_PLAN={
   3: { walk:{'g03_08': {'at': 'ホテル', 'obj': '夜ふけ。村の門のそばの、アナのホテルへ'}, 'g03_03': {'at': 'ラドン川の渓流', 'obj': '夜の森の道を、小川の方へ'}, 'g03_05': {'at': 'ラドン川の淵', 'obj': 'アレクについて、川の淵へ'}},map:'arcadia', at:'森の入口', tod:'evening', obj:'村の裏の、森の小川へ', end:{to:'oliva_town', at:'start', after:'g03_07', obj:'夜ふけ。森を出て、村のホテルへ帰ろう'}},
   4: { map:'oliva_town', at:'*', chain:1, tod:'dawn', obj:'あくる朝。村の門のそばの、アナのホテルへ'},   // 2026-11-30 オーナー「4話でどこに行ったらいいかわからん」: 「林のそばの畑へ」なのに始まる所が港の見える丘だった。4話は台本どおり全部ホテル(と裏の畑)で、その場で続ける
   5: { walk:{'g05_03': {'at': '研究所あと', 'obj': '丘のいちばん上の、ヤニスさんの畑へ'}, 'g05_09': {'at': '道しるべ', 'obj': '夕方。丘の奥の、道しるべまで行こう'}},map:'oliva_hill', at:['オリーブ畑','花の野原','小川'], tod:'dawn', obj:'村の門を出て、丘のオリーブ畑へ'},
-  6: { walk:{'g06_03': {'at': '森の空き地', 'obj': '焦げたにおいの方へ。森の奥の空き地へ'}, 'g06_07': {'at': 'ラドン川の淵', 'obj': '森は通れない。川の船着き場へ'}},map:'arcadia', at:'森の入口', tod:'noon', obj:'アルカディアの森の入口へ', end:{to:'dig', at:'from_forest', obj:'船を下りた。森の外れの発掘場へ歩こう'}},
+  6: { walk:{'g06_03': {'at': '森の空き地', 'obj': '焦げたにおいの方へ。森の奥の空き地へ'}, 'g06_07': {'at': 'ラドン川の淵', 'obj': '森は通れない。川の船着き場へ'}, 'g06_08': {'at': '観光船', 'obj': '桟橋をわたって、白い観光船へ'}},map:'arcadia', at:'森の入口', tod:'noon', obj:'アルカディアの森の入口へ', go:{after:'g06_09', to:'dig', at:'from_boat', obj:'観光船は、森の外れの船着き場へ'}},
   7: { walk:{'g07_03': {'at': '研究者の小屋', 'obj': 'ふるいの係。小屋の前へ'}, 'g07_04': {'at': '発掘場', 'obj': '骨の型の前の、レンの所へ'}}, pre:2,map:'dig', at:'発掘場', tod:'night', obj:'森の外れの、発掘場へ', end:{to:'oliva_hill', at:'from_town', obj:'森を通って、オリーブの丘へ帰ろう'}},
   8: { walk:{'g08_03': {'at': '花の野原', 'obj': '村はずれの、エリーのぶどう小屋へ'}},map:'oliva_hill', at:['オリーブ畑','花の野原','小川'], tod:'morning', obj:'村はずれの、ぶどう畑へ', end:{to:'nafria', at:'from_lion', obj:'港町ナフリアへ。森と発掘場を通っていこう'}},   // 11/08 新: エリーのぶどう小屋(丘の畑で)
   9: { walk:{'g09_02': {'at': '防波堤のとりで', 'obj': '客を乗せる船をさがして、防波堤の方へ'}},map:'nafria', at:'ナフリアの港', tod:'morning', obj:'港町ナフリアの港へ', end:{to:'athens', at:'from_crete', after:'g09_02', obj:'マリナの客船へ。桟橋から乗りこもう'}},   // 11/08: 旧8＋9(港・客船・ゼノ)
@@ -4296,7 +4304,7 @@ function grNextHop(from,to){ if(!from||!to||from===to) return null; const prev={
   while(q.length){ const c=q.shift(); if(c===to) break; for(const n of GR_LINKS[c]||[]) if(!(n in prev)){ prev[n]=c; q.push(n); } }
   if(!(to in prev)) return null; let c=to; while(prev[c]!==from) c=prev[c]; return c; }
 function grGoStep(){ const s=typeof grOn==='function'&&grOn()?grCur():null; return s&&s.kind==='go'&&MAP!==s.to?s:null; }
-function grExitTo(to){ const h=grNextHop(MAP,to); return h?(D.exits||[]).find(e=>e.to===h&&!e.todo)||null:null; }
+function grExitTo(to){ const h=grNextHop(MAP,to); const id=(grCur()||{}).id; return h?(D.exits||[]).find(e=>e.to===h&&e.step&&e.step===id)||(D.exits||[]).find(e=>e.to===h&&!e.todo&&!e.step)||null:null;   /* step=その段の時だけの出口(6話の観光船) */ }
 // 4話の最中か(勝負が終わるまで)
 function grEp4(){ const s=grCur(); return s&&+s.ep===4?s:null; }
 function grExitOk(e){ const s=grGoStep(); return !!(s&&grNextHop(MAP,s.to)===e.to); }
