@@ -1598,6 +1598,37 @@ OB.stupa=(o)=>{ const y=G(o.x,o.z), M=T(o.x,y,o.z,0); P_(rbox(3.2,0.5,3.2,0.06,1
 // 氷の塊(崑崙の氷河)。{t:'ice',x,z,s}
 OB.ice=(o)=>{ const R=rng(((o.x*7+o.z*11)|0)+3), y=G(o.x,o.z), s=(o.s||1)*(0.8+R()*0.8); CUR.B.add(blob(((o.x*5)|0),0.3,8,6),MAT.win,T(o.x,y+s*0.35,o.z,R()*6,s*1.3,s*0.9,s*1.1),{col:0xbfe0f2}); P_(blob(((o.x*3+1)|0),0.3,7,5),0xe8f3fa,T(o.x+s*0.3,y+s*0.25,o.z-s*0.2,R()*6,s*0.7,s*0.5,s*0.6),{vary:0.04}); if(s>0.9) addCol({t:'c',x:o.x,z:o.z,r:s*0.9}); };
 // 石の唐獅子(門の守り)。{t:'lion',x,z,rot}
+// 2026-12-03 オーナー「獅子門はマップがぐちゃぐちゃ」: 獅子の門(ミケーネの獅子門のような 大きな石積みの門・梁の上に頭の欠けた石の獅子が二頭向かい合う・扉は少し開く)。{t:'liongate',x,z,rot,w(門の幅),L(左右の壁の長さ)}
+OB.liongate=(o)=>{ const rot=(o.rot||0)*DEG, w=o.w||4.2, Lw=o.L||9, y0=G(o.x,o.z), M=T(o.x,y0,o.z,rot), R=rng(((o.x*13+o.z*7)|0)+41), st=[0xc9bfae,0xbdb3a2,0xd3cab9,0xb3a998], H=4.6;
+  // 左右の石積みの壁(大きさのちがう石を積む)
+  for(const s of [-1,1]){ let x=w/2+1.4; while(x<w/2+1.4+Lw){ const bw=1.2+R()*1.0; let y=0; for(let r=0;r<4;r++){ const bh=0.9+R()*0.5; if(y>H+0.6-r*0.3) break; const wx=s*(x+bw/2), wz=(R()-0.5)*0.2, gy=G(o.x+Math.cos(rot)*wx,o.z-Math.sin(rot)*wx)-y0;
+        P_(rbox(bw-0.06,bh,1.8,0.12,1),pick(st,R),local(M,wx,gy+y+bh/2,wz,(R()-0.5)*0.05),{ao:y0+gy,vary:0.08}); y+=bh; } x+=bw; }
+    const cx=s*(w/2+1.4+Lw/2); _v.set(cx,0,0).applyMatrix4(M); addCol({t:'b',x:_v.x,z:_v.z,hw:Lw/2,hd:1.0,rot,top:y0+H+1}); }
+  // 門の柱と大きな梁
+  for(const s of [-1,1]){ P_(rbox(1.4,H,1.9,0.08,1),0xcfc6b5,local(M,s*(w/2+0.7),H/2,0),{ao:y0,vary:0.04}); _v.set(s*(w/2+0.7),0,0).applyMatrix4(M); addCol({t:'b',x:_v.x,z:_v.z,hw:0.75,hd:1.0,rot,top:y0+H+3}); }
+  P_(rbox(w+3.4,1.3,2.0,0.1,1),0xc6bdac,local(M,0,H+0.65,0),{vary:0.04});
+  // 梁の上の三角の石板と、向かい合う頭の欠けた獅子
+  P_(prism(w+1.6,2.9,0.7),0xd6cdbc,local(M,0,H+1.3,0.1),{vary:0.05}); P_(fluted(0.22,0.26,2.2,8),0xbfb5a4,local(M,0,H+1.3+1.1,0.55));
+  for(const s of [-1,1]){ const c=0xc2b8a7, c2=0xb3a998, b=local(M,s*1.75,H+1.3,0.75,s>0?-Math.PI/2:Math.PI/2,1.3,1.3,1.3);   // 座った獅子(前=門のまん中の柱の方)。首から上は欠けている
+    P_(sph(0.5,14,10),c,MM(b,T(0,0.45,-0.55,0,1.0,0.85,1.15)),{vary:0.05}); P_(sph(0.42,14,10),c,MM(b,T(0,1.15,0.15,0,0.95,1.6,0.85)),{vary:0.05}); P_(rbox(0.66,0.9,0.7,0.25,1),c,MM(b,T(0,0.75,-0.2,0,1,1,1,-0.5,0)),{vary:0.05});
+    for(const q of [-1,1]){ P_(cyl(0.11,0.13,1.0,8),c2,MM(b,T(q*0.2,0.5,0.38))); P_(sph(0.14,8,6),c2,MM(b,T(q*0.2,0.03,0.55,0,1,0.6,1.3))); P_(sph(0.2,8,6),c2,MM(b,T(q*0.33,0.2,-0.45,0,0.8,0.7,1.4))); }
+    P_(cached('ltail',()=>new THREE.TorusGeometry(0.28,0.06,6,12,Math.PI*1.2)),c2,MM(b,T(0.35,0.15,-0.95,Math.PI/2)));
+    P_(cyl(0.26,0.3,0.4,12),c,MM(b,T(0,1.75,0.22,0,1,1,1,0.2,0))); P_(brokenTop(0.26,s>0?2:5),c,MM(b,T(0,2.0,0.27,0,1,1,1,0.2,0))); }
+  // 青銅の扉(内側から少し開く)
+  for(const s of [-1,1]){ const a=s*0.35; P_(rbox(w/2-0.05,H-0.2,0.16,0.04,1),0x4a4640,local(M,s*(w/2)-s*Math.cos(a)*(w/4),(H-0.2)/2,-0.7-Math.sin(Math.abs(a))*(w/4),-a),{vary:0.05}); }
+  P_(rbox(w+2,0.12,2.4,0.04,1),0xbfb7a6,local(M,0,0.06,0),{ao:y0}); };
+// 2026-12-03 丘の上のヴィクターの館(白い2階建て・大きなガラス・平らな屋根・前に柱の玄関)。{t:'villa',x,z,rot,w,d}
+OB.villa=(o)=>{ const rot=(o.rot||0)*DEG, w=o.w||20, d=o.d||12, y0=footY(o.x,o.z,w,d,rot), M=T(o.x,y0,o.z,rot), wh=0xf6f3ec, tr=0xe4ddd0, gl=0x5d7690;
+  P_(rbox(w+4,0.6,d+4,0.06,1),0xe8e1d4,local(M,0,0.3,0),{ao:y0}); for(let i=0;i<3;i++) P_(rbox(6-i*0.0,0.2,1.0,0.03,1),0xe8e1d4,local(M,0,0.1+i*0.2,d/2+2.6-i*0.4));
+  P_(rbox(w,4.2,d,0.1,1),wh,local(M,0,0.6+2.1,0),{ao:y0+0.6,vary:0.02}); P_(rbox(w+0.6,0.3,d+0.6,0.05,1),tr,local(M,0,4.95,0));
+  P_(rbox(w*0.62,3.4,d*0.7,0.1,1),wh,local(M,-w*0.12,5.1+1.7,-d*0.1),{vary:0.02}); P_(rbox(w*0.62+0.5,0.28,d*0.7+0.5,0.05,1),tr,local(M,-w*0.12,8.6,-d*0.1));
+  for(let i=0;i<6;i++){ const x=-w/2+1.8+i*(w-3.6)/5; if(Math.abs(x)<2.2) continue; CUR.B.add(rbox(2.0,2.6,0.08,0.03,1),MAT.win,local(M,x,0.6+2.0,d/2+0.02),{col:gl}); }
+  for(let i=0;i<4;i++){ const x=-w*0.12-w*0.31+1.6+i*(w*0.62-3.2)/3; CUR.B.add(rbox(2.0,2.2,0.08,0.03,1),MAT.win,local(M,x,5.1+1.8,-d*0.1+d*0.35+0.02),{col:gl}); }
+  P_(rbox(3.0,3.0,0.1,0.03,1),0x3a3a40,local(M,0,0.6+1.5,d/2+0.03));   // 玄関の扉
+  P_(rbox(6.4,0.3,3.0,0.05,1),tr,local(M,0,4.1,d/2+1.4)); for(const s of [-1,1]) P_(fluted(0.22,0.2,3.5,10),wh,local(M,s*2.8,0.6+1.75,d/2+2.6));
+  P_(rbox(w*0.3,0.08,d*0.4,0.02,1),0x7fb6d0,local(M,w*0.3,5.0,d*0.15));   // 屋上のテラスの水
+  for(const s of [-1,1]) for(let i=0;i<3;i++) P_(cyl(0.3,0.35,0.6,10),0x8a6a52,local(M,s*(w/2+1.2),0.9,d/2-1-i*3.5));
+  addCol({t:'b',x:o.x,z:o.z,hw:w/2+0.3,hd:d/2+0.3,rot,top:y0+9}); };
 OB.lion=(o)=>{ const y=G(o.x,o.z), M=T(o.x,y,o.z,(o.rot||0)*DEG), st=0xb8b0a2, st2=0xa59d8e;
   P_(rbox(1.4,1.0,2.0,0.08,1),st2,local(M,0,0.5,0),{ao:y}); P_(rbox(1.0,1.1,1.5,0.3,1),st,local(M,0,1.5,-0.1),{vary:0.05}); P_(sph(0.5,12,10),st,local(M,0,2.35,0.45)); P_(cached('mane2',()=>new THREE.TorusGeometry(0.46,0.2,8,12)),st2,local(M,0,2.35,0.3));
   P_(sph(0.16,8,6),st,local(M,0,2.3,0.9)); for(const s of [-1,1]){ P_(sph(0.1,6,5),0x3a3430,local(M,s*0.2,2.5,0.85)); P_(rbox(0.3,0.6,0.3,0.1,1),st,local(M,s*0.35,1.3,0.6)); P_(rbox(0.3,0.5,0.4,0.1,1),st,local(M,s*0.35,1.25,-0.5)); }
@@ -2719,7 +2750,7 @@ function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false
 addEventListener('resize',resize);
 
 // ---------------------------------------------------------------- マップ(街と自然を分けて、そのマップの分だけ読む。出入口で暗転して切り替え)
-const REG_VER='20261203a';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
+const REG_VER='20261203b';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fadeEl=document.getElementById('fade'), objEl=document.getElementById('obj');
 function clearMap(){
@@ -3004,7 +3035,7 @@ const $=id=>document.getElementById(id);
 const ST={el:$('st'),bg:$('stBg'),L:$('stL'),R:$('stR'),R2:$('stR2'),ph:$('stPh'),box:$('stBox'),nm:$('stBox').querySelector('b'),tx:$('stBox').querySelector('p'),card:$('stCard'),cap:$('stCard').querySelector('.cap'),skip:$('stSkip'),title:$('stTitle'),pick:$('stPick')};
 const PDIR='../v3/portraits/';
 const E7=['normal','smile','surprised','serious','sad','angry','hurt'];
-const FACES={hero_m:E7,hero_f:E7,genichi:['normal'],misaki:['normal','smile'],hana:['normal','smile','calling','serious','surprised','sad'],ryo:['normal'],
+const FACES={hero_m:E7,hero_f:E7,grunt_m:['normal'],grunt_f:['normal'],genichi:['normal'],misaki:['normal','smile'],hana:['normal','smile','calling','serious','surprised','sad'],ryo:['normal'],
   elly:['normal','smile','surprised','sad','serious'],alek:['normal','smile','serious','surprised','angry','sad'],dimi:['normal'],elena:['normal','smile','serious'],tasos:['normal','smile','surprised'],petra:['normal','smile','surprised'],stavros:['normal'],ana:['normal','smile','calling','serious','surprised','sad'],marina:['normal'],nomos:['normal'],oba:['normal'],
   kasia:['normal'],zeno:['normal'],hao:['normal'],tarik:['normal'],victor:['normal'],nina:['normal'],marco:['normal']};   // 2026-11-08 アニメ側の立ち絵(キャラ立ち絵_追加_20261108)を v3/portraits に足した(白い背景を外して胸から上)
 // 立ち絵の鍵: elly=エリー(anime/chars/elly)・alek=アレク(anime/chars/alek)・dimi=レン(絵は11/17に新デザインの顔へ)・stavros=ヤニス(11/17 PixAIで描いた全身から顔)。patch/log/x は絵なし(名前だけ)
@@ -3017,7 +3048,7 @@ const PFACE={}; fetch(PDIR+'index.json?v=20261201').then(r=>r.json()).then(j=>{ 
 // 絵ごとの [目の高さ%, 目からあごまで%](原画で測った)。目からあごが PSZ_T% になるよう伸び縮みさせ、目の高さを揃える
 const PSZ_T=19, PSZ={hero_m_normal:[42,17],hero_m_angry:[43,18],hero_m_hurt:[45,17],hero_m_sad:[46,18.5],hero_m_serious:[42,18.5],hero_m_smile:[44,15],hero_m_surprised:[41,20.5],hero_f:[41,17],
   elly_normal:[19,10.7],elly_sad:[23,11],elly_serious:[22,11],elly_smile:[19,11.2],elly_surprised:[22.5,11],alek:[44,25],ana:[44,18],ana_sad:[47,18],nina:[34,13.5],marco:[25,14.5,46],dimi:[23,16,46],oba:[32,20.5],
-  victor:[22,16,44],zeno:[17,14,44],nomos:[27,21,44],stavros:[24,21.5,44],marina:[33,19,46],tarik:[26,14],hao:[28,13.5],kasia:[23,15,46],elena:[28,17],tasos:[18,17,44],petra:[34,15],zoi:[35,15],genichi:[32,21,44],hana:[39,18]};
+  victor:[22,16,44],zeno:[17,14,44],nomos:[27,21,44],stavros:[24,21.5,44],marina:[33,19,46],grunt_m:[21,12],grunt_f:[25,11],tarik:[26,14],hao:[28,13.5],kasia:[23,15,46],elena:[28,17],tasos:[18,17,44],petra:[34,15],zoi:[35,15],genichi:[32,21,44],hana:[39,18]};
 function pSize(img,src){ const k=(src.match(/([a-z_]+)\.webp$/)||[])[1]||'', q=PSZ[k]||PSZ[k.replace(/_[a-z]+$/,'')]||[40,17], z=PSZ_T/q[1], ty=Math.max((q[2]||50)-q[0]*z,100-100*z);
   { const m=/stavros_normal|nomos_/.test(src)?'linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)':''; img.style.webkitMaskImage=m; img.style.maskImage=m; }   // 肩が絵の端で切れている人は端をぼかす
   img.style.setProperty('--ps',z.toFixed(3)); img.style.setProperty('--pty',ty.toFixed(1)+'%'); img.style.setProperty('--pcb',Math.max(0,100-(100-ty)/z).toFixed(1)+'%'); }
