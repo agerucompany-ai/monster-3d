@@ -1763,7 +1763,7 @@ function aiFuseCell(u){ if(u.acted) return null; if(u.owner===0 && !ONLINE && ((
   for(const [r,c] of cells){ const p=unitAt(r,c); if(!p) continue; const t3=tripleResult(u,p); const f=t3?t3.id:fusionResult(u,p); if(f==null) continue; const sc=MID[f].atk+MID[f].hp*0.1+aiFuseWeakScore(u.owner,t3?[mon(u),mon(p),mon(t3.c)]:[mon(u),mon(p)],MID[f]); if(sc>bs){ bs=sc; best=[r,c]; } }
   return best; }
 // 2026-11-30 オーナー「オートでも攻めろとか守備的にとか指示を出せるように。今はリーダーが攻めていかない」: 自分の側のオートの作戦(攻め/ふつう/守り)
-const TAC_JP={atk:'攻め',nor:'ふつう',def:'守り'};
+const TAC_JP={atk:'攻め重視',nor:'ふつう',def:'守り重視'};   // 2026-12-02 オーナー「攻め重視とか守り重視と文言変えて」
 function aiTac(me){ if(me!==0) return null; if(BT.auto) return BT.tac||'nor'; return (BT.headless && BT.opts && BT.opts.tac) || null; }   // シムは opts.tac で試す
 function setTac(t){ if(!TAC_JP[t]) return; BT.tac=t; try{ localStorage.setItem('mb_auto_tac', t); }catch(e){} if(state&&state.phase==='battle') toast('作戦：'+TAC_JP[t]); updateUI(); }
 function cycleTac(){ const k=['atk','nor','def']; setTac(k[(k.indexOf(BT.tac||'nor')+1)%3]); }
@@ -5038,7 +5038,7 @@ function updateUI(){ if(BT.headless) return;
       if(o===1 && L && L.anc && BT.anc){ const n=BT.anc.T.phases, per=L.maxhp/n, ph=Math.max(1,Math.ceil(Math.max(0,L.hp)/per-1e-9)); p=Math.round(100*Math.max(0,L.hp-(ph-1)*per)/per); col=['#ff5a48','#ff9a30','#c050ff'][Math.min(2,n-ph)]; tail=`<b>×${ph}</b>`; }   // 古代テリオン: 体力ゲージ×本数
       return `<span class="meter ${o?'foe':''}">${LMK()}<span class="track"><i style="width:${p}%;background:${col}"></i></span>${o===0&&L?`<em class="hpn">${Math.ceil(Math.max(0,L.hp))}</em>`:''}${tail}${state.phase==='battle'&&behindOf(o)?icTag('clutch'):''}</span>`; };   // 戦術v3: 背水のアイコン
     const am=autoMode();
-    const autoB = BT.autoButton!==false && state.phase==='battle' ? `<button class="tbb ${am?'on':''}" data-m="cycleAuto">${am===2?'オート×2':am?'オート':'手動'}</button>`+(am?`<button class="tbb on" data-m="cycleTac">${TAC_JP[BT.tac||'nor']}</button>`:'') : '';
+    const autoB = BT.autoButton!==false && state.phase==='battle' ? `<button class="tbb auto ${am?'on':''}" data-m="cycleAuto">${am===2?'オート×2':am?'オート':'手動'}</button>`+(am?`<button class="tbb on tac" data-m="cycleTac">${TAC_JP[BT.tac||'nor']}</button>`:'') : '';
     const tbH = (state.phase==='battle'
       ? (state.sp?`<span class="tchip ${state.cur===0?'me':'foe'}">のこり<b>${Math.max(0,MAX_TURN-state.turn+1)}</b><i>${state.cur===0?'自分':'相手'}</i></span>`+spChip()+(state.sp.mode==='sneak'&&!state.sp.alert?'':lm(0)+lm(1)):`<span class="tchip ${state.cur===0?'me':'foe'}">T<b>${state.turn}</b>${noTL()?'':'/'+MAX_TURN}<i>${state.cur===0?'自分':(BT.kind==='wild'?'野生':'相手')}</i></span>`+lm(0)+lm(1))
       : `<span class="tchip">配置</span><span class="sp"></span>`)
@@ -6117,6 +6117,8 @@ const CSS=`
 #mb-topbar .meter.foe{background:rgba(80,24,20,.55);border-color:#7a3a34}
 #mb-topbar .tbb{flex:0 0 auto;height:40px;transition:transform .16s cubic-bezier(.3,1.6,.5,1),filter .12s ease-out;-webkit-tap-highlight-color:transparent;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(180deg,#3a4668,#2a3450);color:#fff;font:inherit;font-size:12px;font-weight:800;padding:0 9px;cursor:pointer;white-space:nowrap}
 #mb-topbar .tbb.on{background:linear-gradient(180deg,#2f6fd0,#22468a);border-color:#8fb4ff;box-shadow:0 0 0 2px rgba(143,180,255,.25)}
+#mb-topbar .tbb.auto{min-width:78px;text-align:center}   /* 2026-12-02 オーナー「オートを2回押したいがズレる」: 字が変わっても幅を変えない */
+#mb-topbar .tbb.tac{position:absolute;top:calc(100% + 6px);right:60px;height:36px;min-width:78px;font-size:12px}   /* 作戦は帯の下へ(横に出てオートのボタンが動かないように) */
 #mb-topbar .tbb.menu{width:42px;padding:0;font-size:19px;line-height:1}
 #mb-topbar .tbb.help{width:40px;padding:0;font-size:18px;line-height:1;font-weight:800}
 #mb-topbar .track{display:inline-block;flex:1 1 auto;min-width:22px;width:auto;height:9px;background:#1a2030;border:1px solid #2c3346;border-radius:5px;overflow:hidden;vertical-align:middle;padding:0}
@@ -6512,7 +6514,7 @@ const HELP_PAGES=[
   ['進化','盤の<b>まん中の3列</b>に入ると二段目、<b>相手の陣</b>に入ると三段目に進化できる。闘気がたまればどこでも「進化」。進化した子は次の技が必殺技になる。'],
   ['融合','覚えた組み合わせの二段目・三段目の子どうしを<b>となりに並べる</b>と「融合」。二体が一体になり、とても強くなる（倒れる時は二体いっぺん）。'],
   ['かくれる','地の子は地中へ。水の子は水のマスで潜水（雷だけ当たる）。森の子は森、闇の子は闇で1ターンかくれる（炎／光は当たる）。<b>その地形から出たら見つかる</b>。潜った手番はそこで終わり、次の手番は潜ったまま動ける。その次の手番で上がり、上がってから2手番は潜れない。'],
-  ['オート','上の「手動」を押すと<b>オート</b>（もう一度で速いオート）。オートの間は横の「作戦」ボタンで<b>攻め／ふつう／守り</b>を切りかえ（攻め＝リーダーも前へ、守り＝リーダーを囲んで待つ）。迷ったら「待った」で一手もどせる。']];
+  ['オート','上の「手動」を押すと<b>オート</b>（もう一度で速いオート）。オートの間は下の「作戦」ボタンで<b>攻め重視／ふつう／守り重視</b>を切りかえ（攻め重視＝リーダーも前へ、守り重視＝リーダーを囲んで待つ）。迷ったら「待った」で一手もどせる。']];
 function helpOpen(){ let el=$id('mb-help'); if(!el){ el=document.createElement('div'); el.id='mb-help'; (ROOT||document.body).appendChild(el);
     if(!$id('mb-help-css')){ const st=document.createElement('style'); st.id='mb-help-css'; st.textContent=`#mb-help{position:fixed;inset:0;z-index:${(CFG.zIndex||9000)+50};display:flex;align-items:flex-end;justify-content:center;background:rgba(5,8,16,.55);padding:0 12px calc(18px + env(safe-area-inset-bottom))}
 #mb-help .hc{width:100%;max-width:460px;background:#fbf7ee;color:#2d2620;border-radius:14px;padding:14px 16px 12px;box-shadow:0 8px 30px rgba(0,0,0,.45);font-size:15px;line-height:1.65}
