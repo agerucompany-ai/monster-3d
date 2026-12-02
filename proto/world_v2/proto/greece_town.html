@@ -1091,6 +1091,36 @@ OB.jetty=(o)=>{ const w=o.x1-o.x0, L=o.z1-o.z0, cx=(o.x0+o.x1)/2, cz=(o.z0+o.z1)
 OB.ticket=(o)=>{ const y=G(o.x,o.z), M=T(o.x,y,o.z,(o.rot||0)*DEG); P_(rbox(1.0,1.75,0.6,0.14,2),0xf6f4ef,local(M,0,0.88,0),{ao:y}); P_(rbox(1.04,0.18,0.64,0.06,1),0x3c8f9a,local(M,0,1.62,0)); CUR.B.add(rbox(0.7,0.55,0.05,0.04,1),MAT.glow,local(M,0,1.15,0.31),{col:0x8fe4ff,shadow:false}); P_(rbox(0.3,0.06,0.08,0.02,1),0x2f3a48,local(M,0.18,0.72,0.31)); addCol({t:'b',x:o.x,z:o.z,hw:0.55,hd:0.35,rot:(o.rot||0)*DEG,top:y+1.8}); };
 OB.guidebot=(o)=>{ const y=G(o.x,o.z), M=T(o.x,y,o.z,(o.rot||0)*DEG); P_(cyl(0.26,0.32,0.16,16),0x3a4656,local(M,0,0.1,0),{ao:y}); P_(rbox(0.52,0.72,0.42,0.2,2),0xf6f4ef,local(M,0,0.55,0)); P_(rbox(0.56,0.42,0.46,0.2,2),0xf6f4ef,local(M,0,1.16,0)); P_(rbox(0.44,0.24,0.06,0.08,1),0x1f2a3a,local(M,0,1.16,0.22)); for(const q of [-1,1]){ CUR.B.add(sph(0.05,8,6),MAT.glow,local(M,q*0.1,1.17,0.26),{col:0x8fe4ff,shadow:false}); P_(rbox(0.1,0.12,0.4,0.05,1),0xe6e9ee,local(M,q*0.3,0.62,0.18)); } P_(rbox(0.5,0.2,0.32,0.06,1),0xb58a5a,local(M,0,0.6,0.42)); addCol({t:'c',x:o.x,z:o.z,r:0.4}); };
 // 浮く船(未来の連絡船)。海の上で上下に揺れる。{t:'skyboat',x,z,rot,s}
+// 2026-12-02 オーナー「森の奥の施設という設定がおかしい。洞窟で良い。もっと狭く」: 洞窟の岩の壁。{t:'cavewall',pts,h,th,cols}  線に沿ってごつごつの岩を重ね、外側へも積む(外の床を見せない)
+OB.cavewall=(o)=>{ const R=rng(((o.pts[0][0]*11+o.pts[0][1]*17)|0)+311), h=o.h||4.2, th=o.th||3, cols=o.cols||['#4a4038','#55493f','#3f3731','#5e5248','#463d36'];
+  for(let k=0;k<o.pts.length-1;k++){ const [ax,az]=o.pts[k],[bx,bz]=o.pts[k+1], L=Math.hypot(bx-ax,bz-az), n=Math.max(1,Math.round(L/1.6)), ry=Math.atan2(-(bz-az),bx-ax), nx=-(bz-az)/L, nz=(bx-ax)/L, sd=o.side||1;
+    for(let i=0;i<n;i++){ const t=(i+0.5)/n; for(let r=0;r<Math.ceil(th/1.5);r++){ const off=sd*(r*1.5+R()*0.5), x=lerp(ax,bx,t)+nx*off, z=lerp(az,bz,t)+nz*off, y=G(x,z), sc=1.1+R()*0.8, hh=h*(0.7+R()*0.5)+r*0.6;
+      P_(blob(((x*5+z*3)|0)&255,0.32,9,7),col3(pick(cols,R)).getHex(),T(x,y+hh*0.42,z,R()*6,sc,hh*0.55,sc*(0.9+R()*0.3)),{vary:0.14,ao:y,aoH:0.6}); } }
+    addCol({t:'b',x:(ax+bx)/2+nx*(o.side||1)*th/2,z:(az+bz)/2+nz*(o.side||1)*th/2,hw:L/2+0.3,hd:th/2+0.5,rot:ry,top:G(ax,az)+h}); } };
+// 洞窟の口(黒い穴と岩のふち)。{t:'cavemouth',x,z,rot,w,h}
+OB.cavemouth=(o)=>{ const y=G(o.x,o.z), M=T(o.x,y,o.z,(o.rot||0)*DEG), w=o.w||4.6, h=o.h||3.6, R=rng(((o.x*7+o.z*5)|0)+41);
+  P_(rbox(w,h,0.3,0.1,1),0x0c0a09,local(M,0,h/2,-0.5),{shadow:false});
+  for(let i=0;i<=10;i++){ const a=Math.PI*i/10, x=Math.cos(a)*(w/2+0.6), yy=Math.sin(a)*(h+0.4); const sc=1.0+R()*0.6; P_(blob(i*3+5,0.3,9,7),col3(pick(['#4a4038','#55493f','#5e5248'],R)).getHex(),local(M,x,yy*0.95,-0.2,R()*6,sc,sc*0.9,sc*0.8),{vary:0.12}); }
+  P_(blob(7,0.3,9,7),0x4f453c,local(M,0,h+1.2,-0.6,0,w*0.55,1.4,1.6),{vary:0.1}); };
+// 発掘場(7話の台本: ひもで四角く区切った地面・掘りかけの穴・青いシートの骨の型・ふるい・仕分けのロボット)
+OB.digpit=(o)=>{ const y=G(o.x,o.z), rot=(o.rot||0)*DEG, M=T(o.x,y,o.z,rot), w=o.w||3, d=o.d||3;
+  P_(rbox(w,0.08,d,0.02,1),0x7a5a3c,local(M,0,0.01,0),{shadow:false,vary:0.06}); if(o.deep!==0) P_(rbox(w*0.7,0.06,d*0.7,0.02,1),0x4a3624,local(M,0,0.03,0),{shadow:false});
+  for(const [px,pz] of [[-1,-1],[1,-1],[1,1],[-1,1]]) P_(rbox(0.08,0.5,0.08,0.02,1),0xc9a66b,local(M,px*w/2,0.25,pz*d/2));
+  for(const [ax,az,bx,bz] of [[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]]){ const L=Math.hypot((bx-ax)*w/2,(bz-az)*d/2); P_(rbox(Math.abs(bx-ax)?L:0.03,0.03,Math.abs(bz-az)?L:0.03,0.01,1),0xf2e9d8,local(M,(ax+bx)*w/4,0.44,(az+bz)*d/4)); }
+  if(o.tool){ P_(rbox(0.06,0.9,0.06,0.02,1),0x8a6a44,local(M,w/2-0.3,0.45,0,0,1,1,1,0.4)); P_(rbox(0.22,0.3,0.03,0.02,1),0x9aa3ad,local(M,w/2-0.12,0.08,0,0,1,1,1,0.4)); } };
+OB.tarp=(o)=>{ const y=G(o.x,o.z), rot=(o.rot||0)*DEG, M=T(o.x,y,o.z,rot), w=o.w||5, d=o.d||3.4;
+  P_(blob(3,0.18,12,8),0x6b5236,local(M,0,0.0,0,0,w*0.5,0.3,d*0.5),{vary:0.08});
+  P_(rbox(w,0.08,d,0.04,2),0x2f74c8,local(M,0,0.42,0,0,1,1,1,0.02),{vary:0.05}); P_(rbox(w*0.98,0.06,0.5,0.03,1),0x7a5a34,local(M,0,0.36,d/2-0.1,0,1,1,1,0.25));
+  for(const [px,pz] of [[-1,-1],[1,-1],[1,1],[-1,1]]) P_(blob(px+5,0.3,7,5),0x8f8579,local(M,px*(w/2-0.1),0.15,pz*(d/2-0.1),0,0.28,0.2,0.28));
+  addCol({t:'b',x:o.x,z:o.z,hw:w/2,hd:d/2,rot,top:y+0.6}); };
+OB.sieve=(o)=>{ const y=G(o.x,o.z), M=T(o.x,y,o.z,(o.rot||0)*DEG);
+  for(const [px,pz] of [[-1,-1],[1,-1],[1,1],[-1,1]]) P_(rbox(0.07,0.8,0.07,0.02,1),0x8a6a44,local(M,px*0.55,0.4,pz*0.38));
+  P_(rbox(1.3,0.12,0.9,0.03,1),0xa9855a,local(M,0,0.82,0)); P_(rbox(1.16,0.02,0.76,0.01,1),0x6d6a66,local(M,0,0.86,0));
+  P_(rbox(0.5,0.3,0.4,0.04,1),0xc79a5c,local(M,0.9,0.15,0.5)); addCol({t:'c',x:o.x,z:o.z,r:0.7}); };
+OB.sortbot=(o)=>{ const y=G(o.x,o.z), M=T(o.x,y,o.z,(o.rot||0)*DEG);
+  for(const [px,pz] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ P_(rbox(0.1,0.55,0.1,0.03,1),0x3a4656,local(M,px*0.38,0.3,pz*0.3,0,1,1,1,pz*0.25)); }
+  P_(rbox(0.9,0.36,0.7,0.12,2),0xf6f4ef,local(M,0,0.68,0)); P_(rbox(0.8,0.16,0.6,0.05,1),0xc9a066,local(M,0,0.92,0));
+  P_(rbox(0.36,0.22,0.3,0.08,1),0xf6f4ef,local(M,0,0.78,0.46)); CUR.B.add(sph(0.05,8,6),MAT.glow,local(M,0,0.8,0.62),{col:0x8fe4ff,shadow:false}); addCol({t:'c',x:o.x,z:o.z,r:0.55}); };
 OB.skyboat=(o)=>{ const B=new Builder(); const save=CUR.B; CUR.B=B; const s=o.s||1;
   P_(rbox(2.6,1.3,7.5,0.6,2),0xf6f4ef,T(0,1.1,0)); P_(rbox(2.0,0.9,3.2,0.35,1),0xf6f4ef,T(0,2.0,-0.6)); CUR.B.add(rbox(2.04,0.5,3.0,0.2,1),MAT.win,T(0,2.05,-0.6),{col:0x5a86b0});
   P_(rbox(2.64,0.3,7.0,0.14,1),0x3c8f9a,T(0,0.75,0)); CUR.B.add(rbox(2.2,0.12,6.4,0.05,1),MAT.glow,T(0,0.42,0),{col:0x9fe8ff,shadow:false}); for(const q of [-1,1]) P_(rbox(0.5,0.12,2.2,0.05,1),0x3c8f9a,T(q*1.5,1.3,1.2));
@@ -1963,6 +1993,7 @@ function initChunks(){ const b=D.bounds; CS=D.chunk; OX=D.origin?D.origin[0]:0; 
     else if(o.t==='observatory'||o.t==='tholos'){ const r=(o.r||5)+1.5; FP.push({x:o.x,z:o.z,hw:r,hd:r,rot:0,k:0.5,r:1.0,k0:o.t}); occMark(o.x,o.z,r,r,0,0.3); }
     else if(o.t==='canalbridge'||o.t==='vault'){ const cx=o.x!=null?o.x:(o.x0+o.x1)/2, cz=o.z!=null?o.z:(o.z0+o.z1)/2, hw=o.x1!=null?(o.x1-o.x0)/2:(o.w||4)/2+1.2, hd=o.z1!=null?(o.z1-o.z0)/2:(o.L||16)/2; occMark(cx,cz,hw,hd,(o.rot||0)*DEG,0.5); }
     else if(o.t==='mazewall'||o.t==='colonnade'||o.t==='rampart'||o.t==='railing'){ const th=o.th||1.2; for(let k=0;k<o.pts.length-1;k++){ const [ax,az]=o.pts[k],[bx,bz]=o.pts[k+1], L=Math.hypot(bx-ax,bz-az), ry=Math.atan2(-(bz-az),bx-ax), n=Math.max(1,Math.ceil(L/2)); for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=lerp(ax,bx,t), z=lerp(az,bz,t); FP.push({x,z,hw:L/n/2,hd:th/2,rot:ry,k:0.5,r:1.0,k0:o.t}); occMark(x,z,L/n/2,th/2+0.3,ry,0); } } }
+    else if(o.t==='digpit'||o.t==='tarp'||o.t==='sieve'||o.t==='sortbot'){ const hw=(o.w||1.6)/2+0.6, hd=(o.d||1.4)/2+0.6; occMark(o.x,o.z,hw,hd,(o.rot||0)*DEG,0.3); }   // 2026-12-02 発掘場の穴・シートの上に花や草を出さない
     else if(o.t==='mazegate'||o.t==='arch'||o.t==='dais'){ const r=o.t==='dais'?(o.r||4)+0.3:(o.w||4)/2+1.6; FP.push({x:o.x,z:o.z,hw:r,hd:o.t==='dais'?r:1.2,rot:(o.rot||0)*DEG,k:0.5,r:1.0,k0:o.t}); occMark(o.x,o.z,r,o.t==='dais'?r:1.2,(o.rot||0)*DEG,0.3); } }
   // 歩く筋(lanes)は空けておく。建物の正面の両端に小物を自動で置く(扉の前はあける)
   const LANES=(D.lanes||[]).map(l=>prepPoly(l.p,l.w)); const laneD=(x,z)=>{ let d=1e9; for(const L of LANES){ const q=polyD(x,z,L)-L.w; if(q<d) d=q; } return d; };
@@ -2343,7 +2374,7 @@ function entUseful(n){ const f=SAVE?SAVE.flags:{}, P=!!(window.Progress&&Progres
   if(n==='旅人の宿') return storyOn()?!!(f.morning3&&!f.tasos):!f.tasos;
   if(n==='テリオン研究所'&&storyOn()){ if(f.home28&&!f.lab28) return true; if(!f.ep2) return false; }
   return P&&['店','テリオン研究所','ムネモ研究所','アーク研究所','オスロ研究所','ナイル研究所'].includes(n); }
-function grSign(){ const R=['oliva_hill','arcadia','dig','facility','nafria','liongate','cloudroad','corinth','marble','athens'], J={oliva_hill:'オリーブの丘',arcadia:'アルカディアの森',dig:'森の外れの発掘場',facility:'森の奥の施設',nafria:'港町ナフリア',liongate:'獅子門の丘',cloudroad:'雲の山道',corinth:'運河の町コリンタ',marble:'大理石の谷',athens:'白い都'};   // ギリシャの道しるべ=今いる所から先の道の順(23話版の地図の順・2026-11-05)
+function grSign(){ const R=['oliva_hill','arcadia','dig','facility','nafria','liongate','cloudroad','corinth','marble','athens'], J={oliva_hill:'オリーブの丘',arcadia:'アルカディアの森',dig:'森の外れの発掘場',facility:'森の奥の洞窟',nafria:'港町ナフリア',liongate:'獅子門の丘',cloudroad:'雲の山道',corinth:'運河の町コリンタ',marble:'大理石の谷',athens:'白い都'};   // ギリシャの道しるべ=今いる所から先の道の順(23話版の地図の順・2026-11-05)
   const i=R.indexOf(MAP); return '→ '+R.slice(i<0?1:i+1).slice(0,4).map(k=>J[k]).join(' → '); }
 function npcTalk(n){ if(trainerLive(n)&&!ENC&&!TRANS){ talkClose(); HERO.yaw=Math.atan2(n.x-HERO.x,n.z-HERO.z); startEncounter({type:'trainer',n}); return; }
   if(n.o.brief){ talkClose(); HERO.yaw=Math.atan2(n.x-HERO.x,n.z-HERO.z); briefShow(n.o.brief,'info'); return; }   // 案内の人=地図の案内(せりふなし)
@@ -2666,7 +2697,7 @@ function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false
 addEventListener('resize',resize);
 
 // ---------------------------------------------------------------- マップ(街と自然を分けて、そのマップの分だけ読む。出入口で暗転して切り替え)
-const REG_VER='20261202b';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
+const REG_VER='20261202c';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fadeEl=document.getElementById('fade'), objEl=document.getElementById('obj');
 function clearMap(){
@@ -4243,7 +4274,7 @@ async function ep1Open(){ const f=GF(); if(SAVE&&SAVE.flags){ SAVE.flags.g22=1; 
 // ============================================================================
 // 目的の表示(ギリシャ編のあいだだけ返す)
 // ============================================================================
-const GR_MAPJ={oliva_town:'オリーヴァ村', oliva_hill:'オリーブの丘', arcadia:'アルカディアの森', dig:'森の外れの発掘場', facility:'森の奥の施設', nafria:'港町ナフリア', liongate:'獅子門の丘',
+const GR_MAPJ={oliva_town:'オリーヴァ村', oliva_hill:'オリーブの丘', arcadia:'アルカディアの森', dig:'森の外れの発掘場', facility:'森の奥の洞窟', nafria:'港町ナフリア', liongate:'獅子門の丘',
   cloudroad:'雲の山道', corinth:'運河の町コリンタ', marble:'大理石の谷', athens:'白い都', crete_maze:'丘の下の迷宮'};
 function grObjText(f){ if(!grOn()) return null; if(GR_RETRY) return 'もう一度、勝負'; const s=grCur(); if(!s) return null; const P=GR_PLAN[s.ep]||{};
   if(s.kind==='go'){ const h=grNextHop(MAP,s.to); const t=s.wobj||((GR_MAPJ[s.to]||s.to)+'へ'); return (h&&h!==s.to&&!s.wobj)?t+'（'+(GR_MAPJ[h]||h)+'を通って）':t; }
