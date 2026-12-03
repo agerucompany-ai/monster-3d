@@ -55,8 +55,9 @@
     3,
     68
    ],
-   "to": "marble",
-   "at": "from_athens"
+   "to": "cloudroad",
+   "at": "from_athens",
+   "need": "a13"
   },
   {
    "r": [
@@ -67,7 +68,7 @@
    ],
    "to": "crete_maze",
    "at": "from_surface",
-   "need": "a16",
+   "need": "a24",
    "lock": "迷宮の入口は、閉じている",
    "note": "2026-11-19 アクロポリスの崖の下(北へ入る→迷宮の下の門から出る)。前は空の港の端"
   },
@@ -80,7 +81,7 @@
    ],
    "to": "liongate",
    "at": "from_nafria",
-   "need": "a13",
+   "need": "a16",
    "lock": "船は、まだ出ない",
    "note": "2026-12-02 オーナー「めちゃくちゃ細い道進んだら乗れてしまった」: 浜の細い道から 桟橋の先・船の横へ"
   },
