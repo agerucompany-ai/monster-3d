@@ -279,7 +279,7 @@ const CFG={
   map0: Q.get('map') || 'oliva_town',   // マップは regions/<id>.json(街 oliva_town / 自然 oliva_hill)
   hero:{ urls:['../chars/hero_m.glb'], height:1.2, walk:1.5, run:4.4 },   // 主人公: 先頭から順に探す。c3:<key> は丹波農商と同じ c3 形式(顔の焼き込み+目のオーバーレイ)
   monBase:'../../design_v2/models/n',
-  loadR: 52, unloadR: 76, modelR: 22,
+  loadR: 52, unloadR: 76, modelR: 22, propR: 56,
 };
 
 // ---------------------------------------------------------------- 小道具
@@ -1010,8 +1010,12 @@ function buildCell(c,grp,e){ for(const k in e.inst){ const Ms=e.inst[k]; propLoa
         if(VARY[k]){ const v=VARY[k]; for(let i=0;i<Ms.length;i++){ const h=hash2(Ms[i].elements[12]*7.1,Ms[i].elements[14]*5.3), h2=hash2(Ms[i].elements[14]*3.7+1,Ms[i].elements[12]*9.1); _c.setRGB(1+(h-0.5)*v[0]+(h2-0.5)*v[3],1+(h-0.5)*v[1],1+(h-0.5)*v[2]-(h2-0.5)*v[3]); im.setColorAt(i,_c); } im.instanceColor.needsUpdate=true; }
         im.castShadow=kd!=='flora'||!IS_MOBILE; im.receiveShadow=true; im.matrixAutoUpdate=false; im.updateMatrix(); grp.add(im); }
       STATS.inst=(STATS.inst||0)+Ms.length; }).catch(err=>console.warn('prop',k,err&&err.message)); } }
-function cellsUpdate(x,z){ for(const c of CHUNKS.values()){ if(c.state!==2||!c.cellsPending||!c.cellsPending.length||chunkDist(c,x,z)>CFG.modelR) continue;
-    c.cellsPending=c.cellsPending.filter(e=>{ if(cellDist(e,x,z)<CFG.modelR){ buildCell(c,c.group,e); return false; } return true; }); } }
+// 2026-12-04 オーナー「マップがヤマトに追いつかない」: 木・岩・花などは主人公から 22m(modelR)に入ってから置いていたので、画面の奥(22m より先)では
+//  歩く先に木や建物の小物がポンと出ていた → 画面に入る所(propR=56m)まで先に置く。近い順に1回で数個ずつ(重くしない)。22m 以内は今までどおりすぐ全部。
+function cellsUpdate(x,z){ const far=[]; for(const c of CHUNKS.values()){ if(c.state!==2||!c.cellsPending||!c.cellsPending.length||chunkDist(c,x,z)>CFG.propR) continue;
+    c.cellsPending=c.cellsPending.filter(e=>{ const d=cellDist(e,x,z); if(d<CFG.modelR){ buildCell(c,c.group,e); return false; } if(d<CFG.propR) far.push([d,c,e]); return true; }); }
+  if(!far.length) return; far.sort((p,q)=>p[0]-q[0]); const n=Math.min(far.length,IS_MOBILE?3:6);
+  for(let i=0;i<n;i++){ const [,c,e]=far[i]; buildCell(c,c.group,e); const k=c.cellsPending.indexOf(e); if(k>=0) c.cellsPending.splice(k,1); } }
 function cellsWaiting(x,z){ let n=0; for(const c of CHUNKS.values()){ if(c.cellsPending) for(const e of c.cellsPending) if(cellDist(e,x,z)<CFG.modelR) n++; } return n; }
 // 接地影の焼き込み(区画ごと・0.375m): 物の足もとと縁を暗く
 function bakeAO(c){ const N=128, S=CS/N; const a=new Float32Array(N*N).fill(1);
