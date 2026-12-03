@@ -2366,7 +2366,7 @@ function camFieldTalk0(){ const e=ST&&ST.el; const on=!!(e&&e.style.display==='b
 function camDist(){ return camera.aspect<1?27:32; }
 function camFov(port){ const cb=typeof D!=='undefined'&&D&&D.cam; return cb&&cb.fov?(port?cb.fov:(cb.fovW||cb.fov)):(port?34:26); }   // 地図ごとの画角(D.cam.fov/fovW)。白い都は少し広く撮って通りの両側の建物まで入れる(2026-11-17)
 function camUpdate(dt){ if(CAM.fixed){ const f=CAM.fixed; camera.position.set(f[0],f[1],f[2]); camera.lookAt(f[3],f[4],f[5]); return; }
-  const k=1-Math.exp(-dt*3.4), TF=window.GR_TALKF, FT=camFieldTalk(); CAM.tk=(CAM.tk||0)+(((TF||FT)?1:0)-(CAM.tk||0))*(1-Math.exp(-dt*2.5)); const tgx=TF?TF[0]:HERO.x, tgz=TF?TF[1]:HERO.z; CAM.tx+=(tgx-CAM.tx)*k; CAM.tz+=(tgz-CAM.tz)*k;   // 2026-11-20 話す間は話す人とのまん中を寄って写す(GR_TALKF) CAM.ty+=(HERO.y-CAM.ty)*(1-Math.exp(-dt*2.2));
+  const TF=(STORY||TRANS||BRIEF)?window.GR_TALKF:null, FT=camFieldTalk(); const far=Math.hypot(HERO.x-CAM.tx,HERO.z-CAM.tz), k=1-Math.exp(-dt*(TF||far<4?3.4:3.4+(far-4)*2));   /* 2026-12-04 オーナー「マップがヤマトに追いつかない」(iPhone): 話す人とのまん中に寄せる(GR_TALKF)のが、ヤマトが歩ける間も残り、カメラが話す人の方に止まってヤマトが画面の外へ出ていた → 寄せるのは場面の間(歩けない間)だけ。離れたら早く追いつく */ CAM.tk=(CAM.tk||0)+(((TF||FT)?1:0)-(CAM.tk||0))*(1-Math.exp(-dt*2.5)); const tgx=TF?TF[0]:HERO.x, tgz=TF?TF[1]:HERO.z; CAM.tx+=(tgx-CAM.tx)*k; CAM.tz+=(tgz-CAM.tz)*k;   // 2026-11-20 話す間は話す人とのまん中を寄って写す(GR_TALKF) CAM.ty+=(HERO.y-CAM.ty)*(1-Math.exp(-dt*2.2));
   // 見晴らし(D.vista の矩形の中): カメラが低く傾いて、遠くの高い名所(アクロポリス)が画面に入る。出ると元に戻る(2026-10-25)
   let V=null; if(D&&D.vista) for(const v of D.vista){ if(HERO.x>v.r[0]&&HERO.x<v.r[2]&&HERO.z>v.r[1]&&HERO.z<v.r[3]){ V=v; break; } } if(V) CAM.lv=V;
   CAM.vk=(CAM.vk||0)+((V?1:0)-(CAM.vk||0))*(1-Math.exp(-dt*1.4)); const lv=CAM.lv||{}; const vk=sm(0,1,CAM.vk);
