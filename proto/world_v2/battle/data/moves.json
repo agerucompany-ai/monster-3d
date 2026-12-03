@@ -2938,7 +2938,7 @@
    "yomi": "さんだーらっしゅ"
   },
   "sig_piri": {
-   "name": "かみなりおとし",
+   "name": "サンダーフォール",
    "type": "雷",
    "category": "attack",
    "role": "sig_line",
@@ -2960,7 +2960,7 @@
    "desc": "大きな雷をおとす",
    "range_class": "mid",
    "cost": "few",
-   "yomi": "かみなりおとし"
+   "yomi": "さんだーふぉーる"
   },
   "sig_thor": {
    "name": "ギガボルト・ハンマー",

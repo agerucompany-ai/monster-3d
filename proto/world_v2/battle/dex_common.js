@@ -65,12 +65,12 @@ DX.idsOf=id=>{ const r=DX.root[id]; return r!=null?DX.lineOf[r]:[id]; };
 DX.appOf=ids=>{ const o={}; for(const id of ids){ const a=DX.APP[id]; if(a) for(const k in a){ o[k]=o[k]||new Set(); a[k].forEach(x=>o[k].add(x)); } } return o; };
 DX.isStarter=id=>{ const r=DX.root[id]??id; return DX.md.arc[r]==='starter'||!!(DX.M[r]&&DX.M[r].starter); };
 // 2026-12-03 オーナー「図鑑にも中国編でギリシャで出てくるホエマル、ピーグル、コクワッコ、コグリフが入ってるから除外」: この系統は中国の図鑑に数えない(系統の1段目の番号)
-DX.NOT_IN={china:new Set([1014,1030,1039,1053]), egypt:new Set([1004,1036,1042,1053])};   // 2026-12-03 オーナー「エジプトのやつはアルマド、パオッコ、ヒソリン、コグリフ」も外す
+DX.NOT_IN={china:new Set([1014,1030,1039,1053]), egypt:new Set([1004,1036,1042,1053])};   // 2026-12-03 オーナー「エジプトのやつはアルマド、パオッコ、スコルン、コグリフ」も外す
 DX.wildArcs=id=>{ const o=DX.appOf(DX.idsOf(id)); const r=+(DX.root&&DX.root[id]!=null?DX.root[id]:id); return DX.AK.filter(k=>o[k]&&(o[k].has('野生')||o[k].has('古代'))&&!(DX.NOT_IN[k]&&DX.NOT_IN[k].has(r))); };
-// 2026-11-29 オーナー「ツララジカとか北欧やろ？ガイアドラとかリュバーン使う系は全部北欧」: 融合の編は「親がそろう編」(いちばん後の親の編。最初の相棒はギリシャ扱い)
-DX.FUSE_ARC={2039:'norse', 2054:'greece'};   /* 2026-12-03 バジリクはギリシャの話(レン)で出るのでギリシャ */   // オーナーの指示で北欧(親はレパルド＋クワダチだが、オーナー「北欧やろ」)
+// 2026-11-29 オーナー「フロストディアとか北欧やろ？ガイアドラとかリュバーン使う系は全部北欧」: 融合の編は「親がそろう編」(いちばん後の親の編。最初の相棒はギリシャ扱い)
+DX.FUSE_ARC={2039:'norse', 2054:'greece'};   /* 2026-12-03 バジリクはギリシャの話(レン)で出るのでギリシャ */   // オーナーの指示で北欧(親はレパルド＋ギラクワだが、オーナー「北欧やろ」)
 DX.fuseArc=id=>{ if(DX.FUSE_ARC[id]) return DX.FUSE_ARC[id]; const m=DX.M[id]; const ps=(m&&(m.recipe||m.recipe3))||[]; let best=-1; for(const p of ps){ let a=DX.arcOf(p); if(a==='starter') a='greece'; const i=DX.AK.indexOf(a); if(i>best) best=i; } return best>=0?DX.AK[best]:(DX.md.arc[id]||null); };
-DX.HOME_GR=new Set([1004,1014,1030,1036,1039,1042,1053]);   // 2026-12-03 オーナー: ギリシャの子(ヒソリン・ホエマル・ピーグル・アルマド・コクワッコ・パオッコ・コグリフの系統)。融合の編もこれで決まる
+DX.HOME_GR=new Set([1004,1014,1030,1036,1039,1042,1053]);   // 2026-12-03 オーナー: ギリシャの子(スコルン・ホエマル・ピーグル・アルマド・コクワッコ・パオッコ・コグリフの系統)。融合の編もこれで決まる
 DX.arcOf=id=>{ const fm=DX.M[id]; if(fm&&(fm.recipe||fm.recipe3)) return DX.fuseArc(id); if(DX.isStarter(id)) return 'starter'; if(DX.HOME_GR.has(+(DX.root[id]??id))) return 'greece'; const w=DX.wildArcs(id); if(w.length) return w[0]; return DX.md.arc[DX.root[id]??id]||DX.md.arc[id]||null; };
 DX.inArc=(id,a)=>{ const p=DX.arcOf(id); if(a==='starter'||p==='starter') return p===a; return p===a||DX.wildArcs(id).includes(a); };
 DX.whereTxt=id=>{ if(DX.isStarter(id)) return '最初の相棒'; const o=DX.appOf(DX.idsOf(id)); const J=t=>DX.AK.filter(k=>o[k]&&o[k].has(t)).map(k=>DX.ARC_JP[k]).join('・');

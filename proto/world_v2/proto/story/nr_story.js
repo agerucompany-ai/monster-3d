@@ -91,7 +91,7 @@ xArc('nr','n',f=>!!f.e21,NR_MAPJ,({sc,bt,go,fn})=>{
   sc(16,'n16_1',GL,'*',{bg:TE}); sc(16,'n16_2a',GL,'*',{bg:TE});
   bt(16,'n16_b','n16_2',GL,{bg:TE,foe:()=>cnFoe({n:'ヴィクターの大人たち',zeroday:1,party:P(1064,1067,1064,1050)}),R:{terrain:'ruins',guests:['partner',199,1037,'own2'],fuse:[2055],ai:{hpX:0.385,atkX:0.385}}});
   sc(16,'n16_3',GL,'*',{bg:TE}); sc(16,'n16_4',GL,'*',{bg:TE}); sc(16,'n16_5',GL,'*',{bg:TE});
-  // 第17話 最後の守り(研究所の門からアークの中心へ・ボット。イカヅチドラ=リュバーン＋トールジン)
+  // 第17話 最後の守り(研究所の門からアークの中心へ・ボット。ボルトドラ=リュバーン＋トールジン)
   sc(17,'n17_1',CO,'*',{objAway:'研究所の門から、アークの中心へ',tod:'night'});
   sc(17,'n17_2',CO,'サーバーの部屋',{obj:'中心への長い通路へ'}); sc(17,'n17_3a',CO);
   bt(17,'n17_b','n17_3',CO,{foe:()=>cnFoe({n:'ボット',zeroday:1,master:1,party:NR_BOT()}),R:{terrain:'arkcore',guests:['partner','own2',16,199,1027],fuse:[2047],ai:{hpX:0.693,atkX:0.663}}});
@@ -111,7 +111,7 @@ xArc('nr','n',f=>!!f.e21,NR_MAPJ,({sc,bt,go,fn})=>{
   bt(22,'n22_b',null,CO,{anc:()=>NR_RAGNA({tune:{hp:1.6,atk:1.6,escort:0}}),R:{terrain:'arkcore',guests:['partner']}});
   sc(22,'n22_2b',CO); sc(22,'n22_3',CO); sc(22,'n22_4',CO); sc(22,'n22_5',CO);
   sc(23,'n23_1',CO,'*',{tod:'dawn'}); sc(23,'n23_2',CO,'*',{bg:'anime_nr_stairs'}); sc(23,'n23_3',CO,'*',{bg:'anime_nr_stairs'}); sc(23,'n23_4',CO); sc(23,'n23_5',CO);
-  // 第24話 予備の装置(研究所の外の黒い塔・最後の総力戦・新4ゴルドレクス=フォルレオン＋ナルカミ＋クロコディロスの三体融合。2026-10-28 オーナー: 3体融合は3体とも3段目)
+  // 第24話 予備の装置(研究所の外の黒い塔・最後の総力戦・新4ゴルドレクス=フォルレオン＋ライメイ＋クロコディアの三体融合。2026-10-28 オーナー: 3体融合は3体とも3段目)
   sc(24,'n24_1',CO,'*',{tod:'morning'});
   go(24,'n24_g',CO,GL,'from_core',{tod:'morning'});
   const IC='anime_nr_slope';   // 研究所の外の氷の上(全画面)
