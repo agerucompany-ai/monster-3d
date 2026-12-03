@@ -2990,6 +2990,8 @@ function deathGhost(mid,r,c,owner){
 }
 
 
+// 2026-12-03 オーナー「スミヤモの大きさを、フォルンと同じか、それより小さく」: 模型の高さは同じでも体の長さがフォルンの2.3倍あった → 体の長さをフォルンにそろえる倍率
+const M3D_SIZE_FIX={1007:0.45};
 // ======================= 3Dモンスター(2026-10-20): models/m{id}.glb を戦闘に出る分だけ後から読む =======================
 // 規格は models/M3D_SPEC.md(正面+Z・高さ1・足元原点・Box3で測り直さない・frustumCulled=false・meshopt)。
 // 読み終わるまでは2Dの絵。同じ種類は1回だけ読み、SkeletonUtils.clone で複製。Idle/Attack/Hit を待機・攻撃・被弾で再生。
@@ -3028,7 +3030,7 @@ const M3D={ ids:new Set((window._M3D||[]).map(Number)), nw:new Set((window._M3D_
     return {root, clips:g.animations||[], shade}; },
   make(mid){ const p=this.proto[+mid]; if(!p) return null; const root=SkeletonUtils.clone(p.root); const mats=[];
     root.traverse(o=>{ if(o.isMesh||o.isSkinnedMesh){ o.material=o.material.clone(); if(p.shade) monMatApply(o.material,+mid); mats.push(o.material); o.raycast=()=>{}; o.frustumCulled=false; } });
-    const wrap=new THREE.Group(); const yf=M3D_YAW_FIX[+mid]; if(yf){ const fx=new THREE.Group(); fx.rotation.y=yf; fx.add(root); wrap.add(fx); } else wrap.add(root);   // 2026-11-19 前が+Zでないモデルの向き直し
+    const wrap=new THREE.Group(); const yf=M3D_YAW_FIX[+mid]; const szk=M3D_SIZE_FIX[+mid]; let inner=root; if(szk){ const sg=new THREE.Group(); sg.scale.setScalar(szk); sg.add(root); inner=sg; } if(yf){ const fx=new THREE.Group(); fx.rotation.y=yf; fx.add(inner); wrap.add(fx); } else wrap.add(inner);   // 2026-12-03 M3D_SIZE_FIX=体の長い模型を縮める   // 2026-11-19 前が+Zでないモデルの向き直し
     const mixer=new THREE.AnimationMixer(root); const act={};
     for(const c of p.clips){ act[c.name]=mixer.clipAction(c); }
     if(act.Attack){ act.Attack.setLoop(THREE.LoopOnce,1); act.Attack.clampWhenFinished=true; }
