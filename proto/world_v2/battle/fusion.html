@@ -31,7 +31,7 @@
   <div class="flt" id="fPar"></div>
 </div>
 <main id="main"></main>
-<script src="dex_common.js?v=20261129c"></script>
+<script src="dex_common.js?v=20261203b"></script>
 <script>
 'use strict';
 const F={arc:'all', type:'all', par:null, lost:false};
@@ -48,6 +48,7 @@ function render(){
     if(F.type!=='all' && !DX.types(m).includes(F.type)) return false;
     if(F.par!=null && !f.parents.includes(F.par)) return false;
     if(F.lost && !DX.lostWeak(f).length) return false; return true; });
+  { const ai=f=>{ const i=DX.AK.indexOf(DX.arcOf(f.id)); return i<0?9:i; }; list.sort((a,b)=>ai(a)-ai(b)||(DX.no[a.id]??9999)-(DX.no[b.id]??9999)); }   // 2026-12-03 オーナー「融合のやつもぐちゃぐちゃ」: 編の順(ギリシャ→中国→エジプト→北欧)に並べる
   const tri=list.filter(f=>f.parents.length>2), two=list.filter(f=>f.parents.length<=2);
   let h='';
   if(tri.length) h+=`<section><h2><img src="img/ui/fuse3.webp" alt="">3体融合<span class="n">${tri.length}</span></h2>`+tri.map(row).join('')+'</section>';
