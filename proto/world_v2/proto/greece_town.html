@@ -2775,7 +2775,7 @@ function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false
 addEventListener('resize',resize);
 
 // ---------------------------------------------------------------- マップ(街と自然を分けて、そのマップの分だけ読む。出入口で暗転して切り替え)
-const REG_VER='20261204b';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
+const REG_VER='20261204c';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fadeEl=document.getElementById('fade'), objEl=document.getElementById('obj');
 function clearMap(){
@@ -3242,7 +3242,7 @@ function waitAdvFF(n){ return new Promise(r=>{ ADV=r; if(FF) setTimeout(()=>{ if
 async function typeOut(el,t){ el.textContent=''; if(FF||SKIP_SCENE){ el.textContent=t; return; } let skip=false; const prev=ADV; ADV=()=>{ skip=true; };
   for(let i=1;i<=t.length;i++){ if(skip){ el.textContent=t; break; } el.textContent=t.slice(0,i); await sleep(22); } ADV=null; }
 // 背景の絵: 'anime_…' はアニメの背景(intro/anime_*.webp・オーナー 2026-10-26)、それ以外は intro/bg_*.webp
-const BG_VER={anime_ep15g_01:'20261204',anime_ep13g_09:'20261203',anime_ep09g_01:'20261203',anime_ep09g_02:'20261203',anime_ep04g_01:'20261130',anime_ep04g_05:'20261130',anime_ep06g_01:'20261130',anime_ep06g_02:'20261130',anime_ep06g_03:'20261130',anime_ep06g_04:'20261130',/* 2026-11-30 オーナー「ニーナの作画が違う」: 赤紫の長い髪の大人→オレンジ髪のパーカーの子に */anime_ep2c_S5_08e:'20261129',anime_ep1n_market:'20261129',anime_ep1n_olive:'20261129',anime_ep1_25:'20261129'};   // 2026-11-29 描き直した絵(ヤマトの長ズボン→短パン)を古い絵の覚えで出さない
+const BG_VER={anime_ep15g_01:'20261204b',anime_gr23_g23_04:'20261204',anime_ep13g_09:'20261203',anime_ep09g_01:'20261203',anime_ep09g_02:'20261203',anime_ep04g_01:'20261130',anime_ep04g_05:'20261130',anime_ep06g_01:'20261130',anime_ep06g_02:'20261130',anime_ep06g_03:'20261130',anime_ep06g_04:'20261130',/* 2026-11-30 オーナー「ニーナの作画が違う」: 赤紫の長い髪の大人→オレンジ髪のパーカーの子に */anime_ep2c_S5_08e:'20261129',anime_ep1n_market:'20261129',anime_ep1n_olive:'20261129',anime_ep1_25:'20261129'};   // 2026-11-29 描き直した絵(ヤマトの長ズボン→短パン)を古い絵の覚えで出さない
 function bgUrl(b){ const k=String(b).startsWith('anime_')?b:'bg_'+b; return 'intro/'+k+'.webp'+(BG_VER[k]?'?v='+BG_VER[k]:''); }
 function stShow(mode,bg){ ST.el.style.display='block'; ST.el.classList.toggle('field',mode==='field'); if(bg) ST.bg.style.backgroundImage=`url(${bgUrl(grBg(bg))})`;
   ST.el.classList.remove('trio'); for(const k of ['card','title','pick','ph']) ST[k].style.display='none'; ST.box.style.display='none'; const keepL=mode!=='field'&&performance.now()-ST_END<1500; for(const k of ['L','R','R2']){ if(k==='L'&&keepL){ ST.L.classList.add('dim'); continue; } ST[k].classList.add('off'); ST[k].dataset.w=''; } ST.skip.style.display='none'; if(typeof bgReset==='function') bgReset(); }
