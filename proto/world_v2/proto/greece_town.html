@@ -3079,7 +3079,7 @@ function pSize(img,src){ const k=(src.match(/([a-z_]+)\.webp$/)||[])[1]||'', q=P
   img.style.setProperty('--ps',z.toFixed(3)); img.style.setProperty('--pty',ty.toFixed(1)+'%'); img.style.setProperty('--pcb',Math.max(0,100-(100-ty)/z).toFixed(1)+'%'); }
 function pFace(img,side){ pSize(img,(img.getAttribute('src')||'').split('?')[0]); const src=(img.getAttribute('src')||'').split('?')[0]; const f=PFACE[src]||'right'; const want=side==='L'?'right':'left'; img.style.setProperty('--fx',(f==='front'||f===want)?'1':'-1'); }
 function pSrc(who,face){ const k=who==='hero'?'hero_'+(SAVE?SAVE.g:'m'):who; const f=FACES[k]; if(!f) return null; return PDIR+k+'_'+(f.includes(face)?face:'normal')+'.webp'+(PVER[k]?'?v='+PVER[k]:''); }
-const PVER={hao:'20261204', victor:'20261203', marina:'20261203', alek:'20261201', ana:'20261129', marco:'20261130'};   /* 2026-11-30 オーナー「アレクの普通と笑った顔が別人・白抜きが甘い・角度も変」「マルコの白抜きも甘い」: 6つの顔を同じ角度で描き直し・マルコの縁を切り直し */   /* 2026-11-29 オーナー「アナの身体だけ途中で切れてる・下の会話ボックスまで」: 胸までの絵の切れ目を箱の下へ(絵の中で下げた) */   // 2026-11-20 オーナー「アレクが明らかに古いデザイン。同じ顔ばっかり」: 同じ名前の古い絵(黒パーカー)がスマホに残っていた → 版をつけ、6つの顔(紺T・PixAI Tsubaki.3)に
+const PVER={nina:'20261204', hao:'20261204', victor:'20261203', marina:'20261203', alek:'20261201', ana:'20261129', marco:'20261130'};   /* 2026-11-30 オーナー「アレクの普通と笑った顔が別人・白抜きが甘い・角度も変」「マルコの白抜きも甘い」: 6つの顔を同じ角度で描き直し・マルコの縁を切り直し */   /* 2026-11-29 オーナー「アナの身体だけ途中で切れてる・下の会話ボックスまで」: 胸までの絵の切れ目を箱の下へ(絵の中で下げた) */   // 2026-11-20 オーナー「アレクが明らかに古いデザイン。同じ顔ばっかり」: 同じ名前の古い絵(黒パーカー)がスマホに残っていた → 版をつけ、6つの顔(紺T・PixAI Tsubaki.3)に
 // 台本に顔の指定が無い(normal)アレクの台詞は、言葉から顔を選ぶ(台詞の字は変えない)
 const ALEK_MOOD=[['surprised',/^(え[っ、！？…]|は[あっ]?[？?]|なっ|うそ|ちょ[、っ]|マジ)|[！!][？?]|[？?][！!]/],['angry',/バカ|ふざけんな|ぶっとば|うるせ|なめんな|待てよ|やめろ|ちがうって|知らねえ|アホ|ボケ|なめ|ふざけ|こら|コラ|どつ|しばく|待てや|やめえ|ええかげん|見いや|せえや|やめや|言うなや|ちゃうわ|なんでやねん|あほか|知らんわ/],['sad',/悪い。|悪かった|しかたねえ|だめだった|すまん|ごめん|しゃあない|悪かった|あかんかった/],['smile',/サンキュ|いいじゃん|やるじゃん|へへ|元取れ|もうけ|ラッキー|だろ？|っす|ええで|任せ|余裕|やったで|勝った|でかなった|へへ|ええやん|まいど|儲|おおきに|やるやん|ええな|ラッキー|ジェム|コイン|貸し|ほな、|やろ？|せやろ/],['serious',/[！!]$|まだや|気を抜く|下がれ|出ろ|撃て|せえ[！!]|行くで/]];
 // 2026-11-20 アナも作り直した絵(明るい栗色・6つの顔)に合わせて、言葉から顔を選ぶ
@@ -3594,7 +3594,7 @@ const GR_FIGHTS={
   22:{tadj:1.3, foe:{n:'レン', party:[{mid:2054,fixed:true},{mid:2031,fixed:true}]},   /* 2026-11-21 オーナー「最後はバジリクとクジラのやつで(大会はバジリクのまま)」 */ me:['P3'], lv:17, board:'ep22', look:'olive', must:0, ai:{hpX:1.4,atkX:1.2},   /* 2026-11-21 オーナー「21と22はめちゃくちゃ難しくして」: 0.444→1.4/1.2(シムの勝ち 100%→約2割) */
       hint:'目を閉じて待て。もぐった相手が出る所をねらえ。'},
   // 2026-12-03 23話版の新しい勝負: 新13話「にげる車」(ニーナのベルクマ・マルコのディーグル。決まり=うしろから風が吹くと火は大きくなる)・新17話「帰らない」(一味の手下・坂の番のライガ。決まり=命令のたびに一回止まる)
-  23:{tadj:1.4, foe:{n:'ニーナとマルコ', party:[{mid:179,fixed:true},{mid:1031,fixed:true}]}, me:['P2',1012], lv:12, board:'ep05', look:'olive', must:1, ai:{hpX:0.9,atkX:0.9},
+  23:{tadj:1.4, foe:{n:'ニーナとマルコ', party:[{mid:179,fixed:true},{mid:1031,fixed:true}], fuseAt:{a:179,b:1031,hp:1.01,msg:'ニーナとマルコ「ベルクマ、ディーグル、融合！」'}},   /* 2026-12-04 オーナー「ディーグルに融合してないから、デフォルトで融合してていい。倒したらこっちもディーグルの融合を覚える」: 相手の最初の番でイーグリズに融合(シム 55%=前の58%と同じ)・勝つとイーグリズを覚える(GR_LEARN_FUSE[23]) */ me:['P2',1012], lv:12, board:'ep05', look:'olive', must:1, ai:{hpX:0.9,atkX:0.9},
       hint:'うしろから風が吹くと、火は大きくなる。風上に回りこめ。'},
   24:{tadj:1.4, foe:{n:'ヴィクター一味', party:[{mid:1023,fixed:true},{mid:1008}]}, me:['P2',1012], lv:14, board:'ep16', look:'agora', must:1, ai:{hpX:0.9,atkX:0.9},
       hint:'坂の番のライガは、命令のたびに一回止まる。止まった時に、たたみかけろ。'},
@@ -4317,7 +4317,7 @@ function grFightOpt(opt,F){ const lv=F.lv; if(!opt.player) opt.player={}; let pa
   else { opt.kind='trainer'; opt.size=9; const ai=Object.assign({},F.ai||{}); if(ai.evo==null&&(+F._ep||0)<GR_FOE4_EP) ai.evo=1; /* 2026-11-20 人の敵の進化は3回までにしたが、12話まで(序盤〜決勝)の物語の勝負は今までどおり1回 */ ai.hpX=(ai.hpX||1)*adj; ai.atkX=(ai.atkX||1)*adj; opt.enemy={name:F.foe.n, party:F.foe.party.map(x=>Object.assign({lv},x)).concat(grFoeHelpers(foeAdd,lv,F._ep)), ai}; if(F.foe.later) opt.enemy.later=F.foe.later.map(x=>Object.assign({lv},x)); if(F.foe.fuseAt) opt.enemy.fuseAt=Object.assign({},F.foe.fuseAt);   /* 2026-11-24 18話: あとから加わる子・相手の融合 */ opt.recruit=()=>null; } }
 const GR_FOE4_EP=13;
 // 2026-11-21 オーナー「ダークレオンも追加したから、どっかで覚える感じに」: その話の勝負に勝ったら覚える融合(名前で引く・データが入るまでは何もしない)。16話=保管庫で闇のボロウルと戦ったあと(闇は後半)
-const GR_LEARN_FUSE={17:[1002,1063]};   /* 2026-12-03 融合は18話(迷宮)のあとから */    // 16話=ダークレオン(フォルコン＋ヨルフク・ヤマト)。ノクスボルト(ライメイ＋ヨルフク・エリー)・クロコアウル(クロベク＋ヨルフク・アレク)は「主人公をエリー/アレクに選べる版」用に取っておく(GR_LEARN_FUSE_ALT・今は使わない 2026-11-21 オーナー)
+const GR_LEARN_FUSE={17:[1002,1063], 23:[1031,179]};   /* 23=新13話: ニーナとマルコのイーグリズ(ディーグル＋ベルクマ)を倒すと覚える */   /* 2026-12-03 融合は18話(迷宮)のあとから */    // 16話=ダークレオン(フォルコン＋ヨルフク・ヤマト)。ノクスボルト(ライメイ＋ヨルフク・エリー)・クロコアウル(クロベク＋ヨルフク・アレク)は「主人公をエリー/アレクに選べる版」用に取っておく(GR_LEARN_FUSE_ALT・今は使わない 2026-11-21 オーナー)
 const GR_LEARN_FUSE_ALT={elly:{18:[1025,1063]}, alek:{20:[1012,1063]}};   // ノクスボルト(2081・ライメイ＋ヨルフク)・クロコアウル(2082)
 let MFUSE={}; MONS_P.then(()=>fetch('../battle/data/monsters.json?v=20261121s').then(r=>r.json())).then(a=>{ for(const m of a) if(m.role==='fusion'&&Array.isArray(m.fusion_from)&&m.fusion_from.length===2) MFUSE[m.fusion_from.slice().sort().join(',')]=m.id; }).catch(()=>{});
 window._grLearnId=(v)=>grLearnId(v); window._mfuse=()=>MFUSE;
