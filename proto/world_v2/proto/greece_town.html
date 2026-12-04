@@ -1288,7 +1288,7 @@ function tfSrc(k){ return TF_SRC[k]||(TF_SRC[k]=loadGLB('../chars/'+k+'.glb').th
   root.updateMatrixWorld(true); const bb=new THREE.Box3().setFromObject(root); return {root,anims:g.animations,hg:Math.max(0.05,bb.max.y-bb.min.y),y0:bb.min.y}; })); }
 // 2026-12-02 オーナー「都の人が小さすぎ」: 大人 1.36〜1.44→1.6〜1.7・子ども 1.05→1.15(ほかの町の人 1.62〜1.74・受付 1.55 にそろえる)
 function tfInit(){ for(const m of TF) if(m.g) scene.remove(m.g); TF=[]; if(MAP!=='athens'||!D) return;
-  for(const o of D.objects||[]) if(o.t==='folk'){ const q=tfPos(o), R=rng(((o.x*53+o.z*29)|0)+7), m={o,k:tfKey(o),x:q[0],z:q[1],yaw:(o.rot||0)*DEG,h:(o.kid?1.15:1.6+R()*0.1),g:null,ld:0}; if(TF_V3){ const v=tfV3(o); m.k=v[0]; m.h=v[1]; }
+  let fi=0; for(const o of D.objects||[]) if(o.t==='folk'&&(fi++%3===0)){ const q=tfPos(o)   /* 2026-12-04 夜 オーナー「白い都の住人も同じやつばっか。人減らしたら？」: 3人に1人だけ立たせる */, R=rng(((o.x*53+o.z*29)|0)+7), m={o,k:tfKey(o),x:q[0],z:q[1],yaw:(o.rot||0)*DEG,h:(o.kid?1.15:1.6+R()*0.1),g:null,ld:0}; if(TF_V3){ const v=tfV3(o); m.k=v[0]; m.h=v[1]; }
     if(tfWalker(o)){ const a=m.yaw+Math.PI/2, L=4+R()*3, bx=m.x+Math.sin(a)*L, bz=m.z+Math.cos(a)*L; if(walkOK(bx,bz)&&walkOK((m.x+bx)/2,(m.z+bz)/2)) m.w={ax:m.x,az:m.z,bx,bz,t:R(),sp:0.9+R()*0.3,L}; }
     TF.push(m); } }
 function tfPath(m){ const R=rng(((m.o.x*31+m.o.z*13)|0)+5); for(const s of [1,-1]){ const a=m.yaw+s*Math.PI/2, L=4+R()*3, bx=m.x+Math.sin(a)*L, bz=m.z+Math.cos(a)*L; let ok=true; for(let t=0.15;t<=1.001;t+=0.15){ const x=m.x+(bx-m.x)*t, z=m.z+(bz-m.z)*t; if(!walkOK(x,z)||!colFree(x,z,0.35)) { ok=false; break; } } if(ok){ m.w={ax:m.x,az:m.z,bx,bz,t:R(),sp:0.9+R()*0.3,L}; return; } } }   // 地面が読めてから(近くに来た時)行ったり来たりの道を決める。壁や物に当たる向きは使わない
@@ -2366,8 +2366,9 @@ function camFieldTalk0(){ const e=ST&&ST.el; const on=!!(e&&e.style.display==='b
   CAM._ftOn=on; return on; }
 function camDist(){ return camera.aspect<1?27:32; }
 function camFov(port){ const cb=typeof D!=='undefined'&&D&&D.cam; return cb&&cb.fov?(port?cb.fov:(cb.fovW||cb.fov)):(port?34:26); }   // 地図ごとの画角(D.cam.fov/fovW)。白い都は少し広く撮って通りの両側の建物まで入れる(2026-11-17)
+const _camV=new THREE.Vector3(), _camW=new THREE.Vector3();
 function camUpdate(dt){ if(CAM.fixed){ const f=CAM.fixed; camera.position.set(f[0],f[1],f[2]); camera.lookAt(f[3],f[4],f[5]); return; }
-  const TF=(STORY||TRANS||BRIEF)?window.GR_TALKF:null, FT=camFieldTalk(); const far=Math.hypot(HERO.x-CAM.tx,HERO.z-CAM.tz), k=1-Math.exp(-dt*(TF||far<4?3.4:3.4+(far-4)*2));   /* 2026-12-04 オーナー「マップがヤマトに追いつかない」(iPhone): 話す人とのまん中に寄せる(GR_TALKF)のが、ヤマトが歩ける間も残り、カメラが話す人の方に止まってヤマトが画面の外へ出ていた → 寄せるのは場面の間(歩けない間)だけ。離れたら早く追いつく */ CAM.tk=(CAM.tk||0)+(((TF||FT)?1:0)-(CAM.tk||0))*(1-Math.exp(-dt*2.5)); const tgx=TF?TF[0]:HERO.x, tgz=TF?TF[1]:HERO.z; CAM.tx+=(tgx-CAM.tx)*k; CAM.tz+=(tgz-CAM.tz)*k;   // 2026-11-20 話す間は話す人とのまん中を寄って写す(GR_TALKF) CAM.ty+=(HERO.y-CAM.ty)*(1-Math.exp(-dt*2.2));
+  const TF=(STORY||TRANS||BRIEF)?window.GR_TALKF:null, FT=camFieldTalk(); const far=Math.hypot(HERO.x-CAM.tx,HERO.z-CAM.tz), k=1-Math.exp(-dt*(TF||far<4?3.4:3.4+(far-4)*2));   /* 2026-12-04 オーナー「マップがヤマトに追いつかない」(iPhone): 話す人とのまん中に寄せる(GR_TALKF)のが、ヤマトが歩ける間も残り、カメラが話す人の方に止まってヤマトが画面の外へ出ていた → 寄せるのは場面の間(歩けない間)だけ。離れたら早く追いつく */ CAM.tk=(CAM.tk||0)+(((TF||FT)?1:0)-(CAM.tk||0))*(1-Math.exp(-dt*2.5)); const tgx=TF?TF[0]:HERO.x, tgz=TF?TF[1]:HERO.z; CAM.tx+=(tgx-CAM.tx)*k; CAM.tz+=(tgz-CAM.tz)*k; if(!TF||(HERO.realSpeed||0)>0.5){ const lx=HERO.x-CAM.tx, lz=HERO.z-CAM.tz, lL=Math.hypot(lx,lz), LM=2.2; if(lL>LM){ CAM.tx=HERO.x-lx/lL*LM; CAM.tz=HERO.z-lz/lL*LM; } }   /* 2026-12-04 夜 オーナー「まだカメラが追いついてない」(iPhone): 歩いている間は、カメラの的がヤマトから2.2mより離れない(何が原因でも画面の外へ出さない) */   // 2026-11-20 話す間は話す人とのまん中を寄って写す(GR_TALKF) CAM.ty+=(HERO.y-CAM.ty)*(1-Math.exp(-dt*2.2));
   // 見晴らし(D.vista の矩形の中): カメラが低く傾いて、遠くの高い名所(アクロポリス)が画面に入る。出ると元に戻る(2026-10-25)
   let V=null; if(D&&D.vista) for(const v of D.vista){ if(HERO.x>v.r[0]&&HERO.x<v.r[2]&&HERO.z>v.r[1]&&HERO.z<v.r[3]){ V=v; break; } } if(V) CAM.lv=V;
   CAM.vk=(CAM.vk||0)+((V?1:0)-(CAM.vk||0))*(1-Math.exp(-dt*1.4)); const lv=CAM.lv||{}; const vk=sm(0,1,CAM.vk);
@@ -2378,6 +2379,7 @@ function camUpdate(dt){ if(CAM.fixed){ const f=CAM.fixed; camera.position.set(f[
   const fl=camFlip()?-1:1; CAM.yaw=fl<0?Math.PI:0;   // 2026-11-18 オーナー「上に進んだら、画面の下からマップが広がるはず」: 物語で進む向きが南(+z)の地図は、カメラを北から見下ろす(進む先=画面の上)
   const fx=CAM.tx, fz=CAM.tz-fl*(ah*(1-tk)+vk*(lv.ahead||0)), fy=CAM.ty+0.6+vk*(lv.yOff||0);
   camera.position.set(fx,fy+Math.sin(p)*d,fz+fl*Math.cos(p)*d); camera.lookAt(fx,fy,fz);
+  if(!TF&&!CAM.fixed){ camera.updateMatrixWorld(); _camV.set(HERO.x,HERO.y+0.8,HERO.z).project(camera); const sx=_camV.x, sy=_camV.y; if(Math.abs(sx)>0.78||sy>0.6||sy<-0.75){ const ex=(Math.max(-0.78,Math.min(0.78,sx))-sx), ey=(Math.max(-0.75,Math.min(0.6,sy))-sy); _camV.set(sx-ex,sy-ey,_camV.z).unproject(camera); _camW.set(HERO.x,HERO.y+0.8,HERO.z).project(camera).unproject(camera); camera.position.x+=_camV.x-_camW.x; camera.position.z+=_camV.z-_camW.z; CAM.tx+=_camV.x-_camW.x; CAM.tz+=_camV.z-_camW.z; } }   // 念のため: ヤマトが画面のはし(上40%より上・左右のはし)へ出たら、その分カメラをずらす
   POST.U.uFocus.value=d; POST.U.uDof.value=(cb&&cb.dof!=null?cb.dof:D&&D.dof!=null?D.dof:0.25)   /* 2026-12-03 オーナー「モザイクきつい」: ぼかしの標準を森と同じ弱さに */*(1-vk*0.9); }
 
 // ---------------------------------------------------------------- 時間帯(朝・昼・夕)
