@@ -1277,7 +1277,8 @@ function folkMat(i){ if(!FOLK_MAT[i]){ const t=new THREE.TextureLoader().load('.
 // 2026-11-19 オーナーがTripoをチャージ: 白い都の人を3Dに(PixAIの都会の服の10人→Tripo→chars/folk0〜9.glb)。近くの人だけ組み立て、4人に1人は行ったり来たり歩く。読めなければ板の絵(folkSprite)
 const TF_ON=true, TF_OL=false, TF_KEYS=['folk0','folk1','folk2','folk3','folk4','folk5','folk6','folk7','folk8','folk9'], TF_SRC={}; let TF=[];
 /* 2026-12-03 オーナー「街の人はやっぱり他のマップの人と全然違うので違和感しかない」: 白い都の人も、ほかの町と同じ人物(v3/chars・loadV3)で立たせる。大人=タソス/ペトラ/スタヴロス/エレナ・子ども=ゾイ/ディミ。高さもほかの町と同じ */
-const TF_V3=true, TF_V3A=[['tasos',1.55],['petra',1.55],['stavros',1.55],['elena',1.6]], TF_V3K=[['zoi',1.22],['dimi',1.22]];
+/* 2026-12-04 オーナー「白い都の人が太ったオレンジのおじさんばっか。出さんといて」: タソス(オレンジの服のひげのおじさん)を外す */
+const TF_V3=true, TF_V3A=[['petra',1.55],['stavros',1.55],['elena',1.6]], TF_V3K=[['zoi',1.22],['dimi',1.22]];
 function tfV3(o){ const L=o.kid?TF_V3K:TF_V3A; return L[(((Math.round(o.x*7)*31+Math.round(o.z*5)*17)%L.length)+L.length)%L.length]; }
 function tfKey(o){ return TF_KEYS[(((Math.round(o.x*7)*31+Math.round(o.z*5)*17)%TF_KEYS.length)+TF_KEYS.length)%TF_KEYS.length]; }
 const TF_WALK=true;   /* 2026-12-03 オーナー「都の人は動かないのも違和感」: ほかの町と同じ人物にしたので、半分は行ったり来たり歩く */ //   // 2026-11-19 オーナー「歩かなくていい」: 全員その場で立つだけ
@@ -3848,6 +3849,7 @@ const GR_BGM={
   g19_01:'scene_inn_night', g19_02:'scene_inn_night', g19_03:'scene_villain', g19_04:'scene_villain', g19_08:'scene_sad', g19_09:'map_oliva', g19_10:'scene_inn_night',
   g20_01:'scene_villain', g20_02:'map_oliva', g20_03:'scene_daily', g20_04:'map_oliva', g20_05:'map_olive_hill', g20_06:'scene_villain', g20_10:'scene_reunion', g20_11:'scene_villain',
   g21_01:'scene_inn_night', g21_02:'map_oliva', g21_03:'scene_villain', g21_04:'scene_villain', g21_12:'map_olive_hill',
+  g23_07:'scene_sad', g24_05:'scene_sad', g24_08:'scene_villain',   /* 2026-12-04 オーナー「エリーがカシアと話してるときの音楽が深刻な状況なのにポップ」: 曲がなく地図の明るい曲だった */
   g22_01:'scene_villain', g22_02:'map_oliva', g22_03:'scene_villain', g22_04:'map_oliva', g22_06:'map_olive_hill', g22_07:'map_olive_hill' };
 // 物語の勝負の曲(話 → 曲)。下っ端(ニーナ・マルコ・チップの子・野良のベルクマ・ノモスのグリフォ)=下っ端戦・使い手=中ボス戦・レンやカシア=ボス戦・古代=古代の守り戦・ヴィクター本人=BOSS・大会の決勝と手合わせ=大会の決勝戦
 //  勝負の中で押されると「劣勢」、盛り返すと「逆転」に切りかわる(greece_town.html の bgmMoodTick。ここの曲は はじめの曲)
