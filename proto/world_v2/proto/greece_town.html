@@ -2340,6 +2340,12 @@ function moveHero(nx,nz){ const ox=HERO.x, oz=HERO.z, rx=nx, rz=nz; [nx,nz]=push
 // 2026-12-05 オーナー「14話(運河の町)で川に落ちることがあり、落ちると上がってこられない」: 地図を読んだあと、歩ける所を0.5mのます目でつなぎ、いちばん大きいつながり(本土)を覚える。
 //  本土から外れたくぼみ(岸の下の段など)へは下りない(reachLost)。もし入ってしまったら、1.2秒で近くの本土へ上げる(reachTick)
 let REACH=null, REACH_T=0, REACH_BAD=0;
+// 2026-12-06 オーナー「14話でどこ行ったらいいか分からんくなってる」: 行き先は会話の終わりの一行だけ(画面に出さない決まり)なので、見のがすと分からない。
+//  歩く段で40秒たっても着かない時だけ、行き先の一行を4秒出す(着くまで40秒ごと)
+let GR_RMD={id:null,t:0};
+function grRemindTick(dt){ if(typeof grOn!=='function'||!grOn()||STORY||TRANS||ENC||BRIEF){ GR_RMD.t=0; return; } const s=grCur(); if(!s){ GR_RMD.t=0; return; }
+  if(s.id!==GR_RMD.id){ GR_RMD.id=s.id; GR_RMD.t=0; return; } const walk=s.kind==='go'||(s.at&&s.at!=='*'&&!grHere(s)); if(!walk){ GR_RMD.t=0; return; }
+  GR_RMD.t+=dt; if(GR_RMD.t<40) return; GR_RMD.t=0; const t=grObjText(GF()); if(!t) return; toastEl.textContent='次は：'+t; toastEl.style.opacity=1; clearTimeout(toast.t); toast.t=setTimeout(()=>toastEl.style.opacity=0,4000); }
 function reachBuild(){ REACH=null; if(!D||!D.walk) return; const w=D.walk, st=0.5, nx=Math.ceil((w[2]-w[0])/st), nz=Math.ceil((w[3]-w[1])/st); if(nx*nz>1200000) return;
   const X=i=>w[0]+(i+0.5)*st, Z=j=>w[1]+(j+0.5)*st, ok=new Uint8Array(nx*nz), gh=new Float32Array(nx*nz), lab=new Int32Array(nx*nz).fill(-1);
   for(let j=0;j<nz;j++) for(let i=0;i<nx;i++){ const k=j*nx+i, x=X(i), z=Z(j); if(walkOK(x,z)){ ok[k]=1; gh[k]=groundAt(x,z); } }
@@ -2788,7 +2794,7 @@ function frame(now){ requestAnimationFrame(frame); if(PAUSED){ LAST=now; return;
   for(let i=blobI;i<BLOBN;i++){ _bm.makeScale(0,0,0); blobs.setMatrixAt(i,_bm); } blobs.instanceMatrix.needsUpdate=true;
   // 粒の中心
   if(PETALS) PETALS.material.uniforms.uCen.value.set(CAM.tx,HERO.y+3,CAM.tz); if(MOTES) MOTES.material.uniforms.uCen.value.set(CAM.tx,HERO.y+1.2,CAM.tz);
-  reachTick(dt);
+  reachTick(dt); grRemindTick(dt);
   const _tc=performance.now(); camUpdate(dt); WORLD.prof.cam+=performance.now()-_tc;
   // 影のカメラ(主人公のまわり・テクセルに合わせてちらつきを抑える)
   const sd=SKY_U.uSunD.value; const step=SHR*2/sun.shadow.mapSize.x; const fx=Math.round(CAM.tx/step)*step, fz=Math.round(CAM.tz/step)*step; sun.target.position.set(fx,HERO.y,fz); sun.position.set(fx+sd.x*60,HERO.y+sd.y*60,fz+sd.z*60);
@@ -3812,7 +3818,7 @@ const GR_PLAN={
   12:{ walk:{'g12_03': {'at': '大競技場', 'obj': '決勝の日。大競技場へ'}, 'g12_10': {'at': 'モナスティラキ', 'obj': 'お祝いの夜。屋台の町へ'}},map:'athens', at:'モナスティラキ', tod:'night', obj:'決勝の前の夜。屋台の町の宿へ', stay:{at:'大競技場', keys:['B','g12_05','g12_06','g12_07','g12_08']}, tods:{g12_02:'noon', g12_09:'evening', g12_10:'night'}},
   13:{ walk:{'g13_04': {'at': '空の港', 'obj': 'エリーを追って、海の桟橋へ'}, 'g13_10': {'at': '空の港', 'obj': '夜ふけ。海ぞいの船着き場へ'}},map:'athens', at:'モナスティラキ', tod:'night', obj:'優勝の夜。屋台の町へ'},   // 2026-12-03 23話版: 終わりは海ぞいの船着き場(獅子門へは行かない)
   14:{ walk:{'g14_03': {'at': '獅子の門', 'obj': '丘の上の、獅子の門へ'}, 'g14_04': {'at': '丘の上の館', 'obj': 'ヴィクターの屋敷へ上がる'}, 'g14_06': {'at': '獅子の門', 'obj': '夕方。アレクと、獅子の門まで丘を下りる'}, 'g14_02': {'at': '丘のオリーブ', 'obj': '丘のふもとの、オリーブ林へ'}},map:'liongate', at:'*', tod:'morning', obj:'山の尾根をこえて、獅子門の丘へ', tods:{g14_02:'noon', g14_06:'evening', g14_07:'night', g14_08:'night'}},   // 2026-12-03 23話版: 新16話(大理石の谷のあと)
-  15:{ walk:{'g15_04': {'at': 'ディオルコス', 'obj': '運河ぞいの石の道へ。黒い荷の船がいる'}, 'g15_07': {'at': '港', 'obj': '夕方。待合所の裏の岸でひと休み'}, 'g15_08': {'at': '運河の大橋', 'obj': 'ノモスの机へもどる'}},map:'corinth', at:'運河の大橋', tod:'morning', obj:'運河の町コリンタの、大橋へ', end:{to:'marble', at:'from_corinth', obj:'大理石の谷へ'}},
+  15:{ walk:{'g15_04': {'at': 'ディオルコス', 'obj': '運河ぞいの石の道「ディオルコス」へ。黒い荷の船がいる'}, 'g15_07': {'at': '港', 'obj': '夕方。西の岸の「港」へ。待合所の裏の岸でひと休み'}, 'g15_08': {'at': '運河の大橋', 'obj': '「運河の大橋」の、ノモスの机へもどる'}},map:'corinth', at:'運河の大橋', tod:'morning', obj:'運河の町コリンタの、大橋へ', end:{to:'marble', at:'from_corinth', obj:'大理石の谷へ'}},
   16:{ walk:{'g16_03': {'at': '保管庫', 'obj': '谷のいちばん奥の、保管庫へ'}, 'g16_07': {'at': '大理石の崖', 'obj': 'その夜。山の中腹の岩かげで休む'}},map:'marble', at:'谷の入口', tod:'dawn', obj:'大理石の谷へ', end:{to:'liongate', at:'from_cloud', obj:'届け先は獅子門の丘。谷の南から、山の尾根をこえよう'}},   // 2026-12-03 23話版: 迷宮でなく獅子門の丘へ
   17:{ walk:{'g17_03': {'at': '迷宮', 'obj': 'グリフォについて、右の道へ'}, 'g17_04': {'at': '広間の前', 'obj': '迷宮の奥の、広間の上へ'}, 'B': {'at': '迷宮の広間', 'obj': '階段を下りて、広間へ'}}, pre:2,map:'crete_maze', at:'迷宮の入口', obj:'白い都の、丘の下の迷宮の入口へ', end:{to:'oliva_hill', at:'from_sky', obj:'白い都の空の港へ。空の船でオリーヴァへ帰ろう'}},
   18:{ pre:1, walk:{'g18_02': {'at': '競技場の下の扉', 'obj': '競技場の下の、石の扉へ'}},map:'oliva_hill', at:'競技場の跡', tod:'night', obj:'夜。村の古代の競技場へ', end:{to:'oliva_town', at:'start', obj:'夜ふけ。裏の畑の道から、村のホテルへ帰ろう'}},
