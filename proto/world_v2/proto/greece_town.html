@@ -257,7 +257,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 <script src="lib/v83char.js"></script>
 <script src="../chars/viewer/hero_v2.js"></script>
 <script src="../v3/chars/char_v3.js"></script>
-<script src="lib/progress.js?v=20261204p"></script>
+<script src="lib/progress.js?v=20261206a"></script>
 <script src="lib/pay.js"></script>
 <script>
 (function(){
@@ -2288,7 +2288,7 @@ let WILD_ACC=0; const WILD_EXTRA=0.5;   // 2026-11-20 オーナー「野生多�
 function wildDupPlace(){ if(typeof D==='undefined'||!D||!D.spawn) return; for(const m of MONS){ if(!m.pend) continue; const o=m.o; for(let t=0;t<10;t++){ const a=Math.random()*6.28, rr=2.5+Math.random()*3.5, x=o.x+Math.cos(a)*rr, z=o.z+Math.sin(a)*rr;   // 増やした野生の子の置き場所: 歩ける所・壁に触れない所・出入り口から4以上
     try{ if(walkOK(x,z)&&colFree(x,z,0.5)&&Math.hypot(x-D.spawn[0],z-D.spawn[1])>4){ o.x=x; o.z=z; m.x=m.tx=x; m.z=m.tz=z; m.pend=false; m.gone=false; break; } }catch(e){} } } }
 setInterval(wildDupPlace, 1500);
-function initActors(){ for(const o of D.npcs){ if(MAP==='athens'&&String(o.m||'').startsWith('v3:')) continue;   // 2026-11-19 オーナー「白い都の住人が変な3D。出さなくてよい」
+function initActors(){ for(const o of D.npcs){ if(MAP==='athens'&&String(o.m||'').startsWith('v3:')&&o.role!=='data') continue;   // 2026-11-19 オーナー「白い都の住人が変な3D。出さなくてよい」
   const g=new THREE.Group(); g.position.set(o.x,0,o.z); g.rotation.y=(o.rot||0)*DEG; NPCS.push({o,g,x:o.x,z:o.z,r:0.36,yaw:(o.rot||0)*DEG,lbl:makeLabel(o.n),ph:Math.random()*6,pi:0,wait:0}); }
   let darkI=0; for(const o of D.wild){ if(D.dark&&!(o.ancient||o.boss)&&(darkI++%3)!==0) continue;   /* 2026-11-20 オーナー「迷宮がめっちゃ多くて困ってる」: 闇の地図(迷宮)は暗くて野生が見えず勝負ばかりになる → 野生は3体に1体だけ・増やさない */
     let re=false; if((o.ancient||o.boss)&&SAVE&&SAVE.flags[o.flag||'guard1']) re=true;   // 2026-10-28 オーナー「倒した後もずっと残るでいいよ。仮に覚えたとしても何度でも戦える」: 認められたあとも同じ場所に残り「再戦」で何度でも(自分からは寄ってこない)。覚える判定は覚えるまでだけ(Progress.learnBoss)
@@ -2342,6 +2342,25 @@ function moveHero(nx,nz){ const ox=HERO.x, oz=HERO.z, rx=nx, rz=nz; [nx,nz]=push
 let REACH=null, REACH_T=0, REACH_BAD=0;
 // 2026-12-06 オーナー「14話でどこ行ったらいいか分からんくなってる」: 行き先は会話の終わりの一行だけ(画面に出さない決まり)なので、見のがすと分からない。
 //  歩く段で40秒たっても着かない時だけ、行き先の一行を4秒出す(着くまで40秒ごと)
+// 2026-12-06 オーナー「色々アイテムが落ちてて、たまに合体攻撃のデータを拾ったり、肉のアイテムを拾ったり」: 歩ける所に光る袋を置く(1つの地図に4つまで・拾ったら20分で元へ)
+//  中身: 肉(ふつう65%・上等23%)・融合のデータ(12%・融合を知ってから。覚えていない物がなければ上等な肉)。歩いて近づけば拾う
+let PICKS=[];
+function pickTex(){ if(pickTex.t) return pickTex.t; const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d'); const g=x.createRadialGradient(32,32,2,32,32,30); g.addColorStop(0,'rgba(255,250,210,1)'); g.addColorStop(0.35,'rgba(255,214,90,0.9)'); g.addColorStop(1,'rgba(255,190,40,0)'); x.fillStyle=g; x.fillRect(0,0,64,64);
+  x.fillStyle='#fff'; x.beginPath(); for(let i=0;i<8;i++){ const a=i/8*Math.PI*2, r=i%2?6:20; x.lineTo(32+Math.cos(a)*r,32+Math.sin(a)*r); } x.closePath(); x.fill(); pickTex.t=new THREE.CanvasTexture(c); return pickTex.t; }
+function pickClear(){ for(const p of PICKS) scene.remove(p.sp); PICKS=[]; }
+function pickBuild(){ pickClear(); const R=REACH; if(!R||!SAVE||TESTMODE||!(window.Progress&&Progress.state())) return; SAVE.pick=SAVE.pick||{}; const now=Date.now();
+  let seed=0; for(const ch of MAP) seed=(seed*31+ch.charCodeAt(0))>>>0; const rnd=()=>{ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; };
+  const cells=[]; for(let k=0;k<R.lab.length;k++) if(R.lab[k]===R.main) cells.push(k); if(cells.length<200) return;
+  const sp=D.spawn||[0,0], pts=[]; for(let tr=0;tr<400&&pts.length<4;tr++){ const k=cells[Math.floor(rnd()*cells.length)], x=R.w[0]+(k%R.nx+0.5)*R.st, z=R.w[1]+((k/R.nx)|0)*R.st+R.st/2;
+    if(Math.hypot(x-sp[0],z-sp[1])<6||Math.hypot(x-HERO.x,z-HERO.z)<5||pts.some(q=>Math.hypot(q[0]-x,q[1]-z)<14)) continue; if(typeof inTown==='function'&&inTown(x,z)) continue; pts.push([x,z]); }
+  for(const [x,z] of pts){ const key=MAP+':'+Math.round(x)+','+Math.round(z); if(SAVE.pick[key]&&now-SAVE.pick[key]<20*60e3) continue;
+    const s2=new THREE.Sprite(new THREE.SpriteMaterial({map:pickTex(),transparent:true,depthWrite:false})); s2.scale.set(1,1,1); const y=groundAt(x,z); s2.position.set(x,y+0.45,z); scene.add(s2); PICKS.push({x,z,y,key,sp:s2}); } }
+function pickTick(dt){ if(!PICKS.length) return; const t=performance.now()/300; for(const p of PICKS){ p.sp.position.y=p.y+0.45+Math.sin(t+p.x)*0.08; const s=0.95+Math.sin(t*1.7+p.z)*0.1; p.sp.scale.set(s,s,1); }
+  if(STORY||TRANS||ENC||BRIEF||!SAVE) return; const i=PICKS.findIndex(p=>Math.hypot(p.x-HERO.x,p.z-HERO.z)<1.3); if(i<0) return; const p=PICKS[i]; PICKS.splice(i,1); scene.remove(p.sp);
+  SAVE.pick=SAVE.pick||{}; SAVE.pick[p.key]=Date.now(); let msg=''; const r=Math.random(), P=window.Progress;
+  if(P&&r<0.12&&SAVE.unlock&&SAVE.unlock.fusion){ const q=P.pickFusion&&P.pickFusion(); if(q) msg='融合のデータを拾った！　'+q.name+'の融合を覚えた'; }
+  if(!msg&&P&&P.addItem){ const k=r<0.35?'meat2':'meat1'; const n=P.addItem(k); msg=(k==='meat2'?'上等な肉':'ふつうの肉')+'を拾った！　(×'+n+')'; }
+  if(msg){ toastEl.textContent=msg; toastEl.style.opacity=1; clearTimeout(toast.t); toast.t=setTimeout(()=>toastEl.style.opacity=0,2600); } saveGame(); }
 let GR_RMD={id:null,t:0};
 function grRemindTick(dt){ if(typeof grOn!=='function'||!grOn()||STORY||TRANS||ENC||BRIEF){ GR_RMD.t=0; return; } const s=grCur(); if(!s){ GR_RMD.t=0; return; }
   if(s.id!==GR_RMD.id){ GR_RMD.id=s.id; GR_RMD.t=0; return; } const walk=s.kind==='go'||(s.at&&s.at!=='*'&&!grHere(s)); if(!walk){ GR_RMD.t=0; return; }
@@ -2493,6 +2512,7 @@ function npcTalk(n){ if(trainerLive(n)&&!ENC&&!TRANS){ talkClose(); HERO.yaw=Mat
   if(storyOn()&&n.beaten&&n.o.after&&n.o.afterFlag&&!f[n.o.afterFlag]&&SC[n.o.after]){ storyField(n.o.after); return; }
   { const rr=ruleOf(n.o); if(rr&&rr.off&&rr.line){ talkTo(n,rr.line); return; } }
   let sc=n.o.scene; if(NPC_RULE[sc]) sc=storyOn()?NPC_RULE[sc](f):null; if(sc&&!n.o.trainer&&!f[sc]&&SC[sc]){ storyField(sc); return; }
+  if(n.o.role==='data'&&window.Progress&&Progress.state()){ talkClose(); HERO.yaw=Math.atan2(n.x-HERO.x,n.z-HERO.z); Progress.ui.open('data'); return; }   // 2026-12-06 データ商人=融合のデータを売る
   if(n.o.role==='shop'&&window.Progress&&Progress.state()){ talkClose(); HERO.yaw=Math.atan2(n.x-HERO.x,n.z-HERO.z); Progress.ui.open('shop'); return; }   // 2026-10-30 店の人=店を開く(肉・闘気の水晶)
   talkTo(n,npcTip(n)); return;   // 2026-11-27 オーナー「住人に喋りかけたら、ほぼ冒険に役立つ道案内やヒントを」: 行き先→遊び方のこつ(オート・にげる・相性・地形・地図)を順に
   { const h=grHintLine(); if(h){ talkTo(n,h); return; } }   // 2026-11-20 オーナー「会話が終わったあと、もう一回話しかけたら、どこ行ったらいいかわかるように」: 町の人が行き先を教える
@@ -2794,7 +2814,7 @@ function frame(now){ requestAnimationFrame(frame); if(PAUSED){ LAST=now; return;
   for(let i=blobI;i<BLOBN;i++){ _bm.makeScale(0,0,0); blobs.setMatrixAt(i,_bm); } blobs.instanceMatrix.needsUpdate=true;
   // 粒の中心
   if(PETALS) PETALS.material.uniforms.uCen.value.set(CAM.tx,HERO.y+3,CAM.tz); if(MOTES) MOTES.material.uniforms.uCen.value.set(CAM.tx,HERO.y+1.2,CAM.tz);
-  reachTick(dt); grRemindTick(dt);
+  reachTick(dt); grRemindTick(dt); pickTick(dt);
   const _tc=performance.now(); camUpdate(dt); WORLD.prof.cam+=performance.now()-_tc;
   // 影のカメラ(主人公のまわり・テクセルに合わせてちらつきを抑える)
   const sd=SKY_U.uSunD.value; const step=SHR*2/sun.shadow.mapSize.x; const fx=Math.round(CAM.tx/step)*step, fz=Math.round(CAM.tz/step)*step; sun.target.position.set(fx,HERO.y,fz); sun.position.set(fx+sd.x*60,HERO.y+sd.y*60,fz+sd.z*60);
@@ -2809,7 +2829,7 @@ function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false
 addEventListener('resize',resize);
 
 // ---------------------------------------------------------------- マップ(街と自然を分けて、そのマップの分だけ読む。出入口で暗転して切り替え)
-const REG_VER='20261204c';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
+const REG_VER='20261206a';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fadeEl=document.getElementById('fade'), objEl=document.getElementById('obj');
 function clearMap(){
@@ -2838,7 +2858,7 @@ async function loadMap(id,at,pos){ const t0=performance.now();
   for(const n of NPCS) if(SAVE&&(SAVE.flags[npcKey(n)]||SAVE.flags['beat_'+n.o.n])){ n.beaten=true; if(n.o.lineAfter) n.o.line=n.o.lineAfter; }
   const p=pos||(D.arrive&&D.arrive[at])||D.spawn; HERO.x=p[0]; HERO.z=p[1]; HERO.yaw=p[2]; HERO.speed=0; HERO.dir=null; CAM.tx=HERO.x; CAM.tz=HERO.z;
   for(const c of CHUNKS.values()){ if(c.state===0&&chunkDist(c,HERO.x,HERO.z)<22){ const it=buildChunk(c); while(!it.next().done){} } }
-  REACH=null; setTimeout(()=>{ try{ const t=performance.now(); reachBuild(); WORLD.prof.reach=performance.now()-t; }catch(e){ console.warn('reach',e&&e.message); } },1200);   // 2026-12-05 戻れないくぼみの地図
+  REACH=null; pickClear(); setTimeout(()=>{ try{ const t=performance.now(); reachBuild(); WORLD.prof.reach=performance.now()-t; }catch(e){ console.warn('reach',e&&e.message); } try{ pickBuild(); }catch(e){ console.warn('pick',e&&e.message); } },1200);   // 2026-12-05 戻れないくぼみの地図
   HERO.y=groundAt(HERO.x,HERO.z); CAM.ty=HERO.y; U.uHero.value.set(HERO.x,HERO.y,HERO.z);
   if(FX.fountainAt){ SPRAY=makePoints(IS_MOBILE?70:120,2,{box:[1,1,1],size:0.09,map:TEX.mote,add:true,alpha:0.7,c:['#e8fbff','#ffffff','#c8f2ff']}); SPRAY.material.uniforms.uCen.value.set(FX.fountainAt[0],FX.fountainAt[1],FX.fountainAt[2]); resize(); }
   partnerPlace(); READY.scene=true; STATS.mapMs=performance.now()-t0; STATS.maps=(STATS.maps||0)+1; }

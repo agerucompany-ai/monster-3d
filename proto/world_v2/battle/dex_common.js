@@ -41,7 +41,7 @@ function dxParseMd(md){   // テリオン_編ごとの表.md → 編・ふるさ
 DX.load = async function(){
   const j=u=>fetch(u).then(r=>{ if(!r.ok) throw new Error(u+' '+r.status); return r.json(); });
   const t=u=>fetch(u).then(r=>{ if(!r.ok) throw new Error(u+' '+r.status); return r.text(); });
-  const [mons, stats, moves, md, bjs, app] = await Promise.all([ j('data/monsters.json'), j('data/stats_v2.json'), j('data/moves.json'), t(encodeURI('../テリオン_編ごとの表.md')+'?v=20261204p'), t('battle.js'), j('data/appear.json?v=20261204q').catch(()=>({})) ]);
+  const [mons, stats, moves, md, bjs, app] = await Promise.all([ j('data/monsters.json'), j('data/stats_v2.json'), j('data/moves.json'), t(encodeURI('../テリオン_編ごとの表.md')+'?v=20261204p'), t('battle.js'), j('data/appear.json?v=20261206a').catch(()=>({})) ]);
   DX.TYPES=dxGrab(bjs,'TYPES'); DX.TYPE_COL=dxGrab(bjs,'TYPE_COL'); DX.STRONG=dxGrab(bjs,'STRONG'); DX.WEAK=dxGrab(bjs,'WEAK');
   DX.TYPE_TERR=dxGrab(bjs,'TYPE_TERR'); DX.TERR_JP=dxGrab(bjs,'TERR_JP');
   DX.RANK_STEP=dxNum(bjs,'RANK_STEP',0.02); DX.LV_MAX=dxNum(bjs,'LV_MAX',99);
