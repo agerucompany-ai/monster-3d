@@ -2432,7 +2432,9 @@ function camUpdate(dt){ if(CAM.fixed){ const f=CAM.fixed; camera.position.set(f[
   const tk=sm(0,1,CAM.tk||0); const tw=window.GR_TALKW||0, b0=lerp(bd,lv.dist||bd,vk), hf=2*Math.atan(Math.tan(camera.fov*DEG/2)*camera.aspect), dN=tw>0?(tw*0.62)/Math.tan(hf/2):0; const d=CAM.dist=lerp(b0, Math.min(b0*1.9,Math.max(b0*0.68,dN)), tk),   /* 2026-11-20 入れたい幅(大物まで)からカメラの距離 */ p=lerp(lerp(bp,(lv.pitch||45)*DEG,vk),Math.max(bp,58*DEG),tk); const ah=camera.aspect<1?1.6:0.8;   // 主人公を画面の少し下に置く(進む先=北を広く)
   const fl=camFlip()?-1:1; CAM.yaw=fl<0?Math.PI:0;   // 2026-11-18 オーナー「上に進んだら、画面の下からマップが広がるはず」: 物語で進む向きが南(+z)の地図は、カメラを北から見下ろす(進む先=画面の上)
   const fx=CAM.tx, fz=CAM.tz-fl*(ah*(1-tk)+vk*(lv.ahead||0)), fy=CAM.ty+0.6+vk*(lv.yOff||0);
-  camera.position.set(fx,fy+Math.sin(p)*d,fz+fl*Math.cos(p)*d); camera.lookAt(fx,fy,fz);
+  let pn=p; if(typeof groundAt==='function'&&!CAM.fixed){ for(let r=4;r<=d;r+=1.5){ const g=groundAt(fx,fz+fl*r); if(g+0.6>fy) pn=Math.max(pn,Math.atan2(g+0.6-fy,r)); } }   /* 2026-12-06 夜 オーナー「全然ついてこれてない」(大理石の谷の南のはしの坂): カメラとヤマトの間に山があると山はだしか写らなかった → 間の地面より上を通るまでカメラを起こす */
+  CAM.occ=(CAM.occ||0)+(Math.min(pn,74*DEG)-p-(CAM.occ||0))*(1-Math.exp(-dt*4)); const pc=p+Math.max(0,CAM.occ);
+  camera.position.set(fx,fy+Math.sin(pc)*d,fz+fl*Math.cos(pc)*d); camera.lookAt(fx,fy,fz);
   if(!TF&&!CAM.fixed){ camera.updateMatrixWorld(); _camV.set(HERO.x,HERO.y+0.8,HERO.z).project(camera); const sx=_camV.x, sy=_camV.y; if(Math.abs(sx)>0.78||sy>0.6||sy<-0.75){ const ex=(Math.max(-0.78,Math.min(0.78,sx))-sx), ey=(Math.max(-0.75,Math.min(0.6,sy))-sy); _camV.set(sx-ex,sy-ey,_camV.z).unproject(camera); _camW.set(HERO.x,HERO.y+0.8,HERO.z).project(camera).unproject(camera); camera.position.x+=_camV.x-_camW.x; camera.position.z+=_camV.z-_camW.z; CAM.tx+=_camV.x-_camW.x; CAM.tz+=_camV.z-_camW.z; } }   // 念のため: ヤマトが画面のはし(上40%より上・左右のはし)へ出たら、その分カメラをずらす
   POST.U.uFocus.value=d; POST.U.uDof.value=(cb&&cb.dof!=null?cb.dof:D&&D.dof!=null?D.dof:0.25)   /* 2026-12-03 オーナー「モザイクきつい」: ぼかしの標準を森と同じ弱さに */*(1-vk*0.9); }
 
@@ -2831,7 +2833,7 @@ function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false
 addEventListener('resize',resize);
 
 // ---------------------------------------------------------------- マップ(街と自然を分けて、そのマップの分だけ読む。出入口で暗転して切り替え)
-const REG_VER='20261206b';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
+const REG_VER='20261206c';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fadeEl=document.getElementById('fade'), objEl=document.getElementById('obj');
 function clearMap(){
