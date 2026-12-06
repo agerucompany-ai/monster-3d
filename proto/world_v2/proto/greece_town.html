@@ -2334,14 +2334,12 @@ function walkOK(x,z){ const w=D.walk; if(x<w[0]||x>w[2]||z<w[1]||z>w[3]) return 
   const sq=TER.streamQ(x,z); if(TER.streams.length&&sq[0]<TER.streams[0].w+0.55) return false; const c=chunkAt(x,z); if(!c||c.state!==2) return false; return true; }
 function colFree(x,z,r){ const q=pushOut(x,z,r); return Math.hypot(q[0]-x,q[1]-z)<1e-3; }   // 障害物(壁など)に触れないか。迷宮(monCol)の野生の子の歩き先に使う
 function moveHero(nx,nz){ const ox=HERO.x, oz=HERO.z, rx=nx, rz=nz; [nx,nz]=pushOut(nx,nz,0.3,dynCols());
-  const ok=(x,z)=>{ if(!walkOK(x,z)) return false; const st=Math.hypot(x-ox,z-oz); if(st<1e-4) return true; const dh=groundAt(x,z)-groundAt(ox,oz); return Math.abs(dh)/st<1.35&&!(dh<-0.9&&reachLost(x,z)); };
+  const ok=(x,z)=>{ if(!walkOK(x,z)) return false; const st=Math.hypot(x-ox,z-oz); if(st<1e-4) return true; const dh=groundAt(x,z)-groundAt(ox,oz); return (Math.abs(dh)<=0.25||Math.abs(dh)/st<1.35)&&!(dh<-0.9&&reachLost(x,z)); };   /* 2026-12-06 オーナー「14話で先に行けへん」: 運河の大橋の床は道より5cm高い。1コマの歩幅が小さい(iPhoneの120コマ・ゆっくり歩き)と5cmでも急な坂に見えて橋に上がれなかった → 25cmまでの段は坂として見ない */
   if(!ok(nx,nz)&&ok(rx,rz)&&Math.hypot(nx-rx,nz-rz)>1e-4){ nx=rx; nz=rz; }   /* 2026-12-05 オーナー「14話で川に落ちて上がれない」: 物や野生の子に押されて、段の下(戻れない所)へ出ない */
   if(ok(nx,nz)){ HERO.x=nx; HERO.z=nz; return; } if(ok(nx,oz)){ HERO.x=nx; return; } if(ok(ox,nz)){ HERO.z=nz; } }
 // 2026-12-05 オーナー「14話(運河の町)で川に落ちることがあり、落ちると上がってこられない」: 地図を読んだあと、歩ける所を0.5mのます目でつなぎ、いちばん大きいつながり(本土)を覚える。
 //  本土から外れたくぼみ(岸の下の段など)へは下りない(reachLost)。もし入ってしまったら、1.2秒で近くの本土へ上げる(reachTick)
 let REACH=null, REACH_T=0, REACH_BAD=0;
-// 2026-12-06 オーナー「14話でどこ行ったらいいか分からんくなってる」: 行き先は会話の終わりの一行だけ(画面に出さない決まり)なので、見のがすと分からない。
-//  歩く段で40秒たっても着かない時だけ、行き先の一行を4秒出す(着くまで40秒ごと)
 // 2026-12-06 オーナー「色々アイテムが落ちてて、たまに合体攻撃のデータを拾ったり、肉のアイテムを拾ったり」: 歩ける所に光る袋を置く(1つの地図に4つまで・拾ったら20分で元へ)
 //  中身: 肉(ふつう65%・上等23%)・融合のデータ(12%・融合を知ってから。覚えていない物がなければ上等な肉)。歩いて近づけば拾う
 let PICKS=[];
@@ -2361,10 +2359,6 @@ function pickTick(dt){ if(!PICKS.length) return; const t=performance.now()/300; 
   if(P&&r<0.12&&SAVE.unlock&&SAVE.unlock.fusion){ const q=P.pickFusion&&P.pickFusion(); if(q) msg='融合のデータを拾った！　'+q.name+'の融合を覚えた'; }
   if(!msg&&P&&P.addItem){ const k=r<0.35?'meat2':'meat1'; const n=P.addItem(k); msg=(k==='meat2'?'上等な肉':'ふつうの肉')+'を拾った！　(×'+n+')'; }
   if(msg){ toastEl.textContent=msg; toastEl.style.opacity=1; clearTimeout(toast.t); toast.t=setTimeout(()=>toastEl.style.opacity=0,2600); } saveGame(); }
-let GR_RMD={id:null,t:0};
-function grRemindTick(dt){ if(typeof grOn!=='function'||!grOn()||STORY||TRANS||ENC||BRIEF){ GR_RMD.t=0; return; } const s=grCur(); if(!s){ GR_RMD.t=0; return; }
-  if(s.id!==GR_RMD.id){ GR_RMD.id=s.id; GR_RMD.t=0; return; } const walk=s.kind==='go'||(s.at&&s.at!=='*'&&!grHere(s)); if(!walk){ GR_RMD.t=0; return; }
-  GR_RMD.t+=dt; if(GR_RMD.t<40) return; GR_RMD.t=0; const t=grObjText(GF()); if(!t) return; toastEl.textContent='次は：'+t; toastEl.style.opacity=1; clearTimeout(toast.t); toast.t=setTimeout(()=>toastEl.style.opacity=0,4000); }
 function reachBuild(){ REACH=null; if(!D||!D.walk) return; const w=D.walk, st=0.5, nx=Math.ceil((w[2]-w[0])/st), nz=Math.ceil((w[3]-w[1])/st); if(nx*nz>1200000) return;
   const X=i=>w[0]+(i+0.5)*st, Z=j=>w[1]+(j+0.5)*st, ok=new Uint8Array(nx*nz), gh=new Float32Array(nx*nz), lab=new Int32Array(nx*nz).fill(-1);
   for(let j=0;j<nz;j++) for(let i=0;i<nx;i++){ const k=j*nx+i, x=X(i), z=Z(j); if(walkOK(x,z)){ ok[k]=1; gh[k]=groundAt(x,z); } }
@@ -2814,7 +2808,7 @@ function frame(now){ requestAnimationFrame(frame); if(PAUSED){ LAST=now; return;
   for(let i=blobI;i<BLOBN;i++){ _bm.makeScale(0,0,0); blobs.setMatrixAt(i,_bm); } blobs.instanceMatrix.needsUpdate=true;
   // 粒の中心
   if(PETALS) PETALS.material.uniforms.uCen.value.set(CAM.tx,HERO.y+3,CAM.tz); if(MOTES) MOTES.material.uniforms.uCen.value.set(CAM.tx,HERO.y+1.2,CAM.tz);
-  reachTick(dt); grRemindTick(dt); pickTick(dt);
+  reachTick(dt); pickTick(dt);
   const _tc=performance.now(); camUpdate(dt); WORLD.prof.cam+=performance.now()-_tc;
   // 影のカメラ(主人公のまわり・テクセルに合わせてちらつきを抑える)
   const sd=SKY_U.uSunD.value; const step=SHR*2/sun.shadow.mapSize.x; const fx=Math.round(CAM.tx/step)*step, fz=Math.round(CAM.tz/step)*step; sun.target.position.set(fx,HERO.y,fz); sun.position.set(fx+sd.x*60,HERO.y+sd.y*60,fz+sd.z*60);
