@@ -2216,7 +2216,15 @@ async function loadC3(key,height){
 const V3DIR='../v3/chars/'; const _hp=new THREE.Vector3();
 async function loadV3(key,height){ const g=await loadGLB(V3DIR+key+'.glb'); g.scene.traverse(o=>{ if(o.material&&o.material.map){ o.material.map.encoding=THREE.LinearEncoding; o.material.map.anisotropy=4; } });
   const hv=CharV3.setup(g,{height,autoLook:false,shadow:false}); hv.root.traverse(o=>{ if(o.isMesh){ o.frustumCulled=false; o.castShadow=!IS_MOBILE; } }); return {v3:true,hv,wrap:hv.root,acts:{},cur:'idle',key}; }
-function npcLoad(n){ n.want=true; const m=n.o.m; (m.startsWith('v3:')?loadV3(m.slice(3),n.o.h||1.55):loadC3(m,n.o.h||1.55)).then(rig=>{ if(n.dead) return; n.rig=rig; n.g.add(rig.wrap); }).catch(e=>console.warn('npc',m,e&&e.message)); }
+function npcLoad(n){ n.want=true; const m=n.o.m; (m.startsWith('glb:')?loadTri(m.slice(4),n.o.h||1.55):m.startsWith('v3:')?loadV3(m.slice(3),n.o.h||1.55):loadC3(m,n.o.h||1.55)).then(rig=>{ if(n.dead) return; n.rig=rig; n.g.add(rig.wrap); }).catch(e=>console.warn('npc',m,e&&e.message)); }
+// 2026-12-06 オーナー「ヴィクター一味がオレンジの山男みたい。黒のつなぎを着たやつに」: Tripo で作った動きつきの3D(chars/<key>.glb・Idle/Walk/Run)を町の人として立たせる(m:'glb:<key>')
+async function loadTri(key,height){ const g=await loadGLB('../chars/'+key+'.glb?v=20261206'); const root=g.scene, outl=[];
+  root.traverse(o=>{ if(o.isMesh){ o.frustumCulled=false; o.castShadow=!IS_MOBILE; const mp=o.material&&o.material.map; if(mp){ mp.encoding=THREE.LinearEncoding; mp.anisotropy=4; } if(o.isSkinnedMesh&&window.V83){ o.material=V83.toonMat(mp); o.material.color.setScalar(CHAR_LIGHT); outl.push(o); } } });
+  if(window.V83) for(const o of outl) V83.addOutline(o,{tex:0x4a4048});
+  root.updateMatrixWorld(true); const bb=new THREE.Box3().setFromObject(root), hg=bb.max.y-bb.min.y, k=height/(hg>0.05&&isFinite(hg)?hg:1); root.scale.multiplyScalar(k); root.position.y=-bb.min.y*k;
+  const wrap=new THREE.Group(); wrap.add(root); const mixer=new THREE.AnimationMixer(root), acts={};
+  for(const c of g.animations){ const nm=c.name.toLowerCase(), q=nm.includes('run')?'run':nm.includes('walk')?'walk':nm.includes('idle')?'idle':null; if(q&&!acts[q]) acts[q]=mixer.clipAction(c); }
+  const rig={tri:true,wrap,mixer,acts,cur:'',speed:{walk:1.1,run:3},eye:null}; if(acts.idle){ acts.idle.play(); acts.idle.time=Math.random()*acts.idle.getClip().duration; rig.cur='idle'; } mixer.update(0); return rig; }
 function c3Play(rig,name,spd){ if(name==='walk'&&spd>rig.speed.walk*1.9) name='run'; if(name==='run'&&spd>0&&spd<rig.speed.walk*1.5) name='walk';
   const to=rig.acts[name]; if(!to) return; if(name==='walk'||name==='run') to.timeScale=Math.max(0.55,Math.min(name==='run'?2.3:2.0,(spd||rig.speed[name])/rig.speed[name]));
   if(rig.cur===name) return; const from=rig.acts[rig.cur]; to.enabled=true; to.setEffectiveWeight(1);
@@ -2823,7 +2831,7 @@ function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false
 addEventListener('resize',resize);
 
 // ---------------------------------------------------------------- マップ(街と自然を分けて、そのマップの分だけ読む。出入口で暗転して切り替え)
-const REG_VER='20261206a';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
+const REG_VER='20261206b';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fadeEl=document.getElementById('fade'), objEl=document.getElementById('obj');
 function clearMap(){
