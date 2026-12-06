@@ -277,7 +277,7 @@ const Q=new URLSearchParams(location.search); document.documentElement.classList
 const IS_MOBILE = Q.get('q')==='low' || (Q.get('q')!=='high' && (/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) || (matchMedia('(pointer:coarse)').matches && Math.min(innerWidth,innerHeight)<820)));
 const CFG={
   map0: Q.get('map') || 'oliva_town',   // マップは regions/<id>.json(街 oliva_town / 自然 oliva_hill)
-  hero:{ urls:['../chars/hero_m.glb'], height:1.2, walk:1.5, run:4.4 },   // 主人公: 先頭から順に探す。c3:<key> は丹波農商と同じ c3 形式(顔の焼き込み+目のオーバーレイ)
+  hero:{ urls:['../chars/hero_m.glb?v=20261206r'], height:1.2, walk:1.5, run:4.4 },   // 主人公: 先頭から順に探す。c3:<key> は丹波農商と同じ c3 形式(顔の焼き込み+目のオーバーレイ)
   monBase:'../../design_v2/models/n',
   loadR: 52, unloadR: 76, modelR: 22, propR: 56,
 };
@@ -6253,7 +6253,7 @@ egInit();
 // ==== 物語(ギリシャ編) ここまで ====
 async function storyField(k){ if(!SC[k]) return; await runScene(SC[k],{field:true}); }
 function toast(t){ toastEl.textContent=t; toastEl.style.opacity=1; clearTimeout(toast.t); toast.t=setTimeout(()=>toastEl.style.opacity=0,1600); }
-function heroGo(g){ CFG.hero.urls=['../chars/hero_'+g+'.glb']; CFG.hero.height=g==='f'?1.16:1.2; READY.hero=null; return loadHero(CFG.hero.urls).then(u=>{ READY.hero=u; return u; }); }
+function heroGo(g){ CFG.hero.urls=['../chars/hero_'+g+'.glb'+(g==='m'?'?v=20261206r':'')];   /* 2026-12-06 オーナー「ヤマトの走り方が女みたいでキモい」: Run を直した(手が胸の前で交差・ひざが内・前傾なし→腕は前後・足は腰幅・前傾。~/therion-3d-20261204/hero_run/runfix.py) */ CFG.hero.height=g==='f'?1.16:1.2; READY.hero=null; return loadHero(CFG.hero.urls).then(u=>{ READY.hero=u; return u; }); }
 async function arriveTown(){ fadeEl.classList.add('on'); await sleep(260); stHide(); ST.el.style.display='none'; if(LOADP) await LOADP; LOADP=null;
   if(MAP!=='oliva_town') await loadMap('oliva_town','start'); else { const p=D.arrive.start; WORLD.tp(p[0],p[1],p[2]); partnerPlace(); }
   followersSet(); SAVE.stage='field'; setTime('evening',true); await settleMap(4000); LAST=performance.now(); PAUSED=false; await sleep(60); fadeEl.classList.remove('on'); await sleep(300);
