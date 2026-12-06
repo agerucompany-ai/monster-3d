@@ -2421,6 +2421,18 @@ function camFieldTalk0(){ const e=ST&&ST.el; const on=!!(e&&e.style.display==='b
 function camDist(){ return camera.aspect<1?27:32; }
 function camFov(port){ const cb=typeof D!=='undefined'&&D&&D.cam; return cb&&cb.fov?(port?cb.fov:(cb.fovW||cb.fov)):(port?34:26); }   // 地図ごとの画角(D.cam.fov/fovW)。白い都は少し広く撮って通りの両側の建物まで入れる(2026-11-17)
 const _camV=new THREE.Vector3(), _camW=new THREE.Vector3();
+// 物にじゃまされていないか(6コマに1回): ヤマトの胸→カメラの線が、地図の物(チャンクの形・草花など小さい物は除く)に当たれば、もう少し起こす。当たらなくなったら少しずつ戻す(戻した角度でも当たらない時だけ)
+const _occRC=new THREE.Raycaster(), _occO=new THREE.Vector3(), _occD=new THREE.Vector3(); let _occList=null, _occBuilt=-1, _occN=0;
+function camOccList(){ if(_occList&&_occBuilt===STATS.built&&_occList.n===chunkRoot.children.length) return _occList; const L=[]; chunkRoot.traverse(o=>{ if(!o.isMesh||o.isInstancedMesh||!o.visible||!o.geometry) return; const m=o.material; if(m&&(m.transparent||m.depthWrite===false)) return; if(!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if(o.geometry.boundingSphere&&o.geometry.boundingSphere.radius<0.9) return; L.push(o); }); L.n=chunkRoot.children.length; _occList=L; _occBuilt=STATS.built; return L; }
+function camHit(fx,fy,fz,fl,pp,d){ _occO.set(HERO.x,HERO.y+0.9,HERO.z); _occD.set(fx,fy+Math.sin(pp)*d,fz+fl*Math.cos(pp)*d).sub(_occO); const len=_occD.length(); if(len<1) return false; _occD.divideScalar(len); _occRC.set(_occO,_occD); _occRC.near=0.6; _occRC.far=len-1; return _occRC.intersectObjects(camOccList(),false).length>0; }
+function camObjOcc(fx,fy,fz,fl,p,d){ if(CAM.fixed) return CAM.oo||0; if((++_occN)%6) return CAM.oo||0; try{ if(!READY.hero) return 0; const o=CAM.oo||0;
+    if(camHit(fx,fy,fz,fl,p+o,d)) CAM.oo=Math.min(40*DEG,o+10*DEG); else if(o>0&&!camHit(fx,fy,fz,fl,p+Math.max(0,o-8*DEG),d)) CAM.oo=Math.max(0,o-4*DEG); }catch(e){ CAM.oo=0; } return CAM.oo||0; }
+// 2026-12-06 夜 オーナー「マップのカメラ問題深刻」: 木・草むら・建物のうしろに入っても、ヤマトの形がうすく透けて見える(かくれた所だけ色を重ねる=GreaterDepth)
+let _xrN=0; const XR_MAT={};
+function heroXray(){ if((++_xrN)%30) return; try{ HERO.root.traverse(o=>{ if(!o.isMesh||o.userData.xr||o.userData.isXr||!o.geometry||!o.visible) return; o.userData.xr=1; if(o.renderOrder<10) o.renderOrder=10; if(o.material&&o.material.side===THREE.BackSide) return;   /* 透けの形は ヤマトより先(世界の後)に描く=自分の体には重ならない */
+    const sk=!!o.isSkinnedMesh, k=sk?'s':'m'; const mt=XR_MAT[k]||(XR_MAT[k]=new THREE.MeshBasicMaterial({color:0x4a78c8,depthWrite:false,depthTest:true,depthFunc:THREE.GreaterDepth,skinning:sk,fog:false}));
+    const x=sk?new THREE.SkinnedMesh(o.geometry,mt):new THREE.Mesh(o.geometry,mt); x.userData.isXr=1; x.renderOrder=5; x.frustumCulled=false; x.castShadow=false; x.receiveShadow=false;
+    x.position.copy(o.position); x.quaternion.copy(o.quaternion); x.scale.copy(o.scale); if(sk) x.bind(o.skeleton,o.bindMatrix); if(o.parent) o.parent.add(x); }); }catch(e){} }
 function camUpdate(dt){ if(CAM.fixed){ const f=CAM.fixed; camera.position.set(f[0],f[1],f[2]); camera.lookAt(f[3],f[4],f[5]); return; }
   const TF=(STORY||TRANS||BRIEF)?window.GR_TALKF:null, FT=camFieldTalk(); const far=Math.hypot(HERO.x-CAM.tx,HERO.z-CAM.tz), k=1-Math.exp(-dt*(TF||far<4?3.4:3.4+(far-4)*2));   /* 2026-12-04 オーナー「マップがヤマトに追いつかない」(iPhone): 話す人とのまん中に寄せる(GR_TALKF)のが、ヤマトが歩ける間も残り、カメラが話す人の方に止まってヤマトが画面の外へ出ていた → 寄せるのは場面の間(歩けない間)だけ。離れたら早く追いつく */ CAM.tk=(CAM.tk||0)+(((TF||FT)?1:0)-(CAM.tk||0))*(1-Math.exp(-dt*2.5)); const tgx=TF?TF[0]:HERO.x, tgz=TF?TF[1]:HERO.z; CAM.tx+=(tgx-CAM.tx)*k; CAM.tz+=(tgz-CAM.tz)*k; if(!TF||(HERO.realSpeed||0)>0.5){ const lx=HERO.x-CAM.tx, lz=HERO.z-CAM.tz, lL=Math.hypot(lx,lz), LM=2.2; if(lL>LM){ CAM.tx=HERO.x-lx/lL*LM; CAM.tz=HERO.z-lz/lL*LM; } }   /* 2026-12-04 夜 オーナー「まだカメラが追いついてない」(iPhone): 歩いている間は、カメラの的がヤマトから2.2mより離れない(何が原因でも画面の外へ出さない) */   // 2026-11-20 話す間は話す人とのまん中を寄って写す(GR_TALKF) CAM.ty+=(HERO.y-CAM.ty)*(1-Math.exp(-dt*2.2));
   // 見晴らし(D.vista の矩形の中): カメラが低く傾いて、遠くの高い名所(アクロポリス)が画面に入る。出ると元に戻る(2026-10-25)
@@ -2433,7 +2445,8 @@ function camUpdate(dt){ if(CAM.fixed){ const f=CAM.fixed; camera.position.set(f[
   const fl=camFlip()?-1:1; CAM.yaw=fl<0?Math.PI:0;   // 2026-11-18 オーナー「上に進んだら、画面の下からマップが広がるはず」: 物語で進む向きが南(+z)の地図は、カメラを北から見下ろす(進む先=画面の上)
   const fx=CAM.tx, fz=CAM.tz-fl*(ah*(1-tk)+vk*(lv.ahead||0)), fy=CAM.ty+0.6+vk*(lv.yOff||0);
   let pn=p; if(typeof groundAt==='function'&&!CAM.fixed){ for(let r=4;r<=d;r+=1.5){ const g=groundAt(fx,fz+fl*r); if(g+0.6>fy) pn=Math.max(pn,Math.atan2(g+0.6-fy,r)); } }   /* 2026-12-06 夜 オーナー「全然ついてこれてない」(大理石の谷の南のはしの坂): カメラとヤマトの間に山があると山はだしか写らなかった → 間の地面より上を通るまでカメラを起こす */
-  CAM.occ=(CAM.occ||0)+(Math.min(pn,74*DEG)-p-(CAM.occ||0))*(1-Math.exp(-dt*4)); const pc=p+Math.max(0,CAM.occ);
+  pn=Math.max(pn,p+camObjOcc(fx,fy,fz,fl,p,d));   /* 2026-12-06 夜 オーナー「マップのカメラ問題深刻」: 地面だけでなく、建物・岩・崖の物がカメラとヤマトの間に入った時も、見えるまでカメラを起こす */
+  CAM.occ=(CAM.occ||0)+(Math.min(pn,78*DEG)-p-(CAM.occ||0))*(1-Math.exp(-dt*4)); const pc=p+Math.max(0,CAM.occ);
   camera.position.set(fx,fy+Math.sin(pc)*d,fz+fl*Math.cos(pc)*d); camera.lookAt(fx,fy,fz);
   if(!TF&&!CAM.fixed){ camera.updateMatrixWorld(); _camV.set(HERO.x,HERO.y+0.8,HERO.z).project(camera); const sx=_camV.x, sy=_camV.y; if(Math.abs(sx)>0.78||sy>0.6||sy<-0.75){ const ex=(Math.max(-0.78,Math.min(0.78,sx))-sx), ey=(Math.max(-0.75,Math.min(0.6,sy))-sy); _camV.set(sx-ex,sy-ey,_camV.z).unproject(camera); _camW.set(HERO.x,HERO.y+0.8,HERO.z).project(camera).unproject(camera); camera.position.x+=_camV.x-_camW.x; camera.position.z+=_camV.z-_camW.z; CAM.tx+=_camV.x-_camW.x; CAM.tz+=_camV.z-_camW.z; } }   // 念のため: ヤマトが画面のはし(上40%より上・左右のはし)へ出たら、その分カメラをずらす
   POST.U.uFocus.value=d; POST.U.uDof.value=(cb&&cb.dof!=null?cb.dof:D&&D.dof!=null?D.dof:0.25)   /* 2026-12-03 オーナー「モザイクきつい」: ぼかしの標準を森と同じ弱さに */*(1-vk*0.9); }
@@ -2578,7 +2591,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   if(e.n){ HERO.yaw=Math.atan2(e.n.x-HERO.x,e.n.z-HERO.z); e.n.yaw=Math.atan2(HERO.x-e.n.x,HERO.z-e.n.z); talkTo(e.n,e.n.o.n+'が勝負をしかけてきた！'); { const sc0=grTrainerScene(e.n); if(sc0&&SC[sc0]&&!(SAVE&&SAVE.flags['seen_'+sc0])){ await sleep(500); bangEl.style.display='none'; talkClose(); await grScene(sc0,e.n); if(SAVE) SAVE.flags['seen_'+sc0]=1; } } }
   if(e.m) toast(e.m.o.ancient?'古代テリオン・'+monName(e.m.o.id)+'が、こちらを見た！':(e.m.o.boss?monName(e.m.o.id)+'が、嵐の中から現れた！':'野生の'+monName(e.m.o.id)+'が飛び出してきた！'));
   if(e.m&&e.m.o.scene&&SC[e.m.o.scene]&&!(SAVE&&SAVE.flags['seen_'+e.m.o.scene])){ await sleep(500); bangEl.style.display='none'; await storyField(e.m.o.scene); if(SAVE) SAVE.flags['seen_'+e.m.o.scene]=1; }   // 古代テリオン(守り)・ボスに会う場面
-  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261204t');
+  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261206L');
   await new Promise(r=>setTimeout(r,e.n?1300:700)); bangEl.style.display='none'; talkClose();
   flashEl.style.opacity=1; await load; await new Promise(r=>setTimeout(r,350));
   PAUSED=true; flashEl.style.opacity=0; const place=placeAt(HERO.x,HERO.z); STATS.battles=(STATS.battles||0)+1;
@@ -2819,7 +2832,7 @@ function frame(now){ requestAnimationFrame(frame); if(PAUSED){ LAST=now; return;
   // 粒の中心
   if(PETALS) PETALS.material.uniforms.uCen.value.set(CAM.tx,HERO.y+3,CAM.tz); if(MOTES) MOTES.material.uniforms.uCen.value.set(CAM.tx,HERO.y+1.2,CAM.tz);
   reachTick(dt); pickTick(dt);
-  const _tc=performance.now(); camUpdate(dt); WORLD.prof.cam+=performance.now()-_tc;
+  const _tc=performance.now(); camUpdate(dt); heroXray(); WORLD.prof.cam+=performance.now()-_tc;
   // 影のカメラ(主人公のまわり・テクセルに合わせてちらつきを抑える)
   const sd=SKY_U.uSunD.value; const step=SHR*2/sun.shadow.mapSize.x; const fx=Math.round(CAM.tx/step)*step, fz=Math.round(CAM.tz/step)*step; sun.target.position.set(fx,HERO.y,fz); sun.position.set(fx+sd.x*60,HERO.y+sd.y*60,fz+sd.z*60);
   MON_U.uUpV.value.set(0,1,0).transformDirection(camera.matrixWorldInverse); MON_U.uSunV.value.copy(sd).transformDirection(camera.matrixWorldInverse);
@@ -2833,7 +2846,7 @@ function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false
 addEventListener('resize',resize);
 
 // ---------------------------------------------------------------- マップ(街と自然を分けて、そのマップの分だけ読む。出入口で暗転して切り替え)
-const REG_VER='20261206c';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
+const REG_VER='20261206d';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fadeEl=document.getElementById('fade'), objEl=document.getElementById('obj');
 function clearMap(){
@@ -2892,7 +2905,7 @@ const BRIEF_NO={};   // 野生のいない土地(村)
 const briefRegion=id=>MAPC[id]?Promise.resolve(MAPC[id]):fetch('regions/'+id+'.json?v='+REG_VER).then(r=>r.json()).then(j=>(MAPC[id]=j));
 const briefHas=R=>!!(R&&(R.wild||[]).some(w=>!w.ancient&&!w.boss));
 const briefArc=id=>id.startsWith('cn_')?'china':id.startsWith('eg_')?'egypt':id.startsWith('nr_')?'norse':'greece';
-async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261204t'); await MONS_P; return window.MonBattle; }
+async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261206L'); await MONS_P; return window.MonBattle; }
 const BRIEF_TK=['plain','forest','wasteland','sea','water','ruins','lava','snow','gloom'];
 function briefBoards(R){ const B=R.battle, out=[]; const add=(tt,a)=>{ if(!tt||typeof tt!=='string') return; let o=out.find(x=>x.tt===tt); if(!o){ o={tt,areas:[]}; out.push(o); } if(a&&!o.areas.includes(a)) o.areas.push(a); };
   if(!B){ add('meadow'); add('olive'); if(R.terrain&&(R.terrain.streams||[]).length) add('stream','川ぞい'); if(R.terrain&&(R.terrain.coast||[]).length) add('seaside','海ぞい'); return out; }   // 盤の指定が無いマップ(オリーブの丘)は placeAt と同じ(草原・オリーブ畑・小川・海辺)

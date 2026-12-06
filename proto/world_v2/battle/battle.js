@@ -6433,7 +6433,8 @@ function laterJoin(force){ const L=BT.opts&&BT.opts.enemy&&BT.opts.enemy.later; 
 function laterPending(){ const L=BT.opts&&BT.opts.enemy&&BT.opts.enemy.later; if(!Array.isArray(L)) return false; const d=(state&&state.laterDone)||[]; return L.some((e,i)=>!d[i]); }
 function spawnEnemy(){
   const D=BT.diff||{};
-  const team=BT.enemyParty.slice(); let li=team.findIndex(e=>e.leader); if(li<0) li=0;
+  const team=BT.enemyParty.slice(); let li=team.findIndex(e=>e.leader);
+  if(li<0){ const pw=e=>{ const m=MID[e.mid]||{}; return (m.level||1)*1e7+(m.hp||0)*(m.atk||0)*(e.hpX||1)*(e.atkX||1); }; li=0; team.forEach((e,i)=>{ if(pw(e)>pw(team[li])) li=i; }); }   /* 2026-12-06 オーナー「敵のリーダーが毎回弱いやつ。1番強いやつをボスに」: 先頭(たいてい一段目)でなく、段がいちばん上・体力×攻撃がいちばん大きい子をリーダーに */
   const lead=team.splice(li,1)[0]; if(lead) team.unshift(lead);
   const cc=CASTLE[1];
   const spots=castleArea(1).filter(([r,c])=>!unitAt(r,c)).sort((a,b)=>(Math.abs(a[0]-cc.r)+Math.abs(a[1]-cc.c)*0.9)-(Math.abs(b[0]-cc.r)+Math.abs(b[1]-cc.c)*0.9));
