@@ -2218,7 +2218,7 @@ async function loadV3(key,height){ const g=await loadGLB(V3DIR+key+'.glb'); g.sc
   const hv=CharV3.setup(g,{height,autoLook:false,shadow:false}); hv.root.traverse(o=>{ if(o.isMesh){ o.frustumCulled=false; o.castShadow=!IS_MOBILE; } }); return {v3:true,hv,wrap:hv.root,acts:{},cur:'idle',key}; }
 function npcLoad(n){ n.want=true; const m=n.o.m; (m.startsWith('glb:')?loadTri(m.slice(4),n.o.h||1.55):m.startsWith('v3:')?loadV3(m.slice(3),n.o.h||1.55):loadC3(m,n.o.h||1.55)).then(rig=>{ if(n.dead) return; n.rig=rig; n.g.add(rig.wrap); }).catch(e=>console.warn('npc',m,e&&e.message)); }
 // 2026-12-06 オーナー「ヴィクター一味がオレンジの山男みたい。黒のつなぎを着たやつに」: Tripo で作った動きつきの3D(chars/<key>.glb・Idle/Walk/Run)を町の人として立たせる(m:'glb:<key>')
-async function loadTri(key,height){ const g=await loadGLB('../chars/'+key+'.glb?v=20261206'); const root=g.scene, outl=[];
+async function loadTri(key,height){ const g=await loadGLB('../chars/'+key+'.glb?v=20261206b'); const root=g.scene, outl=[];
   root.traverse(o=>{ if(o.isMesh){ o.frustumCulled=false; o.castShadow=!IS_MOBILE; const mp=o.material&&o.material.map; if(mp){ mp.encoding=THREE.LinearEncoding; mp.anisotropy=4; } if(o.isSkinnedMesh&&window.V83){ o.material=V83.toonMat(mp); o.material.color.setScalar(CHAR_LIGHT); outl.push(o); } } });
   if(window.V83) for(const o of outl) V83.addOutline(o,{tex:0x4a4048});
   root.updateMatrixWorld(true); const bb=new THREE.Box3().setFromObject(root), hg=bb.max.y-bb.min.y, k=height/(hg>0.05&&isFinite(hg)?hg:1); root.scale.multiplyScalar(k); root.position.y=-bb.min.y*k;
