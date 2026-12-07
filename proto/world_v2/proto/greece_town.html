@@ -1923,6 +1923,11 @@ OB.lagoon=(o)=>{ const R=rng(((o.x+o.z*3)|0)+241), y=G(o.x,o.z), r=o.r||10, sx=o
   const n=Math.round(r*2.4); for(let i=0;i<n;i++){ const a=i/n*6.283, s=0.9+R()*0.9; P_(blob(i,0.35,8,6),col3(pick(NPAL.basalt,R)).getHex(),T(o.x+Math.cos(a)*r*sx*1.04,y+s*0.2,o.z+Math.sin(a)*r*1.04,R()*6,s,s*0.55,s)); }
   for(let i=0;i<4;i++){ const a=R()*6.28, rr=R()*r*0.6; CUR.B.add(sph(2.0,8,6),MAT.holo,T(o.x+Math.cos(a)*rr*sx,y+1.0,o.z+Math.sin(a)*rr,0,1.3,0.45,1.3),{col:0x3a4448,shadow:false}); }
   for(const q of [-1,0,1]) addCol({t:'c',x:o.x+q*r*(sx-1),z:o.z,r:r*0.95}); };
+// 2026-12-07 丘の上のため池(2・20〜22話「ため池の土手・堰」がマップに無かった): 土の土手で囲んだ緑がかった水と、低い側(東)の石の堰。{t:'pond',x,z,r,sx}
+OB.pond=(o)=>{ const y=G(o.x,o.z), r=o.r||5, sx=o.sx||1.3;
+  P_(cyl(r+1.0,r+1.8,0.6,32),0x8f7f5c,T(o.x,y-0.25,o.z,0,sx,1,1),{ao:y,vary:0.05}); CUR.B.add(cyl(r,r,0.1,32),MAT.win,T(o.x,y+0.1,o.z,0,sx,1,1),{col:0x5d9296});
+  const wx=o.x+r*sx+0.7; P_(rbox(1.3,1.1,r*1.5,0.12,1),0xcdc3ae,T(wx,y+0.2,o.z,0),{ao:y,vary:0.04}); for(let i=-2;i<=2;i++) P_(rbox(1.36,0.08,0.06,0.01,1),0x9c9280,T(wx,y+0.78,o.z+i*r*0.3,0),{shadow:false});
+  for(const q of [-1,0,1]) addCol({t:'c',x:o.x+q*r*(sx-1),z:o.z,r:r*0.95}); addCol({t:'c',x:wx,z:o.z-r*0.4,r:0.8}); addCol({t:'c',x:wx,z:o.z+r*0.4,r:0.8}); };
 // 地熱の発電所(ヘトリスヘイジ風・2100年): 白い棟・湯気の塔。{t:'geoplant',x,z,rot,name}
 OB.geoplant=(o)=>{ const rot=(o.rot||0)*DEG, y=footY(o.x,o.z,24,12,rot), M=T(o.x,y,o.z,rot); const r=OB.fbld(Object.assign({w:18,d:10,n:2,fh:3.6,sign:1,acc:'#3c8f9a'},o,{t:'fbld'}));
   for(let i=0;i<3;i++){ const x=-6+i*6; P_(cyl(1.3,1.6,12,14),0xeef0f2,local(M,x,6,-9),{ao:y,vary:0.02}); CUR.B.add(rbox(2.9,0.3,2.9,0.1,1),MAT.glow,local(M,x,9.5,-9),{col:0x8fe4ff,shadow:false}); for(let k=0;k<3;k++) CUR.B.add(sph(2.0+k*0.6,8,6),MAT.holo,local(M,x+k*0.6,13.5+k*1.8,-9-k*0.4,0,1,0.7,1),{col:0x8a969c,shadow:false}); }
@@ -3866,9 +3871,9 @@ const GR_PLAN={
   18:{ pre:1, walk:{'g18_02': {'at': '競技場の下の扉', 'obj': '競技場の下の、石の扉へ'}},map:'oliva_hill', at:'競技場の跡', tod:'night', obj:'夜。村の古代の競技場へ', end:{to:'oliva_town', at:'start', obj:'夜ふけ。裏の畑の道から、村のホテルへ帰ろう'}},
   19:{ walk:{'g19_04': {'at': '研究所あと', 'obj': 'アナさんがまだ池に！丘の上の研究所あとへ'}, 'g19_09': {'at': 'いこいの広場', 'obj': 'フォルンの足を見せに、村の広場へ'}, 'g19_10': {'at': 'ホテル', 'obj': '夜明け前。ホテルのロビーへ'}},map:'oliva_town', at:'ホテル', tod:'night', obj:'夜ふけ。村のホテルの裏口へ',
       go:[{after:'g19_03', to:'oliva_hill', at:'from_town', obj:'アナさんがまだ池に！丘の上の研究所あとへ'}, {after:'g19_08', to:'oliva_town', at:'start', obj:'フォルンをつれて、村へ下りる'}]},   // 2026-11-20 オーナー「全然道中なのにホテルの会話ムービーが流れてきた」: ホテルの場面は村のホテルに着いてから
-  20:{ walk:{'g20_02': {'at': '港の見える丘', 'obj': '夜明け前。港の見える丘の、おばあさんの家へ'}, 'g20_03': {'at': 'ホテル', 'obj': '朝。ホテルの食堂へ'}, 'g20_05': {'at': 'オリーブ畑', 'obj': '夜。ホテルの裏のぶどう畑へ'}, 'g20_06': {'at': '研究所あと', 'obj': 'ため池の土手へ。チップの子が待っている'}},map:'oliva_town', at:'ホテル', tod:'night', obj:'夜。村のホテルへ',
-      go:[{after:'g20_05', to:'oliva_hill', at:'from_town', obj:'丘の、ため池の堰へ'}], end:{to:'oliva_town', at:'start', obj:'夜ふけ。村のホテルへ帰ろう'}},
-  21:{ walk:{'g21_02': {'at': 'オリーブ畑', 'obj': '坂の上のオリーブ畑へ'}, 'g21_03': {'at': '研究所あと', 'obj': '坂を上って、ため池の堰の前へ'}}, pre:1,map:'oliva_town', at:'ホテル', obj:'夜明け前。ホテルの台所から、裏口へ', tod:'dawn',
+  20:{ walk:{'g20_02': {'at': 'おばあさんの家', 'obj': '夜明け前。丘の上の、おばあさんの家へ'}, 'g20_03': {'at': 'ホテル', 'obj': '朝。ホテルの食堂へ'}, 'g20_05': {'at': 'オリーブ畑', 'obj': '夜。ホテルの裏のぶどう畑へ'}, 'g20_06': {'at': 'ため池', 'obj': 'ため池の土手へ。チップの子が待っている'}},map:'oliva_town', at:'ホテル', tod:'night', obj:'夜。村のホテルへ',
+      go:[{after:'g20_01', to:'oliva_hill', at:'from_town', obj:'夜明け前。村の坂を上って、丘の上のおばあさんの家へ'}, {after:'g20_02', to:'oliva_town', at:'from_hill', obj:'朝。丘を下りて、村のホテルの食堂へ'}, {after:'g20_05', to:'oliva_hill', at:'from_town', obj:'丘の、ため池の堰へ'}]   /* 2026-12-07 21話のおばあさんの家は丘の上(研究所あとのそば)。村の「港の見える丘」は11/21から歩ける所の外で、21話がここで止まっていた */, end:{to:'oliva_town', at:'start', obj:'夜ふけ。村のホテルへ帰ろう'}},
+  21:{ walk:{'g21_02': {'at': 'オリーブ畑', 'obj': '坂の上のオリーブ畑へ'}, 'g21_03': {'at': 'ため池', 'obj': '坂を上って、ため池の堰の前へ'}}, pre:1,map:'oliva_town', at:'ホテル', obj:'夜明け前。ホテルの台所から、裏口へ', tod:'dawn',
       go:[{after:'g21_01', to:'oliva_hill', at:'from_town', obj:'夜明け前。丘の、坂の上のオリーブ畑へ'}]},
   22:{ walk:{'B': {'at': '空の船乗り場', 'obj': '数日あと。空の船乗り場の前の芝生へ'}}, pre:1,map:'oliva_hill', at:'*', chain:1, tod:'morning'},
   // 2026-12-03 23話版の新しい話(内部23=新13話「にげる車」・内部24=新17話「帰らない」)
