@@ -2832,7 +2832,7 @@ function frame(now){ requestAnimationFrame(frame); if(PAUSED){ LAST=now; return;
   // 粒の中心
   if(PETALS) PETALS.material.uniforms.uCen.value.set(CAM.tx,HERO.y+3,CAM.tz); if(MOTES) MOTES.material.uniforms.uCen.value.set(CAM.tx,HERO.y+1.2,CAM.tz);
   reachTick(dt); pickTick(dt);
-  const _tc=performance.now(); camUpdate(dt); heroXray(); WORLD.prof.cam+=performance.now()-_tc;
+  const _tc=performance.now(); camUpdate(dt); WORLD.prof.cam+=performance.now()-_tc;
   // 影のカメラ(主人公のまわり・テクセルに合わせてちらつきを抑える)
   const sd=SKY_U.uSunD.value; const step=SHR*2/sun.shadow.mapSize.x; const fx=Math.round(CAM.tx/step)*step, fz=Math.round(CAM.tz/step)*step; sun.target.position.set(fx,HERO.y,fz); sun.position.set(fx+sd.x*60,HERO.y+sd.y*60,fz+sd.z*60);
   MON_U.uUpV.value.set(0,1,0).transformDirection(camera.matrixWorldInverse); MON_U.uSunV.value.copy(sd).transformDirection(camera.matrixWorldInverse);
