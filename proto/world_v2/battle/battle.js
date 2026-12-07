@@ -1594,10 +1594,10 @@ function scrHead(){ const S=BT.opts&&BT.opts.script; if(!S||!S.head||!S.head.len
   const go=()=>{ for(const u of us){ const t=S.head.find(t=>scrReach(u.mid,t)); if(t!=null) scrEvoTo(u,t); u.moved=false; } syncUnits(); if(typeof updateUI==='function') updateUI(); };
   if(BT.headless||window._SIM){ go(); return; } showBanner((us.length>=3?'三人':us.length===2?'二人':'')+'　進化！'); setTimeout(go,700); }
 function scrTick(u){ const S=BT.opts&&BT.opts.script; if(!S||!state||state.phase!=='battle'||!u||u.owner!==0) return; S._done=S._done||{};
-  (S.evo||[]).forEach((e,i)=>{ const k='e'+i; if(S._done[k]||state.turn<e.turn||u.mid!==+e.mid) return; S._done[k]=1; const run=()=>{ if(state.units[u.uid]&&u.mid===+e.mid){ scrEvoTo(u,MID[u.mid].evolves_to); syncUnits(); updateUI(); } }; if(BT.headless||window._SIM) run(); else setTimeout(run,500); });
-  (S.fuse||[]).forEach((f,i)=>{ const k='f'+i; if(S._done[k]||state.turn<f.turn) return; const isA=scrReach(f.a,u.mid)||u.mid===+f.a, isB=scrReach(f.b,u.mid)||u.mid===+f.b; if(!isA&&!isB) return;
-    const lineHas=(x,id)=>x.mid===+id||scrReach(id,x.mid); const p=alive(0).find(x=>x.uid!==u.uid&&(isA?lineHas(x,f.b):lineHas(x,f.a))); if(!p) return; S._done[k]=1;
-    const run=()=>{ if(!state.units[u.uid]||!state.units[p.uid]||state.phase!=='battle') return; u.evo=true; scrForce(()=>tryFusion(u,p,u.r,u.c)); };
+  (S.evo||[]).forEach((e,i)=>{ const k='e'+i; if(S._done[k]||state.turn<e.turn||!(u.mid===+e.mid||scrReach(u.mid,e.mid))) return; S._done[k]=1; const to=MID[+e.mid]&&MID[+e.mid].evolves_to; const run=()=>{ if(state.units[u.uid]&&to!=null&&scrReach(u.mid,to)){ scrEvoTo(u,to); syncUnits(); updateUI(); } };   /* 2026-12-07 頭の「進化！」をやめた(一段目で出る)ので、台本の初進化はその前の段からでも届く */ if(BT.headless||window._SIM) run(); else setTimeout(run,500); });
+  (S.fuse||[]).forEach((f,i)=>{ const k='f'+i; if(S._done[k]||state.turn<f.turn) return; const isA=scrReach(f.a,u.mid)||u.mid===+f.a||scrReach(u.mid,f.a), isB=scrReach(f.b,u.mid)||u.mid===+f.b||scrReach(u.mid,f.b); if(!isA&&!isB) return;
+    const lineHas=(x,id)=>x.mid===+id||scrReach(id,x.mid)||scrReach(x.mid,id); const p=alive(0).find(x=>x.uid!==u.uid&&(isA?lineHas(x,f.b):lineHas(x,f.a))); if(!p) return; S._done[k]=1;
+    const run=()=>{ if(!state.units[u.uid]||!state.units[p.uid]||state.phase!=='battle') return; if(scrReach(u.mid,isA?f.a:f.b)) scrEvoTo(u,isA?f.a:f.b); if(scrReach(p.mid,isA?f.b:f.a)) scrEvoTo(p,isA?f.b:f.a); u.evo=true; scrForce(()=>tryFusion(u,p,u.r,u.c)); };   /* 2026-12-07 一段目で出た子は、台本の融合の番に融合する姿まで進めてから */
     if(BT.headless||window._SIM) run(); else setTimeout(run,600); }); }
 // 2026-11-24 オーナー(18話)「こっちが押してると融合する」: 相手の二体(opts.enemy.fuseAt={a,b,hp})が弱ったら、その場で融合(ニーナとマルコ→イーグリズ)。hp=二体の体力の合計の割合がこれを切る・どちらか一体が4割を切る
 function foeFuseTick(u){ const F=BT.opts&&BT.opts.enemy&&BT.opts.enemy.fuseAt; if(!F||!state||state.phase!=='battle'||!u||u.owner!==1||state.foeFused) return;
