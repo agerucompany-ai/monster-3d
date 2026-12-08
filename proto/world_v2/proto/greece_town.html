@@ -3391,7 +3391,7 @@ async function runScene(lines,opt){ opt=opt||{}; if(Array.isArray(lines)&&!lines
     else if(src){ const R=ST.R, R2=ST.R2;
       if(R.dataset.w&&R.dataset.w!==w){ if(R2.dataset.w===w){ const ts=R.getAttribute('src'), tw=R.dataset.w; R2.src=ts; R2.dataset.w=tw; } else { R2.src=R.getAttribute('src'); R2.dataset.w=R.dataset.w; } R2.classList.remove('off'); }
       if(R.getAttribute('src')!==src) R.src=src; R.dataset.w=w; R.classList.remove('off','dim'); R2.classList.add('dim'); ST.L.classList.add('dim'); }
-    else { ST.L.classList.add('dim'); ST.R.classList.add('dim'); ST.R2.classList.add('dim'); }
+    else { ST.L.classList.add('dim'); ST.R.classList.add('dim'); ST.R2.classList.add('dim'); if(w){ ST.L.classList.add('off'); ST.R.classList.add('off'); ST.R2.classList.add('off'); } }   /* 2026-12-09 名前の札の人の立ち絵が出ない行(場面の絵の中に本人がいる・顔の絵が無い人)で、前に話した別の人の立ち絵が残り、札と顔が別人に見えていた(3話: 札はアレク・顔はヤマト) → その行はほかの人の立ち絵を出さない。語りの行は今までどおり暗くするだけ */
     if(drawn){ if(drawn.includes('hero')) ST.L.classList.add('off'); for(const q of [ST.R,ST.R2]) if(q.dataset.w&&drawn.includes(q.dataset.w)) q.classList.add('off'); }
     pFace(ST.L,'L'); pFace(ST.R,'R'); pFace(ST.R2,'R');
     ST.el.classList.toggle('trio',!ST.R2.classList.contains('off')&&!!ST.R2.getAttribute('src'));
