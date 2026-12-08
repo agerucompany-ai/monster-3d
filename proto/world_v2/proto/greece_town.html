@@ -4563,7 +4563,7 @@ function grExitTo(to){ const h=grNextHop(MAP,to); const id=(grCur()||{}).id; ret
 function grEp4(){ const s=grCur(); return s&&+s.ep===4?s:null; }
 function grExitOk(e){ const s=grGoStep(); if(s) return grNextHop(MAP,s.to)===e.to; const c=typeof grOn==='function'&&grOn()?grCur():null; return !!(c&&c.map&&c.map!==MAP&&grNextHop(MAP,c.map)===e.to); }   // 2026-12-06 オーナー「大理石の谷にいけん」: 古いセーブで先の話の印があると地図を移る段が飛ばされ、話の終わり(a15)が付かず出口が閉じたままだった → 今の段の地図への道すじの出口も通す
 // その場所(D.areas の名前)の中の、歩ける所(まん中から外へさがす)
-function grAreaPt(n){ const a=(D.areas||[]).find(a=>a.n===n); if(!a) return null; const c=a.c?[a.c[0],a.c[1]]:a.r?[(a.r[0]+a.r[2])/2,(a.r[1]+a.r[3])/2]:null; if(!c) return null;
+function grAreaPt(n){ const a=(D.areas||[]).find(a=>a.n===n); if(!a) return null; if(a.pt){ const q=a.pt; if(walkOK(q[0],q[1])&&grFree(q[0],q[1])) return [q[0],q[1]]; if(!grChunksReady(q[0],q[1])) return null; }   /* 2026-12-09 pt=その場所の代表の点(地図の json)。場所のまん中が壁の向こうで行けない所(迷宮・村の裏のぶどう畑)は、地図の赤い印がずれていた → 場面が始まる入口の点を使う */ const c=a.c?[a.c[0],a.c[1]]:a.r?[(a.r[0]+a.r[2])/2,(a.r[1]+a.r[3])/2]:null; if(!c) return null;
   for(let r=0;r<=10;r+=1) for(let i=0;i<(r?12:1);i++){ const t=i/12*Math.PI*2, x=c[0]+Math.cos(t)*r, z=c[1]+Math.sin(t)*r;
     if(zoneAt(x,z)===n&&walkOK(x,z)&&grFree(x,z)) return [x,z]; }
   if(!grChunksReady(c[0],c[1])) return null;   // まわりができるまでは外へ逃がさない(区画が無いだけで「ふさがっている」と見えるため)
