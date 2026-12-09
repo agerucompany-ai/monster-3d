@@ -405,16 +405,16 @@ const CSS=`
 img.ui-ic{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.3em;margin:0 .15em 0 0;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));pointer-events:none}
 #pgRoot{position:fixed;inset:0;z-index:8000;pointer-events:none;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","BIZ UDPGothic","Yu Gothic UI","Meiryo",sans-serif;color:#f4f6ff;-webkit-user-select:none;user-select:none}
 #pgRoot *{box-sizing:border-box}
-#pgBar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;display:flex;gap:6px;pointer-events:auto}
+#pgBar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(8px + env(safe-area-inset-right,0px));display:flex;gap:6px;pointer-events:auto}
 #pgBar button{font-family:inherit;font-weight:800;font-size:14px;line-height:1;padding:9px 12px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:rgba(20,28,56,.86);color:#fff;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 #pgBar button.gem{background:rgba(18,58,42,.9);border-color:#4fd47a;color:#c9ffd9}
 #pgPanel{position:absolute;inset:0;display:none;pointer-events:auto;background:radial-gradient(ellipse at top,#1a2450,#07091a 70%);overflow:hidden;flex-direction:column}
 #pgPanel.on{display:flex}
-#pgHead{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 8px}
+#pgHead{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) calc(12px + env(safe-area-inset-right,0px)) 8px calc(12px + env(safe-area-inset-left,0px))}
 #pgHead h2{margin:0;font-size:20px;letter-spacing:.08em;color:#ffe9a8;flex:1}
 #pgHead .gem{font-weight:800;color:#8ff0b0;font-size:16px}
 #pgHead button{font-family:inherit;font-weight:800;font-size:18px;line-height:1;width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.1);color:#fff}
-#pgBody{flex:1;overflow:auto;padding:4px 12px calc(env(safe-area-inset-bottom,0px) + 16px);-webkit-overflow-scrolling:touch}
+#pgBody{flex:1;overflow:auto;padding:4px calc(12px + env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) calc(12px + env(safe-area-inset-left,0px));-webkit-overflow-scrolling:touch}
 .pgSec{margin:8px 0 4px;font-size:13px;font-weight:800;color:#c9d2ea;letter-spacing:.1em;display:flex;justify-content:space-between}
 .pgGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .pgCard{position:relative;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:8px 6px 6px;text-align:center;cursor:pointer;min-height:132px}
@@ -467,7 +467,7 @@ img.ui-ic{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.3em;m
 .pgMvR .lvx{min-width:2.6em;font-size:12px;color:#9aa7c4}.pgMvR .sp{margin-left:auto;font-size:12px;color:#c8d4f0;white-space:nowrap}
 .pgMvR.lock{opacity:.45}
 .rbx{--F:.8;--Fe:clamp(calc(var(--F)*.72),calc((var(--k) + var(--L) + var(--R))/var(--w)),var(--F));--x:calc(var(--w)*var(--Fe) - var(--k));display:inline-block;position:relative;padding-top:calc(var(--F)*1.05em);line-height:1.2;text-indent:0;white-space:nowrap}.rbt{position:absolute;top:calc((var(--F)*1.02 - var(--Fe))*1em/var(--Fe));left:calc(-1em*min(var(--L),max(min(var(--L),var(--x)/2),var(--x) - var(--R)))/var(--Fe));font-size:calc(var(--Fe)*1em);line-height:1;white-space:nowrap;letter-spacing:0;font-weight:700;transform:scaleX(min(1,calc((var(--k) + var(--L) + var(--R))/(var(--w)*var(--Fe)))));transform-origin:0 0;pointer-events:none}
-#pgTabs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:0 6px 8px}
+#pgTabs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:0 calc(6px + env(safe-area-inset-right,0px)) 8px calc(6px + env(safe-area-inset-left,0px))}
 #pgTabs button{font-family:inherit;font-weight:800;font-size:12px;line-height:1.1;white-space:nowrap;transition:transform .16s cubic-bezier(.3,1.6,.5,1),filter .12s ease-out;-webkit-tap-highlight-color:transparent;min-height:58px;padding:6px 2px;border-radius:14px;border:2px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#dfe6ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
 #pgTabs button img.ui-ic{width:26px;height:26px;margin:0}
 #pgTabs button.on{background:#2c3e66;border-color:#ffd977;color:#fff}

@@ -6099,7 +6099,7 @@ const CSS=`
 #mb-cv{flex:1 1 0;min-height:0;display:block;width:100%}
 :root{--ui-main-a:#e0a838;--ui-main-b:#b97a1c;--ui-main-ln:#f0c060;--ui-main-tx:#1a1006;--ui-sub:#2c3e66;--ui-sub-tx:#fff;--ui-risk-a:#b84f38;--ui-risk-b:#8a3a28;--ui-off:#2b3040;--ui-off-tx:#8a92a6}
 #mb-hud{background:linear-gradient(180deg,rgba(16,21,38,.96),rgba(10,13,24,.98));border-top:1px solid rgba(255,216,107,.28);box-shadow:0 -6px 20px rgba(0,0,0,.35);padding:7px 10px calc(8px + env(safe-area-inset-bottom));font-size:13px;flex:0 0 auto;max-height:46vh;overflow:auto}
-#mb-topbar{position:absolute;top:0;left:0;right:0;background:linear-gradient(180deg,rgba(10,13,24,.92),rgba(10,13,24,.72));border-bottom:1px solid rgba(255,255,255,.08);padding:calc(5px + env(safe-area-inset-top)) 8px 5px;font-size:12px;display:flex;gap:5px;align-items:center;flex-wrap:nowrap;z-index:25}
+#mb-topbar{position:absolute;top:0;left:0;right:0;background:linear-gradient(180deg,rgba(10,13,24,.92),rgba(10,13,24,.72));border-bottom:1px solid rgba(255,255,255,.08);padding:calc(5px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 5px calc(8px + env(safe-area-inset-left));font-size:12px;display:flex;gap:5px;align-items:center;flex-wrap:nowrap;z-index:25}
 #mb-topbar:empty{display:none}
 #mb-topbar.spdq{flex-wrap:wrap;row-gap:4px}
 #mb-topbar .qrow{flex:0 0 100%;display:flex;gap:4px;align-items:center;height:38px;overflow:hidden}
@@ -6199,7 +6199,7 @@ const CSS=`
 #mb-actions .mainrow .bt{flex:1 1 0;padding:10px 8px;font-size:14px}
 #mb-actions .mainrow .bt.end{flex:1.6 1 0}
 #mb-menu{position:absolute;inset:0;z-index:44;display:none;background:rgba(4,6,14,.35)}
-#mb-menuBox{position:absolute;right:8px;top:calc(54px + env(safe-area-inset-top));width:min(260px,calc(100% - 16px));background:#161c2e;border:1px solid #3a4566;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 30px rgba(0,0,0,.55)}
+#mb-menuBox{position:absolute;right:calc(8px + env(safe-area-inset-right));top:calc(54px + env(safe-area-inset-top));max-height:calc(100% - 62px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;width:min(260px,calc(100% - 16px));background:#161c2e;border:1px solid #3a4566;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 30px rgba(0,0,0,.55)}
 #mb-menuBox .mbig{width:100%;padding:12px;font-size:15px;text-align:left}
 #mb-menuBox .mrow{display:flex;align-items:center;gap:6px}
 #mb-menuBox .mrow.ask{background:#2a1c22;border:1px solid #7a3a34;border-radius:10px;padding:6px}
@@ -6251,10 +6251,11 @@ const CSS=`
 #mb-camAll{position:absolute;right:8px;top:calc(56px + env(safe-area-inset-top));z-index:24;display:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(10,13,24,.72);padding:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 #mb-camAll img{width:32px;height:32px;display:block;pointer-events:none}
 #mb-camAll.on{background:linear-gradient(180deg,#2f6fd0,#22468a);border-color:#8fb4ff;box-shadow:0 0 0 2px rgba(143,180,255,.25)}
-#mb-placeBar{margin-top:auto;background:rgba(8,10,16,.92);border-top:1px solid #2c3346;padding:8px 10px calc(8px + env(safe-area-inset-bottom));pointer-events:auto}
+#mb-placeBar{margin-top:auto;background:rgba(8,10,16,.92);border-top:1px solid #2c3346;padding:8px calc(10px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left,0px));pointer-events:auto}
 #mb-placeRow{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 #mb-ovDetail{position:absolute;inset:0;background:rgba(6,8,14,.72);z-index:40;display:none;align-items:center;justify-content:center;padding:16px}
 #mb-ovDetail .box{background:#161c2e;border:1px solid #3a4566;border-radius:14px;padding:14px;max-width:340px;width:100%;max-height:86vh;overflow:auto}
+#mb-detailClose{position:sticky;bottom:0;box-shadow:0 -8px 10px #161c2e}   /* 2026-12-09 横向きのスマホ: 相性・地形の表が画面より長く、「とじる」が下に隠れて見えなかった → 「とじる」はいつも箱の下に出す */
 #mb-ovDetail h3{margin:0 0 2px;font-size:18px}
 #mb-ovDetail .hd{display:flex;gap:10px;align-items:center}
 #mb-ovDetail .hd img{width:78px;height:78px;border-radius:10px;background:#222;object-fit:cover}
@@ -6398,7 +6399,7 @@ function buildDom(){
   const st=document.createElement('style'); st.id='mbStyle'; st.textContent=CSS.replace('${Z}',String(CFG.zIndex)); document.head.appendChild(st);
   ROOT=document.createElement('div'); ROOT.id='mbRoot'; ROOT.innerHTML=DOM; document.body.appendChild(ROOT);
   $id('cutin').addEventListener('pointerdown',(e)=>{ e.preventDefault(); _ci.q.length=0; _cutinEnd(); });
-  $id('menu').addEventListener('click',(e)=>{ const b=e.target.closest('[data-m]'); if(b){ menuClick(b.dataset.m); return; } if(!e.target.closest('#mb-menuBox')) closeMenu(); });
+  $id('menu').addEventListener('click',(e)=>{ const b=e.target.closest('[data-m]'); if(b){ menuClick(b.dataset.m); return; } if(Date.now()-(BT._menuAt||0)<600) return;   /* 2026-12-09 オーナー「メニューでバツとかタイトルに戻るが押せない」: スマホでは ≡ を指で押した瞬間(pointerdown)に開き、同じタップの click がメニューの背景に当たって すぐ閉じていた(開いて0.6秒は背景の click を無視) */ if(!e.target.closest('#mb-menuBox')) closeMenu(); });
   $id('btAutoPlace').onclick=autoPlace; $id('btSwap').onclick=benchOpen; $id('btResetPlace').onclick=resetPlace; $id('btBegin').onclick=beginBattle;
   { const b=$id('camAll'); b.querySelector('img').src=icSrc('terrain'); b.addEventListener('click',e=>{ e.stopPropagation(); camAll(); }); }
   initThree();
@@ -6524,14 +6525,14 @@ function helpOpen(){ let el=$id('mb-help'); if(!el){ el=document.createElement('
 #mb-help .hh{display:flex;align-items:center;gap:8px;margin-bottom:6px}#mb-help .hh b{font-size:17px}#mb-help .hh i{margin-left:auto;font-style:normal;font-size:12px;color:#8a7d6c}
 #mb-help .hb{display:flex;gap:8px;margin-top:12px}#mb-help button{flex:1;border:0;border-radius:10px;padding:11px 0;font-size:15px;font-weight:700;background:#e8dfcf;color:#3a3128}#mb-help button.pri{background:#2f6fe0;color:#fff}`; document.head.appendChild(st); } }
   let i=0; const draw=()=>{ const [t,b]=HELP_PAGES[i]; el.innerHTML=`<div class="hc" role="dialog"><div class="hh"><b>${t}</b><i>${i+1} / ${HELP_PAGES.length}</i></div><div>${b}</div><div class="hb"><button data-h="prev" ${i?'':'disabled style="opacity:.4"'}>もどる</button><button data-h="close">とじる</button><button data-h="next" class="pri">${i<HELP_PAGES.length-1?'つぎへ':'おわり'}</button></div></div>`; };
-  draw(); el.style.display='flex';
+  draw(); el.style.display='flex'; const openAt=Date.now();
   el.onpointerdown=e=>e.stopPropagation();
-  el.onclick=e=>{ e.stopPropagation(); const b=e.target.closest('[data-h]'); if(!b){ if(e.target===el){ el.style.display='none'; } return; } const h=b.dataset.h; if(h==='prev'&&i>0){ i--; draw(); } else if(h==='next'){ if(i<HELP_PAGES.length-1){ i++; draw(); } else el.style.display='none'; } else if(h==='close') el.style.display='none'; }; }
+  el.onclick=e=>{ e.stopPropagation(); const b=e.target.closest('[data-h]'); if(!b){ if(e.target===el&&Date.now()-openAt>600){ el.style.display='none'; } return; } const h=b.dataset.h; if(h==='prev'&&i>0){ i--; draw(); } else if(h==='next'){ if(i<HELP_PAGES.length-1){ i++; draw(); } else el.style.display='none'; } else if(h==='close') el.style.display='none'; }; }
 function cycleAuto(){ const m=(autoMode()+1)%3; if(m) BT.fastPref=(m===2); setAutoMode(m); }
 // ---- 戦闘中のメニュー(上のバーの ≡) ----
 function menuOpen(){ const m=$id('menu'); return !!m && m.style.display==='block'; }
 function closeMenu(){ const m=$id('menu'); if(m) m.style.display='none'; BT._menuAsk=null; }
-function openMenu(){ BT._menuAsk=null; renderMenu(); $id('menu').style.display='block'; }
+function openMenu(){ BT._menuAsk=null; BT._menuAt=Date.now(); renderMenu(); $id('menu').style.display='block'; }   // 2026-12-09 _menuAt=開いた時刻(下の背景の click で使う)
 function renderMenu(){ const box=$id('menuBox'); if(!box||!state) return;
   const inB=state.phase==='battle', myT=inB?state.cur===0:true, wild=BT.kind==='wild', ask=BT._menuAsk;
   const flee=wild?'にげる':'降参';

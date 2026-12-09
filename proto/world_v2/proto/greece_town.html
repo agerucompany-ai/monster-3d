@@ -169,6 +169,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#dbe8ee;touch-action:n
 .tq .stMini #btTest{display:inline-flex}
 #btBgmT{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:rgba(20,30,60,.55);color:#fff;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
 #stSkip,#stFF,#stVc,#stBgm,#btWarp{min-height:40px}
+/* 2026-12-09 横向きの iPhone: 右はしのボタンが切り欠き・丸い角の余白(safe-area)の中に入って押しにくかった → 余白のぶん内側へ寄せる(translate は transform と別なので、押した時の縮む動きはそのまま) */
+#btSave,#btBgm,#pgHud,#btMap,#btView,#btBgmT,#stSkip,#stFF,#stVc,#stBgm{translate:calc(0px - env(safe-area-inset-right,0px)) 0}
+#obj,#btWarp{translate:env(safe-area-inset-left,0px) 0}
 button,a{-webkit-tap-highlight-color:transparent}
 .stBtn,.stMini a,.stMini button,#btBgmT,#btSave,#btBgm,#pgHud button,#btMap,#btView,#btWarp,#stSkip,#stFF,#stVc,#stBgm,#brief .btns button,#tod button{transition:transform .16s cubic-bezier(.3,1.6,.5,1),filter .12s ease-out}
 .stBtn:active:not(:disabled),.stMini a:active,.stMini button:active,#btBgmT:active,#btSave:active,#btBgm:active,#pgHud button:active,#btMap:active,#btWarp:active,#stSkip:active,#stFF:active,#stVc:active,#stBgm:active,#brief .btns button:active,#tod button:active{transform:scale(.96);filter:brightness(1.16);transition:transform .07s ease-out,filter .07s ease-out}
@@ -258,7 +261,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 <script src="lib/v83char.js"></script>
 <script src="../chars/viewer/hero_v2.js"></script>
 <script src="../v3/chars/char_v3.js"></script>
-<script src="lib/progress.js?v=20261206a"></script>
+<script src="lib/progress.js?v=20261209a"></script>
 <script src="lib/pay.js"></script>
 <script>
 (function(){
@@ -2621,7 +2624,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   if(e.n){ HERO.yaw=Math.atan2(e.n.x-HERO.x,e.n.z-HERO.z); e.n.yaw=Math.atan2(HERO.x-e.n.x,HERO.z-e.n.z); talkTo(e.n,e.n.o.n+'が勝負をしかけてきた！'); { const sc0=grTrainerScene(e.n); if(sc0&&SC[sc0]&&!(SAVE&&SAVE.flags['seen_'+sc0])){ await sleep(500); bangEl.style.display='none'; talkClose(); await grScene(sc0,e.n); if(SAVE) SAVE.flags['seen_'+sc0]=1; } } }
   if(e.m) toast(e.m.o.ancient?'古代テリオン・'+monName(e.m.o.id)+'が、こちらを見た！':(e.m.o.boss?monName(e.m.o.id)+'が、嵐の中から現れた！':'野生の'+monName(e.m.o.id)+'が飛び出してきた！'));
   if(e.m&&e.m.o.scene&&SC[e.m.o.scene]&&!(SAVE&&SAVE.flags['seen_'+e.m.o.scene])){ await sleep(500); bangEl.style.display='none'; await storyField(e.m.o.scene); if(SAVE) SAVE.flags['seen_'+e.m.o.scene]=1; }   // 古代テリオン(守り)・ボスに会う場面
-  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261206L');
+  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261209a');
   await new Promise(r=>setTimeout(r,e.n?1300:700)); bangEl.style.display='none'; talkClose();
   flashEl.style.opacity=1; await load; await new Promise(r=>setTimeout(r,350));
   PAUSED=true; flashEl.style.opacity=0; const place=placeAt(HERO.x,HERO.z); STATS.battles=(STATS.battles||0)+1;
@@ -2935,7 +2938,7 @@ const BRIEF_NO={};   // 野生のいない土地(村)
 const briefRegion=id=>MAPC[id]?Promise.resolve(MAPC[id]):fetch('regions/'+id+'.json?v='+REG_VER).then(r=>r.json()).then(j=>(MAPC[id]=j));
 const briefHas=R=>!!(R&&(R.wild||[]).some(w=>!w.ancient&&!w.boss));
 const briefArc=id=>id.startsWith('cn_')?'china':id.startsWith('eg_')?'egypt':id.startsWith('nr_')?'norse':'greece';
-async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261206L'); await MONS_P; return window.MonBattle; }
+async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261209a'); await MONS_P; return window.MonBattle; }
 const BRIEF_TK=['plain','forest','wasteland','sea','water','ruins','lava','snow','gloom'];
 function briefBoards(R){ const B=R.battle, out=[]; const add=(tt,a)=>{ if(!tt||typeof tt!=='string') return; let o=out.find(x=>x.tt===tt); if(!o){ o={tt,areas:[]}; out.push(o); } if(a&&!o.areas.includes(a)) o.areas.push(a); };
   if(!B){ add('meadow'); add('olive'); if(R.terrain&&(R.terrain.streams||[]).length) add('stream','川ぞい'); if(R.terrain&&(R.terrain.coast||[]).length) add('seaside','海ぞい'); return out; }   // 盤の指定が無いマップ(オリーブの丘)は placeAt と同じ(草原・オリーブ畑・小川・海辺)
@@ -4379,7 +4382,7 @@ function grInbStart(ep){ const B=GR_BT[ep]; const C=(B&&B.mid)||[]; if(!C.length
   let lastB=0; const busy=()=>{ let x=false; try{ x=!!(window.MonBattle&&MonBattle._dbg&&MonBattle._dbg.busy&&MonBattle._dbg.busy()); }catch(e){} const n=performance.now(); if(x) lastB=n; return x||n-lastB<600; };   // ダメージの数字が消えるまで少し待つ
   const box=()=>{ const root=document.getElementById('mbRoot'); if(!root) return null; if(el&&el.parentNode===root) return el;
     el=document.createElement('div'); el.id='grInb';
-    el.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:calc(124px + env(safe-area-inset-bottom));width:min(92vw,560px);box-sizing:border-box;z-index:60;padding:9px 14px 11px;border-radius:14px;background:rgba(255,250,240,.95);color:#1d2742;font-size:15px;line-height:1.5;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.35);display:none;pointer-events:auto;cursor:pointer;transition:opacity .2s';
+    el.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:calc(124px + env(safe-area-inset-bottom));width:min(92vw,560px);box-sizing:border-box;z-index:35;/* 2026-12-09 60→35: 横向きのスマホで、勝負のメニュー(≡ z44)・表(z40)・結果(z42)の上に吹き出しがかぶって、下のボタンが押せなかった */padding:9px 14px 11px;border-radius:14px;background:rgba(255,250,240,.95);color:#1d2742;font-size:15px;line-height:1.5;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.35);display:none;pointer-events:auto;cursor:pointer;transition:opacity .2s';
     el.addEventListener('pointerdown',e=>{ e.stopPropagation(); e.preventDefault(); next(); }); root.appendChild(el); return el; };
   function arm(ms){ clearTimeout(tm); left=ms; t0=performance.now(); tm=setTimeout(next, ms); }
   function show(L){ const b=box(); if(!b) return; cur=L; b.textContent='';
@@ -4462,7 +4465,7 @@ function grPickTeam(s){ const F=s.F; GR_TEAM=null;
   const sel=new Set(prev); const img=mid=>'../battle/img/'+mid+'.webp';
   return new Promise(res=>{ const w=document.createElement('div'); w.id='grTeam';
     w.style.cssText='position:fixed;inset:0;z-index:80;background:rgba(14,20,36,.78);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;font-family:inherit';
-    const b=document.createElement('div'); b.style.cssText='width:min(100%,520px);max-height:calc(100vh - 32px);overflow:auto;background:rgba(255,250,240,.97);border-radius:18px;padding:14px 14px 16px;box-sizing:border-box;color:#2c3e66;box-shadow:0 8px 30px rgba(0,0,0,.4)';
+    const b=document.createElement('div'); b.style.cssText='width:min(100%,520px);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;-webkit-overflow-scrolling:touch;background:rgba(255,250,240,.97);border-radius:18px;padding:14px 14px 16px;box-sizing:border-box;color:#2c3e66;box-shadow:0 8px 30px rgba(0,0,0,.4)';
     const h=(t)=>{ const d=document.createElement('div'); d.style.cssText='font-size:13px;font-weight:800;margin:4px 2px 8px;display:flex;justify-content:space-between'; d.textContent=t; return d; };
     const card=(mid,lv,on,lock)=>{ const d=document.createElement('div'); d.style.cssText='display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 7px;border-radius:12px;background:'+(lock?'#e9edf6':(on?'#2c3e66':'#fff'))+';color:'+(on&&!lock?'#fff':'#2c3e66')+';border:2px solid '+(on||lock?'#2c3e66':'rgba(120,96,60,.18)')+';cursor:'+(lock?'default':'pointer');
       const im=document.createElement('img'); im.src=img(mid); im.style.cssText='width:56px;height:56px;object-fit:contain'; im.onerror=()=>{ im.style.visibility='hidden'; };
@@ -4475,7 +4478,7 @@ function grPickTeam(s){ const F=s.F; GR_TEAM=null;
       const g2=grid(); for(const c of cand){ const on=sel.has(c.uid); const d=card(c.mid,c.lv||1,on,false);
         d.onclick=e=>{ e.stopPropagation(); if(sel.has(c.uid)) sel.delete(c.uid); else { if(sel.size>=n){ if(n===1) sel.clear(); else return; } sel.add(c.uid); } draw(); }; g2.appendChild(d); }
       b.appendChild(g2);
-      const go=document.createElement('button'); go.textContent='勝負へ'; go.style.cssText='display:block;width:100%;padding:13px 0;border:0;border-radius:999px;background:#2c3e66;color:#fff;font-size:16px;font-weight:800;cursor:pointer';
+      const go=document.createElement('button'); go.textContent='勝負へ'; go.style.cssText='display:block;width:100%;padding:13px 0;border:0;border-radius:999px;background:#2c3e66;color:#fff;font-size:16px;font-weight:800;cursor:pointer;position:sticky;bottom:0;box-shadow:0 -10px 12px rgba(255,250,240,.97)';   /* 2026-12-09 仲間が多いと「勝負へ」が一覧のずっと下(画面の外)になり、送らないと見えなかった → いつも窓の下に出す */
       go.onclick=e=>{ e.stopPropagation(); const cards=cand.filter(c=>sel.has(c.uid)); if(SAVE){ SAVE.grTeam=cards.map(c=>c.uid); saveGame(); } w.remove(); res({F, cards}); };
       b.appendChild(go); };
     draw(); w.appendChild(b); for(const ev of ['pointerdown','touchstart','click']) w.addEventListener(ev,e=>e.stopPropagation()); document.body.appendChild(w); }); }
