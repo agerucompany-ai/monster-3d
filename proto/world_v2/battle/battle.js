@@ -6248,7 +6248,7 @@ const CSS=`
 #mb-detail{display:none}
 #mb-fxflash{position:absolute;inset:0;z-index:12;pointer-events:none;opacity:0;mix-blend-mode:screen}
 #mb-ovPlace{position:absolute;inset:0;display:none;flex-direction:column;pointer-events:none;z-index:20}
-#mb-camAll{position:absolute;right:8px;top:calc(56px + env(safe-area-inset-top));z-index:24;display:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(10,13,24,.72);padding:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#mb-camAll{position:absolute;right:calc(8px + env(safe-area-inset-right,0px));/* 2026-12-09 横向きの iPhone の切り欠きの余白の中に入っていた */top:calc(56px + env(safe-area-inset-top));z-index:24;display:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(10,13,24,.72);padding:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 #mb-camAll img{width:32px;height:32px;display:block;pointer-events:none}
 #mb-camAll.on{background:linear-gradient(180deg,#2f6fd0,#22468a);border-color:#8fb4ff;box-shadow:0 0 0 2px rgba(143,180,255,.25)}
 #mb-placeBar{margin-top:auto;background:rgba(8,10,16,.92);border-top:1px solid #2c3346;padding:8px calc(10px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left,0px));pointer-events:auto}
