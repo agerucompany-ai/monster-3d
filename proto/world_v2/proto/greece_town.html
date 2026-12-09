@@ -2274,8 +2274,8 @@ const MONP={};
 function mon2D(id){   // v3(2026-10-25): 3D がまだ無い/古い子(monsters.json の model3d:false)や読めなかった子は、バトルの絵を立て看板にして出す
   return new Promise(res=>{ const mk=()=>{ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,alphaTest:0.1,depthWrite:false})); sp.position.y=0.5; const g=new THREE.Group(); g.add(sp); return {scene:g,animations:[],flat:true}; };
     const tex=new THREE.TextureLoader().load('../battle/img/'+id+'.webp',()=>res(mk()),undefined,()=>res(mk())); }); }
-const M3D_VERF={1068:'20261122',1069:'20261122',1070:'20261122',2007:'20261121',2020:'20261121',2030:'20261121',2039:'20261121',2047:'20261121',2077:'20261121',2079:'20261121',2080:'20261121',2081:'20261121',2082:'20261121',2037:'20261121',2045:'20261121',2073:'20261121',2074:'20261121',2078:'20261121',2031:'20261121'};   // 2026-11-21 作り直した3D
-const MON_SIZE_FIX={1007:0.45};   // 2026-12-03 オーナー「スミヤモの大きさを、フォルンと同じか、それより小さく」(体の長さがフォルンの2.3倍あった)
+const M3D_VERF={1053:'20261210',1054:'20261210',1055:'20261210',1068:'20261122',1069:'20261122',1070:'20261122',2007:'20261121',2020:'20261121',2030:'20261121',2039:'20261121',2047:'20261121',2077:'20261121',2079:'20261121',2080:'20261121',2081:'20261121',2082:'20261121',2037:'20261121',2045:'20261121',2073:'20261121',2074:'20261121',2078:'20261121',2031:'20261121'};   // 2026-11-21 作り直した3D
+const MON_SIZE_FIX={1007:0.45,1054:1.3};   // 2026-12-10 オーナー「グリフォはBで身体を大きく」: 歩く時の大きさをコグリフの1.3倍に   // 2026-12-03 オーナー「スミヤモの大きさを、フォルンと同じか、それより小さく」(体の長さがフォルンの2.3倍あった)
 function monProto(id){ if(!MONP[id]) MONP[id]=(MMODEL[id]===false?Promise.reject(new Error('no3d')):loadGLB(CFG.monBase+id+'.glb'+(M3D_VERF[id]?'?v='+M3D_VERF[id]:''))).then(g=>{ { const k=MON_SIZE_FIX[+id]; if(k) for(const c of g.scene.children){ c.scale.multiplyScalar(k); c.position.multiplyScalar(k); } } g.scene.traverse(o=>{ if(o.isMesh){ o.frustumCulled=false; o.castShadow=!IS_MOBILE; o.material=monMat(o.material,!!o.isSkinnedMesh); } }); return g; }).catch(e=>{ console.warn('mon 3D→2D',id,e&&e.message); return mon2D(id); }); return MONP[id]; }
 function monMake(g){ const root=SkeletonUtils.clone(g.scene); root.traverse(o=>{ if(o.isMesh){ o.frustumCulled=false; } }); const mixer=new THREE.AnimationMixer(root); const act={}; for(const c of g.animations) act[c.name]=mixer.clipAction(c); if(act.Idle){ act.Idle.play(); act.Idle.time=Math.random()*2; }
   const meta=(g.asset&&g.asset.extras&&g.asset.extras.m3d)||(g.parser&&g.parser.json&&g.parser.json.asset&&g.parser.json.asset.extras&&g.parser.json.asset.extras.m3d)||null; return {root,mixer,act,meta,cur:'Idle'}; }
@@ -2642,7 +2642,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   if(e.n){ HERO.yaw=Math.atan2(e.n.x-HERO.x,e.n.z-HERO.z); e.n.yaw=Math.atan2(HERO.x-e.n.x,HERO.z-e.n.z); talkTo(e.n,e.n.o.n+'が勝負をしかけてきた！'); { const sc0=grTrainerScene(e.n); if(sc0&&SC[sc0]&&!(SAVE&&SAVE.flags['seen_'+sc0])){ await sleep(500); bangEl.style.display='none'; talkClose(); await grScene(sc0,e.n); if(SAVE) SAVE.flags['seen_'+sc0]=1; } } }
   if(e.m) toast(e.m.o.ancient?'古代テリオン・'+monName(e.m.o.id)+'が、こちらを見た！':(e.m.o.boss?monName(e.m.o.id)+'が、嵐の中から現れた！':'野生の'+monName(e.m.o.id)+'が飛び出してきた！'));
   if(e.m&&e.m.o.scene&&SC[e.m.o.scene]&&!(SAVE&&SAVE.flags['seen_'+e.m.o.scene])){ await sleep(500); bangEl.style.display='none'; await storyField(e.m.o.scene); if(SAVE) SAVE.flags['seen_'+e.m.o.scene]=1; }   // 古代テリオン(守り)・ボスに会う場面
-  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261209b');
+  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261210g');
   await new Promise(r=>setTimeout(r,e.n?1300:700)); bangEl.style.display='none'; talkClose();
   flashEl.style.opacity=1; await load; await new Promise(r=>setTimeout(r,350));
   PAUSED=true; flashEl.style.opacity=0; const place=placeAt(HERO.x,HERO.z); STATS.battles=(STATS.battles||0)+1;
@@ -2956,7 +2956,7 @@ const BRIEF_NO={};   // 野生のいない土地(村)
 const briefRegion=id=>MAPC[id]?Promise.resolve(MAPC[id]):fetch('regions/'+id+'.json?v='+REG_VER).then(r=>r.json()).then(j=>(MAPC[id]=j));
 const briefHas=R=>!!(R&&(R.wild||[]).some(w=>!w.ancient&&!w.boss));
 const briefArc=id=>id.startsWith('cn_')?'china':id.startsWith('eg_')?'egypt':id.startsWith('nr_')?'norse':'greece';
-async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261209b'); await MONS_P; return window.MonBattle; }
+async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261210g'); await MONS_P; return window.MonBattle; }
 const BRIEF_TK=['plain','forest','wasteland','sea','water','ruins','lava','snow','gloom'];
 function briefBoards(R){ const B=R.battle, out=[]; const add=(tt,a)=>{ if(!tt||typeof tt!=='string') return; let o=out.find(x=>x.tt===tt); if(!o){ o={tt,areas:[]}; out.push(o); } if(a&&!o.areas.includes(a)) o.areas.push(a); };
   if(!B){ add('meadow'); add('olive'); if(R.terrain&&(R.terrain.streams||[]).length) add('stream','川ぞい'); if(R.terrain&&(R.terrain.coast||[]).length) add('seaside','海ぞい'); return out; }   // 盤の指定が無いマップ(オリーブの丘)は placeAt と同じ(草原・オリーブ畑・小川・海辺)

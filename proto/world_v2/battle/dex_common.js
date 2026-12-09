@@ -125,7 +125,7 @@ DX.rangeStr=mv=>{ if(mv.target==='map'||mv.target==='self'||mv.target==='fallen'
 
 // ---- 画面の部品 ----
 DX.esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-DX.img=id=>`img/${id}.webp?v=20261129`;
+DX.img=id=>`img/${id}.webp?v=20261210`;
 DX.big=id=>`../../img/ci/${id}.webp`;
 DX.tyb=t=>`<span class="tyb" style="background:${DX.TYPE_COL[t]||'#666'}">${t}</span>`;
 DX.tybs=m=>DX.types(m).map(DX.tyb).join('');
