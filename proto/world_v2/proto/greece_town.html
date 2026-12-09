@@ -83,6 +83,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#dbe8ee;touch-action:n
 #load b{color:var(--ink);font-size:20px;letter-spacing:.2em}
 #bar{width:180px;height:8px;border-radius:9px;background:rgba(44,62,102,.15);overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:6px 16px;border-radius:999px;background:rgba(40,40,50,.72);color:#fff;font-weight:700;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none}
+/* 2026-12-10 全話の通し点検: 会話の箱が出ている間の知らせ(Lvが上がった など)は、箱の名前の札に重なっていた → 箱の上へ */
+body:has(#st[style*="display: block"] #stBox[style*="display: block"]) #toast{bottom:calc(140px + env(safe-area-inset-bottom))}
 #talk{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,520px);padding:14px 18px 16px;border-radius:18px;background:rgba(255,250,240,.95);border:2px solid #fff;box-shadow:0 6px 18px rgba(60,50,30,.2);display:none;z-index:6}
 #talk .tx{position:absolute;top:6px;right:8px;width:34px;height:34px;line-height:32px;text-align:center;border-radius:50%;font-style:normal;font-size:20px;font-weight:800;color:#2c3e66;background:rgba(44,62,102,.1);cursor:pointer}
 #talk b{display:inline-block;margin-bottom:6px;padding:2px 12px;border-radius:999px;background:#2c3e66;color:#fff;font-size:13px}
@@ -261,7 +263,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 <script src="lib/v83char.js"></script>
 <script src="../chars/viewer/hero_v2.js"></script>
 <script src="../v3/chars/char_v3.js"></script>
-<script src="lib/progress.js?v=20261209b"></script>
+<script src="lib/progress.js?v=20261210a"></script>
 <script src="lib/pay.js"></script>
 <script>
 (function(){
@@ -520,7 +522,7 @@ const TEX={ leaf:leafTex(), noise:tileNoise(IS_MOBILE?192:256), cobble:cobbleTex
   mote:radialTex([[0,'rgba(255,255,255,1)'],[0.25,'rgba(255,255,255,.7)'],[1,'rgba(255,255,255,0)']]), petal:petalTex() };
 
 // ---------------------------------------------------------------- 材質
-const U={ uT:{value:0}, uHero:{value:new THREE.Vector3(0,-99,0)}, uCloud:{value:0.1}, uResY:{value:1000}, uWhite:{value:0} };   // uWhite=白い漆喰の村(地図の D.white・2026-11-21)
+const U={ uT:{value:0}, uHero:{value:new THREE.Vector3(0,-99,0)}, uCam:{value:new THREE.Vector3(0,1e5,0)}, uCloud:{value:0.1}, uResY:{value:1000}, uWhite:{value:0} };   /* 2026-12-10 全話の通し点検: uCam=カメラの位置。主人公の手前の切り抜きは three の cameraPosition を使っていたが、three(r128)は Lambert の材質には cameraPosition を渡さない(いつも 0,0,0)。そのため「地図の原点→ヤマト」の線で切り抜かれ、木の下・建物のうしろに入るとヤマトが見えないまま、関係ない木に輪の形の切れ目が出ていた(オーナー「草や木で主人公が隠れる」) → カメラの位置を自前で渡す */   // uWhite=白い漆喰の村(地図の D.white・2026-11-21)
 function patchLit(m,key,o){ o=o||{};
   m.onBeforeCompile=sh=>{
     sh.uniforms.uT=U.uT; sh.uniforms.uHero=U.uHero;
@@ -533,10 +535,10 @@ function patchLit(m,key,o){ o=o||{};
         vec3 wq=(modelMatrix*ip).xyz; vWq=wq; float ph=wq.x*0.31+wq.z*0.23; float s=${o.propSway?`smoothstep(0.15,1.0,position.y)*${o.propSway.toFixed(2)}`:'aSway'}*${(o.amp||1).toFixed(2)};
         transformed.x+=s*(sin(uT*1.25+ph)*0.055+sin(uT*2.9+ph*1.9)*0.022); transformed.z+=s*cos(uT*1.05+ph*1.3)*0.04;
         ${o.push?'vec2 dh=wq.xz-uHero.xz; float dl=length(dh); float pk=(1.0-smoothstep(0.15,0.85,dl))*step(abs(wq.y-uHero.y),1.6); transformed.xz+=dh/(dl+0.001)*pk*s*0.32; transformed.y-=pk*s*0.14;':''} }`);
-    sh.uniforms.uHeroF=U.uHero; sh.uniforms.uResY=U.uResY;
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWq; uniform vec3 uHeroF; uniform float uResY;').replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
-      { float cd=distance(vWq,cameraPosition); vec3 ch=uHeroF+vec3(0.0,0.8,0.0)-cameraPosition; float L=length(ch); vec3 dir=ch/max(L,0.001); float t=dot(vWq-cameraPosition,dir);
-        float seg=length(vWq-cameraPosition-dir*clamp(t,0.0,L)); float k=max(1.0-smoothstep(1.2,3.2,cd), (t>0.0&&t<L-1.1)?(1.0-smoothstep(1.6,3.4,seg))*smoothstep(0.8,1.3,vWq.y-uHeroF.y):0.0); k=smoothstep(0.42,0.62,k);   // 2026-12-02 点々(モザイク)の幅をせまく・画面の下の一律の点々はやめた
+    sh.uniforms.uHeroF=U.uHero; sh.uniforms.uResY=U.uResY; sh.uniforms.uCamW=U.uCam;
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWq; uniform vec3 uHeroF; uniform vec3 uCamW; uniform float uResY;').replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+      { float cd=distance(vWq,uCamW); vec3 ch=uHeroF+vec3(0.0,0.8,0.0)-uCamW; float L=length(ch); vec3 dir=ch/max(L,0.001); float t=dot(vWq-uCamW,dir);
+        float seg=length(vWq-uCamW-dir*clamp(t,0.0,L)); float k=max(1.0-smoothstep(1.2,3.2,cd), (t>0.0&&t<L-1.1)?(1.0-smoothstep(1.6,3.4,seg))*smoothstep(0.8,1.3,vWq.y-uHeroF.y):0.0); k=smoothstep(0.42,0.62,k);   // 2026-12-02 点々(モザイク)の幅をせまく・画面の下の一律の点々はやめた
         ${o.noDither?'k=0.0;':''}if(k>0.5) discard; }`);   /* 2026-12-03 オーナー「新設マップにモザイクがかかって見える」: 点々(4x4の網)で透かすのをやめ、主人公の手前だけきれいに切り抜く */
     sh.fragmentShader=sh.fragmentShader.replace('* getShadowMask()','* (0.30+0.70*getShadowMask())');
     if(o.white){ sh.uniforms.uWhite=U.uWhite; sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uWhite;').replace('#include <map_fragment>',`#include <map_fragment>
@@ -2413,12 +2415,21 @@ function reachBuild(){ REACH=null; if(!D||!D.walk) return; const w=D.walk, st=0.
     for(const m of [i+1<nx?k+1:-1, i>0?k-1:-1, j+1<nz?k+nx:-1, j>0?k-nx:-1]) if(m>=0&&lab[m]===main&&gh[m]-gh[k]>0.9){ pit[c]=1; break; } }
   const safe=[]; if(D.spawn) safe.push(D.spawn); for(const k in (D.arrive||{})) safe.push(D.arrive[k]);
   for(const a of safe){ const i=Math.floor((a[0]-w[0])/st), j=Math.floor((a[1]-w[1])/st); for(let dj=-2;dj<=2;dj++) for(let di=-2;di<=2;di++){ const ii=i+di, jj=j+dj; if(ii<0||jj<0||ii>=nx||jj>=nz) continue; const c=lab[jj*nx+ii]; if(c>=0) pit[c]=0; } }
-  REACH={w,st,nx,nz,lab,main,sizes,pit}; }
+  REACH={w,st,nx,nz,lab,main,sizes,pit,gh,at:performance.now()}; }
 function reachCell(x,z){ const R=REACH; if(!R) return -1; const i=Math.floor((x-R.w[0])/R.st), j=Math.floor((z-R.w[1])/R.st); if(i<0||j<0||i>=R.nx||j>=R.nz) return -1; return R.lab[j*R.nx+i]; }
 function reachLost(x,z){ const R=REACH; if(!R) return false; const c=reachCell(x,z); return c>=0&&c!==R.main&&!!R.pit[c]&&R.sizes[c]<R.sizes[R.main]*0.2; }   // 本土から外れた小さなくぼみ
-function reachTick(dt){ const R=REACH; if(!R||STORY||TRANS||ENC||BRIEF||CAM.fixed) { REACH_BAD=0; return; } REACH_T+=dt; if(REACH_T<0.25) return; REACH_T=0;
-  if(!reachLost(HERO.x,HERO.z)){ REACH_BAD=0; return; } REACH_BAD+=0.25; if(REACH_BAD<1.2) return; REACH_BAD=0;
+// 2026-12-10 全話の通し点検: 本土の覚えは「地図に着いて1.2秒の時に読めていた所」だけだった。コリンタは物語どおり雲の山道から着くと運河・港が覚えに入らず、12/5 の守りが効かなかった(港のそばで読み直した時だけ効いた)。
+//  歩いて行った先(まわり14mまで)が、あとから読めて まだ覚えに無い時は、覚えを作り直す(2.5秒に1回まで)
+const REACH_RING=[[0,0],[6,0],[-6,0],[0,6],[0,-6],[4,4],[-4,4],[4,-4],[-4,-4],[14,0],[-14,0],[0,14],[0,-14],[10,10],[-10,10],[10,-10],[-10,-10]];
+function reachStale(R){ if(performance.now()-R.at<2500) return false; for(const [dx,dz] of REACH_RING){ const i=Math.floor((HERO.x+dx-R.w[0])/R.st), j=Math.floor((HERO.z+dz-R.w[1])/R.st); if(i<0||j<0||i>=R.nx||j>=R.nz) continue; if(R.lab[j*R.nx+i]<0&&walkOK(R.w[0]+(i+0.5)*R.st,R.w[1]+(j+0.5)*R.st)) return true; } return false; }
+/* 2026-12-10 くぼみの中にいるか。(1) 桟橋・岸のふちの ます(0.5m)は、ますのまん中が段の下でも、ヤマトは段の上に立てる。そこに立つと くぼみと見まちがえて「岸に上がった」と戻していた(ナフリアのマリナの船の桟橋) → 足もとが ますのまん中より 0.6m より高い時は、くぼみの中ではない。(2) 水ぎわの ます(まん中は水で歩けない)のはしにも立てる。そこは くぼみに数えられず、運河の底(コリンタの大橋のわき)に下りたまま戻されなかった → 歩けない ますに立っていて、まわり8ますに くぼみがあり本土が無ければ、くぼみの中 */
+function reachIn(x,z){ const R=REACH; if(!R) return false; const i=Math.floor((x-R.w[0])/R.st), j=Math.floor((z-R.w[1])/R.st); if(i<0||j<0||i>=R.nx||j>=R.nz) return false; const k=j*R.nx+i, c=R.lab[k], lostC=q=>q>=0&&q!==R.main&&!!R.pit[q]&&R.sizes[q]<R.sizes[R.main]*0.2;
+  if(c>=0){ if(!lostC(c)) return false; return !(R.gh&&groundAt(x,z)-R.gh[k]>0.6); }
+  let lo=1e9; for(let dj=-1;dj<=1;dj++) for(let di=-1;di<=1;di++){ const ii=i+di, jj=j+dj; if(ii<0||jj<0||ii>=R.nx||jj>=R.nz) continue; const kk=jj*R.nx+ii, q=R.lab[kk]; if(q===R.main) return false; if(lostC(q)&&R.gh) lo=Math.min(lo,R.gh[kk]); } return lo<1e9&&groundAt(x,z)-lo<=0.6; }   /* まわりの くぼみの ます より 0.6m より高い所(細い桟橋のはし など)に立っている時は、くぼみの中ではない */
+function reachTick(dt){ let R=REACH; if(!R||STORY||TRANS||ENC||BRIEF||CAM.fixed) { REACH_BAD=0; return; } REACH_T+=dt; if(REACH_T<0.25) return; REACH_T=0;
+  if(reachStale(R)){ try{ reachBuild(); }catch(e){ console.warn('reach',e&&e.message); } R=REACH; if(!R) return; }
   const i0=Math.floor((HERO.x-R.w[0])/R.st), j0=Math.floor((HERO.z-R.w[1])/R.st);
+  if(!reachIn(HERO.x,HERO.z)){ REACH_BAD=0; return; } REACH_BAD+=0.25; if(REACH_BAD<1.2) return; REACH_BAD=0;
   for(let r=1;r<80;r++){ let best=null, bd=1e9; for(let dj=-r;dj<=r;dj++) for(let di=-r;di<=r;di++){ if(Math.max(Math.abs(di),Math.abs(dj))!==r) continue; const i=i0+di, j=j0+dj; if(i<1||j<1||i>=R.nx-1||j>=R.nz-1) continue; const k=j*R.nx+i;
       if(R.lab[k]!==R.main||R.lab[k+1]!==R.main||R.lab[k-1]!==R.main||R.lab[k+R.nx]!==R.main||R.lab[k-R.nx]!==R.main) continue; const d=di*di+dj*dj; if(d<bd){ bd=d; best=[R.w[0]+(i+0.5)*R.st,R.w[1]+(j+0.5)*R.st]; } }
     if(best){ WORLD.tp(best[0],best[1]); partnerPlace&&partnerPlace(); toast('岸に上がった'); return; } } }
@@ -2467,7 +2478,7 @@ function heroXray(){ if((++_xrN)%30) return; try{ HERO.root.traverse(o=>{ if(!o.
     const x=sk?new THREE.SkinnedMesh(o.geometry,mt):new THREE.Mesh(o.geometry,mt); x.userData.isXr=1; x.renderOrder=5; x.frustumCulled=false; x.castShadow=false; x.receiveShadow=false;
     x.position.copy(o.position); x.quaternion.copy(o.quaternion); x.scale.copy(o.scale); if(sk) x.bind(o.skeleton,o.bindMatrix); if(o.parent) o.parent.add(x); }); }catch(e){} }
 function camUpdate(dt){ if(CAM.fixed){ const f=CAM.fixed; camera.position.set(f[0],f[1],f[2]); camera.lookAt(f[3],f[4],f[5]); return; }
-  const TF=(STORY||TRANS||BRIEF)?window.GR_TALKF:null, FT=camFieldTalk(); const far=Math.hypot(HERO.x-CAM.tx,HERO.z-CAM.tz), k=1-Math.exp(-dt*(TF||far<4?3.4:3.4+(far-4)*2));   /* 2026-12-04 オーナー「マップがヤマトに追いつかない」(iPhone): 話す人とのまん中に寄せる(GR_TALKF)のが、ヤマトが歩ける間も残り、カメラが話す人の方に止まってヤマトが画面の外へ出ていた → 寄せるのは場面の間(歩けない間)だけ。離れたら早く追いつく */ CAM.tk=(CAM.tk||0)+(((TF||FT)?1:0)-(CAM.tk||0))*(1-Math.exp(-dt*2.5)); const tgx=TF?TF[0]:HERO.x, tgz=TF?TF[1]:HERO.z; CAM.tx+=(tgx-CAM.tx)*k; CAM.tz+=(tgz-CAM.tz)*k; if(!TF||(HERO.realSpeed||0)>0.5){ const lx=HERO.x-CAM.tx, lz=HERO.z-CAM.tz, lL=Math.hypot(lx,lz), LM=2.2; if(lL>LM){ CAM.tx=HERO.x-lx/lL*LM; CAM.tz=HERO.z-lz/lL*LM; } }   /* 2026-12-04 夜 オーナー「まだカメラが追いついてない」(iPhone): 歩いている間は、カメラの的がヤマトから2.2mより離れない(何が原因でも画面の外へ出さない) */   // 2026-11-20 話す間は話す人とのまん中を寄って写す(GR_TALKF) CAM.ty+=(HERO.y-CAM.ty)*(1-Math.exp(-dt*2.2));
+  const TF=(STORY||TRANS||BRIEF)?window.GR_TALKF:null, FT=camFieldTalk(); const far=Math.hypot(HERO.x-CAM.tx,HERO.z-CAM.tz), k=1-Math.exp(-dt*(TF||far<4?3.4:3.4+(far-4)*2));   /* 2026-12-04 オーナー「マップがヤマトに追いつかない」(iPhone): 話す人とのまん中に寄せる(GR_TALKF)のが、ヤマトが歩ける間も残り、カメラが話す人の方に止まってヤマトが画面の外へ出ていた → 寄せるのは場面の間(歩けない間)だけ。離れたら早く追いつく */ CAM.tk=(CAM.tk||0)+(((TF||FT)?1:0)-(CAM.tk||0))*(1-Math.exp(-dt*2.5)); const tgx=TF?TF[0]:HERO.x, tgz=TF?TF[1]:HERO.z; CAM.tx+=(tgx-CAM.tx)*k; CAM.tz+=(tgz-CAM.tz)*k; if(!TF||(HERO.realSpeed||0)>0.5){ const lx=HERO.x-CAM.tx, lz=HERO.z-CAM.tz, lL=Math.hypot(lx,lz), LM=2.2; if(lL>LM){ CAM.tx=HERO.x-lx/lL*LM; CAM.tz=HERO.z-lz/lL*LM; } }   /* 2026-12-04 夜 オーナー「まだカメラが追いついてない」(iPhone): 歩いている間は、カメラの的がヤマトから2.2mより離れない(何が原因でも画面の外へ出さない) */ CAM.ty+=(HERO.y-CAM.ty)*(1-Math.exp(-dt*2.2));   /* 2026-12-10 全話の通し点検: この「カメラの高さがヤマトの高さを追う」行が、11/20 の直しで下の // の注のうしろに入り、それから動いていなかった(カメラの高さは、地図に着いた時・場面で置き直した時の高さのまま)。坂を登るとヤマトだけ上がってカメラに近づき(オーナー「坂を登るとカメラが異様に近くなって見れない」「全然ついてこれてない」)、下ると遠く小さくなっていた → 注の前へ出して元どおり動かす */   // 2026-11-20 話す間は話す人とのまん中を寄って写す(GR_TALKF)
   // 見晴らし(D.vista の矩形の中): カメラが低く傾いて、遠くの高い名所(アクロポリス)が画面に入る。出ると元に戻る(2026-10-25)
   let V=null; if(D&&D.vista) for(const v of D.vista){ if(HERO.x>v.r[0]&&HERO.x<v.r[2]&&HERO.z>v.r[1]&&HERO.z<v.r[3]){ V=v; break; } } if(V) CAM.lv=V;
   CAM.vk=(CAM.vk||0)+((V?1:0)-(CAM.vk||0))*(1-Math.exp(-dt*1.4)); const lv=CAM.lv||{}; const vk=sm(0,1,CAM.vk);
@@ -2865,7 +2876,7 @@ function frame(now){ requestAnimationFrame(frame); if(PAUSED){ LAST=now; return;
   // 粒の中心
   if(PETALS) PETALS.material.uniforms.uCen.value.set(CAM.tx,HERO.y+3,CAM.tz); if(MOTES) MOTES.material.uniforms.uCen.value.set(CAM.tx,HERO.y+1.2,CAM.tz);
   reachTick(dt); pickTick(dt);
-  const _tc=performance.now(); camUpdate(dt); WORLD.prof.cam+=performance.now()-_tc;
+  const _tc=performance.now(); camUpdate(dt); U.uCam.value.copy(camera.position); WORLD.prof.cam+=performance.now()-_tc;
   // 影のカメラ(主人公のまわり・テクセルに合わせてちらつきを抑える)
   const sd=SKY_U.uSunD.value; const step=SHR*2/sun.shadow.mapSize.x; const fx=Math.round(CAM.tx/step)*step, fz=Math.round(CAM.tz/step)*step; sun.target.position.set(fx,HERO.y,fz); sun.position.set(fx+sd.x*60,HERO.y+sd.y*60,fz+sd.z*60);
   MON_U.uUpV.value.set(0,1,0).transformDirection(camera.matrixWorldInverse); MON_U.uSunV.value.copy(sd).transformDirection(camera.matrixWorldInverse);
@@ -3714,7 +3725,7 @@ const GR_FIGHTS={
 };
 // 2026-11-19 オーナー「後半の敵がちょっと弱すぎる」: 野生は話数で上がる(progress.js wildLvW=1.5+1.25×話)のに、物語の勝負は話のLv(22話で17)のままで、育てた子より10以上低かった。
 //   相手もこちらの隊も その話のころの野生の帯まで上げる(相手の強さの倍率 ai はそのまま=同じLvどうしで合わせた手ごたえ)。元のLvは F.lv0
-for(const k in GR_FIGHTS){ const F=GR_FIGHTS[k]; F.lv0=F.lv; F.lv=Math.max(F.lv, Math.round(1.5+1.25*(+k))); }
+for(const k in GR_FIGHTS){ const F=GR_FIGHTS[k]; F.lv0=F.lv; F.lv=Math.max(F.lv, Math.round(1.5+1.25*({23:13,24:17}[k]||+k))); }   /* 2026-12-10 全話の通し点検: 12/3 に足した新13話(内部23)・新17話(内部24)は、内部の番号のまま数えて Lv30・Lv32 になり、13話でLv30→14話でLv20→17話でLv32→18話でLv23 と上下していた → この2つは画面の話数(13・17)で数える(Lv18・Lv23)。ほかの話は今までどおり */
 // 隊の札 → mid('P1'〜'P3'=相棒の系統の1〜3段目)
 const GR_PMID={P1:1001,P2:1002,P3:1003};
 // 2026-11-06 オーナー「仲間にしたはずのトールキッドとかが使えないのは意味がない」: 物語の勝負でも、表の隊(me・必ず出る)に 自分の仲間から足せる。
