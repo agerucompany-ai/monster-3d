@@ -526,20 +526,24 @@ const U={ uT:{value:0}, uHero:{value:new THREE.Vector3(0,-99,0)}, uCam:{value:ne
 function patchLit(m,key,o){ o=o||{};
   m.onBeforeCompile=sh=>{
     sh.uniforms.uT=U.uT; sh.uniforms.uHero=U.uHero;
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aSway; uniform float uT; uniform vec3 uHero; varying vec3 vWq;')
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aSway; uniform float uT; uniform vec3 uHero; varying vec3 vWq; varying float vSw;')
       .replace('#include <begin_vertex>',`#include <begin_vertex>
       { vec4 ip=vec4(transformed,1.0);
         #ifdef USE_INSTANCING
         ip=instanceMatrix*ip;
         #endif
-        vec3 wq=(modelMatrix*ip).xyz; vWq=wq; float ph=wq.x*0.31+wq.z*0.23; float s=${o.propSway?`smoothstep(0.15,1.0,position.y)*${o.propSway.toFixed(2)}`:'aSway'}*${(o.amp||1).toFixed(2)};
+        vec3 wq=(modelMatrix*ip).xyz; vWq=wq; vSw=aSway; float ph=wq.x*0.31+wq.z*0.23; float s=${o.propSway?`smoothstep(0.15,1.0,position.y)*${o.propSway.toFixed(2)}`:'aSway'}*${(o.amp||1).toFixed(2)};
         transformed.x+=s*(sin(uT*1.25+ph)*0.055+sin(uT*2.9+ph*1.9)*0.022); transformed.z+=s*cos(uT*1.05+ph*1.3)*0.04;
         ${o.push?'vec2 dh=wq.xz-uHero.xz; float dl=length(dh); float pk=(1.0-smoothstep(0.15,0.85,dl))*step(abs(wq.y-uHero.y),1.6); transformed.xz+=dh/(dl+0.001)*pk*s*0.32; transformed.y-=pk*s*0.14;':''} }`);
     sh.uniforms.uHeroF=U.uHero; sh.uniforms.uResY=U.uResY; sh.uniforms.uCamW=U.uCam;
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWq; uniform vec3 uHeroF; uniform vec3 uCamW; uniform float uResY;').replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWq; varying float vSw; uniform vec3 uHeroF; uniform vec3 uCamW; uniform float uResY;').replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
       { float cd=distance(vWq,uCamW); vec3 ch=uHeroF+vec3(0.0,0.8,0.0)-uCamW; float L=length(ch); vec3 dir=ch/max(L,0.001); float t=dot(vWq-uCamW,dir);
-        float seg=length(vWq-uCamW-dir*clamp(t,0.0,L)); float k=max(1.0-smoothstep(1.2,3.2,cd), (t>0.0&&t<L-1.1)?(1.0-smoothstep(1.6,3.4,seg))*smoothstep(0.8,1.3,vWq.y-uHeroF.y):0.0); k=smoothstep(0.42,0.62,k);   // 2026-12-02 点々(モザイク)の幅をせまく・画面の下の一律の点々はやめた
-        ${o.noDither?'k=0.0;':''}if(k>0.5) discard; }`);   /* 2026-12-03 オーナー「新設マップにモザイクがかかって見える」: 点々(4x4の網)で透かすのをやめ、主人公の手前だけきれいに切り抜く */
+        float seg=length(vWq-uCamW-dir*clamp(t,0.0,L)), up=vWq.y-uHeroF.y, w=smoothstep(0.7,2.2,seg);
+        float k=(t>0.0&&t<L-0.6)?(1.0-smoothstep(1.6,3.2,seg))*smoothstep(mix(0.1,0.8,w),mix(0.4,1.3,w),up):0.0;   // 建物・岩など: ヤマトの手前だけ。まん中ほど低い所まで抜く
+        ${o.canopy?'if(vSw>0.001&&t>0.0&&t<L+3.0) k=max(k,(1.0-smoothstep(2.2,3.8,length(vWq-uCamW-dir*t)))*smoothstep(0.12,0.45,up));':''}   // 木の葉(ゆれる所): 奥がわと すそ も抜く(輪の形の切り口を残さない)
+        k=max(k,1.0-smoothstep(1.2,3.2,cd));
+        /* 2026-12-10 切り抜きが効くようになったら、葉の塊に硬いふちの丸い穴があき、輪の形の切り口が見えていた → ふちを 1.6m ぶん 1画素の細かい点でだんだん薄く(4x4 の網の点々ではない)。木の葉は奥がわ・すそ まで抜いて、切り口を残さない */
+        ${o.noDither?'k=0.0;':''}if(k>0.05+0.9*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))))) discard; }`);   /* 2026-12-03 オーナー「新設マップにモザイクがかかって見える」: 点々(4x4の網)で透かすのをやめ、主人公の手前だけきれいに切り抜く */
     sh.fragmentShader=sh.fragmentShader.replace('* getShadowMask()','* (0.30+0.70*getShadowMask())');
     if(o.white){ sh.uniforms.uWhite=U.uWhite; sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uWhite;').replace('#include <map_fragment>',`#include <map_fragment>
       if(uWhite>0.0){ vec3 c=diffuseColor.rgb; float l=dot(c,vec3(0.299,0.587,0.114)); float sat=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));
@@ -553,7 +557,7 @@ function patchLit(m,key,o){ o=o||{};
   };
   m.customProgramCacheKey=()=>'lit_'+key; return m; }
 const MAT={};
-MAT.v=patchLit(new THREE.MeshLambertMaterial({vertexColors:true}),'v');
+MAT.v=patchLit(new THREE.MeshLambertMaterial({vertexColors:true}),'v',{canopy:true});
 MAT.stone=patchLit(new THREE.MeshLambertMaterial({vertexColors:true,map:TEX.cobble}),'stone',{noDither:true});   // 石積みの壁(迷宮・遺跡の門): 石畳の模様を灰色に染めて使う。壁の上端が透けないよう主人公の隠れ抜きは無し(2026-10-25)
 MAT.win=patchLit(new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x000000}),'win');
 MAT.solar=patchLit(new THREE.MeshLambertMaterial({map:TEX.solar}),'solar');
