@@ -261,7 +261,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 <script src="lib/v83char.js"></script>
 <script src="../chars/viewer/hero_v2.js"></script>
 <script src="../v3/chars/char_v3.js"></script>
-<script src="lib/progress.js?v=20261209a"></script>
+<script src="lib/progress.js?v=20261209b"></script>
 <script src="lib/pay.js"></script>
 <script>
 (function(){
@@ -2443,7 +2443,7 @@ cv.addEventListener('pointerup',pend); cv.addEventListener('pointercancel',pend)
 // 固定の斜め見下ろし(北向き・回らない)。主人公を少し遅れて追うだけ
 const CAM={yaw:0,yawT:0,pitch:45*DEG,dist:27,tx:0,ty:3,tz:19,fixed:null,lead:0}; try{ CAM.zoom=+localStorage.getItem('gr_zoom')||1; }catch(_){ CAM.zoom=1; }
 // 進む向きが +z の地図(村→丘→森、施設→港町→獅子門、雲の道→コリントス→大理石): 出口と着く所の向きをそろえ、進む先がいつも画面の上になるようカメラを反対側に置く
-const CAM_FLIP={oliva_town:0, oliva_hill:0, oliva_maze:0, nafria:1, corinth:1};   // 2026-11-20 オーナー「最初はオリーヴァ村が北にあって南に下っていたのに、今は南にオリーヴァ村があって位置関係がおかしい」: オリーヴァ村・丘は北が上にもどす(村=上・丘=下。村の下の出口→丘の上に出る)
+const CAM_FLIP={oliva_town:0, oliva_hill:0, oliva_maze:0, nafria:1, corinth:0};   /* 2026-12-09 オーナー「横に出たら上に出る」: 23話版の道順(白い都の下の門→雲の山道→コリンタ→大理石の谷)で、出た向きと着いた向きが合わない所が3つあった(白い都を下へ出ると山道の下のはしに上向きで出て、そのまま下へ歩くと白い都へ戻る／コリンタを横へ出ると谷に上向きで出る／谷を上へ出ると獅子門の丘に横向きで出る)。白い都は下へ出るので、雲の山道(camFlip:1)とコリンタ(ここ 1→0)は上から入って下へ進む向きに。コリンタは海(港)が画面の下 */   // 2026-11-20 オーナー「最初はオリーヴァ村が北にあって南に下っていたのに、今は南にオリーヴァ村があって位置関係がおかしい」: オリーヴァ村・丘は北が上にもどす(村=上・丘=下。村の下の出口→丘の上に出る)
 function camFlip(){ return !!(typeof D!=='undefined'&&D&&((!!(D.camFlip!=null?D.camFlip:CAM_FLIP[MAP]))!==!!(typeof SAVE!=='undefined'&&SAVE&&SAVE.viewFlip&&SAVE.viewFlip[MAP]))&&!(CAM.lv&&CAM.vk>0.01)); }
 // 2026-11-20 オーナー「角度的に写ってない」「見えてない」(迷宮の入口の屋根でヤマトが隠れた): その場の会話(#st.field)の間は、寄って高めから写す。屋根つきの門の中にいたら門の前へ出す
 function camFieldTalk(){ try{ return camFieldTalk0(); }catch(e){ return false; } }
@@ -2879,7 +2879,7 @@ function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false
 addEventListener('resize',resize);
 
 // ---------------------------------------------------------------- マップ(街と自然を分けて、そのマップの分だけ読む。出入口で暗転して切り替え)
-const REG_VER='20261206d';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
+const REG_VER='20261209b';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fadeEl=document.getElementById('fade'), objEl=document.getElementById('obj');
 function clearMap(){
@@ -3893,7 +3893,7 @@ const GR_PLAN={
   13:{ walk:{'g13_04': {'at': '空の港', 'obj': 'エリーを追って、海の桟橋へ'}, 'g13_10': {'at': '空の港', 'obj': '夜ふけ。海ぞいの船着き場へ'}},map:'athens', at:'モナスティラキ', tod:'night', obj:'優勝の夜。屋台の町へ'},   // 2026-12-03 23話版: 終わりは海ぞいの船着き場(獅子門へは行かない)
   14:{ walk:{'g14_03': {'at': '獅子の門', 'obj': '丘の上の、獅子の門へ'}, 'g14_04': {'at': '丘の上の館', 'obj': 'ヴィクターの屋敷へ上がる'}, 'g14_06': {'at': '獅子の門', 'obj': '夕方。アレクと、獅子の門まで丘を下りる'}, 'g14_02': {'at': 'ふもとのオリーブ林', 'obj': '丘のふもとの、オリーブ林へ'}},map:'liongate', at:'*', tod:'morning', obj:'山の尾根をこえて、獅子門の丘へ', tods:{g14_02:'noon', g14_06:'evening', g14_07:'night', g14_08:'night'}},   // 2026-12-03 23話版: 新16話(大理石の谷のあと)
   15:{ walk:{'g15_04': {'at': 'ディオルコス', 'obj': '運河ぞいの石の道「ディオルコス」へ。黒い荷の船がいる'}, 'g15_07': {'at': '港', 'obj': '夕方。西の岸の「港」へ。待合所の裏の岸でひと休み'}, 'g15_08': {'at': '運河の大橋', 'obj': '「運河の大橋」の、ノモスの机へもどる'}},map:'corinth', at:'運河の大橋', tod:'morning', obj:'運河の町コリンタの、大橋へ', end:{to:'marble', at:'from_corinth', obj:'大理石の谷へ'}},
-  16:{ walk:{'g16_03': {'at': '保管庫', 'obj': '谷のいちばん奥の、保管庫へ'}, 'g16_07': {'at': '大理石の崖', 'obj': 'その夜。山の中腹の岩かげで休む'}},map:'marble', at:'谷の入口', tod:'dawn', obj:'大理石の谷へ', end:{to:'liongate', at:'from_cloud', obj:'届け先は獅子門の丘。谷の南から、山の尾根をこえよう'}},   // 2026-12-03 23話版: 迷宮でなく獅子門の丘へ
+  16:{ walk:{'g16_03': {'at': '保管庫', 'obj': '谷のいちばん奥の、保管庫へ'}, 'g16_07': {'at': '大理石の崖', 'obj': 'その夜。山の中腹の岩かげで休む'}},map:'marble', at:'谷の入口', tod:'dawn', obj:'大理石の谷へ', end:{to:'liongate', at:'from_cloud', obj:'届け先は獅子門の丘。谷の奥から、山の尾根をこえよう'}},   /* 2026-12-09 出口は谷の奥の台地の西のはし(南ではない) */   // 2026-12-03 23話版: 迷宮でなく獅子門の丘へ
   17:{ walk:{'g17_03': {'at': '迷宮', 'obj': 'グリフォについて、右の道へ'}, 'g17_04': {'at': '広間の前', 'obj': '迷宮の奥の、広間の上へ'}, 'B': {'at': '迷宮の広間', 'obj': '階段を下りて、広間へ'}}, pre:2,map:'crete_maze', at:'迷宮の入口', obj:'白い都の、丘の下の迷宮の入口へ', end:{to:'oliva_hill', at:'from_sky', obj:'白い都の空の港へ。空の船でオリーヴァへ帰ろう'}},
   18:{ pre:1, walk:{'g18_02': {'at': '競技場の下の扉', 'obj': '競技場の下の、石の扉へ'}},map:'oliva_hill', at:'競技場の跡', tod:'night', obj:'夜。村の古代の競技場へ', end:{to:'oliva_town', at:'start', obj:'夜ふけ。裏の畑の道から、村のホテルへ帰ろう'}},
   19:{ walk:{'g19_04': {'at': '研究所あと', 'obj': 'アナさんがまだ池に！丘の上の研究所あとへ'}, 'g19_09': {'at': 'いこいの広場', 'obj': 'フォルンの足を見せに、村の広場へ'}, 'g19_10': {'at': 'ホテル', 'obj': '夜明け前。ホテルのロビーへ'}},map:'oliva_town', at:'ホテル', tod:'night', obj:'夜ふけ。村のホテルの裏口へ',

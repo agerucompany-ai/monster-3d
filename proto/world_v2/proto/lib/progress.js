@@ -413,8 +413,13 @@ img.ui-ic{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.3em;m
 #pgHead{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) calc(12px + env(safe-area-inset-right,0px)) 8px calc(12px + env(safe-area-inset-left,0px))}
 #pgHead h2{margin:0;font-size:20px;letter-spacing:.08em;color:#ffe9a8;flex:1}
 #pgHead .gem{font-weight:800;color:#8ff0b0;font-size:16px}
-#pgHead button{font-family:inherit;font-weight:800;font-size:18px;line-height:1;width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.1);color:#fff}
-#pgBody{flex:1;overflow:auto;padding:4px calc(12px + env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) calc(12px + env(safe-area-inset-left,0px));-webkit-overflow-scrolling:touch}
+/* 2026-12-09 オーナー「歩いてる時のメニューの × とタイトルに戻るが押せない」(iPhone の実機): 2つとも画面のいちばん上の段(上から10〜50px)にあった。実機では上のはしの帯(時計・切り欠きのあたり)に入ると押せないので、
+   フィールドの「メニュー」ボタンと同じ場所(右下・下から84px＝そこは実機で押せている)へ移す。頭の行は題とジェムの数だけ */
+#pgFoot{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;z-index:4;pointer-events:none}
+#pgFoot button{pointer-events:auto;font-family:inherit;font-weight:800;font-size:15px;line-height:1;min-height:44px;padding:0 18px;border-radius:999px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;box-shadow:0 3px 10px rgba(0,0,0,.45);transition:transform .16s cubic-bezier(.3,1.6,.5,1),filter .12s ease-out}
+#pgFoot #pgClose{border:2px solid var(--ui-main-ln);background:linear-gradient(180deg,var(--ui-main-a),var(--ui-main-b));color:var(--ui-main-tx)}
+#pgFoot #pgToTitle{border:2px solid rgba(255,255,255,.5);background:#2c3e66;color:#fff}
+#pgBody{flex:1;overflow:auto;padding:4px calc(12px + env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 144px) calc(12px + env(safe-area-inset-left,0px));-webkit-overflow-scrolling:touch}
 .pgSec{margin:8px 0 4px;font-size:13px;font-weight:800;color:#c9d2ea;letter-spacing:.1em;display:flex;justify-content:space-between}
 .pgGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .pgCard{position:relative;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:8px 6px 6px;text-align:center;cursor:pointer;min-height:132px}
@@ -434,7 +439,7 @@ img.ui-ic{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.3em;m
 .pgShop span{flex:1;display:flex;flex-direction:column;gap:2px}.pgShop small{font-size:12px;color:#9fe0ff;font-weight:800}.pgShop b{min-width:2.6em;text-align:right}.pgBuy{flex:0 0 auto;min-width:96px;padding:10px 12px}.pgBuy:disabled{opacity:.45}
 .pgBtn.gem{background:linear-gradient(180deg,var(--ui-main-a),var(--ui-main-b));border-color:var(--ui-main-ln);color:var(--ui-main-tx)}
 .pgBtn:disabled{background:var(--ui-off);border-color:rgba(255,255,255,.1);color:var(--ui-off-tx)}
-.pgBtn:active:not(:disabled),#pgTabs button:active,#pgHead button:active,#pgBar button:active{transform:scale(.96);filter:brightness(1.16);transition:transform .07s ease-out,filter .07s ease-out}
+.pgBtn:active:not(:disabled),#pgTabs button:active,#pgFoot button:active,#pgBar button:active{transform:scale(.96);filter:brightness(1.16);transition:transform .07s ease-out,filter .07s ease-out}
 .pgBig{text-align:center;padding:10px 0 4px}
 .pgBig .n{font-size:44px;font-weight:900;color:#8ff0b0;line-height:1}
 .pgBig .u{font-size:14px;color:#c9d2ea;font-weight:800}
@@ -476,7 +481,6 @@ img.ui-ic{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.3em;m
 .pgLbl{font-size:12px;font-weight:800;color:#c9d2ea;margin:2px 2px 4px}
 .pgCode{font:900 28px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-align:center;color:#fff;background:#2c3e66;border:2px solid #ffd977;border-radius:14px;padding:14px 6px;margin:0 0 8px;-webkit-user-select:text;user-select:text}
 .pgNo{text-align:center;font-size:12px;font-weight:800;color:#8a96b8;margin-top:14px}
-#pgHead #pgToTitle{width:auto;height:40px;border-radius:999px;padding:0 14px;font-size:14px;white-space:nowrap}
 #pgConfirm{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,6,16,.66);z-index:5;pointer-events:auto}
 #pgConfirm.on{display:flex}
 #pgConfirm .box{width:min(86vw,340px);box-sizing:border-box;background:rgba(12,18,44,.97);border:2px solid #ffd977;border-radius:18px;padding:18px 14px 8px;text-align:center}
@@ -529,10 +533,10 @@ function reasonJP(r){ if(!r) return ''; if(/^quest:/.test(r)) return 'クエス�
 function el(tag,cls,html){ const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
 UI.mount=function(o){ o=o||{}; if(R) return R; const st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st);
   R=el('div'); R.id='pgRoot'; R.innerHTML=`<div id="pgBar"><button id="pgBtParty">仲間</button><button id="pgBtCradle">生み出す</button><button id="pgBtGems" class="gem">${ICON('gem')}0</button></div>
-  <div id="pgPanel"><div id="pgHead"><h2 id="pgTitle"></h2><span class="gem" id="pgHeadGem"></span><button id="pgToTitle" style="display:none">タイトルへ</button><button id="pgClose">×</button></div><div id="pgTabs"></div><div id="pgBody"></div><div id="pgConfirm"><div class="box"><div class="q">セーブして<br>タイトルにもどる？</div><div class="pgAct"><button class="pgBtn" id="pgCfNo">やめる</button><button class="pgBtn main" id="pgCfYes">タイトルへ</button></div></div></div></div><div id="pgToast"></div>`;
+  <div id="pgPanel"><div id="pgHead"><h2 id="pgTitle"></h2><span class="gem" id="pgHeadGem"></span></div><div id="pgTabs"></div><div id="pgBody"></div><div id="pgFoot"><button id="pgToTitle" style="display:none">タイトルへ</button><button id="pgClose">とじる</button></div><div id="pgConfirm"><div class="box"><div class="q">セーブして<br>タイトルにもどる？</div><div class="pgAct"><button class="pgBtn" id="pgCfNo">やめる</button><button class="pgBtn main" id="pgCfYes">タイトルへ</button></div></div></div></div><div id="pgToast"></div>`;
   document.body.appendChild(R);
   R.querySelector('#pgBtParty').onclick=()=>UI.open('party'); R.querySelector('#pgBtCradle').onclick=()=>UI.open('cradle'); R.querySelector('#pgBtGems').onclick=()=>UI.open('gems');
-  R.querySelector('#pgClose').onclick=()=>UI.close();
+  R.querySelector('#pgClose').onclick=()=>{ if(Date.now()-(UI._ot||0)<350) return;   /* 「とじる」は「メニュー」と同じ場所。メニューを続けて2回押した時に、開いてすぐ閉じない */ UI.close(); };
   // 2026-11-13 オーナー「タイトル画面に戻るがないな」: メニューの「タイトルへ」→ 確かめる(画面の中の2つのボタン・window.confirm は使わない)→ on('title') の側がセーブしてタイトルを出す
   const cf=R.querySelector('#pgConfirm'); R.querySelector('#pgToTitle').onclick=()=>cf.classList.add('on'); R.querySelector('#pgCfNo').onclick=()=>cf.classList.remove('on');
   R.querySelector('#pgCfYes').onclick=()=>{ cf.classList.remove('on'); UI.close(); emit('title',{}); };
@@ -564,7 +568,7 @@ UI.toast=function(t){ if(!R) return; const e=R.querySelector('#pgToast'); e.text
 UI.refresh=function(){ if(!R) return; R.querySelector('#pgBtGems').innerHTML=ICON('gem')+(+P.totalGems()||0); R.querySelector('#pgHeadGem').innerHTML=ICON('gem')+(+P.totalGems()||0); if(cur) UI.render(); };   // 無料+有償
 let tab='party'; UI.opts={};
 UI.open=function(k,o){ if(!R) UI.mount(); o=o||{}; if(k==='party'){ k='menu'; o.tab=o.tab||'party'; } else if(k==='gems'){ k='menu'; o.tab=o.tab||'items'; }   // 2026-10-27: 仲間・牧場・ジェムは1つのメニュー(タブ)に
-  if(k==='menu'){ tab=o.tab||tab||'party'; UI.opts=o; } cur=k; pick=null; pend=null; UI._hatch=null; R.querySelector('#pgPanel').classList.add('on'); R.querySelector('#pgBar').style.visibility='hidden'; UI.render(); emit('ui',{open:k}); };
+  if(k==='menu'){ tab=o.tab||tab||'party'; UI.opts=o; } cur=k; pick=null; pend=null; UI._hatch=null; if(!R.querySelector('#pgPanel').classList.contains('on')) UI._ot=Date.now(); R.querySelector('#pgPanel').classList.add('on'); R.querySelector('#pgBar').style.visibility='hidden'; UI.render(); emit('ui',{open:k}); };
 UI.close=function(){ if(!R) return; cur=null; R.querySelector('#pgConfirm').classList.remove('on'); R.querySelector('#pgPanel').classList.remove('on'); R.querySelector('#pgBar').style.visibility=''; emit('ui',{open:null}); };
 UI.isOpen=()=>!!cur; UI.tab=()=>cur==='menu'?tab:null;
 function card(c, opts){ const d=el('div','pgCard'+(opts.on?' on':'')+(opts.pend?' pend':'')); const need=CFG.expNeed(c.lv); const pct=c.lv>=LV_MAX?100:Math.min(100,Math.round(100*(c.exp||0)/need));
