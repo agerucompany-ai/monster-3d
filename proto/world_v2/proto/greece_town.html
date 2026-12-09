@@ -522,7 +522,7 @@ const TEX={ leaf:leafTex(), noise:tileNoise(IS_MOBILE?192:256), cobble:cobbleTex
   mote:radialTex([[0,'rgba(255,255,255,1)'],[0.25,'rgba(255,255,255,.7)'],[1,'rgba(255,255,255,0)']]), petal:petalTex() };
 
 // ---------------------------------------------------------------- 材質
-const U={ uT:{value:0}, uHero:{value:new THREE.Vector3(0,-99,0)}, uCam:{value:new THREE.Vector3(0,1e5,0)}, uCloud:{value:0.1}, uResY:{value:1000}, uWhite:{value:0} };   /* 2026-12-10 全話の通し点検: uCam=カメラの位置。主人公の手前の切り抜きは three の cameraPosition を使っていたが、three(r128)は Lambert の材質には cameraPosition を渡さない(いつも 0,0,0)。そのため「地図の原点→ヤマト」の線で切り抜かれ、木の下・建物のうしろに入るとヤマトが見えないまま、関係ない木に輪の形の切れ目が出ていた(オーナー「草や木で主人公が隠れる」) → カメラの位置を自前で渡す */   // uWhite=白い漆喰の村(地図の D.white・2026-11-21)
+const U={ uT:{value:0}, uHero:{value:new THREE.Vector3(0,-99,0)}, uCam:{value:new THREE.Vector3(0,1e5,0)}, uCity:{value:0}, uCloud:{value:0.1}, uResY:{value:1000}, uWhite:{value:0} };   /* 2026-12-10 全話の通し点検: uCam=カメラの位置。主人公の手前の切り抜きは three の cameraPosition を使っていたが、three(r128)は Lambert の材質には cameraPosition を渡さない(いつも 0,0,0)。そのため「地図の原点→ヤマト」の線で切り抜かれ、木の下・建物のうしろに入るとヤマトが見えないまま、関係ない木に輪の形の切れ目が出ていた(オーナー「草や木で主人公が隠れる」) → カメラの位置を自前で渡す */   // uWhite=白い漆喰の村(地図の D.white・2026-11-21)
 function patchLit(m,key,o){ o=o||{};
   m.onBeforeCompile=sh=>{
     sh.uniforms.uT=U.uT; sh.uniforms.uHero=U.uHero;
@@ -535,11 +535,12 @@ function patchLit(m,key,o){ o=o||{};
         vec3 wq=(modelMatrix*ip).xyz; vWq=wq; vSw=aSway; float ph=wq.x*0.31+wq.z*0.23; float s=${o.propSway?`smoothstep(0.15,1.0,position.y)*${o.propSway.toFixed(2)}`:'aSway'}*${(o.amp||1).toFixed(2)};
         transformed.x+=s*(sin(uT*1.25+ph)*0.055+sin(uT*2.9+ph*1.9)*0.022); transformed.z+=s*cos(uT*1.05+ph*1.3)*0.04;
         ${o.push?'vec2 dh=wq.xz-uHero.xz; float dl=length(dh); float pk=(1.0-smoothstep(0.15,0.85,dl))*step(abs(wq.y-uHero.y),1.6); transformed.xz+=dh/(dl+0.001)*pk*s*0.32; transformed.y-=pk*s*0.14;':''} }`);
-    sh.uniforms.uHeroF=U.uHero; sh.uniforms.uResY=U.uResY; sh.uniforms.uCamW=U.uCam;
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWq; varying float vSw; uniform vec3 uHeroF; uniform vec3 uCamW; uniform float uResY;').replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+    sh.uniforms.uHeroF=U.uHero; sh.uniforms.uResY=U.uResY; sh.uniforms.uCamW=U.uCam; sh.uniforms.uCity=U.uCity;
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWq; varying float vSw; uniform vec3 uHeroF; uniform vec3 uCamW; uniform float uResY; uniform float uCity;').replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
       { float cd=distance(vWq,uCamW); vec3 ch=uHeroF+vec3(0.0,0.8,0.0)-uCamW; float L=length(ch); vec3 dir=ch/max(L,0.001); float t=dot(vWq-uCamW,dir);
         float seg=length(vWq-uCamW-dir*clamp(t,0.0,L)), up=vWq.y-uHeroF.y, w=smoothstep(0.7,2.2,seg);
         float k=(t>0.0&&t<L-0.6)?(1.0-smoothstep(1.6,3.2,seg))*smoothstep(mix(0.1,0.8,w),mix(0.4,1.3,w),up):0.0;   // 建物・岩など: ヤマトの手前だけ。まん中ほど低い所まで抜く
+        ${o.bld?'if(uCity>0.5) k=(t>0.0&&t<L-0.6)?(1.0-smoothstep(0.8,1.6,seg))*smoothstep(0.5,1.1,up):0.0;':''}   /* 2026-12-10 白い都(低いカメラの町)の建物: 大きな丸い穴(半径3m)で抜くと、建物の下の日かげの地面が灰色の塊に見え、ふちの点々の面も広かった → 白い都だけ、穴は小さく(半径 0.8〜1.6m)。そのかわりカメラを 78度まで起こして屋根ごしに見せる(下の camObjOcc・camUpdate) */
         ${o.canopy?'if(vSw>0.001&&t>0.0&&t<L+3.0) k=max(k,(1.0-smoothstep(2.2,3.8,length(vWq-uCamW-dir*t)))*smoothstep(0.12,0.45,up));':''}   // 木の葉(ゆれる所): 奥がわと すそ も抜く(輪の形の切り口を残さない)
         k=max(k,1.0-smoothstep(1.2,3.2,cd));
         /* 2026-12-10 切り抜きが効くようになったら、葉の塊に硬いふちの丸い穴があき、輪の形の切り口が見えていた → ふちを 1.6m ぶん 1画素の細かい点でだんだん薄く(4x4 の網の点々ではない)。木の葉は奥がわ・すそ まで抜いて、切り口を残さない */
@@ -557,9 +558,9 @@ function patchLit(m,key,o){ o=o||{};
   };
   m.customProgramCacheKey=()=>'lit_'+key; return m; }
 const MAT={};
-MAT.v=patchLit(new THREE.MeshLambertMaterial({vertexColors:true}),'v',{canopy:true});
+MAT.v=patchLit(new THREE.MeshLambertMaterial({vertexColors:true}),'v',{canopy:true,bld:true});
 MAT.stone=patchLit(new THREE.MeshLambertMaterial({vertexColors:true,map:TEX.cobble}),'stone',{noDither:true});   // 石積みの壁(迷宮・遺跡の門): 石畳の模様を灰色に染めて使う。壁の上端が透けないよう主人公の隠れ抜きは無し(2026-10-25)
-MAT.win=patchLit(new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x000000}),'win');
+MAT.win=patchLit(new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x000000}),'win',{bld:true});
 MAT.solar=patchLit(new THREE.MeshLambertMaterial({map:TEX.solar}),'solar');
 MAT.glow=new THREE.MeshBasicMaterial({vertexColors:true,color:0xeae2cc});
 MAT.holo=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0.55,blending:THREE.AdditiveBlending,depthWrite:false});
@@ -2472,9 +2473,11 @@ const _camV=new THREE.Vector3(), _camW=new THREE.Vector3();
 // 物にじゃまされていないか(6コマに1回): ヤマトの胸→カメラの線が、地図の物(チャンクの形・草花など小さい物は除く)に当たれば、もう少し起こす。当たらなくなったら少しずつ戻す(戻した角度でも当たらない時だけ)
 const _occRC=new THREE.Raycaster(), _occO=new THREE.Vector3(), _occD=new THREE.Vector3(); let _occList=null, _occBuilt=-1, _occN=0;
 function camOccList(){ if(_occList&&_occBuilt===STATS.built&&_occList.n===chunkRoot.children.length) return _occList; const L=[]; chunkRoot.traverse(o=>{ if(!o.isMesh||o.isInstancedMesh||!o.visible||!o.geometry) return; const m=o.material; if(m&&(m.transparent||m.depthWrite===false)) return; if(!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if(o.geometry.boundingSphere&&o.geometry.boundingSphere.radius<0.9) return; L.push(o); }); L.n=chunkRoot.children.length; _occList=L; _occBuilt=STATS.built; return L; }
-function camHit(fx,fy,fz,fl,pp,d){ _occO.set(HERO.x,HERO.y+0.9,HERO.z); _occD.set(fx,fy+Math.sin(pp)*d,fz+fl*Math.cos(pp)*d).sub(_occO); const len=_occD.length(); if(len<1) return false; _occD.divideScalar(len); _occRC.set(_occO,_occD); _occRC.near=0.6; _occRC.far=len-0.3; const L=camOccList(), sd=L.map(o=>o.material&&o.material.side); for(const o of L) if(o.material&&!Array.isArray(o.material)) o.material.side=THREE.DoubleSide; let h=false; try{ h=_occRC.intersectObjects(L,false).length>0; } finally { L.forEach((o,i)=>{ if(o.material&&!Array.isArray(o.material)) o.material.side=sd[i]; }); } return h; }   // 2026-12-07 カメラが建物の中に入ると、裏向きの面は当たらず起きなかった→両面で当てる
+function camHit(fx,fy,fz,fl,pp,d,ox){ _occO.set(HERO.x,HERO.y+0.9,HERO.z); _occD.set(fx+(ox||0),fy+Math.sin(pp)*d,fz+fl*Math.cos(pp)*d).sub(_occO); const len=_occD.length(); if(len<1) return false; _occD.divideScalar(len); _occRC.set(_occO,_occD); _occRC.near=0.6; _occRC.far=len-0.3; const L=camOccList(), sd=L.map(o=>o.material&&o.material.side); for(const o of L) if(o.material&&!Array.isArray(o.material)) o.material.side=THREE.DoubleSide; let h=false; try{ h=_occRC.intersectObjects(L,false).length>0; } finally { L.forEach((o,i)=>{ if(o.material&&!Array.isArray(o.material)) o.material.side=sd[i]; }); } return h; }   // 2026-12-07 カメラが建物の中に入ると、裏向きの面は当たらず起きなかった→両面で当てる
 function camObjOcc(fx,fy,fz,fl,p,d){ if(CAM.fixed) return CAM.oo||0; if((++_occN)%6) return CAM.oo||0; try{ if(!READY.hero) return 0; const o=CAM.oo||0;
-    if(camHit(fx,fy,fz,fl,p+o,d)) CAM.oo=Math.min(40*DEG,o+10*DEG); else if(o>0&&!camHit(fx,fy,fz,fl,p+Math.max(0,o-8*DEG),d)) CAM.oo=Math.max(0,o-4*DEG); }catch(e){ CAM.oo=0; } return CAM.oo||0; }
+    /* 2026-12-10 白い都(低いカメラの町): カメラのすぐ横(左右3m)に建物がある時も起こす。前は ヤマトまでの線だけ見ていたので、カメラが大きな建物の中・すぐ前に入り、建物の面が画面の半分をふさいでいた。横は1回に片方ずつ見る */
+    const city=!!(D&&D.cam&&D.cam.pitch<30), sx=city?((_occN/6)&1?3:-3):0, hit=q=>camHit(fx,fy,fz,fl,q,d)||(city&&camHit(fx,fy,fz,fl,q,d,sx));
+    if(hit(p+o)) CAM.oo=Math.min(((D&&D.cam&&D.cam.pitch<30)?(78-D.cam.pitch):40)*DEG,o+10*DEG); else if(o>0&&!hit(p+Math.max(0,o-8*DEG))&&!(city&&camHit(fx,fy,fz,fl,p+Math.max(0,o-8*DEG),d,-sx))) CAM.oo=Math.max(0,o-4*DEG); }catch(e){ CAM.oo=0; } return CAM.oo||0; }
 // 2026-12-06 夜 オーナー「マップのカメラ問題深刻」: 木・草むら・建物のうしろに入っても、ヤマトの形がうすく透けて見える(かくれた所だけ色を重ねる=GreaterDepth)
 let _xrN=0; const XR_MAT={};
 function heroXray(){ if((++_xrN)%30) return; try{ HERO.root.traverse(o=>{ if(!o.isMesh||o.userData.xr||o.userData.isXr||!o.geometry||!o.visible) return; o.userData.xr=1; if(o.renderOrder<10) o.renderOrder=10; if(o.material&&o.material.side===THREE.BackSide) return;   /* 透けの形は ヤマトより先(世界の後)に描く=自分の体には重ならない */
@@ -2494,7 +2497,7 @@ function camUpdate(dt){ if(CAM.fixed){ const f=CAM.fixed; camera.position.set(f[
   const fx=CAM.tx, fz=CAM.tz-fl*(ah*(1-tk)+vk*(lv.ahead||0)), fy=CAM.ty+0.6+vk*(lv.yOff||0);
   let pn=p; if(typeof groundAt==='function'&&!CAM.fixed){ for(let r=4;r<=d;r+=1.5){ const g=groundAt(fx,fz+fl*r); if(g+0.6>fy) pn=Math.max(pn,Math.atan2(g+0.6-fy,r)); } }   /* 2026-12-06 夜 オーナー「全然ついてこれてない」(大理石の谷の南のはしの坂): カメラとヤマトの間に山があると山はだしか写らなかった → 間の地面より上を通るまでカメラを起こす */
   pn=Math.max(pn,p+camObjOcc(fx,fy,fz,fl,p,d));   /* 2026-12-06 夜 オーナー「マップのカメラ問題深刻」: 地面だけでなく、建物・岩・崖の物がカメラとヤマトの間に入った時も、見えるまでカメラを起こす */
-  /* 2026-12-07 オーナー「坂を登るとカメラが異様に近くなって見れない」(白い都はもとが低く近いカメラ。段が前に入ると近いまま真上へ起きていた): 低いカメラの地図(D.cam)は起きる上限を64度にし、起きた分だけふつうの距離まで引く(上の d) */ CAM.occ=(CAM.occ||0)+(Math.min(pn,(cb?64:78)*DEG)-p-(CAM.occ||0))*(1-Math.exp(-dt*4)); const pc=p+Math.max(0,CAM.occ);
+  /* 2026-12-07 オーナー「坂を登るとカメラが異様に近くなって見れない」(白い都はもとが低く近いカメラ。段が前に入ると近いまま真上へ起きていた): 低いカメラの地図(D.cam)は起きる上限を64度にし、起きた分だけふつうの距離まで引く(上の d) */ CAM.occ=(CAM.occ||0)+(Math.min(pn,(cb?(cb.pitch<30?78:64):78)*DEG)-p-(CAM.occ||0))*(1-Math.exp(-dt*4)); const pc=p+Math.max(0,CAM.occ);
   camera.position.set(fx,fy+Math.sin(pc)*d,fz+fl*Math.cos(pc)*d); camera.lookAt(fx,fy,fz);
   if(!TF&&!CAM.fixed){ camera.updateMatrixWorld(); _camV.set(HERO.x,HERO.y+0.8,HERO.z).project(camera); const sx=_camV.x, sy=_camV.y; if(Math.abs(sx)>0.78||sy>0.6||sy<-0.75){ const ex=(Math.max(-0.78,Math.min(0.78,sx))-sx), ey=(Math.max(-0.75,Math.min(0.6,sy))-sy); _camV.set(sx-ex,sy-ey,_camV.z).unproject(camera); _camW.set(HERO.x,HERO.y+0.8,HERO.z).project(camera).unproject(camera); camera.position.x+=_camV.x-_camW.x; camera.position.z+=_camV.z-_camW.z; CAM.tx+=_camV.x-_camW.x; CAM.tz+=_camV.z-_camW.z; } }   // 念のため: ヤマトが画面のはし(上40%より上・左右のはし)へ出たら、その分カメラをずらす
   POST.U.uFocus.value=d; POST.U.uDof.value=(cb&&cb.dof!=null?cb.dof:D&&D.dof!=null?D.dof:0.25)   /* 2026-12-03 オーナー「モザイクきつい」: ぼかしの標準を森と同じ弱さに */*(1-vk*0.9); }
@@ -2880,7 +2883,7 @@ function frame(now){ requestAnimationFrame(frame); if(PAUSED){ LAST=now; return;
   // 粒の中心
   if(PETALS) PETALS.material.uniforms.uCen.value.set(CAM.tx,HERO.y+3,CAM.tz); if(MOTES) MOTES.material.uniforms.uCen.value.set(CAM.tx,HERO.y+1.2,CAM.tz);
   reachTick(dt); pickTick(dt);
-  const _tc=performance.now(); camUpdate(dt); U.uCam.value.copy(camera.position); WORLD.prof.cam+=performance.now()-_tc;
+  const _tc=performance.now(); camUpdate(dt); U.uCam.value.copy(camera.position); U.uCity.value=(D&&D.cam&&D.cam.pitch<30)?1:0; WORLD.prof.cam+=performance.now()-_tc;
   // 影のカメラ(主人公のまわり・テクセルに合わせてちらつきを抑える)
   const sd=SKY_U.uSunD.value; const step=SHR*2/sun.shadow.mapSize.x; const fx=Math.round(CAM.tx/step)*step, fz=Math.round(CAM.tz/step)*step; sun.target.position.set(fx,HERO.y,fz); sun.position.set(fx+sd.x*60,HERO.y+sd.y*60,fz+sd.z*60);
   MON_U.uUpV.value.set(0,1,0).transformDirection(camera.matrixWorldInverse); MON_U.uSunV.value.copy(sd).transformDirection(camera.matrixWorldInverse);
