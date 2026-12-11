@@ -5038,7 +5038,8 @@ function updateUI(){ if(BT.headless) return;
   if(state.phase==='battle'||state.phase==='place'){
     const lm=(o)=>{ const L=leaderOf(o); let p=L?Math.round(100*Math.max(0,L.hp)/L.maxhp):0; let col=o===0?'#4f8bff':'#ff5a48', tail='';
       if(o===1 && L && L.anc && BT.anc){ const n=BT.anc.T.phases, per=L.maxhp/n, ph=Math.max(1,Math.ceil(Math.max(0,L.hp)/per-1e-9)); p=Math.round(100*Math.max(0,L.hp-(ph-1)*per)/per); col=['#ff5a48','#ff9a30','#c050ff'][Math.min(2,n-ph)]; tail=`<b>×${ph}</b>`; }   // 古代テリオン: 体力ゲージ×本数
-      return `<span class="meter ${o?'foe':''}">${LMK()}<span class="track"><i style="width:${p}%;background:${col}"></i></span>${o===0&&L?`<em class="hpn">${Math.ceil(Math.max(0,L.hp))}</em>`:''}${tail}${state.phase==='battle'&&behindOf(o)?icTag('clutch'):''}</span>`; };   // 戦術v3: 背水のアイコン
+      const cl=state.phase==='battle'&&behindOf(o), need=(o===0&&L?62:47)+(tail?25:0)+(cl?21:0);   /* 2026-12-12 帯の幅は中身の要る幅の比で分ける(スマホの縦で 数字や印が となりの帯に食いこまない) */
+      return `<span class="meter ${o?'foe':''}" style="flex-grow:${need}">${LMK()}<span class="track${o===0&&L?' hn':''}"><i style="width:${p}%;background:${col}"></i>${o===0&&L?`<em class="hpn">${Math.ceil(Math.max(0,L.hp))}</em>`:''}</span>${tail}${cl?icTag('clutch'):''}</span>`; };   // 戦術v3: 背水のアイコン
     const am=autoMode();
     const autoB = BT.autoButton!==false && state.phase==='battle' ? `<button class="tbb auto ${am?'on':''}" data-m="cycleAuto">${am===2?'オート×2':am?'オート':'手動'}</button>`+(am?`<button class="tbb on tac" data-m="cycleTac">${TAC_JP[BT.tac||'nor']}</button>`:'') : '';
     const tbH = (state.phase==='battle'
@@ -6111,7 +6112,6 @@ const CSS=`
 #mb-topbar .qrow .qs{width:2px;height:24px;background:rgba(255,255,255,.35);flex:0 0 auto;margin:0 3px}
 #mb-topbar b{color:#ffd86b}
 #mb-topbar span{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:0 7px;height:30px;white-space:nowrap;flex:0 0 auto}
-#mb-topbar .hpn{font-style:normal;font-size:12px;font-weight:800;color:#cfe0ff;flex:0 0 auto}
 #mb-topbar .tchip i{font-style:normal;font-size:12px;font-weight:800;margin-left:3px;color:#cfe0ff}
 #mb-topbar .tchip.me{border-color:#4f8bff;background:rgba(40,80,170,.45)}
 #mb-topbar .tchip.foe{border-color:#ff6a58;background:rgba(150,40,30,.45)}
@@ -6119,6 +6119,9 @@ const CSS=`
 #mb-topbar .sp{flex:1 1 auto;background:none;border:0}
 #mb-topbar .meter{background:rgba(20,40,80,.55);border-color:#34507a;flex:1 1 0;min-width:0;padding:0 6px}
 #mb-topbar .meter.foe{background:rgba(80,24,20,.55);border-color:#7a3a34}
+#mb-topbar .hpn{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;line-height:1;font-weight:800;color:#fff;text-shadow:0 1px 1px #0a0d18,0 0 2px #0a0d18,0 0 3px #0a0d18;pointer-events:none}   /* 2026-12-12 オーナーの画面: 自分のリーダーの体力の数字(16352)が、となりの相手の帯に食いこんで切れていた。スマホの縦では帯の幅が61pxしかなく、3けたでも はみ出していた → 数字は体力の棒の中に重ねて出す(棒を太く)。自分の帯を相手の帯より広く・帯の中の余白を少しつめる */
+#mb-topbar .track.hn{position:relative;height:16px;border-radius:8px;min-width:36px}
+@media (max-width:430px){#mb-topbar .meter{padding:0 4px;gap:3px}#mb-topbar .meter.foe .track{min-width:12px}#mb-topbar .track.hn{min-width:34px}#mb-topbar button.tbb.auto{min-width:66px;padding:0 5px}}   /* スマホの縦は余白をつめる。2本の帯の幅は、中身(数字・背水の印・古代の×本数)の要る幅の比で分ける(updateUI の flex-grow) */
 #mb-topbar .tbb{flex:0 0 auto;height:40px;transition:transform .16s cubic-bezier(.3,1.6,.5,1),filter .12s ease-out;-webkit-tap-highlight-color:transparent;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(180deg,#3a4668,#2a3450);color:#fff;font:inherit;font-size:12px;font-weight:800;padding:0 9px;cursor:pointer;white-space:nowrap}
 #mb-topbar .tbb.on{background:linear-gradient(180deg,#2f6fd0,#22468a);border-color:#8fb4ff;box-shadow:0 0 0 2px rgba(143,180,255,.25)}
 #mb-topbar .tbb.auto{min-width:78px;text-align:center}   /* 2026-12-02 オーナー「オートを2回押したいがズレる」: 字が変わっても幅を変えない */
