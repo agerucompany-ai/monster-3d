@@ -5365,7 +5365,9 @@ function drawPlaceHL(){
 let placeList=[];   // 配置待ち [{mid, ent(パーティの1件), placed}]
 function preparePlaceList(){ placeList=BT.party.map(p=>({mid:playerStartMid(p.mid), base:p.mid, ent:p, placed:false})); placePick=placeList.length?0:null; }   // startStage>1 なら持っている所まで上の段で置く(2026-10-26)
 // 2段目から出す(2026-10-24): 系統の1段目の子は、2段目の姿を持っていれば最初から2段目で置ける(Lvの合計は2として数える)
-function canStart2(p){ const b=MID[p.base]; return !!(b && b.level===1 && b.evolves_to!=null && MID[b.evolves_to] && (ONLINE || STORY.owned.includes(b.evolves_to))); }
+// 2026-12-11 オーナー「最初からイーグリズとかイリュネとか選択できるバグがある」: 並べる画面の札の「2段」(2段目の姿を覚えていれば、はじめから2段目で置ける)が残っていた → 出さない。
+//   今の決まり = はじめは1段目(後の編は その地図の開始の段)で出て、進化は勝負の中で(10/28「進化の仕方を覚える」・12/07「1ターン目から特別に進化するやつやめて」)。opts.start2:true を渡した時だけ今まで通り(今は誰も渡さない)
+function canStart2(p){ if(!(ONLINE || (BT.opts&&BT.opts.start2))) return false; const b=MID[p.base]; return !!(b && b.level===1 && b.evolves_to!=null && MID[b.evolves_to] && (ONLINE || STORY.owned.includes(b.evolves_to))); }
 function toggleStart2(i){ const p=placeList[i]; if(!canStart2(p)) return;
   const up=p.mid===p.base; const nm=up?MID[p.base].evolves_to:p.base;
   const delta=MID[nm].level-MID[p.mid].level; if(p.placed && placedLevel()+delta>BT.budget){ toast(`Lv合計${BT.budget}まで`); return; }

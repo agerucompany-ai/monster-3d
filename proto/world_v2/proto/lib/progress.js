@@ -211,16 +211,24 @@ function caughtOf(o, p){ const pg=prog(), c=o.gave; const r={isNew:true, p, form
   r.tag=o.forms.length?formTag(o.forms):(c?nameOf(c.mid)+'が仲間になった！':''); return r; }
 // 古代テリオン・ボスを倒した時(battle.js の recruit から): 融合体 → 融合の仕方 / ボスの姿 → 進化の仕方。bossLearn の確率・覚えるまで何度でも
 P.learnBoss=function(lead){ const pg=prog(); const mid=+(lead&&lead.mid); const m=mon(mid); if(!pg||!m) return null; const fus=m.role==='fusion';
-  if(fus?(pg.fusions&&pg.fusions[mid]):(P.knowsForm(mid)&&P.hasLine(mid))) return null;
-  const p=CFG.bossLearn; if(!(Math.random()<p)) return {isNew:false, miss:true, p, tag:'覚えられなかった'};
-  if(fus){ pg.fusions=pg.fusions||{}; pg.fusions[mid]=1; const c=ancientAlly(pg,mid,lead.lv); return {isNew:true, p, fusion:mid, card:c, tag:nameOf(mid)+'が仲間になった！'}; }
+  const knew=fus&&!!(pg.fusions&&pg.fusions[mid]), noBody=knew&&ANCIENT_FUSIONS.includes(mid)&&!pg.roster.some(c=>+c.mid===mid);   // 2026-12-11 物語で融合の仕方だけ覚えた古代(イーグリズ): 勝てば その姿の子が仲間に入る(確率は同じ)
+  if(fus?(knew&&!noBody):(P.knowsForm(mid)&&P.hasLine(mid))) return null;
+  const p=CFG.bossLearn; if(!(Math.random()<p)) return {isNew:false, miss:true, p, tag:knew?'仲間にならなかった':'覚えられなかった'};
+  if(fus){ pg.fusions=pg.fusions||{}; pg.fusions[mid]=1; const c=ancientAlly(pg,mid,lead.lv); const r={isNew:true, p, card:c, tag:nameOf(mid)+'が仲間になった！'}; if(!knew) r.fusion=mid; return r; }
   return caughtOf(obtain(mid, lead.lv||1, 'boss'), p); };
 P.recruitBoss=P.learnBoss;   // 前の名前
 // 2026-11-21 オーナー「ミノタスは倒しても仲間にならんかった」: 倒した古代テリオン(融合)はその姿のまま仲間に入る(パーティに空きがあれば連れていく・なければほかの仲間)。前のセーブで覚えていた古代も入れる
 function ancientAlly(pg,mid,lv){ if(!pg||!ANCIENT_FUSIONS.includes(+mid)) return null; if(pg.roster.some(c=>+c.mid===+mid)) return null;
   const top=Math.max(1,...pg.roster.map(c=>+c.lv||1)); const c={uid:uid(), mid:+mid, lv:Math.max(+lv||1, top), exp:0, src:'ancient', t:Date.now()}; pg.roster.push(c);
   if(pg.party.length<(pg.partyMax||CFG.partyMax)) pg.party.push(c.uid); return c; }
-function ancientSync(pg){ if(!pg||!pg.fusions) return; for(const k in pg.fusions) if(ANCIENT_FUSIONS.includes(+k)) ancientAlly(pg,+k,1); }
+// 2026-12-11 オーナー「最初からイーグリズとか選択できるバグ」: 物語の勝負で融合の仕方だけ覚えた古代(14話でニーナとマルコに勝つ→イーグリズ)が、次に読みこんだ時に その姿の子として仲間に入っていた(「覚えた古代＝倒した古代」と見ていた)
+//   → その姿の子が入るのは、地図の古代テリオンに本当に勝った時(その古代の印 SAVE.flags)だけ。印が無いのに入っている子(src:'ancient')は読みこんだ時に外す(融合の仕方は覚えたまま)。表に無い古代は今まで通り
+const ANCIENT_WIN_FLAG={2037:'gr_eagriz', 2042:'gr_raijin', 2045:'gr_pega', 2036:'gr_ikazuchi'};   // ギリシャ編の地図のぬし(regions の wild[].flag)
+function ancientWon(mid){ const fl=ANCIENT_WIN_FLAG[+mid]; if(!fl) return null; return !!(SAVE&&SAVE.flags&&SAVE.flags[fl]); }
+function ancientPrune(pg){ const drop=pg.roster.filter(c=>c.src==='ancient'&&ANCIENT_FUSIONS.includes(+c.mid)&&ancientWon(c.mid)===false).map(c=>c.uid); if(!drop.length) return;
+  pg.roster=pg.roster.filter(c=>!drop.includes(c.uid)); pg.party=pg.party.filter(u=>!drop.includes(u)); if(!pg.party.length&&pg.roster.length) pg.party.push(pg.roster[0].uid);
+  const L=pg.roster.find(c=>c.uid===pg.party[0]); if(SAVE&&L) SAVE.partner=L.mid; }
+function ancientSync(pg){ if(!pg) return; for(const k in (pg.fusions||{})) if(ANCIENT_FUSIONS.includes(+k)&&ancientWon(+k)!==false) ancientAlly(pg,+k,1); ancientPrune(pg); }
 P.bossDone=(mid)=>{ const m=mon(mid); if(!m) return true; return m.role==='fusion'?!!(prog()&&prog().fusions&&prog().fusions[+mid]):(P.knowsForm(mid)&&P.hasLine(mid)); };   // 覚えた(もう再戦しなくてよい)
 // 古いセーブ: 2段目・3段目の子 → その進化の仕方を覚える＋その系統の子は1体(1段目・いちばん高いLv)に。融合体の子 → 融合の仕方
 function normalizeLearn(pg){ if(!pg||pg.learnV>=1) return; const F={}; for(const k in (pg.forms||{})){ const m=mon(+k); if(m&&m.role!=='fusion'&&stageOf(+k)>=2) F[+k]=1; } pg.forms=F; pg.fusions=pg.fusions||{};

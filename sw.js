@@ -6,6 +6,7 @@ self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const u = new URL(req.url); if (u.origin !== location.origin) return;
   const p = u.pathname;
+  if (p.startsWith('/proto/')) return;   // 2026-12-11 テリオン(proto/)には手を出さない: 絵を ?v= を見ずに先に出すので、描き直した絵が古いまま出る(テリオンは版名つきで自分で読む)
   if (/\/(models|img)\//.test(p) || /\.(glb|webp|png|jpg)$/.test(p)) {          // モデル・画像 = cache-first
     e.respondWith(caches.open(V).then(c => c.match(req, {ignoreSearch: true}).then(hit => hit || fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }))));
   } else if (req.mode === 'navigate' || /\.html?$/.test(p) || p.endsWith('/')) {    // HTML = network-first
