@@ -3021,7 +3021,7 @@ function upd3DBtn(){ const b=$id('bt3D'); if(b) b.textContent=RENDER3D?'3D':'2D'
 // 2026-11-19 オーナー「ブレイグリオがバトルのときに変な方を向いてる」: モデルの前が +Z でない子(並べて撮って確かめた)。値=足す向き(ラジアン)
 const M3D_YAW_FIX={2014:Math.PI/2};
 // 2026-11-21 作り直した3D(古いモデルをキャッシュでつかまないように版をつける)
-const M3D_VER={1053:'20261212',166:'20261212',167:'20261212',2016:'20261212',2061:'20261212',2031:'20261212',1054:'20261210',1055:'20261210',1025:'20261204',2041:'20261204',1068:'20261122',1069:'20261122',1070:'20261122',2007:'20261121',2020:'20261121',2030:'20261121',2039:'20261121',2047:'20261121',2077:'20261121',2079:'20261121',2080:'20261121',2081:'20261121',2082:'20261121',2037:'20261121',2045:'20261121',2073:'20261121',2074:'20261121',2078:'20261121'};
+const M3D_VER={1028:'20261213',1053:'20261212',166:'20261212',167:'20261212',2016:'20261212',2061:'20261212',2031:'20261212',1054:'20261210',1055:'20261210',1025:'20261204',2041:'20261204',1068:'20261122',1069:'20261122',1070:'20261122',2007:'20261121',2020:'20261121',2030:'20261121',2039:'20261121',2047:'20261121',2077:'20261121',2079:'20261121',2080:'20261121',2081:'20261121',2082:'20261121',2037:'20261121',2045:'20261121',2073:'20261121',2074:'20261121',2078:'20261121'};
 const M3D={ ids:new Set((window._M3D||[]).map(Number)), nw:new Set((window._M3D_NEW||[]).map(Number)), proto:{}, prom:{}, bytes:0, loaded:0,
   isNew(mid){ return true; },                                                   // world_v2: 80体とも描き直しの新モデル design_v2/models/n{id}.glb
   has(mid){ return !!MID[+mid] && MID[+mid].model3d!==false && typeof THREE!=='undefined' && !!THREE.GLTFLoader && !BT.no3d; },   // v3: monsters.json の model3d:false(3Dがまだ無い/古い)は2Dの絵
@@ -3121,7 +3121,7 @@ function m3dPlay(inst,name,fade){ const to=inst.act[name]; if(!to) return; const
   inst.cur=name; }
 // 体の大きさの段(2026-10-28): 1段目0.9・2段目1.0(今の大きさ)・3段目/融合1.35・古代テリオン/ボス/3体融合1.75
 // 2026-11-20 オーナー「アトラードとかめちゃくちゃデカくせなあかん」: 神話の大物は段の大きさより大きく(マスをこえて立つ)
-const MYTH_BIG={2067:3.2, 2066:2.4, 2061:2.4, 2045:2.0};
+const MYTH_BIG={2067:3.2, 2066:2.4, 2061:2.4, 2045:2.0, 1028:2.0};   /* 2026-12-13 オーナー「トールガ…ジーニーのようなデザインで大きくして欲しい」(体長260cm・浮いて頭の上は人の2倍) */
 function unitSizeK(u){ const m=mon(u); if(MYTH_BIG[+u.mid]) return MYTH_BIG[+u.mid]; if(u.anc||u.isBoss||(m.recipe3&&m.recipe3.length)) return 1.75; if(m.role==='fusion'||m.level===3) return 1.35; return m.level===2?1.0:0.9; }
 function m3dHeight(u){ const m=mon(u); const k=unitSizeK(u); let h=1.25*k;
   const e=ci3Ext(u.mid); if(e){ const foot=Math.max(e.w,e.d)/Math.max(0.01,e.h); const lim=0.8*k/Math.max(0.01,foot); if(h>lim) h=Math.max(lim, 0.8*k); }   // 体の幅・奥行き = マスの 0.8×段(大きい子はマスをこえてよい・中心はマス)   // 2026-10-28: 体の幅・奥行きがマスの 80%(大きい子 95%)に収まる高さに
@@ -3161,7 +3161,7 @@ function m3dReach(mid){ const p=M3D.proto[+mid]; if(!p) return null; if(p._reach
     I.mixer.stopAllAction(); I.mats.forEach(m=>m.dispose()); }catch(e){}
   p._reach=out; return out; }
 function m3dTick(s,now,dt,ox,oz,bob){   // 毎フレーム: アニメ・向き・位置・被弾の赤み・行動済みの暗さ
-  const I=s.m3d; if(!I) return;
+  const I=s.m3d; if(!I) return; if(window._MB_FXSPEED) dt*=window._MB_FXSPEED;   /* 確認用のスロー(スクショ)の時は 3D の動きも同じ速さに */
   if(IS_MOBILE && I.cur==='Idle'){ I._acc=(I._acc||0)+dt; if(!((_frameNo+(I.ph||0))&1)){ I.mixer.update(I._acc); I._acc=0; } } else { I.mixer.update(dt+(I._acc||0)); I._acc=0; }
   const a=s.anim; let yawT=s.m3dYawT!=null?s.m3dYawT:0;
   if(a && a.kind==='lunge' && (a.dx||a.dz)){ s.faceT={yaw:Math.atan2(a.dx,a.dz), until:now+1150}; }   // 攻撃: 相手を向く(攻撃の動きが終わるまで)→ 元の向きへ戻る
@@ -3977,12 +3977,15 @@ function tfxWaveCell(P,a,S,col){ for(let i=0,n=tfxN(10*a);i<n;i++){ const an=Mat
 // よけた時: それた先(子の横の地面)
 function tfxMissPt(A,B){ const dx=B.x-A.x, dz=B.z-A.z, d=Math.hypot(dx,dz)||1; const s=Math.random()<0.5?1:-1; return {x:B.x-dz/d*0.62*s+dx/d*0.35, y:B.y-0.45, z:B.z+dx/d*0.62*s+dz/d*0.35, side:s, px:-dz/d, pz:dx/d}; }
 // 攻撃1回の演出(attackFx から)。戻り値=いちばん遅い当たりまでの ms。onHit(x) は当たり(よけた時も)ごとに1回
-function tfxAttack(mode, ty, a, ar,ac, cells, mapAim, mapCells, onHit, lungeMs){ const T=tfxT(ty)||TFX_T['光']; const cap=TFX.shotCap*TFX.q;
+// 2026-12-13 オーナー「技はハンマーを振り下ろして雷を落とすように」(トールガ): この子の技は、撃った子から飛ばさず、Attack の振り下ろし(SKY_BOLT の ms)に合わせて空から相手のマスへ稲妻を落とす
+const SKY_BOLT={1028:480}; let _tfxSky=0;
+function tfxSkyBolt(B,a,wait){ const n=1+Math.round(a); for(let i=0;i<n;i++) bolt3({x:B.x+_rn(-0.45,0.45),y:B.y+6.5,z:B.z+_rn(-0.45,0.45)},{x:B.x+_rn(-0.05,0.05),y:B.y-0.5,z:B.z+_rn(-0.05,0.05)},i%2?0xfff080:0xffd000,{w:(0.06+0.02*a)*(i?0.7:1),n:12,jit:0.55,delay:wait+i*45,dur:320}); return wait+70; }
+function tfxAttack(mode, ty, a, ar,ac, cells, mapAim, mapCells, onHit, lungeMs){ const T=tfxT(ty)||TFX_T['光']; const cap=TFX.shotCap*TFX.q; const sky=_tfxSky; _tfxSky=0;
   const at=(r,c,h)=>{ const w=cell2world(r,c); return {x:w.x, y:cellH(r,c)+h, z:w.z}; };
   const A=at(ar,ac,0.7); const S0={left:cap*0.25};
   T.muzzle(A,a,S0);
   const one=(x,aa,S,delay)=>{ const B=at(x.r,x.c,0.6), P=at(x.r,x.c,0); let tgt=B, M=null; if(x.miss){ M=tfxMissPt(A,B); tgt={x:M.x,y:M.y+0.25,z:M.z}; x.mside=M; }
-    const t=T.travel(A,tgt,aa,S); tfxAt(t, ()=>{ if(M) T.hit({x:M.x,y:P.y,z:M.z},aa*0.45,S,{small:true}); else T.hit(P,aa,S); onHit(x); }); return t; };
+    const t=sky?tfxSkyBolt(tgt,aa,Math.max(0,sky-(delay||0))):T.travel(A,tgt,aa,S); tfxAt(t, ()=>{ if(M) T.hit({x:M.x,y:P.y,z:M.z},aa*0.45,S,{small:true}); else T.hit(P,aa,S); onHit(x); }); return t; };
   if(mode==='map'){ const cr=mapAim?mapAim[0]:(cells[0]?cells[0].r:ar), cc=mapAim?mapAim[1]:(cells[0]?cells[0].c:ac); const unitAt={}; for(const x of cells) unitAt[x.r+','+x.c]=x;
     const list=(mapCells&&mapCells.length?mapCells.map(p=>Array.isArray(p)?{r:p[0],c:p[1]}:{r:p.r,c:p.c}):cells.map(x=>({r:x.r,c:x.c}))).slice(0, IS_MOBILE?28:44);
     for(const x of cells) if(!list.some(p=>p.r===x.r&&p.c===x.c)) list.push({r:x.r,c:x.c});
@@ -3995,10 +3998,10 @@ function tfxAttack(mode, ty, a, ar,ac, cells, mapAim, mapCells, onHit, lungeMs){
     return last; }
   if(mode==='area'){ let far=0; for(const x of cells){ const w=cell2world(x.r,x.c), w0=cell2world(ar,ac); far=Math.max(far,Math.hypot(w.x-w0.x,w.z-w0.z)); }
     if(T.wave) T.wave(A,far,a,S0); const n=cells.length; let last=0;
-    cells.forEach((x,i)=>{ const S={left:cap*1.1/n+30}; const dl=60+i*25; tfxAt(dl, ()=>one(x,a*0.85,S)); last=Math.max(last,dl+600); });
+    cells.forEach((x,i)=>{ const S={left:cap*1.1/n+30}; const dl=60+i*25; tfxAt(dl, ()=>one(x,a*0.85,S,dl)); last=Math.max(last,dl+600+(sky?Math.max(0,sky-dl):0)); });
     return last; }
   const S={left:cap}; const x=cells[0]; if(!x) return 0; const dl=mode==='melee'?Math.max(0,lungeMs*0.55):0;
-  if(dl>0){ tfxAt(dl, ()=>one(x,a,S)); return dl+400; } one(x,a,S); return 650; }
+  if(dl>0){ tfxAt(dl, ()=>one(x,a,S,dl)); return dl+400+(sky?Math.max(0,sky-dl):0); } one(x,a,S,0); return 650+sky; }
 // ---- 2026-11-01 サンリーフバスター(森のマップ・まっすぐ5): えり(頭の上)に 太陽の金の光と葉が集まる → 太い緑と金の光線が一直線に走る(森の色＋太陽の金) ----
 function tfxSun(a, ar,ac, cells, mapAim, mapCells, onHit, auid){ const F=TFX_T['森'], Lt=TFX_T['光']; const cap=TFX.shotCap*TFX.q; const R=_R(a);
   const at=(r,c,h)=>{ const w=cell2world(r,c); return {x:w.x, y:cellH(r,c)+h, z:w.z}; };
@@ -4135,7 +4138,7 @@ function attackFx(att, targets, def, move){ if(BT.headless) return;
     let last=0;
     if(spread && spread.cells.length) spreadFx(spread, ar, ac, cells, amt, useT, sp);   // 2026-10-30: 地形で広がったマス全部に そのタイプの演出
     if(useT && move && move.sun && mode==='map') last=tfxSun(amt, ar, ac, cells, mapAim, mapCells, onHit, auid);   // 2026-11-01 サンリーフバスター
-    else if(useT) last=tfxAttack(mode, tyFx, amt, ar, ac, cells, mapAim, mapCells, onHit, lungeMs);
+    else if(useT){ _tfxSky=((mode!=='map'&&SKY_BOLT[+att.mid])||0)*((BT.auto&&BT.fast)?2:1);   /* Attack の動きは倍速にならないので、演出の倍速ぶんを戻す */ last=tfxAttack(mode, tyFx, amt, ar, ac, cells, mapAim, mapCells, onHit, lungeMs); }
     else if(mode==='map') last=map3(ty, mapAim, mapCells, cells, tier, S, onHit);
     else if(mode==='area') last=area3(ty, ar, ac, cells, tier, S, onHit);
     else if(mode==='melee' && t0) last=melee3(ty, ar, ac, t0.r, t0.c, tier, S, ()=>onHit(t0), lungeMs);
