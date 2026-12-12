@@ -6302,7 +6302,8 @@ const CSS=`
 #mb-endCard .tag.stack{background:#123a2a;border-color:#4fd47a;color:#b8f5cc}
 #mb-endCard .tag.miss{background:#2a2a33;border-color:rgba(255,255,255,.3);color:#c9d2ea}
 #mb-endList .lvup{color:#ffe066}
-#mb-endList{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:700}
+#mb-endList{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:700;min-height:0;max-width:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}   /* 2026-12-11 勝負に入っていない仲間の Lv アップで行が増えても「つぎへ」が画面の外に出ないように、行の所だけ送れる */
+#mb-endList>div{flex:0 0 auto}
 #mb-endList .gem{color:#4fd47a;font-size:24px;font-weight:900}
 #mb-endList .gem img.ui-ic{width:1.15em;height:1.15em}
 #mb-intro{position:absolute;inset:0;z-index:50;pointer-events:none;display:none;overflow:hidden}

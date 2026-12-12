@@ -24,6 +24,7 @@ const CFG={
   expNeed:(lv)=>Math.round(12+1.6*lv*lv),     // 次のレベルまでのEXP(Lv1→2=14・Lv5=52・Lv10=172・Lv50=4012・Lv98=15378)
   expGain:(enemyLv,stage,kind)=>Math.round((10+4*enemyLv)*([1,1.5,2][stage-1]||1)*({wild:1,trainer:1.5,master:2.5,ancient:2.5}[kind]||1)),   // 倒した相手1体ぶん
   benchExp:0.5,                               // 盤に出なかったパーティの子はEXP半分
+  restExp:0.3,                                // 2026-12-11 その勝負に入っていない仲間(パーティの残り・ほかの仲間)は 盤に出た子1体ぶんの30%
   packExp:0.5,                                // 野生の群れのリーダー以外の子は1体ぶんの半分(2026-10-27・群れになってもEXPが倍々にならないように)
   packLeadLv:2,                               // 群れのリーダー(触った子)は帯のレベル+2
   cradlePrice:150,
@@ -364,12 +365,16 @@ P.applyResult=function(res, ctx){ const rows=[]; const pg=prog(); if(!pg) return
   if(res.result!=='win'){ if(res.rewards) res.rewards.gems=0; P.save(); return rows; }
   const stage=(mid)=>stageOf(mid);
   const total=Math.round(ctx.enemy.reduce((s,e)=>s+CFG.expGain(e.lv||1, stage(e.mid), ctx.kind)*(e.pack?CFG.packExp:1),0))||CFG.expGain(1,1,ctx.kind);
-  (res.party||[]).forEach((p,i)=>{ const ent=ctx.party[i]; const c=ent&&P.get(ent.uid); if(!c) return; const n=Math.max(1,Math.round(total*(p.out?1:CFG.benchExp))); const r=addExp(c,n); res.progress.exp.push(r);
-    rows.push(`${nameOf(c.mid)}　EXP +${n}`); if(r.after>r.before){ res.progress.lvup.push(r); rows.push(`<span class="lvup">${nameOf(c.mid)}　Lv${r.before} → Lv${r.after}</span>`);
+  const got=new Set();   // 2026-12-11 EXPをもらった子(下の「勝負に入っていない仲間」と二重にしない)
+  const give=(c,n,rest)=>{ got.add(c.uid); const r=addExp(c,n); if(rest) r.rest=1; res.progress.exp.push(r);
+    if(!rest) rows.push(`${nameOf(c.mid)}　EXP +${n}`); if(r.after>r.before){ res.progress.lvup.push(r); rows.push(`<span class="lvup">${nameOf(c.mid)}　Lv${r.before} → Lv${r.after}</span>`);
       for(const id of lineOf(c.mid)) if(lvForm(id)&&gateOk(id)){ const need=evoNeed(id); if(evoOn()&&r.before<need&&r.after>=need&&lineLv(baseOf(id))<=r.after&&!(!starterLine(id)&&pg.forms&&pg.forms[id])){ (res.progress.evo||(res.progress.evo=[])).push({from:lineOf(c.mid)[stageOf(id)-2], to:id}); rows.push(`<span class="lvup">${nameOf(lineOf(c.mid)[stageOf(id)-2])}が進化できるようになった！</span>`); } }
       const f=formFor(c); const nw=newMovesBetween(f, r.before, r.after); if(nw.length){ const L={uid:c.uid, mid:f, name:nameOf(f), moves:nw.map(x=>x.name)}; (res.progress.learn||(res.progress.learn=[])).push(L); rows.push(`<span class="lvup">新しい技を覚えた　${nameOf(f)}「${L.moves.map(rubyByName).join('」「')}」</span>`); } 
       { const CL=window.COMBO_LV||15; if(r.before<CL&&r.after>=CL){ (res.progress.combo||(res.progress.combo=[])).push(c.mid); rows.push(`<span class="lvup">合体攻撃を覚えた　${nameOf(formFor(c))}(Lv${CL}から、近くの仲間と合体攻撃ができる)</span>`); } }   /* 2026-11-29 オーナー「覚えたって出ないと分からない」 */
-    } });
+    } };
+  (res.party||[]).forEach((p,i)=>{ const ent=ctx.party[i]; const c=ent&&P.get(ent.uid); if(!c) return; give(c, Math.max(1,Math.round(total*(p.out?1:CFG.benchExp)))); });
+  // 2026-12-11 オーナー「戦いに出してないやつも経験値30%もらえるようにしてよ。レベル低いやつが後半にでてきたときにレベルの上がりが遅い」: その勝負に入っていない仲間(パーティの残り・ほかの仲間)みんなに、盤に出た子1体ぶんの30%。結果の行は Lv が上がった子だけ(EXP の行は出さない)
+  { const n=Math.max(1,Math.round(total*CFG.restExp)); const K0=res.caught&&res.caught.isNew&&res.caught, nw=K0&&(K0.uid||(K0.card&&K0.card.uid)); for(const c of pg.roster.slice()) if(c&&c.uid&&!got.has(c.uid)&&c.uid!==nw) give(c,n,true); }   // この勝負で仲間になった子には配らない
   if(res.progress.learn&&res.progress.learn.length) UI.learnNotice(res.progress.learn);
   if(res.rewards){ if(ctx.zeroday&&ctx.kind!=='wild'){ res.progress.gems=res.rewards.gems; if(res.rewards.gems) P.addGems(res.rewards.gems,'zeroday'); } else res.rewards.gems=0; }   // ジェムはヴィクター(手下・幹部)を倒した時だけ(G2)
   const K=res.caught; if(K&&K.isNew){ if(K.forms&&K.forms.length) rows.push(`<span class="lvup">${formTag(K.forms)}</span>`); if(K.fusion) rows.push(`<span class="lvup">融合の仕方を覚えた：${nameOf(K.fusion)}</span>`);
