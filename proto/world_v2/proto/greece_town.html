@@ -989,7 +989,8 @@ OB.cafe=(o)=>{ const R=rng(71); for(let i=0;i<(o.n||3);i++){ const x=o.x+(i-((o.
     P_(cyl(0.5,0.5,0.06,14),0xf2efe8,T(x,y+0.74,z)); P_(cyl(0.05,0.05,0.72,6),0x8a8f99,T(x,y+0.37,z)); for(const s of [-1,1]){ P_(rbox(0.42,0.06,0.42,0.04,1),0x3f74b0,T(x+s*0.85,y+0.45,z+0.1)); P_(rbox(0.42,0.45,0.06,0.03,1),0x3f74b0,T(x+s*0.85,y+0.68,z-0.12)); }
     addCol({t:'c',x,z,r:0.75}); } };
 OB.quaywall=(o)=>{ const R=rng(81), n=Math.ceil((o.x1-o.x0)/1.9), dr=o.dir||1; for(let i=0;i<n;i++){ const x=o.x0+(i+0.5)*(o.x1-o.x0)/n; P_(rbox((o.x1-o.x0)/n+0.02,4.4,1.1,0.12,1),col3(pick(PAL.stone,R)).getHex(),T(x,o.h-2.2+0.02,o.z-0.4*dr),{vary:0.12});
-    if(i%3===1){ P_(cyl(0.16,0.2,0.5,10),0x6f6a66,T(x,o.h+0.25,o.z-0.3*dr)); addCol({t:'c',x,z:o.z-0.3*dr,r:0.22}); } } };   // dir=-1: 南向きの岸壁(クレタの港)
+    if(i%3===1){ P_(cyl(0.16,0.2,0.5,10),0x6f6a66,T(x,o.h+0.25,o.z-0.3*dr)); addCol({t:'c',x,z:o.z-0.3*dr,r:0.22}); }
+    { const hw=(o.x1-o.x0)/n/2+0.01; if(!TER.bridges.some(b=>x+hw>b.x0-0.35&&x-hw<b.x1+0.35&&o.z>=b.z0-1&&o.z<=b.z1+1)) addCol({t:'b',x,z:o.z-0.4*dr,hw,hd:0.55,rot:0,top:o.h}); } } };   /* 2026-12-13 歩き回り点検(コリンタの港): 岸壁の石に当たりが無く、地面の高さは1m格子でならされるので、岸壁のふちを押すとヤマトが石の中へ入り、中の坂を海の高さ近くまで下りていた(高さ5→0.4) → 石ごとに当たりを置く。桟橋(地形の bridges)が渡る所はあけておく(クレタ・ナフリアの船着き) */   // dir=-1: 南向きの岸壁(クレタの港)
 OB.pier=(o)=>{ const n=Math.ceil((o.z1-o.z0)/0.5); for(let i=0;i<n;i++){ const z=o.z0+(i+0.5)*(o.z1-o.z0)/n; P_(rbox(o.x1-o.x0,0.1,0.44,0.03,1),i%3?PAL.wood:0x95683f,T((o.x0+o.x1)/2,o.h-0.05,z),{vary:0.1}); }
   for(let z=o.z0+0.5;z<o.z1;z+=2.4) for(const x of [o.x0+0.1,o.x1-0.1]) P_(cyl(0.12,0.12,3.6,8),0x7a5a3e,T(x,o.h-1.8,z)); };
 OB.lighthouse=(o)=>{ const y=Math.max(0.9,G(o.x,o.z)); P_(lathe('lh',[[0,0],[1.1,0],[0.95,5.5],[1.15,5.6],[1.15,5.8],[0,5.8]],20),0xf6f2ea,T(o.x,y,o.z),{ao:y}); P_(cyl(1.0,1.0,0.5,20),0x3f74b0,T(o.x,y+2.6,o.z));
