@@ -3809,7 +3809,7 @@ const TFX_T={
     travel(A,B,a,S){ const n=1+Math.round(a); for(let i=0;i<n;i++) bolt3(A,B,i%2?0xfff080:0xffd000,{w:(0.045+0.016*a)*(i?0.7:1),n:10,arc:0.3,jit:0.45+0.1*a,delay:i*55,dur:240});
       tfxEm({dur:120, rate:200*a, fn:(e,k)=>{ const t=Math.random(); tp({x:A.x+(B.x-A.x)*t,y:A.y+(B.y-A.y)*t+Math.sin(t*Math.PI)*0.3,z:A.z+(B.z-A.z)*t,vx:_rn(-1.5,1.5),vy:_rn(-1,1.5),vz:_rn(-1.5,1.5),life:_rn(120,240),s0:0.1,s1:0.02,k:TFXK.spark,c:[0xfffbe0,0xffd000,0xff9a00],st:2},S); }});
       return 90; },
-    hit(P,a,S,o){ const R=_R(a)*(o&&o.k||1), y=P.y; const nb=o&&o.small?1:1+Math.round(a*0.8);
+    hit(P,a,S,o){ const R=_R(a)*(o&&o.k||1), y=P.y; const nb=(o&&o.sky)?0:(o&&o.small?1:1+Math.round(a*0.8));   /* sky=トールガ: 落雷は tfxSkyBolt が出す(ここの太い稲妻は出さない) */
       for(let i=0;i<nb;i++){ const top={x:P.x+_rn(-0.6,0.6),y:y+4.2,z:P.z+_rn(-0.6,0.6)}; bolt3(top,{x:P.x+_rn(-0.1,0.1),y:y+0.05,z:P.z+_rn(-0.1,0.1)},i%2?0xfff080:0xffd000,{w:(0.055+0.02*a)*(i?0.75:1),n:12,jit:0.6,delay:i*80,dur:380});
         if(!(o&&o.small)&&i===0){ const mid={x:top.x+(P.x-top.x)*0.5,y:y+2.6,z:top.z+(P.z-top.z)*0.5}; bolt3(mid,{x:P.x+_rn(-1,1)*R,y:y+_rn(0.2,1),z:P.z+_rn(-1,1)*R},0xfff6b0,{w:0.022,n:6,jit:0.35,dur:200}); } }   // 枝分かれ
       tp({x:P.x,y:y+0.15,z:P.z,life:220,s0:0.66*R,s1:1.43*R,k:TFXK.glow,c:0xfffbe0,a:0.59},S); tp({x:P.x,y:y+0.6,z:P.z,life:160,s0:0.44*R,s1:0.88*R,k:TFXK.glow,c:0xffffff,a:0.59},S);   // 落雷の光
@@ -3979,13 +3979,27 @@ function tfxMissPt(A,B){ const dx=B.x-A.x, dz=B.z-A.z, d=Math.hypot(dx,dz)||1; c
 // 攻撃1回の演出(attackFx から)。戻り値=いちばん遅い当たりまでの ms。onHit(x) は当たり(よけた時も)ごとに1回
 // 2026-12-13 オーナー「技はハンマーを振り下ろして雷を落とすように」(トールガ): この子の技は、撃った子から飛ばさず、Attack の振り下ろし(SKY_BOLT の ms)に合わせて空から相手のマスへ稲妻を落とす
 const SKY_BOLT={1028:480}; let _tfxSky=0;
-function tfxSkyBolt(B,a,wait){ const n=1+Math.round(a); for(let i=0;i<n;i++) bolt3({x:B.x+_rn(-0.45,0.45),y:B.y+6.5,z:B.z+_rn(-0.45,0.45)},{x:B.x+_rn(-0.05,0.05),y:B.y-0.5,z:B.z+_rn(-0.05,0.05)},i%2?0xfff080:0xffd000,{w:(0.06+0.02*a)*(i?0.7:1),n:12,jit:0.55,delay:wait+i*45,dur:320}); return wait+70; }
+function skyTube(pts, layers, delay, dur){ if(BT.headless||!fxGroup||_tfxLite) return; const cv=new THREE.CurvePath(); for(let i=1;i<pts.length;i++) cv.add(new THREE.LineCurve3(pts[i-1],pts[i]));   // 角ばった折れ線(なめらかにしない)
+  const ms=layers.map(L=>{ const g=new THREE.TubeGeometry(cv,(pts.length-1)*2,L.r,5,false), m=m3(L.c,{op:L.op, normal:!!L.normal, top:true}); const t=new THREE.Mesh(g,m); t.renderOrder=L.ro||8; t.visible=false; t.frustumCulled=false; fxGroup.add(t); FX3.live++; return {t,g,m,op:L.op}; });
+  effects.push({t0:performance.now()+(delay||0)/SPD(), dur:EMS(dur||360), update:t=>{ if(t<0) return; const f=(t<0.2||((t*22)|0)%2===0)?1:0.3, e=t<0.55?1:Math.max(0,1-(t-0.55)/0.45); for(const x of ms){ x.t.visible=true; x.m.opacity=x.op*f*e; } },
+    cleanup:()=>{ for(const x of ms){ fxGroup.remove(x.t); x.g.dispose(); x.m.dispose(); FX3.live--; } }}); }
+function skyPath(A,B,n,jit){ const pts=[]; for(let i=0;i<=n;i++){ const k=i/n, e=(i===0||i===n)?0:(1-0.55*k); pts.push(new THREE.Vector3(A.x+(B.x-A.x)*k+_rn(-jit,jit)*e, A.y+(B.y-A.y)*k+_rn(-0.12,0.12)*(e?1:0), A.z+(B.z-A.z)*k+_rn(-jit,jit)*e*0.6)); } return pts; }
+function tfxSkyBolt(B,a,wait){ const R=0.85+0.15*Math.min(2,a), G={x:B.x,y:B.y-0.55,z:B.z}, top={x:G.x+_rn(-1.1,1.1),y:G.y+11,z:G.z+_rn(-0.5,0.2)};
+  const LY=(k)=>[{r:0.085*k*R,c:0x8fc4ff,op:0.26,normal:true,ro:7},{r:0.034*k*R,c:0xffe9a0,op:0.7,ro:8},{r:0.012*k*R,c:0xffffff,op:1,ro:9}];   // 外=青白のにじみ・中=金・芯=白く細い
+  after3(Math.max(0,wait-150), ()=>{ screenFlash('#06102c',0.38); glow3(top.x*0.5+G.x*0.5,G.y+7.5,G.z-0.6,0xcfe4ff,1.2,4.2,330,{op:0.5}); });   // 落ちる前: 空が一瞬暗くなり、上の雲が光る
+  for(let s=0;s<2;s++){ const pts=skyPath(top,G,9,0.85-0.3*s), d=wait+s*85, k=s?0.6:1; skyTube(pts,LY(k),d,s?240:360);
+    for(let j=0,nb=s?1:3;j<nb;j++){ const i=3+((Math.random()*4)|0), p=pts[i], sg=j%2?-1:1, L=_rn(1.3,2.3); const q={x:p.x+sg*L*_rn(0.6,1),y:p.y-L*_rn(0.5,0.9),z:p.z+_rn(-0.3,0.3)};
+      skyTube(skyPath(p,q,4,0.3),LY(0.6*k),d+20,240); } }   // 枝分かれ
+  after3(wait, ()=>{ screenFlash('#eef5ff',0.26); addShake(0.16); glow3(G.x,G.y+0.25,G.z,0xffffff,0.25,1.5*R,200,{op:0.95,top:true}); glow3(G.x,G.y+0.2,G.z,0x9fc8ff,0.4,2.6*R,380,{op:0.45});
+    ring3(G.x,G.y,G.z,0xfff2b0,1.7*R,360,{thin:true}); ring3(G.x,G.y,G.z,0xbfdcff,2.5*R,480,{thin:true,delay:60,op:0.6});
+    for(let i=0,n=tfxN(16);i<n;i++){ const an=Math.random()*6.28, sp=_rn(2,4.6); tp({x:G.x,y:G.y+0.12,z:G.z,vx:Math.cos(an)*sp,vy:_rn(0.8,3.4),vz:Math.sin(an)*sp,g:9,life:_rn(180,360),s0:0.09,s1:0.02,k:TFXK.spark,c:[0xffffff,0xfff0a0,0x9fc8ff],st:2}); } });   // 落ちた瞬間: 白い光・地面の輪・火花・小さなゆれ
+  return wait+40; }
 function tfxAttack(mode, ty, a, ar,ac, cells, mapAim, mapCells, onHit, lungeMs){ const T=tfxT(ty)||TFX_T['光']; const cap=TFX.shotCap*TFX.q; const sky=_tfxSky; _tfxSky=0;
   const at=(r,c,h)=>{ const w=cell2world(r,c); return {x:w.x, y:cellH(r,c)+h, z:w.z}; };
   const A=at(ar,ac,0.7); const S0={left:cap*0.25};
   T.muzzle(A,a,S0);
   const one=(x,aa,S,delay)=>{ const B=at(x.r,x.c,0.6), P=at(x.r,x.c,0); let tgt=B, M=null; if(x.miss){ M=tfxMissPt(A,B); tgt={x:M.x,y:M.y+0.25,z:M.z}; x.mside=M; }
-    const t=sky?tfxSkyBolt(tgt,aa,Math.max(0,sky-(delay||0))):T.travel(A,tgt,aa,S); tfxAt(t, ()=>{ if(M) T.hit({x:M.x,y:P.y,z:M.z},aa*0.45,S,{small:true}); else T.hit(P,aa,S); onHit(x); }); return t; };
+    const t=sky?tfxSkyBolt(tgt,aa,Math.max(0,sky-(delay||0))):T.travel(A,tgt,aa,S); tfxAt(t, ()=>{ if(M) T.hit({x:M.x,y:P.y,z:M.z},aa*0.45,S,{small:true}); else T.hit(P,aa,S,sky?{sky:1}:undefined); onHit(x); }); return t; };
   if(mode==='map'){ const cr=mapAim?mapAim[0]:(cells[0]?cells[0].r:ar), cc=mapAim?mapAim[1]:(cells[0]?cells[0].c:ac); const unitAt={}; for(const x of cells) unitAt[x.r+','+x.c]=x;
     const list=(mapCells&&mapCells.length?mapCells.map(p=>Array.isArray(p)?{r:p[0],c:p[1]}:{r:p.r,c:p.c}):cells.map(x=>({r:x.r,c:x.c}))).slice(0, IS_MOBILE?28:44);
     for(const x of cells) if(!list.some(p=>p.r===x.r&&p.c===x.c)) list.push({r:x.r,c:x.c});
