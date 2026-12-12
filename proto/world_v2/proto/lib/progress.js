@@ -428,11 +428,12 @@ img.ui-ic{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.3em;m
 #pgHead .gem{font-weight:800;color:#8ff0b0;font-size:16px}
 /* 2026-12-09 オーナー「歩いてる時のメニューの × とタイトルに戻るが押せない」(iPhone の実機): 2つとも画面のいちばん上の段(上から10〜50px)にあった。実機では上のはしの帯(時計・切り欠きのあたり)に入ると押せないので、
    フィールドの「メニュー」ボタンと同じ場所(右下・下から84px＝そこは実機で押せている)へ移す。頭の行は題とジェムの数だけ */
-#pgFoot{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;z-index:4;pointer-events:none}
+/* 2026-12-13 オーナー「これ全部おかしい」: 縦向きで「タイトルへ」「とじる」が札の数字や名前の上に浮いてかぶっていた → メニューの下の帯(背景つき)に置く。送れる中身はこの帯の上で終わる */
+#pgFoot{flex:none;display:flex;justify-content:flex-end;gap:8px;z-index:4;padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));background:#0a0e22;border-top:1px solid rgba(255,255,255,.16)}
 #pgFoot button{pointer-events:auto;font-family:inherit;font-weight:800;font-size:15px;line-height:1;min-height:44px;padding:0 18px;border-radius:999px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;box-shadow:0 3px 10px rgba(0,0,0,.45);transition:transform .16s cubic-bezier(.3,1.6,.5,1),filter .12s ease-out}
 #pgFoot #pgClose{border:2px solid var(--ui-main-ln);background:linear-gradient(180deg,var(--ui-main-a),var(--ui-main-b));color:var(--ui-main-tx)}
 #pgFoot #pgToTitle{border:2px solid rgba(255,255,255,.5);background:#2c3e66;color:#fff}
-#pgBody{flex:1;overflow:auto;padding:4px calc(12px + env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 144px) calc(12px + env(safe-area-inset-left,0px));-webkit-overflow-scrolling:touch}
+#pgBody{flex:1;overflow:auto;padding:4px calc(12px + env(safe-area-inset-right,0px)) 16px calc(12px + env(safe-area-inset-left,0px));-webkit-overflow-scrolling:touch;min-height:0}
 .pgSec{margin:8px 0 4px;font-size:13px;font-weight:800;color:#c9d2ea;letter-spacing:.1em;display:flex;justify-content:space-between}
 .pgGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .pgCard{position:relative;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:8px 6px 6px;text-align:center;cursor:pointer;min-height:132px}
@@ -498,7 +499,7 @@ img.ui-ic{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.3em;m
    → 切り替えの行の右の空きへ(送れる中身の外・上から53px より下)。切り替えはそのぶん左へつめる。縦向きは今までどおり右下 */
 @media (orientation:landscape) and (max-height:540px){
 #pgPanel.pgMenu #pgTabs{padding-right:calc(6px + env(safe-area-inset-right,0px) + 214px)}
-#pgPanel.pgMenu #pgFoot{top:calc(env(safe-area-inset-top,0px) + 53px);bottom:auto}
+#pgPanel.pgMenu #pgFoot{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 53px);bottom:auto;padding:0;background:none;border:0;pointer-events:none}
 #pgPanel.pgMenu #pgBody{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
 }
 #pgConfirm{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,6,16,.66);z-index:5;pointer-events:auto}
