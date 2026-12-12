@@ -200,6 +200,13 @@ button,a{-webkit-tap-highlight-color:transparent}
 #stTitle h1 small{display:block;font-size:.34em;letter-spacing:.3em;margin-top:8px;opacity:.9}
 #stTitle h1 img{display:block;width:88vw;max-width:560px;height:auto;margin:0 auto;filter:drop-shadow(0 4px 10px rgba(20,30,60,.55)) drop-shadow(0 0 2px rgba(20,30,60,.6))}   /* オーナーのロゴ(ui/logo.webp 1400×296・2026-10-26) */
 @media (max-height:430px) and (orientation:landscape){ #stTitle h1{top:3%} #stTitle h1 img{width:auto;max-width:88vw;max-height:27vh} }   /* 2026-12-08 横向きのスマホ(高さ430px以下)で、ロゴが「はじめから」の上にかぶって押せなかった → ロゴを上に寄せて小さく */
+/* 2026-12-12 オーナー「横向きでプレイするとき…色々あるので修正して」: 横向きのスマホ(高さ540px まで)
+   町の人の吹き出しが右の「向き・地図・メニュー」にかぶる → 幅をつめて左へ寄せる / 勝負の中の台詞は、右の柱(選んだ子・技)にかぶらないよう盤の上の側へ / 引き継ぎの箱は見えている高さに収める */
+@media (orientation:landscape) and (max-height:540px){
+#talk{box-sizing:border-box;left:calc(50% - 46px);width:min(calc(100vw - 230px - env(safe-area-inset-left) - env(safe-area-inset-right)),520px)}
+#grInb{left:calc((100vw - min(46vw,400px) - 60px + env(safe-area-inset-left))/2)!important;width:min(calc(100vw - min(46vw,400px) - env(safe-area-inset-left) - 84px),560px)!important;top:calc(96px + env(safe-area-inset-top))!important;bottom:auto!important}
+#xfer .xb.xb{max-height:calc(100dvh - 32px)}
+}
 #stPick{position:absolute;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);width:min(96vw,640px);display:none;flex-direction:column;align-items:center;gap:8px;z-index:2}
 #stPickCv{width:100%;aspect-ratio:3/1.3;display:block;border-radius:20px;background:radial-gradient(ellipse at 50% 72%,rgba(255,250,235,.96),rgba(236,224,200,.88));box-shadow:0 6px 18px rgba(20,20,30,.25)}
 #stPick .row{display:flex;width:100%;justify-content:space-around;gap:6px}
@@ -263,7 +270,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 <script src="lib/v83char.js"></script>
 <script src="../chars/viewer/hero_v2.js"></script>
 <script src="../v3/chars/char_v3.js"></script>
-<script src="lib/progress.js?v=20261212b"></script>
+<script src="lib/progress.js?v=20261212c"></script>
 <script src="lib/pay.js"></script>
 <script>
 (function(){
@@ -2644,7 +2651,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   if(e.n){ HERO.yaw=Math.atan2(e.n.x-HERO.x,e.n.z-HERO.z); e.n.yaw=Math.atan2(HERO.x-e.n.x,HERO.z-e.n.z); talkTo(e.n,e.n.o.n+'が勝負をしかけてきた！'); { const sc0=grTrainerScene(e.n); if(sc0&&SC[sc0]&&!(SAVE&&SAVE.flags['seen_'+sc0])){ await sleep(500); bangEl.style.display='none'; talkClose(); await grScene(sc0,e.n); if(SAVE) SAVE.flags['seen_'+sc0]=1; } } }
   if(e.m) toast(e.m.o.ancient?'古代テリオン・'+monName(e.m.o.id)+'が、こちらを見た！':(e.m.o.boss?monName(e.m.o.id)+'が、嵐の中から現れた！':'野生の'+monName(e.m.o.id)+'が飛び出してきた！'));
   if(e.m&&e.m.o.scene&&SC[e.m.o.scene]&&!(SAVE&&SAVE.flags['seen_'+e.m.o.scene])){ await sleep(500); bangEl.style.display='none'; await storyField(e.m.o.scene); if(SAVE) SAVE.flags['seen_'+e.m.o.scene]=1; }   // 古代テリオン(守り)・ボスに会う場面
-  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261212d');
+  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261212e');
   await new Promise(r=>setTimeout(r,e.n?1300:700)); bangEl.style.display='none'; talkClose();
   flashEl.style.opacity=1; await load; await new Promise(r=>setTimeout(r,350));
   PAUSED=true; flashEl.style.opacity=0; const place=placeAt(HERO.x,HERO.z); STATS.battles=(STATS.battles||0)+1;
@@ -2958,7 +2965,7 @@ const BRIEF_NO={};   // 野生のいない土地(村)
 const briefRegion=id=>MAPC[id]?Promise.resolve(MAPC[id]):fetch('regions/'+id+'.json?v='+REG_VER).then(r=>r.json()).then(j=>(MAPC[id]=j));
 const briefHas=R=>!!(R&&(R.wild||[]).some(w=>!w.ancient&&!w.boss));
 const briefArc=id=>id.startsWith('cn_')?'china':id.startsWith('eg_')?'egypt':id.startsWith('nr_')?'norse':'greece';
-async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261212d'); await MONS_P; return window.MonBattle; }
+async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261212e'); await MONS_P; return window.MonBattle; }
 const BRIEF_TK=['plain','forest','wasteland','sea','water','ruins','lava','snow','gloom'];
 function briefBoards(R){ const B=R.battle, out=[]; const add=(tt,a)=>{ if(!tt||typeof tt!=='string') return; let o=out.find(x=>x.tt===tt); if(!o){ o={tt,areas:[]}; out.push(o); } if(a&&!o.areas.includes(a)) o.areas.push(a); };
   if(!B){ add('meadow'); add('olive'); if(R.terrain&&(R.terrain.streams||[]).length) add('stream','川ぞい'); if(R.terrain&&(R.terrain.coast||[]).length) add('seaside','海ぞい'); return out; }   // 盤の指定が無いマップ(オリーブの丘)は placeAt と同じ(草原・オリーブ畑・小川・海辺)
@@ -3688,7 +3695,7 @@ const GR_FIGHTS={
       hint:'水は炎に強い。水路のそばの水は、遠くまで届く。'},
   3: {tadj:2.0, foe:{n:'アレク', party:[{mid:1011}]}, me:['P1',70], lv:5, board:'ep03', look:'olive', must:1, ai:{hpX:1.2,atkX:1.067},
       hint:'炎は水に弱い。雷は水によく効く。水の子は乾いた石の上で弱る。'},
-  4: {tadj:2.0, foe:{n:'マルコ', party:[{mid:1007,fixed:true,evo:true}]}, me:['P1'], lv:6, board:'ep04', look:'olive', must:1, own:[1002], evo:1, ai:{hpX:0.937,atkX:0.693},
+  4: {tadj:2.0, foe:{n:'マルコ', party:[{mid:1007,fixed:true,evo:true}], evoAt:{mid:1007,hp:0.5,turn:3}},   /* 2026-12-12 台本「スミヤモ、進化だ！」→オキヤモ(勝負のあとの文もオキヤモ)。進化する前に倒れて終わることがあった(おまかせ3回中2回) → 3番目の番か体力半分で進化 */ me:['P1'], lv:6, board:'ep04', look:'olive', must:1, own:[1002], evo:1, ai:{hpX:0.937,atkX:0.693},
       hint:'盤のまん中の三列に入ると、フォルンはフォルコンに進化できる。'},
   5: {tadj:1.517, foe:{n:'ヤニス', party:[{mid:1033,fixed:true,evo:true},{mid:1033,fixed:true},{mid:1033,fixed:true}]}, me:['P1',70,1011], lv:7, board:'ep05', look:'olive', must:1, own:[1002,71], ai:{hpX:1.069,atkX:0.710},
       hint:'雷は風によく効く。古い石の床の上なら、雷は遠くまで走る。'},
@@ -3706,7 +3713,7 @@ const GR_FIGHTS={
       hint:'炎は森によく効く。影の中の子は、日なたに出すと弱い。水の子も、水から上げると弱い。'},   // 11/08: 初めての融合はこの回(フォルコン＋ピリムサ→エルレオン 2072)
   12:{tadj:1.0, arena:1, foe:{n:'レン', party:[{mid:2054,fixed:true},{mid:1041,fixed:true},{mid:1035,fixed:true},{mid:1009,fixed:true}], noAdd:1}, /* 2026-12-03 オーナーGO「進化と勝負の直し」 */ me:['P2',71,1012], lv:12, board:'ep12', look:'agora', must:1, own:[1003,1025], ai:{hpX:0.5,atkX:0.5},   /* シム: レン4体(3段目)・ライメイに進化して93%前後(4体を倒しきれる) */   /* 2026-12-02 レン1体→4体(バジリク・ヘラツノ・助っ人)・決勝はエルレオンの融合(フォルレオンは13話)で 0.596→0.3(シム 前91%・今93%) */   // 2026-11-19 tadj 1.5→1.0: 3段目が12話のあとになり、足す子は2段目まで。足すと難しくなっていた(シム 5%)
       hint:'フォルコンとピリムサをくっつけると、エルレオンになれる。'},
-  13:{tadj:1.3, foe:{n:'カシア', party:[{mid:1063,fixed:true,evo:true},{mid:2036,fixed:true}]},   /* 2026-11-21 オーナー「エリーがさらわれた時にボルトディア」 */ me:['P2',1012], lv:12, board:'ep13', look:'aegean', must:0, ai:{hpX:0.890,atkX:0.890},
+  13:{tadj:1.3, foe:{n:'カシア', party:[{mid:1063,fixed:true,evo:true},{mid:2036,fixed:true}], evoAt:{mid:1063,hp:0.5}},   /* 2026-12-12 オーナー「フクピイ(敵)が進化せんバグ」: 台本どおり、追いつめられたヨルフクはルナウルに変えられる(battle.js foeEvoTick) */   /* 2026-11-21 オーナー「エリーがさらわれた時にボルトディア」 */ me:['P2',1012], lv:12, board:'ep13', look:'aegean', must:0, ai:{hpX:0.890,atkX:0.890},
       hint:'炎は海ぎわで細る。桟橋のまん中で撃て。'},
   15:{tadj:2.0, foe:{n:'ノモス', party:[{mid:1065,fixed:true},{mid:1066,fixed:true}]},   /* 2026-11-21 台本22話版の直し(アニメ担当)に合わせる: コモリン/コモリーナ・グリフォは16話と重なるので使わない */ me:['P2',1012], lv:13, board:'ep15', look:'agora', must:1, ai:{hpX:0.891,atkX:0.891},
       hint:'闇の子は植えこみのかげにかくれる。運河の水から、クロベクの槍が遠くまで届く。'},   // 11/08: コモリン×2→グリフォ×2(ヴィクターの最強の子ヴァンプロードと系統が重なるため)
@@ -4454,7 +4461,7 @@ function grFightOpt(opt,F){ const lv=F.lv; if(!opt.player) opt.player={}; let pa
   const bd=grBoard(F.board,F.look); if(bd){ opt.terrainTheme=bd; opt.backdrop=undefined; }
   if(F.anc){ opt.kind='ancient'; opt.size=9; opt.enemy={party:[{mid:F.anc.mid, lv, fixed:true}], name:'古代テリオン '+monName(F.anc.mid), ancient:{tier:F.anc.tier, minions:(F.anc.minions||[]).slice(), tune:Object.assign({hp:F.anc.tune.hp*adj, atk:F.anc.tune.atk*adj}, F.anc.escortMids?{escort:Math.max(4,Math.min(5,L.length+EX.length-1)), escortMids:F.anc.escortMids.slice(), escortSt:2}:{})}, catchable:!!F.learn};   /* 2026-11-20 オーナー「ミノタスが弱すぎる。相手も5〜6体に」: escortMids がある古代は はじめから手下を こちらの数−1(4〜5体)そばに置く */
     opt.recruit=F.learn?(()=>grLearn(F.anc.mid)):(()=>null); }
-  else { opt.kind='trainer'; opt.size=9; const ai=Object.assign({},F.ai||{}); if(ai.evo==null&&(+F._ep||0)<GR_FOE4_EP) ai.evo=1; /* 2026-11-20 人の敵の進化は3回までにしたが、12話まで(序盤〜決勝)の物語の勝負は今までどおり1回 */ ai.hpX=(ai.hpX||1)*adj; ai.atkX=(ai.atkX||1)*adj; opt.enemy={name:F.foe.n, party:F.foe.party.map(x=>Object.assign({lv},x)).concat(grFoeHelpers(foeAdd,lv,F._ep)), ai}; if(F.foe.later) opt.enemy.later=F.foe.later.map(x=>Object.assign({lv},x)); if(F.foe.fuseAt) opt.enemy.fuseAt=Object.assign({},F.foe.fuseAt);   /* 2026-11-24 18話: あとから加わる子・相手の融合 */ opt.recruit=()=>null; } }
+  else { opt.kind='trainer'; opt.size=9; const ai=Object.assign({},F.ai||{}); if(ai.evo==null&&(+F._ep||0)<GR_FOE4_EP) ai.evo=1; /* 2026-11-20 人の敵の進化は3回までにしたが、12話まで(序盤〜決勝)の物語の勝負は今までどおり1回 */ ai.hpX=(ai.hpX||1)*adj; ai.atkX=(ai.atkX||1)*adj; opt.enemy={name:F.foe.n, party:F.foe.party.map(x=>Object.assign({lv},x)).concat(grFoeHelpers(foeAdd,lv,F._ep)), ai}; if(F.foe.later) opt.enemy.later=F.foe.later.map(x=>Object.assign({lv},x)); if(F.foe.fuseAt) opt.enemy.fuseAt=Object.assign({},F.foe.fuseAt); if(F.foe.evoAt) opt.enemy.evoAt=Object.assign({},F.foe.evoAt);   /* 2026-11-24 18話: あとから加わる子・相手の融合 */ opt.recruit=()=>null; } }
 const GR_FOE4_EP=13;
 // 2026-11-21 オーナー「ダークレオンも追加したから、どっかで覚える感じに」: その話の勝負に勝ったら覚える融合(名前で引く・データが入るまでは何もしない)。16話=保管庫で闇のボロウルと戦ったあと(闇は後半)
 const GR_LEARN_FUSE={17:[1002,1063], 23:[1031,179]};   /* 23=新13話: ニーナとマルコのイーグリズ(ディーグル＋ベルクマ)を倒すと覚える */   /* 2026-12-03 融合は18話(迷宮)のあとから */    // 16話=ダークレオン(フォルコン＋ヨルフク・ヤマト)。ノクスボルト(ライメイ＋ヨルフク・エリー)・クロコアウル(クロベク＋ヨルフク・アレク)は「主人公をエリー/アレクに選べる版」用に取っておく(GR_LEARN_FUSE_ALT・今は使わない 2026-11-21 オーナー)

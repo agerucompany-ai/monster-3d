@@ -1179,6 +1179,7 @@ function doCombo(u){
 }
 // killUnitはtrueで実際に消滅、falseで変身(生存)
 function killUnit(u){
+  if(foeEvoCan(u) && foeEvoRun(u)){ syncUnits(); return false; }   // 2026-12-12 相手の台本どおりの進化(opts.enemy.evoAt): 倒される所で進化して残る
   // 裏ボス: ラグナディオ(245)は倒れるとニドグラを喰らい完全体(267)へ変身(一度きり)
   if(u.mid===245 && u.owner===1 && typeof CAMP!=='undefined' && CAMP.free && CAMP.encMid===245 && !state._ragPerfect){
     state._ragPerfect=true; const nm=MID[267];
@@ -1606,6 +1607,12 @@ function foeFuseTick(u){ const F=BT.opts&&BT.opts.enemy&&BT.opts.enemy.fuseAt; i
   const sh=(u.hp+p.hp)/Math.max(1,u.maxhp+p.maxhp); if(!(sh<(F.hp||0.6)||u.hp<u.maxhp*0.4||p.hp<p.maxhp*0.4)) return;
   state.foeFused=1; const run=()=>{ if(!state.units[u.uid]||!state.units[p.uid]||state.phase!=='battle') return; u.evo=true; scrForce(()=>tryFusion(u,p,u.r,u.c)); if(F.msg&&!BT.headless) toast(F.msg); laterJoin(false); };
   if(BT.headless||window._SIM) run(); else setTimeout(run,600); }
+// 2026-12-12 オーナー「フクピイ(敵)が進化せんバグ」: 12話(中の番号13)のカシアのヨルフクは、台本では追いつめられて ルナウルに変えられる(勝負のあとの文もルナウル)のに、
+//   盤では闘気がたまる前・こちらの陣に入る前に倒れて、進化しないまま終わることが多かった(おまかせ3回中2回)。
+//   相手の台本どおりの進化(opts.enemy.evoAt={mid,hp,turn}): その子の体力が hp(割合)を切るか turn の番になったら自分の番の頭で進化・その前に倒されそうになったら その場で進化して残る(1戦に1回)
+function foeEvoCan(u){ const F=BT.opts&&BT.opts.enemy&&BT.opts.enemy.evoAt; return !!(F&&state&&state.phase==='battle'&&!state.foeEvoDone&&u&&u.owner===1&&!u.anc&&u.mid===+F.mid&&MID[u.mid]&&MID[u.mid].evolves_to!=null&&MID[MID[u.mid].evolves_to]); }
+function foeEvoRun(u){ if(!foeEvoCan(u)||!state.units[u.uid]) return false; state.foeEvoDone=1; if(u.hp<1) u.hp=1; return !!scrForce(()=>evolveUnit(u,true,'script')); }
+function foeEvoTick(u){ if(!foeEvoCan(u)) return; const F=BT.opts.enemy.evoAt; if(!(u.hp<=u.maxhp*(F.hp||0.5) || (F.turn&&state.turn>=F.turn))) return; if(BT.headless||window._SIM) foeEvoRun(u); else setTimeout(()=>{ if(foeEvoRun(u)){ u.moved=false; syncUnits(); if(typeof updateUI==='function') updateUI(); } },500); }
 function spdAct(u){ const S=state.spd;
   repairBoard(); if(!state.units[u.uid]){ u.sdone=true; spdNext(); return; }
   S.cur=u.uid; S.n++; state.cur=u.owner;
@@ -1618,7 +1625,7 @@ function spdAct(u){ const S=state.spd;
   if(V2ON() && EVO_CELLS.length && gaugeZone(u) && !(u.dug>0)) addGauge(u, CENTER.tick);
   ancCheck(); refreshEvoArea(); syncUnits();
   if(checkWin()) return;
-  scrTick(u); foeFuseTick(u);
+  scrTick(u); foeFuseTick(u); foeEvoTick(u);
   if(window._SIM || BT.headless) return;
   const sw=S.last!==u.owner; S.last=u.owner;
   if(u.owner===0){ undoStack=[]; if(sw) showBanner('あなたの番'); clearSel(); updateUI(); if(BT.auto) autoTurn(); else selectUnit(u); }
@@ -1909,6 +1916,8 @@ function camFitPoints(){ const mx=NC/2+0.15, mz=NR/2+0.15; return [[-mx,0,mz],[m
 const _cfV=(typeof THREE!=='undefined')?new THREE.Vector3():null;
 function camPlace(dist, tz, polar){ camera.position.set(0, Math.sin(polar)*dist, tz+Math.cos(polar)*dist); camera.lookAt(0,0,tz); camera.updateMatrixWorld(); camera.updateProjectionMatrix(); }
 function camBounds(){ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; for(const p of camFitPoints()){ _cfV.set(p[0],p[1],p[2]).project(camera); x0=Math.min(x0,_cfV.x); x1=Math.max(x1,_cfV.x); y0=Math.min(y0,_cfV.y); y1=Math.max(y1,_cfV.y); } return {x0,x1,y0,y1}; }
+const _sideMQ=(typeof window!=='undefined'&&window.matchMedia)?window.matchMedia('(orientation:landscape) and (max-height:540px)'):null;
+function sideLayout(){ return !!(_sideMQ&&_sideMQ.matches); }   // 横向きのスマホ(CSS の @media と同じ条件)
 function fit(){
   { const hud=$id('hud'), on=!!(state&&(state.phase==='battle'||state.phase==='end')); if(hud && hud._on!==on){ hud._on=on; hud.style.display=on?'':'none'; } }
   const cv=renderer.domElement; const cw=cv.clientWidth, ch=cv.clientHeight;
@@ -1916,7 +1925,9 @@ function fit(){
   if(cw===0||ch===0) return;
   if(cw!==_cw||ch!==_ch){ renderer.setSize(cw,ch,false); _cw=cw;_ch=ch; }
   const pb=(state&&state.phase==='place')?$id('placeBar'):null;   // 配置の帯の上に盤を収める
-  const botPx=(pb&&pb.offsetParent)?pb.offsetHeight:0; const tb=$id('topbar'); const topPx=(tb&&tb.offsetParent&&tb.innerHTML)?tb.offsetHeight:0;
+  const side=sideLayout(); if(ROOT){ const sp=!!(side&&pb); if(ROOT._sp!==sp){ ROOT._sp=sp; ROOT.classList.toggle('mb-sidePlace',sp); } }   // 2026-12-12 横向きのスマホ: 配置の札は右の柱(その幅ぶん盤の絵を左へ寄せる)。下には何も無い
+  let botPx=(pb&&pb.offsetParent&&!side)?pb.offsetHeight:0;
+  if(side){ const k=cw+'x'+ch+(pb?'p':'h'); if(fit._sk!==k){ fit._sk=k; const e=pb||$id('hud'); let v=0; try{ v=e?(parseFloat(getComputedStyle(e).paddingBottom)||0)-8:0; }catch(err){} fit._sb=Math.max(0,v); } botPx=fit._sb||0; }   /* 横向き: 下の安全余白(ホームの棒)のぶんだけ盤を上げる(右の柱の下の余白から読む) */ const tb=$id('topbar'); const topPx=(tb&&tb.offsetParent&&tb.innerHTML)?tb.offsetHeight:0;
   const yHi=1-2*(topPx+4)/ch, yLo=-1+2*(botPx+4)/ch, xLim=1-2*6/cw;
   const polar=window._camPolar||(cw<ch*0.8?1.15:0.9);   // 縦長の画面は少し上から(盤が縦に大きく見える)
   const key=cw+'x'+ch+'|'+topPx+'|'+botPx+'|'+NR+'x'+NC+'|'+polar;
@@ -6386,6 +6397,27 @@ const CSS=`
 #mb-cutin .ci3Hole{position:absolute;display:none;pointer-events:none;box-shadow:0 0 0 300vmax rgba(2,4,10,.62)}
 #mb-cutin.m3 .ci3Hole{display:block}
 #mb-cutin.m3.k-sp .ci3Hole{box-shadow:0 0 0 300vmax rgba(2,4,10,.82)}
+/* 2026-12-12 オーナー「ゲームを横向きでプレイするとき…色々あるので修正して」: 横向きのスマホ(高さ540px まで)は、下の帯(選んだ子・技・待機／配置の札)を右の柱にして、盤を画面の高さいっぱいに出す。
+   前は下の帯が画面の半分を取り、盤が上下120px(配置の時は65px)の帯になって、マスが指で押せない大きさだった。縦向き・PC の見え方は変えない */
+@media (orientation:landscape) and (max-height:540px){
+#mbRoot{--hw:min(46vw,400px)}
+#mb-wrap{flex-direction:row}
+#mbRoot.mb-sidePlace #mb-wrap{padding-right:var(--hw)}
+#mb-cv{width:auto;min-width:0;height:100%}
+#mb-hud{flex:0 0 var(--hw);width:var(--hw);height:100%;max-height:none;border-top:0;border-left:1px solid rgba(255,216,107,.28);box-shadow:-6px 0 20px rgba(0,0,0,.35);padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) 10px}
+#mb-topbar{right:var(--hw);padding-right:8px}
+#mb-topbar .meter{padding:0 4px;gap:3px}#mb-topbar .meter.foe .track{min-width:12px}#mb-topbar .track.hn{min-width:34px}#mb-topbar button.tbb.auto{min-width:66px;padding:0 5px}
+#mb-camAll{right:calc(var(--hw) + 8px)}
+#mb-toast,#mb-guide{left:calc((100% - var(--hw) + env(safe-area-inset-left))/2)}
+#mb-toast{max-width:calc(100% - var(--hw) - env(safe-area-inset-left) - 16px)}
+#mb-guide{max-width:min(calc(100% - var(--hw) - env(safe-area-inset-left) - 16px),380px)}
+#mb-turnBanner,#mb-bigName{right:var(--hw)}
+#mb-ovPlace{flex-direction:row}
+#mb-placeBar{margin-top:0;margin-left:auto;width:var(--hw);height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;border-top:0;border-left:1px solid #2c3346;padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom)) 10px}
+#mb-placeRow{flex-wrap:wrap;overflow-x:visible}
+#mbRoot .rost{grid-template-columns:repeat(2,minmax(0,1fr))}
+#mb-menuBox{display:grid;grid-template-columns:1fr 1fr;align-items:center;width:min(540px,calc(100% - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)))}
+}
 `;
 const DOM=`<div id="mb-wrap"><canvas id="mb-cv"></canvas><div id="mb-hud"><div id="mb-sel"></div><div id="mb-actions"></div></div></div>
 <div id="mb-topbar"></div><button id="mb-camAll" aria-label="全体"><img alt=""></button><div id="mb-detail"></div><div id="mb-fxflash"></div><div id="mb-bigDim"></div><div id="mb-bigName"><div class="bn1"></div><div class="bn2"></div></div><div id="mb-toast"></div><div id="mb-guide"></div><div id="mb-turnBanner"></div>

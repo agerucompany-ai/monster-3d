@@ -494,6 +494,13 @@ img.ui-ic{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.3em;m
 .pgLbl{font-size:12px;font-weight:800;color:#c9d2ea;margin:2px 2px 4px}
 .pgCode{font:900 28px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-align:center;color:#fff;background:#2c3e66;border:2px solid #ffd977;border-radius:14px;padding:14px 6px;margin:0 0 8px;-webkit-user-select:text;user-select:text}
 .pgNo{text-align:center;font-size:12px;font-weight:800;color:#8a96b8;margin-top:14px}
+/* 2026-12-12 オーナー「横向きでプレイするとき、メニューを閉じるを押せない」: 横向きのスマホ(高さ540px まで)では「とじる」「タイトルへ」が、送れる中身(パーティの札など)のまん中に浮いて重なっていた。
+   → 切り替えの行の右の空きへ(送れる中身の外・上から53px より下)。切り替えはそのぶん左へつめる。縦向きは今までどおり右下 */
+@media (orientation:landscape) and (max-height:540px){
+#pgPanel.pgMenu #pgTabs{padding-right:calc(6px + env(safe-area-inset-right,0px) + 214px)}
+#pgPanel.pgMenu #pgFoot{top:calc(env(safe-area-inset-top,0px) + 53px);bottom:auto}
+#pgPanel.pgMenu #pgBody{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
+}
 #pgConfirm{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,6,16,.66);z-index:5;pointer-events:auto}
 #pgConfirm.on{display:flex}
 #pgConfirm .box{width:min(86vw,340px);box-sizing:border-box;background:rgba(12,18,44,.97);border:2px solid #ffd977;border-radius:18px;padding:18px 14px 8px;text-align:center}
@@ -645,7 +652,7 @@ function moveTab(B){ const T=root.TherionPay&&root.TherionPay.transfer; const X=
 }
 
 UI.render=function(){ const B=R.querySelector('#pgBody'); B.innerHTML=''; const T=R.querySelector('#pgTitle'); const TB=R.querySelector('#pgTabs');
-  TB.style.display=cur==='menu'?'grid':'none'; R.querySelector('#pgToTitle').style.display=cur==='menu'&&listeners.some(f=>f.k==='title')?'':'none';   // タイトルへ(on('title') がある時だけ)
+  TB.style.display=cur==='menu'?'grid':'none'; R.querySelector('#pgPanel').classList.toggle('pgMenu',cur==='menu');   /* 2026-12-12 横向きの並べ方(切り替えの行がある時だけ)の印 */ R.querySelector('#pgToTitle').style.display=cur==='menu'&&listeners.some(f=>f.k==='title')?'':'none';   // タイトルへ(on('title') がある時だけ)
   if(cur==='menu'){ T.textContent='メニュー'; TB.innerHTML=TABS.map(([k,n,ic])=>`<button data-t="${k}" class="${k===tab?'on':''}">${ICON(ic)}${n}</button>`).join('');
     TB.querySelectorAll('button').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; pick=null; pend=null; UI.render(); B.scrollTop=0; emit('ui',{open:'menu',tab}); });
     const party=P.party(), ranch=P.ranch(), max=P.partyMax();
