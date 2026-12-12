@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>3Dバトル 試作</title>
+<link rel="icon" href="data:,">
+<style>
+html,body{margin:0;min-height:100%;background:#0d1120;color:#eef2ff;font-family:'Hiragino Sans','Yu Gothic UI','Noto Sans JP',sans-serif;-webkit-user-select:none;user-select:none}
+#w{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom))}
+h1{font-size:17px;margin:0 0 12px;letter-spacing:.08em}
+h2{font-size:13px;margin:16px 0 8px;color:#9fb0dc;font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;color:#eef2ff;border-radius:10px;border:1px solid rgba(150,170,235,.28);background:#141b3c;min-height:46px;font-weight:700;font-size:14px;padding:0 12px}
+.pl{flex:1 1 30%}
+.on{background:#2f5fb0;border-color:#9fc0ff}
+.tab{flex:1}
+#slots{display:flex;gap:8px;margin-top:8px;align-items:center}
+.slot{width:56px;height:56px;border-radius:12px;border:2px solid #2f5fb0;background:#0a0e1c center/contain no-repeat}
+.slot.foe{border-color:#c0392b}
+.vs{font-weight:800;color:#9fb0dc;margin:0 4px}
+#mons{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.mon{min-height:0;padding:4px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:700;line-height:1.2}
+.mon i{display:block;width:44px;height:44px;background:center/contain no-repeat}
+.mon b{font-size:9px;color:#9fb0dc}
+#go{width:100%;min-height:56px;font-size:17px;margin-top:18px;background:#2f5fb0;border-color:#9fc0ff}
+#go:disabled{opacity:.4}
+</style>
+</head>
+<body>
+<div id="w">
+  <h1>3Dバトル 試作</h1>
+  <h2>場所</h2>
+  <div class="row" id="places"></div>
+  <h2>出す子</h2>
+  <div class="row"><button class="tab on" id="tMe">こちら</button><button class="tab" id="tFoe">あいて</button></div>
+  <div id="slots"></div>
+  <div id="mons"></div>
+  <button id="go">たたかう</button>
+</div>
+<script src="places.js?v=20261213a"></script>
+<script>
+// 選ぶ画面(試作)。物語は通さない。場所と、こちら・あいての子を2体ずつ選んで stage.html へ
+const IDS=[1001,1003, 26,1010, 178,1071, 1022,1028, 1030,1032, 1036,1038, 1045,1047, 166,1055, 1059,1061, 1068,290];
+const S={place:'pond', side:'me', me:[1022,1001], foe:[1028,1003]};
+const $=id=>document.getElementById(id); const img=id=>'url(../battle/img/'+id+'.webp)';
+let MON={};
+function draw(){
+  $('places').innerHTML=''; for(const k in LAB_PLACES){ const b=document.createElement('button'); b.className='pl'+(S.place===k?' on':''); b.textContent=LAB_PLACES[k].jp; b.onclick=()=>{ S.place=k; draw(); }; $('places').appendChild(b); }
+  $('tMe').className='tab'+(S.side==='me'?' on':''); $('tFoe').className='tab'+(S.side==='foe'?' on':'');
+  const sl=$('slots'); sl.innerHTML=''; for(const id of S.me){ const d=document.createElement('div'); d.className='slot'; d.style.backgroundImage=img(id); sl.appendChild(d); }
+  const v=document.createElement('span'); v.className='vs'; v.textContent='対'; sl.appendChild(v);
+  for(const id of S.foe){ const d=document.createElement('div'); d.className='slot foe'; d.style.backgroundImage=img(id); sl.appendChild(d); }
+  const g=$('mons'); g.innerHTML=''; for(const id of IDS){ const m=MON[id]; if(!m) continue; const b=document.createElement('button'); b.className='mon'+(S[S.side].includes(id)?' on':'');
+    const i=document.createElement('i'); i.style.backgroundImage=img(id); const n=document.createElement('span'); n.textContent=m.name; const t=document.createElement('b'); t.textContent=m.type; b.append(i,n,t);
+    b.onclick=()=>{ const a=S[S.side]; const k=a.indexOf(id); if(k>=0){ if(a.length>1) a.splice(k,1); } else { a.push(id); if(a.length>2) a.shift(); } draw(); }; g.appendChild(b); }
+  $('go').disabled=!(S.me.length&&S.foe.length);
+}
+$('tMe').onclick=()=>{ S.side='me'; draw(); }; $('tFoe').onclick=()=>{ S.side='foe'; draw(); };
+$('go').onclick=()=>{ location.href='stage.html?place='+S.place+'&me='+S.me.join(',')+'&foe='+S.foe.join(','); };
+fetch('../battle/data/monsters.json').then(r=>r.json()).then(l=>{ for(const m of l) MON[m.id]=m; draw(); });
+</script>
+</body>
+</html>
