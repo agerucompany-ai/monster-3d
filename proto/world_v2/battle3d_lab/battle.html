@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>3Dバトル 試作</title>
+<link rel="icon" href="data:,">
+<style>html,body{margin:0;height:100%;background:#0b0f1c;color:#dfe6ff;font-family:'Hiragino Sans','Yu Gothic UI','Noto Sans JP',sans-serif}</style>
+</head>
+<body>
+<script>
+/* 本体と同じ住所で動くので、遊んでいる人の記録(localStorage)に一切さわらないよう、最初に書きこみを止める */
+(function(){ const noop=function(){}; try{ Storage.prototype.setItem=noop; Storage.prototype.removeItem=noop; Storage.prototype.clear=noop; Storage.prototype.getItem=function(){ return null; }; }catch(e){} })();
+</script>
+<script src="../../three.min.js"></script>
+<script src="../../gltfloader.128.js"></script>
+<script src="../../meshopt_decoder.js"></script>
+<script src="places.js?v=20261213c"></script>
+<script src="fx.js?v=20261213c"></script>
+<script src="arena.js?v=20261213c"></script>
+</body>
+</html>
