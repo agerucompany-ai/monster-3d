@@ -9,7 +9,7 @@
 </head>
 <body>
 <div id="labBoot">よみこみ中</div>
-<script src="places.js?v=20261213a"></script>
+<script src="places.js?v=20261213b"></script>
 <script>
 /* 3Dバトル 試作(battle3d_lab) の舞台。
  * 本体(../proto/greece_town.html)と勝負(../battle/battle.js)のファイルは変えない。読んだ文字に「中をのぞく口」を1行足してから、このページの中で動かす。
@@ -23,7 +23,7 @@
   // 場所(place)から、本体に渡す地図と立つ所を住所に書きたす(本体は住所の ?g=m&map=&x=&z= を読んで、題名と物語を飛ばしてその場から始める)
   { const q=new URLSearchParams(location.search); const P=(window.LAB_PLACES||{})[q.get('place')]||(window.LAB_PLACES||{}).pond; if(!q.get('place')) q.set('place','pond');
     if(P){ q.set('g','m'); q.set('map',P.map); q.set('x',P.x); q.set('z',P.z); try{ history.replaceState(null,'',location.pathname+'?'+q.toString()); }catch(e){} } }
-  const LAB=new URL('.',location.href).href, GAME=new URL('../proto/',location.href).href, V='20261213a';
+  const LAB=new URL('.',location.href).href, GAME=new URL('../proto/',location.href).href, V='20261213b';
   const fail=m=>{ const b=document.getElementById('labBoot'); if(b) b.textContent=m; };
   try{
     let html=await _fetch(GAME+'greece_town.html',{cache:'no-cache'}).then(r=>{ if(!r.ok) throw new Error('本体 '+r.status); return r.text(); });

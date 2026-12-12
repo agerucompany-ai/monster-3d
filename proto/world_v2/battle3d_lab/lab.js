@@ -240,6 +240,8 @@ function walkPost(){ const sp=B('sprites');
   for(const uid in sp){ const s=sp[uid]; const Lb=s._lab; if(!Lb) continue; s.grp.position.set(Lb.x,Lb.y,Lb.z);
     if(s.m3d && s.move && !Lb.run && s.m3d.cur==='Run' && s.m3d.act.Walk){ try{ B('m3dPlay')(s.m3d,'Walk',0.1); }catch(e){} }
     if(!s.move) s._lab=null; }
+  // 夜など暗い地図では、子だけ自分の色で少し光らせる(設定画の色が分かるように)
+  if(X.unitGlow>0.01) for(const uid in sp){ const I=sp[uid].m3d; if(!I) continue; for(const m of I.mats){ if(!m.emissive) continue; if(m.map&&m.emissiveMap!==m.map){ m.emissiveMap=m.map; m.needsUpdate=true; } const g=X.unitGlow; if(m.emissive.r<g) m.emissive.r=g; if(m.emissive.g<g) m.emissive.g=g; if(m.emissive.b<g) m.emissive.b=g; } }
   if(CAM.shot) for(const uid in sp){ const s=sp[uid]; if(s.lsp) s.lsp.visible=false; } }   // 見せ場の間は大きな名札を出さない
 
 // ------------------------------------------------------------ 勝負(battle.js)を読んで、見せ方を差しかえる
@@ -297,7 +299,7 @@ function graft(){
   lightSync();
 }
 // 子の明るさ(battle.js の子の材質は自前の光の強さを見る) = フィールドの時間帯に合わせる
-function lightSync(){ try{ const k=clamp((F.hemi.intensity+F.sun.intensity)/1.2,0.35,1.15); const sl=B('sunLight'); sl.intensity=1.3*k; B('hemiLight').intensity=0.6*k; B('ambLight').intensity=0.26*k; B('fillLight').intensity=0.4*k;
+function lightSync(){ try{ const k0=(F.hemi.intensity+F.sun.intensity)/1.2; X.unitGlow=P.t==='night'?0.3:(P.t==='evening'?0.1:clamp((0.8-k0)*1.1,0,0.5)); X.lightK=k0; const k=clamp(k0,0.6,1.15); const sl=B('sunLight'); sl.intensity=1.3*k; B('hemiLight').intensity=0.6*k; B('ambLight').intensity=0.26*k; B('fillLight').intensity=0.4*k;
     const d=F.sun.position.clone().sub(F.sun.target.position).normalize(); sl.position.set(d.x*15,d.y*15,d.z*15); sl.target.position.set(0,0,0); sl.updateMatrixWorld(); sl.target.updateMatrixWorld(); }catch(e){} }
 
 // ------------------------------------------------------------ 毎フレーム(フィールドのループの「カメラの番」に入る)

@@ -38,10 +38,10 @@ button{font:inherit;color:#eef2ff;border-radius:10px;border:1px solid rgba(150,1
   <div id="mons"></div>
   <button id="go">たたかう</button>
 </div>
-<script src="places.js?v=20261213a"></script>
+<script src="places.js?v=20261213b"></script>
 <script>
 // 選ぶ画面(試作)。物語は通さない。場所と、こちら・あいての子を2体ずつ選んで stage.html へ
-const IDS=[1001,1003, 26,1010, 178,1071, 1022,1028, 1030,1032, 1036,1038, 1045,1047, 166,1055, 1059,1061, 1068,290];
+const IDS=[1001,1003, 26,1010, 178,1071, 1022,1028, 1030,1032, 1036,1038, 1045,1047, 166,1055, 1059,1061, 1068,290, 1008,1031];   // 終わりの2体(オキヤモ・ディーグル)は融合できる組
 const S={place:'pond', side:'me', me:[1022,1001], foe:[1028,1003]};
 const $=id=>document.getElementById(id); const img=id=>'url(../battle/img/'+id+'.webp)';
 let MON={};
