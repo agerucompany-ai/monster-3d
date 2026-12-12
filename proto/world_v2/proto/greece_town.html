@@ -1026,7 +1026,8 @@ const SWAYK={olive:0.5,olive2:0.4,cypress:0.35,flowers:1,lavender:0.8,bougain:0.
 function propMat(mp,k){ const sw=SWAYK[k]||0; const key=(mp?mp.uuid:'x')+'|'+sw+'|'+(WHITE_K.has(k)?1:0); let m=PROPMAT.get(key); if(m) return m;
   const wh=WHITE_K.has(k); m=patchLit(new THREE.MeshLambertMaterial({map:mp}),'prop'+(sw?'s':'')+(wh?'w':''),{propSway:sw,white:wh}); PROPMAT.set(key,m); return m; }
 const WHITE_K=new Set(['house_a','house_b','house_c','house_d','house_e','tavern','cafe','shop','hall','chapel','lab','stall','whitewall','steps']);   // 花の鉢・噴水・街灯は元の色(花まで青くなるので)
-function mInfo(k){ const m=MIDX[k]; if(!m) return null; const ex0=m.max[0]-m.min[0], ez=m.max[2]-m.min[2], ey=m.max[1]-m.min[1], ex=ex0*(m.sx||1); return {ex,ez,ey,sx:m.sx||1,n:1/Math.max(ex0,ez),front:(m.front||0)*DEG,kind:m.kind||'prop',sink:m.sink||0}; }
+function mInfo(k){ const m=MIDX[k]; if(!m) return null; const ex0=m.max[0]-m.min[0], ez=m.max[2]-m.min[2], ey=m.max[1]-m.min[1], ex=ex0*(m.sx||1); return {ex,ez,ey,sx:m.sx||1,n:1/Math.max(ex0,ez),front:(m.front||0)*DEG,kind:m.kind||'prop',sink:m.sink||0,colR:m.colR||TREE_COLR[k]}; }
+const TREE_COLR={olive:0.19};   /* 2026-12-13 歩き回り点検: 木の幹の当たりの太さ(幅に対する割合・なければ0.12)。オリーブ(olive.glb)は根もとが太く、ヤマトの体の高さで幹の半径は約0.7m(高さ4.7mの木)なのに当たりは0.45mで、ヤマトが幹の中へ半分入っていた(コリンタの林) → 0.19(0.7m) */
 function mFoot(o){ const I=mInfo(o.k); if(!I) return null; const s=o.s||3, f=I.front; const sw=Math.abs(Math.sin(f))>0.7; const w=(sw?I.ez:I.ex)*I.n*s, d=(sw?I.ex:I.ez)*I.n*s; return {w,d,h:I.ey*I.n*s*(o.sy||1),kind:I.kind,I}; }
 function propLoad(k){ if(!PROPM[k]) PROPM[k]=loadGLB('models/'+(IS_MOBILE&&Q.get('tex')!=='hi'?'lo/':'')+k+'.glb').then(g=>{ const out=[]; g.scene.updateMatrixWorld(true); const bb=new THREE.Box3();
     g.scene.traverse(o=>{ if(o.isMesh){ const geo=o.geometry.clone().applyMatrix4(o.matrixWorld); geo.computeBoundingBox(); bb.union(geo.boundingBox); out.push({geo,src:o.material}); } });
@@ -1043,7 +1044,7 @@ OB.m=(o)=>{ const F=mFoot(o); if(!F) return; const I=F.I, rot=(o.rot||0)*DEG; le
   if(o.sit==='low') y0=footMin(o.x,o.z,F.w*0.9,F.d*0.9,rot)-0.06; if(o.y!=null) y0=o.y;   // 坂の上の置き物: sit:'low'=足もとのいちばん低い所に合わせる(浮かせない)・y=高さを決め打ち(2026-11-05)
   const s=o.s||3; const M=T(o.x,y0,o.z,rot+I.front,s*I.sx,s*(o.sy||1),s); (CUR.inst[o.k]||(CUR.inst[o.k]=[])).push(M);
   const ck=F.kind; if(ck==='flora'||o.k==='steps'||o.nocol) return;
-  if(ck==='tree') addCol({t:'c',x:o.x,z:o.z,r:Math.max(0.3,Math.min(F.w,F.d)*0.12),top:y0+F.h,tree:1,cr:F.w*0.45});
+  if(ck==='tree') addCol({t:'c',x:o.x,z:o.z,r:Math.max(0.3,Math.min(F.w,F.d)*(I.colR||0.12)),top:y0+F.h,tree:1,cr:F.w*0.45});
   else addCol({t:'b',x:o.x,z:o.z,hw:F.w/2*(ck==='bld'?0.94:0.8),hd:F.d/2*(ck==='bld'?0.9:0.8),rot,top:y0+F.h});
   if(o.door&&o.name){ _v.set(0,0,F.d/2+0.8).applyAxisAngle(_v2.set(0,1,0),rot); return {door:[o.x+_v.x,o.z+_v.z]}; } };
 const _v2=new THREE.Vector3();
@@ -3232,6 +3233,7 @@ function partnerUpdate(dt){ let lx=HERO.x, lz=HERO.z; const ls=HERO.realSpeed||0
     if(d>9) partnerPlace(); else if(d>1.35){ const sp=Math.min(d-1.15,Math.max(1.5,ls)*(d>3?1.5:1.02)*dt); P.x+=dx/d*sp; P.z+=dz/d*sp; moving=sp>0.004; P.yaw+=angD(Math.atan2(dx,dz),P.yaw)*Math.min(1,dt*8); }
     else if(d<2.5) P.yaw+=angD(Math.atan2(dx,dz),P.yaw)*Math.min(1,dt*3);
     const spd=moving?Math.hypot(P.x-(P.px!=null?P.px:P.x),P.z-(P.pz!=null?P.pz:P.z))/Math.max(dt,1e-4):0; P.spd=(P.spd||0)+(spd-(P.spd||0))*Math.min(1,dt*12); P.px=P.x; P.pz=P.z;
+    { const q=pushOut(P.x,P.z,0.25); P.x=q[0]; P.z=q[1]; }   /* 2026-12-13 歩き回り点検: 連れの子は当たりを見ずにまっすぐ追っていたので、ヤマトが岩・木・建物の角を回ると、連れの子が岩や壁の中を突き抜けていた(コリンタの林で最大0.8m) → ヤマトと同じ押し出しをかける(はなれすぎたら今までどおり後ろへ置き直す) */
     const y=groundAt(P.x,P.z); const R=P.inst.root; R.position.set(P.x,y,P.z); R.rotation.y=P.yaw; R.scale.setScalar(0.62); monGait(P.inst,P.spd,dt,0.62); blobAt(P.x,y,P.z,0.55); lx=P.x; lz=P.z; } }
 
 // ---------------------------------------------------------------- 記録(端末に保存: 街に入った時・バトルのあと・会話の区切り)
