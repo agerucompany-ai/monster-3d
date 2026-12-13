@@ -580,6 +580,7 @@ UI.movesCard=function(c){ const d=el('div','pgMv'); if(!c) return d; const f=for
 // レベルアップで覚えた技のお知らせ(フィールドに戻ってから・タップで閉じる)
 UI.learnNotice=function(list){ if(typeof document==='undefined') return; if(!R) UI.mount({bar:false}); UI._learnQ=(UI._learnQ||[]).concat(list);
   const show=()=>{ const br=document.getElementById('mbRoot'); if(br && br.style.display!=='none'){ setTimeout(show,300); return; }
+    if(typeof window!=='undefined'&&typeof window.grStoryBusy==='function'&&window.grStoryBusy()){ UI._learnQ.length=0; return; }   // 2026-12-14 プレイ係「新しい技を覚えた の窓が、勝負のあとの場面の絵の上に出たまま」: 覚えた技は勝負の結果の画面に出ている。物語の場面が続く時は出さない
     let n=R.querySelector('#pgLearn'); if(!n){ n=el('div'); n.id='pgLearn'; R.appendChild(n); n.onclick=()=>{ n.style.display='none'; }; }
     const q=UI._learnQ.splice(0); if(!q.length) return; n.innerHTML=`<div class="t">新しい技を覚えた</div>`+q.map(L=>`<div class="r"><img src="${IMG(L.mid)}" alt=""><b>${L.name}</b><span>${L.moves.map(m=>'「'+rubyByName(m)+'」').join('')}</span></div>`).join('');
     n.style.display='block'; clearTimeout(UI._lt); UI._lt=setTimeout(()=>{ n.style.display='none'; },5200); emit('learn',q); };
