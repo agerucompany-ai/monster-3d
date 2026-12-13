@@ -2911,10 +2911,11 @@ function grStoryForm(id){ try{ const s=grCur(); if(!s) return false; for(const k
 //  battle.js が、自分の側の子が進化・融合した瞬間に呼ぶ。初めての姿だけ全画面で見せる(見せた印=SAVE.formSeen)。盤は演出が終わるまで止まる
 let FORM_Q=Promise.resolve();
 // 2026-12-01 進化の動画(オーナー「デジモンを超えるかっこいいやつ・音楽も・効果音はいらない」)。12-01 夜「1番最初の効果音なし版が1番良い」: 最初の版にもどした。曲は 12-01「始まりが遅い・途中で切らなくていい」: 進化の瞬間から曲をそのまま頭から流し続ける(効果音なし)。絵は無音の動画・名前の字は動画の中。読めない時は formShow
-const FORM_MOVIE={1002:'intro/evo_1002',1003:'intro/evo_1003',1012:'intro/evo_1012',71:'intro/evo_71',1013:'intro/evo_1013',1025:'intro/evo_1025'}, FORM_CUE={1002:'cue_evo2',1003:'cue_evo3',1012:'cue_evo2',71:'cue_evo2',1013:'cue_evo3',1025:'cue_evo3'}, FORM_VER=3, FORM_BLOB={};   // 12-01 オーナー「ゲーム用の縦動画も。初めて進化する時だけ」: 縦持ち=_tate.mp4・横持ち=.mp4
+const FORM_MOVIE={1002:'intro/evo_1002',1003:'intro/evo_1003',1012:'intro/evo_1012',71:'intro/evo_71',1013:'intro/evo_1013',1025:'intro/evo_1025',1054:'intro/evo_1054',179:'intro/evo_179',1008:'intro/evo_1008',111:'intro/evo_111',1015:'intro/evo_1015',1027:'intro/evo_1027',1031:'intro/evo_1031',1034:'intro/evo_1034',1037:'intro/evo_1037',1040:'intro/evo_1040',1046:'intro/evo_1046',167:'intro/evo_167',1060:'intro/evo_1060',1063:'intro/evo_1063',1066:'intro/evo_1066'}, FORM_CUE={1002:'cue_evo2',1003:'cue_evo3',1012:'cue_evo2',71:'cue_evo2',1013:'cue_evo3',1025:'cue_evo3',1054:'cue_evo2',179:'cue_evo2',1008:'cue_evo2',111:'cue_evo2',1015:'cue_evo2',1027:'cue_evo2',1031:'cue_evo2',1034:'cue_evo2',1037:'cue_evo2',1040:'cue_evo2',1046:'cue_evo2',167:'cue_evo2',1060:'cue_evo2',1063:'cue_evo2',1066:'cue_evo2'}, FORM_VER=3, FORM_BLOB={};   // 12-01 オーナー「ゲーム用の縦動画も。初めて進化する時だけ」: 縦持ち=_tate.mp4・横持ち=.mp4
 const formTate=()=>innerHeight>innerWidth;
 function formMovieLoad(to,tate){ if(tate==null) tate=formTate(); const k=to+(tate?'t':''); return FORM_BLOB[k]||(FORM_BLOB[k]=fetch(FORM_MOVIE[to]+(tate?'_tate':'')+'.mp4?v='+FORM_VER).then(r=>r.ok?r.blob():Promise.reject(0)).then(b=>URL.createObjectURL(b)).catch(()=>{ delete FORM_BLOB[k]; return null; })); }
-function formMoviePre(){ if(!SAVE||TESTMODE) return; const S=formSeen(); for(const k in FORM_MOVIE) if(!S[k]&&(!FORM_MOVIE[k-1]||S[k-1])) formMovieLoad(k); }   // 次に初めて見る姿の、いまの持ち方の動画だけ先に読む
+const FORM_STORY={1002:1,1003:1,1012:1,71:1,1013:1,1025:1};   // 2026-12-13 重さ対策: 物語の6本は今までどおり。ほかは、いまの隊にいる子の進化先だけ先に読む
+function formMoviePre(ms){ if(!SAVE||TESTMODE) return; const S=formSeen(), P=window.Progress, B=new Set(); try{ if(P&&P.baseOf){ if(P.party) for(const c of P.party()) B.add(+P.baseOf(+c.mid)); for(const m of ms||[]) B.add(+P.baseOf(+m)); } }catch(e){} for(const k in FORM_MOVIE) if(!S[k]&&(FORM_STORY[k]?(!FORM_MOVIE[k-1]||S[k-1]):(B.size&&B.has(+P.baseOf(+k))))) formMovieLoad(k); }   // 次に初めて見る姿の、いまの持ち方の動画だけ先に読む
 async function formMovie(froms,to){ formCss(); const W=document.createElement('div'); W.id='formFx'; W.className='mv';
   W.innerHTML='<video muted playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000"></video><div class="t" style="opacity:0;transition:opacity .5s"></div><div class="sk" style="position:absolute;right:16px;top:max(14px,env(safe-area-inset-top));color:#fff;font:700 14px \'M PLUS 1\',sans-serif;padding:8px 14px;border-radius:18px;background:rgba(0,0,0,.45)">スキップ</div>';
   W.style.background='#000'; for(const ev of ['pointerdown','pointerup','touchstart','touchend','mousedown','click']) W.addEventListener(ev,e=>e.stopPropagation());
@@ -4613,7 +4614,7 @@ function grFightOpt(opt,F){ const lv=F.lv; if(!opt.player) opt.player={}; let pa
   if(F.noOwn) opt.player.owned=opt.player.owned.filter(id=>!F.noOwn.includes(+id));   // 2026-12-02 12話の決勝はフォルレオンにしない(エルレオンの回)
   opt.fusionUnlocked=!!(F.fuse&&F.fuse.length); opt.tripleUnlocked=false; opt.startStage=1; opt.alignMinions=true;
   opt.budget=L.reduce((a,p)=>a+grStageOf(p.mid),0)+EX.reduce((a,p)=>a+grStageOf(p.mid),0);
-  formMoviePre();
+  formMoviePre(L.concat(EX).map(p=>p.mid));
   { const SC=GR_SCRIPT[+F._ep]||{head:1}, P=window.Progress; if(SC){   /* 2026-11-20 オーナー「こちらのテリオンが最初からエルレオンとかライメイとして出てる」: どの話も一段目(戻り)で出て頭で進化 */ const sc={head:[], evo:(SC.evo||[]).map(x=>Object.assign({},x)), fuse:(SC.fuse||[]).map(x=>Object.assign({},x))};
     if(SC.head&&P&&P.baseOf) for(const p of L){ if((SC.nohead||[]).includes(+p.mid)) continue; const b=+P.baseOf(+p.mid); if(b&&b!==+p.mid){ p.mid=b; } }   // 2026-12-07 オーナー「フォルンもクロッコも1ターン目から特別に進化するやつやめて」: 一段目で出すだけ(頭の「進化！」はしない)。進化は勝負の中でふつうに
     opt.script=sc; } }
