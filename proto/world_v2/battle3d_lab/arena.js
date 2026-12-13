@@ -147,23 +147,29 @@ function buildOverlay(){ const sc=B('scene'); for(const g of [OVL,PROPS]) if(g){
   { const p=[], idx=[], col=[]; const band=(ax,az,bx,bz,nx,nz,dh)=>{ const M=4, w=0.17, b0=p.length/3, a=Math.min(0.6,0.25+dh*0.5); for(let i=0;i<=M;i++){ const t=i/M, x=ax+(bx-ax)*t, z=az+(bz-az)*t; for(const sg of [-1,1]){ const px=x+nx*w*sg, pz=z+nz*w*sg; p.push(px,H(px,pz)+0.026,pz); col.push(a,a,a); } } for(let i=0;i<M;i++){ const q=b0+i*2; idx.push(q,q+1,q+2,q+1,q+3,q+2); } };
     for(let r=0;r<NR;r++) for(let c=0;c<NC;c++){ const h=cellHLab(r,c), x=c-(NC-1)/2, z=r-(NR-1)/2; if(c+1<NC){ const dh=Math.abs(cellHLab(r,c+1)-h); if(dh>0.2) band(x+0.5,z-0.5,x+0.5,z+0.5,1,0,dh); } if(r+1<NR){ const dh=Math.abs(cellHLab(r+1,c)-h); if(dh>0.2) band(x-0.5,z+0.5,x+0.5,z+0.5,0,1,dh); } }
     if(p.length){ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(p,3)); g.setIndex(idx); const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x1c140c,transparent:true,opacity:0.42,depthWrite:false,side:THREE.DoubleSide,fog:false})); m.renderOrder=1; OVL.add(m); } }
+  // 高さの色: 高いマスほど明るく(どこが高いかが、動ける所・射程の光の下でも分かる)
+  { const by={}; for(let r=0;r<NR;r++) for(let c=0;c<NC;c++){ const lv=Math.min(4,Math.round(cellHLab(r,c)/0.4)); if(lv>0) (by[lv]=by[lv]||[]).push([r,c]); }
+    for(const lv in by){ const p=[], idx=[], M=3; for(const [r,c] of by[lv]){ const cx=c-(NC-1)/2, cz=r-(NR-1)/2, b=p.length/3; for(let j=0;j<=M;j++) for(let i=0;i<=M;i++){ const x=cx-0.47+0.94*i/M, z=cz-0.47+0.94*j/M; p.push(x,H(x,z)+0.02,z); } for(let j=0;j<M;j++) for(let i=0;i<M;i++){ const a=b+j*(M+1)+i; idx.push(a,a+M+1,a+1,a+1,a+M+1,a+M+2); } }
+      const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(p,3)); g.setIndex(idx); const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xfff4d0,transparent:true,opacity:0.055*lv,depthWrite:false,fog:false})); m.renderOrder=1; OVL.add(m); } }
   B('structGroup').traverse(o=>{ if(o.userData.labS) return; if(o.isMesh&&o.geometry&&o.geometry.type==='OctahedronGeometry'){ o.userData.labS=1; o.scale.multiplyScalar(0.6); } else if(o.isSprite&&o.scale.y>2.5){ o.userData.labS=1; o.scale.multiplyScalar(0.5); } });
   // 立体の飾り: 森=木をもう1本(マスの奥)・荒地=大きめの岩・遺跡=折れた柱。子が立つまん中はあける
   try{ const PR0=PROPS; PROPS=new THREE.Group(); const T=B('state').terrain, theme=B('boardThemeNow')(), tree=B('treeMesh'), rock=B('rockMesh'); const rnd=(r,c,k)=>{ const s=Math.sin(r*127.1+c*311.7+k*74.7)*43758.5453; return s-Math.floor(s); };
     for(let r=0;r<NR;r++) for(let c=0;c<NC;c++){ const t=T[r][c], x=c-(NC-1)/2, z=r-(NR-1)/2, sd=(r+99)*7+(c+99)*13;
-      if(t==='forest'){ const tx=x+((sd%2)?-0.3:0.3), tz=z-0.34; const m=tree(theme,sd+5,0.78+rnd(r,c,1)*0.25); m.position.set(tx,H(tx,tz)-0.02,tz); PROPS.add(m); }
+      if(t==='forest'){ const tx=x+((sd%2)?-0.3:0.3), tz=z-0.34; const m=tree(theme,sd+5,0.5+rnd(r,c,1)*0.15); m.position.set(tx,H(tx,tz)-0.02,tz); PROPS.add(m); }
       else if(t==='wasteland'){ for(let i=0;i<2;i++){ const a=rnd(r,c,i)*6.28, rr=0.34, sz=0.2+rnd(r,c,i+3)*0.12; const rx=x+Math.cos(a)*rr, rz=z-0.12-Math.abs(Math.sin(a))*0.26; const m=rock(sz,['#8a836f','#776f5e','#9a917a'][i%3],sd+i); m.position.set(rx,H(rx,rz)+sz*0.3,rz); PROPS.add(m); } }
-      else if(t==='ruins'&&rnd(r,c,4)>0.45){ const hh=0.26+rnd(r,c,5)*0.3, cx=x+((sd%2)?0.33:-0.33), cz=z-0.33; const col=new THREE.Mesh(new THREE.CylinderGeometry(0.085,0.1,hh,8),new THREE.MeshLambertMaterial({color:0xe8e0cc})); col.position.set(cx,H(cx,cz)+hh/2,cz); PROPS.add(col); const bs=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.07,0.26),new THREE.MeshLambertMaterial({color:0xd6ccb2})); bs.position.set(cx,H(cx,cz)+0.04,cz); PROPS.add(bs); } }
+      else if(t==='ruins'&&rnd(r,c,4)>0.45){ const hh=0.16+rnd(r,c,5)*0.2, cx=x+((sd%2)?0.33:-0.33), cz=z-0.33; const col=new THREE.Mesh(new THREE.CylinderGeometry(0.085,0.1,hh,8),new THREE.MeshLambertMaterial({color:0xe8e0cc})); col.position.set(cx,H(cx,cz)+hh/2,cz); PROPS.add(col); const bs=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.07,0.26),new THREE.MeshLambertMaterial({color:0xd6ccb2})); bs.position.set(cx,H(cx,cz)+0.04,cz); PROPS.add(bs); } }
     PROPS.traverse(o=>{ if(o.isMesh&&o.material&&o.material.type!=='MeshBasicMaterial'&&!o.material.isShaderMaterial){ o.castShadow=true; o.receiveShadow=true; } }); try{ B('mergeStatic')(PROPS,!LOW); }catch(e){} PR0.add(PROPS); PROPS=PR0; }catch(e){ console.warn('lab props',e&&e.message); } }
 
 // ------------------------------------------------------------ 光と時刻(場所ごと)
 function timeGrade(){ const t=P.time; try{ const hemi=B('hemiLight'), amb=B('ambLight'), sun=B('sunLight'), fill=B('fillLight'), sky=B('skyDome'), cl=B('cloudLayer'), sc=B('scene');
     if(t==='night'){ hemi.color.set(0x8fa8ff); hemi.groundColor.set(0x1a2440); hemi.intensity*=0.62; amb.intensity*=0.7; sun.color.set(0xa8c0ff); sun.intensity*=0.5; fill.intensity*=0.6; if(sky) sky.material.color.set(0x1c2a58); if(cl){ cl.material.opacity=0.18; cl.material.color.set(0x8090c0); } sc.background.set(0x0c1430); if(sc.fog) sc.fog.color.set(0x0c1430); X.unitGlow=0.3; sun.position.set(-6,14,7); }
     else if(t==='evening'){ hemi.color.set(0xffd0a0); hemi.intensity*=0.9; sun.color.set(0xffb070); sun.intensity*=0.95; if(sky) sky.material.color.set(0xffc090); if(cl) cl.material.color.set(0xffd0b0); sc.background.set(0xe8b890); if(sc.fog) sc.fog.color.set(0xe8b890); X.unitGlow=0.08; sun.position.set(10,8,6); }
-    else { if(sky) sky.material.color.set(0xffffff); X.unitGlow=0; } }catch(e){ console.warn('lab time',e&&e.message); } }
+    else { if(sky) sky.material.color.set(0xffffff); X.unitGlow=0; hemi.intensity*=0.82; amb.intensity*=0.7; sun.intensity*=0.92; sc.background.set(0x9fc8e8); if(sc.fog) sc.fog.color.set(0x9fc8e8); }   // 昼: 白っぽくならないよう、まわりの光を少し下げて空の色を青く
+    try{ B('tileGroup').traverse(o=>{ if(o.userData&&o.userData.board&&o.material&&o.material.color) o.material.color.setScalar(t==='day'?0.8:1); }); }catch(e){} }catch(e){ console.warn('lab time',e&&e.message); } }
 
 // ------------------------------------------------------------ 勝負(battle.js)を読んで、見せ方を差しかえる
 async function loadBattle(){ let src=await fetch('../battle/battle.js',{cache:'no-cache'}).then(r=>r.text()); const A='root.MonBattle=API;'; if(src.indexOf(A)<0) throw new Error('battle.js の形が変わっている');
+  { const M='const nd=d+moveCost(u,rr,cc);'; if(src.indexOf(M)>=0) src=src.replace(M,'const nd=d+moveCost(u,rr,cc)+((window.__LABB&&window.__LABB.climb)?window.__LABB.climb(u,r,c,rr,cc):0);'); else { X.noClimb=true; console.warn('lab: 移動の所の形が変わっていて、のぼりの決まりを入れられない'); } }
   src=src.replace(A,'API.__ev=function(s){ return eval(s); }; '+A)+'\n//# sourceURL=battle_lab.js'; const sc=document.createElement('script'); sc.textContent=src; document.head.appendChild(sc);
   if(!window.MonBattle||!MonBattle.__ev) throw new Error('battle.js が動かない'); B=MonBattle.__ev; X.B=B; B('CFG').base=new URL('../battle/',location.href).href; await MonBattle.init({}); }
 function patchBattle(){
@@ -190,6 +196,17 @@ function patchBattle(){
      unitAtScreen=function(px,py){ if(!state) return null; const k=window.__LABB.pickAt(px,py); if(k.us.length) return state.units[k.us[0]]||null; return k.cell?unitAt(k.cell[0],k.cell[1]):null; };
      { const bt0=buildTerrain; buildTerrain=function(){ window.__LABB.rebuilt0&&window.__LABB.rebuilt0(); bt0(); window.__LABB.timeGrade(); window.__LABB.rebuilt(); }; }`);
   window.__LABB.rebuilt0=function(){ HKEY=''; HMAP=null; buildHeights(); };
+  // ---- 高さの決まり(試作だけ・オーナー12/13「高さも入れてみよう」)。?h=0 で切れる
+  //   STEP=1段とみなす高さの差 / 高い所から低い所へ: 射程+1 / 低い所から高い所への となりの攻撃: 0.85倍 / 1段のぼるごとに移動を1多く使う(風タイプは除く)
+  const HR=X.HR={ on:Q.get('h')!=='0', STEP:0.25, range:1, upX:0.85, climb:1, n:{range:[0,0],up:[0,0],climb:0} };
+  const hOf=u=>cellHLab(u.r,u.c);
+  window.__LABB.climb=function(u,r,c,rr,cc){ if(!HR.on) return 0; const up=cellHLab(rr,cc)-cellHLab(r,c); if(up<HR.STEP) return 0; if(B('hasType')(B('mon')(u),'風')) return 0; return HR.climb; };
+  window.__LABB.hi=function(a,b){ return HR.on && (hOf(a)-hOf(b))>=HR.STEP; };
+  window.__LABB.note=function(k,o){ HR.n[k][o]++; };
+  if(HR.on) B(`{ const a0=attackTargetsV2; attackTargetsV2=function(u,mv){ const res=a0(u,mv); if(!mv) return res; const m2=mvNow(u,mv); if(!isOffense(m2)||m2.target==='map'||!moveUsable(u,m2)) return res; const b=moveRange(u,m2)[1];
+         for(const e of alive(1-u.owner)){ if(res.includes(e)) continue; if(cheby(e,u)!==b+${1}) continue; if(!window.__LABB.hi(u,e)) continue; if(hidFrom(e,u,m2)) continue; if(m2.target==='single'&&isHidden(e)) continue; res.push(e); e._hiR=1; } return res; };
+       const c0=calcDamageV2; calcDamageV2=function(att,def,mv,o){ let v=c0(att,def,mv,o); if(att&&def&&att.r!=null&&def.r!=null&&cheby(att,def)<=1&&window.__LABB.hi(def,att)) v=Math.max(1,Math.round(v*${0.85})); return v; };
+       const d0=doAttackV2; doAttackV2=function(att,def,mv){ try{ if(att&&def&&def.r!=null){ const m2=mv?mvNow(att,mv):null; if(m2&&cheby(att,def)>moveRange(att,m2)[1]&&window.__LABB.hi(att,def)){ floatText(att.r,att.c,'高所 射程+1','#ffe680','tag'); window.__LABB.note('range',att.owner); } else if(cheby(att,def)<=1&&window.__LABB.hi(def,att)){ floatText(def.r,def.c,'高所 ダメージ×0.85','#9fd0ff','tag'); window.__LABB.note('up',att.owner); } } }catch(e){} return d0(att,def,mv); }; }`);
   if(window.LabFX&&LabFX.patch) LabFX.patch(B,X,{S:1,NR,NC,LOW,P,shotOrbit,shotSide,hLocal:(x,z)=>B('heightAt')(x,z)});
 }
 async function main(){ addCss(); await loadBattle(); patchBattle();
