@@ -2380,21 +2380,24 @@ let PETALS, MOTES, SPRAY;
 // ---------------------------------------------------------------- 3Dモデル(主人公・生き物)
 const SkeletonUtils={ clone(source){ const sL=new Map(), cL=new Map(); const clone=source.clone(); const par=(a,b,cb)=>{ cb(a,b); for(let i=0;i<a.children.length;i++) par(a.children[i],b.children[i],cb); }; par(source,clone,(a,b)=>{ sL.set(b,a); cL.set(a,b); });
   clone.traverse(node=>{ if(!node.isSkinnedMesh) return; const sm_=sL.get(node), sb=sm_.skeleton.bones; node.skeleton=sm_.skeleton.clone(); node.bindMatrix.copy(sm_.bindMatrix); node.skeleton.bones=sb.map(b=>cL.get(b)); node.bind(node.skeleton,node.bindMatrix); }); return clone; } };
-const MON_U={ uSunV:{value:new THREE.Vector3(0,1,0)}, uUpV:{value:new THREE.Vector3(0,1,0)}, uExpo:{value:0.95}, uSat:{value:1.08}, uRimCol:{value:col3('#fff3df')}, uShade:{value:col3('#9a8fc4')} };
+const MON_U={ uSunV:{value:new THREE.Vector3(0,1,0)}, uUpV:{value:new THREE.Vector3(0,1,0)}, uExpo:{value:0.95}, uSat:{value:1.08}, uRimCol:{value:col3('#fff3df')}, uShade:{value:col3('#9a8fc4')}, uWMax:{value:1.0}, uWKnee:{value:0.7} };   // uWMax/uWKnee=白い体の明るさの頭打ち(applyTod で時刻の露出に合わせる)
 let _grad=null; function gradTex(){ if(_grad) return _grad; const d=new Uint8Array([140,140,140,255, 205,205,205,255, 255,255,255,255]); _grad=new THREE.DataTexture(d,3,1,THREE.RGBAFormat); _grad.minFilter=_grad.magFilter=THREE.NearestFilter; _grad.needsUpdate=true; return _grad; }
 function monMat(src,skin,p){ p=p||[0.3,0.2,28,0.5]; const map=src&&src.map; if(map){ map.encoding=THREE.LinearEncoding; map.anisotropy=4; }
   const m=new THREE.MeshToonMaterial({map:map||null,color:map?0xffffff:(src&&src.color?src.color:0xcccccc),gradientMap:gradTex(),skinning:skin});
   m.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,MON_U,{uFuzz:{value:p[0]},uGloss:{value:p[1]},uGlossPow:{value:p[2]},uRim:{value:p[3]}});
     sh.fragmentShader=sh.fragmentShader.replace('#include <gradientmap_pars_fragment>',`uniform sampler2D gradientMap; uniform vec3 uShade;
 vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ){ float d=dot(normal,lightDirection)*0.5+0.5; float s1=smoothstep(0.38,0.54,d); float s2=smoothstep(0.7,0.84,d); vec3 shade=mix(vec3(0.58),uShade*0.7,0.5); vec3 v=mix(shade,vec3(0.88),s1); return mix(v,vec3(1.0),s2); }`)
-      .replace('void main() {','uniform vec3 uSunV; uniform vec3 uUpV; uniform vec3 uRimCol; uniform float uFuzz, uGloss, uGlossPow, uRim, uExpo, uSat;\nvoid main() {')
+      .replace('void main() {','uniform vec3 uSunV; uniform vec3 uUpV; uniform vec3 uRimCol; uniform float uFuzz, uGloss, uGlossPow, uRim, uExpo, uSat, uWMax, uWKnee;\nvoid main() {')
       .replace('#include <dithering_fragment>',`{ gl_FragColor.rgb*=uExpo; float lum=dot(gl_FragColor.rgb,vec3(0.299,0.587,0.114)); gl_FragColor.rgb=max(mix(vec3(lum),gl_FragColor.rgb,uSat),0.0);
   vec3 N=normalize(normal); vec3 V=normalize(vViewPosition); float ndv=clamp(dot(N,V),0.0,1.0); float up=clamp(dot(N,uUpV)*0.5+0.5,0.0,1.0); float sunF=clamp(dot(N,uSunV),0.0,1.0);
   gl_FragColor.rgb+=diffuseColor.rgb*pow(1.0-ndv,1.6)*uFuzz*(0.35+0.65*up); gl_FragColor.rgb+=uRimCol*smoothstep(0.58,0.92,1.0-ndv)*(0.25+0.75*up)*uRim*0.5;
   vec3 Hh=normalize(uSunV+V); float sp=pow(clamp(dot(N,Hh),0.0,1.0),uGlossPow); sp=smoothstep(0.35,0.75,sp)*step(0.0,dot(N,uSunV)); gl_FragColor.rgb+=vec3(1.0,0.98,0.92)*sp*uGloss;
   gl_FragColor.rgb+=diffuseColor.rgb*vec3(0.10,0.12,0.06)*(1.0-up)*(1.0-sunF); }
+  /* 2026-12-13 オーナー「セラホエルが白光りすぎで何かわからない」: 白い体(色みの少ない絵の所)は、光を掛けると 1.0 を超えて全部まっ白に飛び、形も影も消えていた(さらに にじみ が乗って光って見える) → 白っぽい所だけ、明るさを uWMax の手前でなだらかに頭打ちにする(色のある子・色のある所は変えない) */
+  { vec3 a_=diffuseColor.rgb; float amx=max(a_.r,max(a_.g,a_.b)), amn=min(a_.r,min(a_.g,a_.b)); float wh=smoothstep(0.55,0.8,amn/max(amx,0.0001)); float mx=max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b));
+    if(wh>0.0&&mx>uWKnee){ float w_=uWMax-uWKnee; float t_=uWKnee+w_*(1.0-exp(-(mx-uWKnee)/w_)); gl_FragColor.rgb*=mix(1.0,t_/mx,wh); } }
 #include <dithering_fragment>`); };
-  m.customProgramCacheKey=()=>'mon1'; return m; }
+  m.customProgramCacheKey=()=>'mon2'; return m; }
 let BYTES_LAZY=0; const CHAR_LIGHT=0.92;
 const GLBBUF={}; function loadGLB(url){ return (GLBBUF[url]||(GLBBUF[url]=fetch(url).then(r=>{ if(!r.ok) throw new Error('http '+r.status); return r.arrayBuffer(); }).then(buf=>{ BYTES_LAZY+=buf.byteLength; return buf; }))).then(buf=>{ return (window.MeshoptDecoder&&MeshoptDecoder.ready?MeshoptDecoder.ready:Promise.resolve()).then(()=>buf); })
   .then(buf=>new Promise((res,rej)=>{ const L=new THREE.GLTFLoader(); if(window.MeshoptDecoder) L.setMeshoptDecoder(MeshoptDecoder); if(THREE.DRACOLoader){ if(!loadGLB.dr){ loadGLB.dr=new THREE.DRACOLoader(); loadGLB.dr.setDecoderPath('lib/draco/'); } L.setDRACOLoader(loadGLB.dr); } L.parse(buf,'',res,rej); })); }
@@ -2442,7 +2445,7 @@ const MONP={};
 function mon2D(id){   // v3(2026-10-25): 3D がまだ無い/古い子(monsters.json の model3d:false)や読めなかった子は、バトルの絵を立て看板にして出す
   return new Promise(res=>{ const mk=()=>{ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,alphaTest:0.1,depthWrite:false})); sp.position.y=0.5; const g=new THREE.Group(); g.add(sp); return {scene:g,animations:[],flat:true}; };
     const tex=new THREE.TextureLoader().load('../battle/img/'+id+'.webp',()=>res(mk()),undefined,()=>res(mk())); }); }
-const M3D_VERF={1028:'20261213',1053:'20261212',166:'20261212',167:'20261212',2016:'20261212',2061:'20261212',2031:'20261212',1054:'20261210',1055:'20261210',1068:'20261122',1069:'20261122',1070:'20261122',2007:'20261121',2020:'20261121',2030:'20261121',2039:'20261121',2047:'20261121',2077:'20261121',2079:'20261121',2080:'20261121',2081:'20261121',2082:'20261121',2037:'20261121',2045:'20261121',2073:'20261121',2074:'20261121',2078:'20261121'};   // 2026-11-21 作り直した3D
+const M3D_VERF={1028:'20261213',1053:'20261212',166:'20261212',167:'20261212',2016:'20261212',2061:'20261212',2031:'20261213',1054:'20261210',1055:'20261210',1068:'20261122',1069:'20261122',1070:'20261122',2007:'20261121',2020:'20261121',2030:'20261121',2039:'20261121',2047:'20261121',2077:'20261121',2079:'20261121',2080:'20261121',2081:'20261121',2082:'20261121',2037:'20261121',2045:'20261121',2073:'20261121',2074:'20261121',2078:'20261121'};   // 2026-11-21 作り直した3D
 const MON_SIZE_FIX={1007:0.45,1054:1.3,1028:1.6};   /* 2026-12-13 オーナー「トールガ…大きくして欲しい」: 歩く時もほかの子の1.6倍 */   // 2026-12-10 オーナー「グリフォはBで身体を大きく」: 歩く時の大きさをコグリフの1.3倍に   // 2026-12-03 オーナー「スミヤモの大きさを、フォルンと同じか、それより小さく」(体の長さがフォルンの2.3倍あった)
 function monProto(id){ if(!MONP[id]) MONP[id]=(MMODEL[id]===false?Promise.reject(new Error('no3d')):loadGLB(CFG.monBase+id+'.glb'+(M3D_VERF[id]?'?v='+M3D_VERF[id]:''))).then(g=>{ { const k=MON_SIZE_FIX[+id]; if(k) for(const c of g.scene.children){ c.scale.multiplyScalar(k); c.position.multiplyScalar(k); } } g.scene.traverse(o=>{ if(o.isMesh){ o.frustumCulled=false; o.castShadow=!IS_MOBILE; o.material=monMat(o.material,!!o.isSkinnedMesh); } }); return g; }).catch(e=>{ console.warn('mon 3D→2D',id,e&&e.message); return mon2D(id); }); return MONP[id]; }
 function monMake(g){ const root=SkeletonUtils.clone(g.scene); root.traverse(o=>{ if(o.isMesh){ o.frustumCulled=false; } }); const mixer=new THREE.AnimationMixer(root); const act={}; for(const c of g.animations) act[c.name]=mixer.clipAction(c); if(act.Idle){ act.Idle.play(); act.Idle.time=Math.random()*2; }
@@ -2710,6 +2713,7 @@ function applyTod(v){ SKY_U.uTop.value.copy(v.top); SKY_U.uMid.value.copy(v.mid)
   MAT.glow.color.copy(_lampC.set(0xd9d2c0).lerp(col3('#fff0c0'),v.glow)); MAT.win.emissive.copy(col3('#ffb860')).multiplyScalar(v.win); U.uCloud.value=v.cloud;
   if(MOTES){ MOTES.material.uniforms.uC1.value.copy(v.mot); MOTES.material.uniforms.uC2.value.copy(v.mot); MOTES.material.uniforms.uA.value=0.35+v.glow*0.65; }
   MON_U.uRimCol.value.copy(v.sunC).lerp(col3('#ffffff'),0.4);
+  { const L=Math.max(0.6,Math.min(1.0,0.95/((v.expo||1)*1.06))); MON_U.uWMax.value=L; MON_U.uWKnee.value=L-0.3; }   // 2026-12-13 白い子: 画面に出た時に白く飛ばない上限(夕方は露出が高いぶん低く)
   const P=POST.U; P.uExpo.value=v.expo; P.uBloom.value=v.bloom*(POST.lite?0.85:1); P.uBloomT.value=v.bT; P.uSat.value=v.sat; P.uVig.value=v.vig; P.uHazeK.value=v.hazeK; P.uGain.value.copy(v.gain); P.uLift.value.copy(v.lift); P.uHaze.value.copy(v.fog); }
 
 // ---------------------------------------------------------------- 画面の上の表示
@@ -2810,7 +2814,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   if(e.n){ HERO.yaw=Math.atan2(e.n.x-HERO.x,e.n.z-HERO.z); e.n.yaw=Math.atan2(HERO.x-e.n.x,HERO.z-e.n.z); talkTo(e.n,e.n.o.n+'が勝負をしかけてきた！'); { const sc0=grTrainerScene(e.n); if(sc0&&SC[sc0]&&!(SAVE&&SAVE.flags['seen_'+sc0])){ await sleep(500); bangEl.style.display='none'; talkClose(); await grScene(sc0,e.n); if(SAVE) SAVE.flags['seen_'+sc0]=1; } } }
   if(e.m) toast(e.m.o.ancient?'古代テリオン・'+monName(e.m.o.id)+'が、こちらを見た！':(e.m.o.boss?monName(e.m.o.id)+'が、嵐の中から現れた！':'野生の'+monName(e.m.o.id)+'が飛び出してきた！'));
   if(e.m&&e.m.o.scene&&SC[e.m.o.scene]&&!(SAVE&&SAVE.flags['seen_'+e.m.o.scene])){ await sleep(500); bangEl.style.display='none'; await storyField(e.m.o.scene); if(SAVE) SAVE.flags['seen_'+e.m.o.scene]=1; }   // 古代テリオン(守り)・ボスに会う場面
-  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261213z');
+  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261213sera');
   await new Promise(r=>setTimeout(r,e.n?1300:700)); bangEl.style.display='none'; talkClose();
   flashEl.style.opacity=1; await load; await new Promise(r=>setTimeout(r,350));
   PAUSED=true; flashEl.style.opacity=0; const place=placeAt(HERO.x,HERO.z); STATS.battles=(STATS.battles||0)+1;
@@ -3125,7 +3129,7 @@ const BRIEF_NO={};   // 野生のいない土地(村)
 const briefRegion=id=>MAPC[id]?Promise.resolve(MAPC[id]):fetch('regions/'+id+'.json?v='+REG_VER).then(r=>r.json()).then(j=>(MAPC[id]=j));
 const briefHas=R=>!!(R&&(R.wild||[]).some(w=>!w.ancient&&!w.boss));
 const briefArc=id=>id.startsWith('cn_')?'china':id.startsWith('eg_')?'egypt':id.startsWith('nr_')?'norse':'greece';
-async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261213z'); await MONS_P; return window.MonBattle; }
+async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261213sera'); await MONS_P; return window.MonBattle; }
 const BRIEF_TK=['plain','forest','wasteland','sea','water','ruins','lava','snow','gloom'];
 function briefBoards(R){ const B=R.battle, out=[]; const add=(tt,a)=>{ if(!tt||typeof tt!=='string') return; let o=out.find(x=>x.tt===tt); if(!o){ o={tt,areas:[]}; out.push(o); } if(a&&!o.areas.includes(a)) o.areas.push(a); };
   if(!B){ add('meadow'); add('olive'); if(R.terrain&&(R.terrain.streams||[]).length) add('stream','川ぞい'); if(R.terrain&&(R.terrain.coast||[]).length) add('seaside','海ぞい'); return out; }   // 盤の指定が無いマップ(オリーブの丘)は placeAt と同じ(草原・オリーブ畑・小川・海辺)
