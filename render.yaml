@@ -37,6 +37,10 @@ services:
       - path: /index.html
         name: Cache-Control
         value: no-cache
+      # 2026-12-14 ホーム画面に置くための manifest を正しい種類で返す(前は binary/octet-stream)
+      - path: /proto/world_v2/proto/icon/site.webmanifest
+        name: Content-Type
+        value: application/manifest+json
 
   # --- WebSocket中継サーバー ---
   - type: web
