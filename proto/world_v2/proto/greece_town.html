@@ -204,7 +204,6 @@ button,a{-webkit-tap-highlight-color:transparent}
    町の人の吹き出しが右の「向き・地図・メニュー」にかぶる → 幅をつめて左へ寄せる / 勝負の中の台詞は、右の柱(選んだ子・技)にかぶらないよう盤の上の側へ / 引き継ぎの箱は見えている高さに収める */
 @media (orientation:landscape) and (max-height:540px){
 #talk{box-sizing:border-box;left:calc(50% - 46px);width:min(calc(100vw - 230px - env(safe-area-inset-left) - env(safe-area-inset-right)),520px)}
-#grInb{left:calc((100vw - min(46vw,400px) - 60px + env(safe-area-inset-left))/2)!important;width:min(calc(100vw - min(46vw,400px) - env(safe-area-inset-left) - 84px),560px)!important;top:calc(96px + env(safe-area-inset-top))!important;bottom:auto!important}
 #xfer .xb.xb{max-height:calc(100dvh - 32px)}
 }
 #stPick{position:absolute;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);width:min(96vw,640px);display:none;flex-direction:column;align-items:center;gap:8px;z-index:2}
@@ -4574,32 +4573,68 @@ async function grFight(s){ const F=s.F; F._ep=s.ep; const say=GR_SAY[s.ep];
   else { const n=stubFoe({n:F.foe.n, trainer:1, party:F.foe.party.map(x=>Object.assign({lv:F.lv},x))}); await startEncounter({type:'trainer', n, gr:{s,F}}); }
   } finally{ stop(); } }
 // ---- 勝負の中の台詞(2026-11-05 オーナー「チームが崩壊寸前なのに個人的なひがみもスルー」) ----
-//  台本の勝負の場面の台詞(GR_BT[話].mid・gr23_extract.py が作る)を、盤の勝負の中で 自分の番が来るたびに1かたまりずつ、下の吹き出しで出す。
-//  前のかたまりを出し終えてから次の番で次のかたまり。吹き出しは時間で次へ(さわると すぐ次へ)。盤はそのまま動かせる。声があれば鳴らす。battle.js は変えない(MonBattle._dbg.state の turn を見るだけ)
-function grInbStart(ep){ const B=GR_BT[ep]; const C=(B&&B.mid)||[]; if(!C.length||!storyOn()) return ()=>{};
-  //  2026-11-06 オーナー「勝負の中の会話が攻撃に重なる」「台詞が長すぎる」: 技の演出・技の名前の帯・ダメージの数字が出ている間(MonBattle._dbg.busy)は吹き出しを隠して待つ(時間も止める)。
-  //   長い台詞は splitT で短い箱に分けて順に出す(声は最初の箱で鳴らし、分けた箱の間は止めない)
-  let ci=0, turn=null, tm=null, el=null, on=true, cur=null, left=0, t0=0, hid=false; const q=[];
+//  2026-12-13 オーナー「(勝負の中の台詞を画面に出すか)イエス。そうじゃないと融合とか分からない。すぐに消せばボタン押せない問題解消。」
+//   出す物は二つ: ①手ほどき(GR_BT[話].mid=TEACH・自分の番ごとに1かたまり) ②台本の勝負の中の台詞(GR_BT[話].midAll)のうち 融合・進化・筋に要る物だけ(GR_INB_EV)を、その出来事が盤で起きた時に。かけ声の連発は出さない。
+//   吹き出しは盤の上の側(上の帯のすぐ下・右上の「全体」ボタンの左)。さわれない(pointer-events:none=下の盤もボタンもそのまま押せる)。文の長さで1.5〜3秒たつと消える。次の台詞が来たら前のは消える。おまかせ・早送りでも出る。
+//   全画面の演出(進化・融合のカットイン、姿の動画、上の案内の札)が出ている間は待って、終わってから出す。battle.js は変えない(MonBattle._dbg.state の子の姿と番を見るだけ)
+//  GR_INB_EV[話(中の番号)]=[{on, to, n, until, L}]  on: evo=こちらの子が姿 to になった / foeevo=相手の子が進化した / fuse=こちらが融合した / foefuse=相手が融合した / turn=番 n になった(until:'fuse'=もう融合していたら出さない)
+//   L=台詞の頭の字(文は台本のまま。その話の勝負の中の台詞から引く・勝負の前に流す分(GR_PLAN.pre)は除く・見つからない行は出さない)
+const GR_INB_EV={
+  4:[{on:'foeevo', L:['スミヤモ、進化だ','……オキヤモ？']}, {on:'evo', to:1002, L:['（小さく、呼ぶだけ）','フォルン、進化']}],
+  5:[{on:'foeevo', L:['カブッコ、進化']}, {on:'evo', to:71, L:['ピリポン、進化']}],
+  6:[{on:'evo', to:1012, L:['クロッコ、上がってこい','クロッコ、進化']}],
+  9:[{on:'evo', to:1003, L:['フォルコン、進化','フォルレオン、今だ']}],
+  17:[{on:'turn', n:1, until:'fuse', L:['赤い光、あの左の柱のかげで止まったぞ','……おれも、今そこを指してた','手首が光った！　フォルレオンとクロベク、今なら融合できるぞ']},   /* 勝負の前から移した3行(GR_BT[17].inb)。なぜ融合できるようになったかの説明 */  {on:'fuse', L:['ヤマトとアレク、同時に左の手首','フォルレオン、クロベク、融合','グレンダイル！！','……でかくなったな']}],
+  18:[{on:'foefuse', L:['うそだろ、あいつらも','二人組なのは']}, {on:'fuse', L:['フォルレオン、クロベク、融合']}],
+  19:[{on:'evo', to:1025, L:['ピリムサ、進化']}, {on:'fuse', L:['フォルレオン、クロベク、融合']}],
+  20:[{on:'evo', to:1013, L:['……クロベク！','クロベク、進化','クロコディア、まん中へ行け']}] };
+function grInbStart(ep){ const B=GR_BT[ep]; const C=(B&&B.mid)||[]; if(!storyOn()) return ()=>{};
+  const pool=((B&&B.midAll)||[]).slice((GR_PLAN[ep]||{}).pre||0).flat().concat((B&&B.inb)||[]);   // inb=勝負の前から勝負の中へ移した行
+  const EV=(GR_INB_EV[ep]||[]).map(e=>({e, G:e.L.map(h=>pool.find(x=>x&&typeof x.t==='string'&&x.t.startsWith(h))).filter(Boolean)})).filter(x=>x.G.length);
+  if(!C.length&&!EV.length) return ()=>{};
+  let ci=0, turn=null, tm=null, ft=null, el=null, on=true, cur=null, left=0, t0=0, hid=false, seen=null, fused=false; const q=[];
   const nm=L=>L.w==='hero'?(SAVE&&SAVE.name?SAVE.name:DEFN(SAVE&&SAVE.g)):(L.n||WHO[L.w]||'');
-  let lastB=0; const busy=()=>{ let x=false; try{ x=!!(window.MonBattle&&MonBattle._dbg&&MonBattle._dbg.busy&&MonBattle._dbg.busy()); }catch(e){} const n=performance.now(); if(x) lastB=n; return x||n-lastB<600; };   // ダメージの数字が消えるまで少し待つ
-  const box=()=>{ const root=document.getElementById('mbRoot'); if(!root) return null; if(el&&el.parentNode===root) return el;
+  const $i=id=>document.getElementById(id);
+  const blocked=()=>{ try{ const c=$i('mb-cutin'); if(c&&getComputedStyle(c).display!=='none') return true; const g=$i('mb-guide'); if(g&&g.classList.contains('show')) return true; return !!$i('formFx'); }catch(e){ return false; } };   // 全画面の演出・上の案内の札の間は待つ
+  const place=()=>{ const root=$i('mbRoot'); if(!root||!el) return; const R=root.getBoundingClientRect(), tb=$i('mb-topbar'), cv=$i('mb-cv'), ca=$i('mb-camAll');
+    const T=tb?tb.getBoundingClientRect():{bottom:R.top+56,left:R.left,right:R.right}, V=cv?cv.getBoundingClientRect():R;
+    let x0=Math.max(V.left,T.left)+8, x1=Math.min(V.right,T.right,R.right)-8; if(ca){ const a=ca.getBoundingClientRect(); if(a.width>0&&a.top<T.bottom+64) x1=Math.min(x1,a.left-6); }
+    const w=Math.min(560,Math.max(140,x1-x0));
+    el.style.left='calc('+Math.round(x0-R.left)+'px + env(safe-area-inset-left))'; el.style.width='calc('+Math.round(w)+'px - env(safe-area-inset-left))'; el.style.top=Math.round(T.bottom-R.top+6)+'px'; };
+  const box=()=>{ const root=$i('mbRoot'); if(!root) return null; if(el&&el.parentNode===root) return el;
     el=document.createElement('div'); el.id='grInb';
-    el.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:calc(124px + env(safe-area-inset-bottom));width:min(92vw,560px);box-sizing:border-box;z-index:35;/* 2026-12-09 60→35: 横向きのスマホで、勝負のメニュー(≡ z44)・表(z40)・結果(z42)の上に吹き出しがかぶって、下のボタンが押せなかった */padding:9px 14px 11px;border-radius:14px;background:rgba(255,250,240,.95);color:#1d2742;font-size:15px;line-height:1.5;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.35);display:none;pointer-events:auto;cursor:pointer;transition:opacity .2s';
-    el.addEventListener('pointerdown',e=>{ e.stopPropagation(); e.preventDefault(); next(); }); root.appendChild(el); return el; };
+    el.style.cssText='position:absolute;left:8px;top:99px;width:300px;box-sizing:border-box;z-index:35;/* 2026-12-09 60→35: 勝負のメニュー(≡ z44)・表(z40)・結果(z42)・カットイン(z45)の下 */padding:7px 12px 8px;border-radius:12px;background:rgba(255,250,240,.95);color:#1d2742;font-size:14px;line-height:1.45;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.35);display:none;pointer-events:none;transition:opacity .15s';
+    root.appendChild(el); return el; };
+  const dur=t=>Math.max(1500,Math.min(3000,900+String(t||'').length*90));   // 文の長さで1.5〜3秒
   function arm(ms){ clearTimeout(tm); left=ms; t0=performance.now(); tm=setTimeout(next, ms); }
   function show(L){ const b=box(); if(!b) return; cur=L; b.textContent='';
-    const n=L.w?nm(L):''; if(n){ const d=document.createElement('div'); d.style.cssText='font-size:12px;color:#2c3e66;opacity:.85;margin-bottom:1px'; d.textContent=n; b.appendChild(d); }
-    const t=document.createElement('div'); t.textContent=L.t; if(!L.w) t.style.cssText='font-weight:600;color:#3a4460'; b.appendChild(t); b.style.display='block';
-    const bz=busy(); hid=bz; b.style.opacity=bz?'0':'1'; b.style.pointerEvents=bz?'none':'auto';
-    if(L.v&&L.w!=null) vcPlay(L.v); arm(Math.max(2200, L.t.length*190)); if(bz){ clearTimeout(tm); } }
-  function next(){ clearTimeout(tm); if(!on) return; const L=q.shift(); if(L) show(L); else { cur=null; if(el) el.style.display='none'; if(!L&&!q.length) vcStop(); } }
-  const push=G=>{ for(const L of G){ const P=splitT(L.t); P.forEach((t,i)=>q.push(Object.assign({},L,{t, v:i===0?L.v:undefined}))); } };
+    const n=L.w?nm(L):''; if(n){ const d=document.createElement('div'); d.style.cssText='font-size:11px;color:#2c3e66;opacity:.85;margin-bottom:1px'; d.textContent=n; b.appendChild(d); }
+    const t=document.createElement('div'); t.textContent=L.t; if(!L.w) t.style.cssText='font-weight:600;color:#3a4460'; b.appendChild(t); b.style.display='block'; place();
+    const bz=blocked(); hid=bz; b.style.opacity=bz?'0':'1'; left=dur(L.t);
+    if(!bz){ if(L.v&&L.w!=null) vcPlay(L.v); arm(left); } else clearTimeout(tm); }
+  function next(){ clearTimeout(tm); if(!on) return; const L=q.shift(); if(L) show(L); else { cur=null; if(el) el.style.display='none'; vcStop(); } }
+  const push=(G,ev)=>{ for(const L of G){ const P=splitT(L.t, ev?0:24);   /* 手ほどきの文は長いので、短い箱(24字まで)に分けて一つ3秒まで */ P.forEach((t,i)=>q.push(Object.assign({},L,{t, v:i===0?L.v:undefined, ev:!!ev}))); } };
+  // 出来事の台詞: 手ほどきより先に出す(今出ている手ほどきは消して、読みかけなら出来事の台詞のあとにもう一度。前の出来事の台詞が残っていれば、そのあとに続ける)
+  const fire=X=>{ if(X.done) return; X.done=true; const te=q.filter(L=>!L.ev); if(cur&&!cur.ev&&(hid||performance.now()-t0<left*0.6)) te.unshift(Object.assign({},cur,{v:undefined}));   /* ほとんど読み終わっていた分は、もう一度は出さない */ for(let i=q.length-1;i>=0;i--) if(!q[i].ev) q.splice(i,1); push(X.G,true); te.forEach(L=>q.push(L)); if(!cur||!cur.ev){ clearTimeout(ft); ft=setTimeout(()=>{ if(on&&(!cur||!cur.ev)) next(); },350); } };   // 少し待つ(カットインが始まる前に一瞬だけ出て消えるのをさける)
+  let nf=[0,0]; const scan=st=>{ const now={}; const evs=[];
+    for(const u of Object.values(st.units||{})){ if(!u||!(u.hp>0)) continue; now[u.uid]={mid:+u.mid,o:u.owner};
+      if(!seen) continue; const p=seen[u.uid];
+      if(p&&p.mid!==+u.mid) evs.push(u.owner===0?'evo:'+(+u.mid):'foeevo'); }
+    const fz=(st.stats&&st.stats.fuse)||[0,0], f0=+fz[0]||0, f1=+fz[1]||0; if(seen){ if(f0>nf[0]) evs.push('fuse'); if(f1>nf[1]) evs.push('foefuse'); } nf=[f0,f1];   // 融合は battle.js の数え(stats.fuse)で見る(あとから加わる融合の姿の子と取りちがえない)
+    seen=now; return evs; };
   const iv=setInterval(()=>{ if(!on) return; const st=window.MonBattle&&MonBattle._dbg&&MonBattle._dbg.state; if(!st||st.phase!=='battle') return;
-    if(el&&cur&&el.style.display!=='none'){ const bz=busy();
-      if(bz&&!hid){ hid=true; el.style.opacity='0'; el.style.pointerEvents='none'; left=Math.max(600,left-(performance.now()-t0)); clearTimeout(tm); }
-      else if(!bz&&hid){ hid=false; el.style.opacity='1'; el.style.pointerEvents='auto'; arm(Math.max(1500,left)); } }
-    if(st.turn!==turn&&!q.length&&(!el||el.style.display==='none')&&!busy()){ turn=st.turn; if(ci<C.length){ push(C[ci++]); next(); } } },150);   // 前のかたまりを出し終えてから、次の番で次のかたまり(演出の間は待つ)
-  return ()=>{ on=false; clearInterval(iv); clearTimeout(tm); vcStop(); if(el){ el.remove(); el=null; } }; }
+    if(el&&cur&&el.style.display!=='none'){ const bz=blocked();
+      if(bz&&!hid){ hid=true; el.style.opacity='0'; const d=performance.now()-t0; left=d<900?dur(cur.t):Math.max(700,left-d); clearTimeout(tm); }   /* 出てすぐ演出に隠れた分は、はじめから数え直す */
+      else if(!bz&&hid){ hid=false; place(); el.style.opacity='1'; if(cur.v&&cur.w!=null) vcPlay(cur.v); arm(Math.max(700,left)); } }
+    let evs=[]; try{ evs=scan(st); }catch(e){}
+    if(evs.includes('fuse')) fused=true;
+    for(const X of EV){ if(X.done) continue; const e=X.e;
+      if(e.on==='turn'){ if(e.until==='fuse'&&fused){ X.done=true; continue; } if(st.turn>=e.n) fire(X); }
+      else if(e.on==='evo'){ if(evs.includes('evo:'+e.to)) fire(X); }
+      else if(evs.includes(e.on)) fire(X); }
+    if(st.turn!==turn&&!q.length&&!cur&&!blocked()){ turn=st.turn; if(ci<C.length){ push(C[ci++]); next(); } } },120);   // 手ほどき: 前のかたまりを出し終えてから、次の番で次のかたまり
+  const rs=()=>{ if(el&&el.style.display!=='none') place(); }; window.addEventListener('resize',rs);
+  return ()=>{ on=false; clearInterval(iv); clearTimeout(tm); clearTimeout(ft); window.removeEventListener('resize',rs); vcStop(); if(el){ el.remove(); el=null; } }; }
 // 物語の勝負の opt(シムの battle/sim/study_gr23.js と同じ組み立て)。隊は表どおり・覚えた姿は隊の子＋own だけ・相手1体(古代は子分なし)
 const grStageOf=mid=>{ const M=window.MonBattle&&MonBattle.MID; const m=(M&&M[+mid])||(window.Progress&&Progress.mon&&Progress.mon(+mid)); if(m) return m.role==='fusion'?3:(m.level||1);   // 2026-11-06: その回の最初の勝負では battle.js の表がまだ空なので monsters.json(Progress)で見る(前は借りる子が1段目と数えられ、盤に出せない子がいた)
   return +mid>=2000?3:(ENJU_LINE.indexOf(+mid)+1||1); };
@@ -5918,6 +5953,8 @@ const GAME_CUT_STALE=[];
     const v=K.map(i=>arr[i]); if(arr.length!==n||v.some(x=>!x)||v.map(x=>x.t.slice(0,8)).join('|')!==sig){ GAME_CUT_STALE.push(key); continue; }
     set(v); }
   for(const ep in GR_BT){ if(GR_BT[ep]){ GR_BT[ep].midAll=GR_BT[ep].mid; GR_BT[ep].mid=[]; } }   // midAll=出会いの台詞(GR_PLAN.pre)に使う
+  // 2026-12-13 17(18話・迷宮): 勝負の前に足した「同じ柱を指した→今なら融合できる」の3行は、勝負の中の台詞(GR_INB_EV[17]・台本の文)が融合の時に同じ事を言うので、勝負の前では出さない(二重にしない)
+  { const B=GR_BT[17], H=['赤い光、あの左の柱のかげで止まったぞ','……おれも、今そこを指してた','手首が光った！　フォルレオンとクロベク、今なら融合できるぞ']; if(B&&B.midAll){ const hit=L=>!!(L&&H.some(h=>String(L.t).startsWith(h))); B.inb=B.midAll.slice(0,2).flat().filter(hit); B.midAll=B.midAll.map((G,i)=>i<2?G.filter(L=>!hit(L)):G); } }
   { const D=['誰がおばさんよ。お姉さんと','なんだよ、ニンニクとマカロン','誰がニンニクとマカロンよ']; for(const ep of [17,18]){ const B=GR_BT[ep]; if(B&&Array.isArray(B.midAll)) B.midAll=B.midAll.map(s=>Array.isArray(s)?s.filter(x=>!(x&&typeof x.t==='string'&&D.some(h=>x.t.startsWith(h)))):s); } }   // 12/13 一覧C: 名前の言いまちがいの小ネタを外す(元の文は残す)
   if(GAME_CUT_STALE.length) console.warn('GAME_CUT: 台本が変わった場面は元のまま',GAME_CUT_STALE);
   // 2026-11-20 オーナー「最初の説明シンプルにしよ。最初から登場人物が多すぎる。まずはヤマトがエリーにあってこの世界の説明を受ける。そして、フォルンを追いかける。その後、降りて行ったらヴィクター一味と遭遇」:
