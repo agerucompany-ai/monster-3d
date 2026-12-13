@@ -2551,7 +2551,8 @@ function walkOK(x,z){ const w=D.walk; if(x<w[0]||x>w[2]||z<w[1]||z>w[3]) return 
   const sq=TER.streamQ(x,z); if(TER.streams.length&&sq[0]<TER.streams[0].w+0.55) return false; const c=chunkAt(x,z); if(!c||c.state!==2) return false; return true; }
 function colFree(x,z,r){ const q=pushOut(x,z,r); return Math.hypot(q[0]-x,q[1]-z)<1e-3; }   // 障害物(壁など)に触れないか。迷宮(monCol)の野生の子の歩き先に使う
 function moveHero(nx,nz){ const ox=HERO.x, oz=HERO.z, rx=nx, rz=nz; [nx,nz]=pushOut(nx,nz,0.3,dynCols());
-  const ok=(x,z)=>{ if(!walkOK(x,z)) return false; const st=Math.hypot(x-ox,z-oz); if(st<1e-4) return true; const dh=groundAt(x,z)-groundAt(ox,oz); return (Math.abs(dh)<=0.42||Math.abs(dh)/st<1.35)&&!(dh<-0.9&&reachLost(x,z)); };   /* 2026-12-06 オーナー「14話で先に行けへん」: 運河の大橋の床は道より5cm高い。1コマの歩幅が小さい(iPhoneの120コマ・ゆっくり歩き)と5cmでも急な坂に見えて橋に上がれなかった → 25cmまでの段は坂として見ない */
+  const ok=(x,z)=>{ if(!walkOK(x,z)) return false; const st=Math.hypot(x-ox,z-oz); if(st<1e-4) return true; const dh=groundAt(x,z)-groundAt(ox,oz); if(Math.abs(dh)>0.02&&Math.abs(dh)/st>=1.35){ const L=0.5, ga=groundAt(ox+(x-ox)/st*L,oz+(z-oz)/st*L)-groundAt(ox,oz); if(Math.abs(ga)/L>=1.35) return false; }   /* 2026-12-14 本番の点検: 白い都のアクロポリスの左の崖(傾き3ほど)を、1コマずつ0.42m以内の段として下りられ、崖の面を歩いたあと下の溝で「岸に上がった」と瞬間移動していた → 0.5m先までの傾きが坂の上限(1.35)より急なら、段とみなさない(橋の5cm・階段はそのまま上り下りできる)。崖の面に立ってしまっても、崖に沿った横へは歩ける(傾きが無いので) */
+    return (Math.abs(dh)<=0.42||Math.abs(dh)/st<1.35)&&!(dh<-0.9&&reachLost(x,z)); };   /* 2026-12-06 オーナー「14話で先に行けへん」: 運河の大橋の床は道より5cm高い。1コマの歩幅が小さい(iPhoneの120コマ・ゆっくり歩き)と5cmでも急な坂に見えて橋に上がれなかった → 25cmまでの段は坂として見ない */
   if(!ok(nx,nz)&&ok(rx,rz)&&Math.hypot(nx-rx,nz-rz)>1e-4){ nx=rx; nz=rz; }   /* 2026-12-05 オーナー「14話で川に落ちて上がれない」: 物や野生の子に押されて、段の下(戻れない所)へ出ない */
   if(ok(nx,nz)){ HERO.x=nx; HERO.z=nz; return; } if(ok(nx,oz)){ HERO.x=nx; return; } if(ok(ox,nz)){ HERO.z=nz; } }
 // 2026-12-05 オーナー「14話(運河の町)で川に落ちることがあり、落ちると上がってこられない」: 地図を読んだあと、歩ける所を0.5mのます目でつなぎ、いちばん大きいつながり(本土)を覚える。
