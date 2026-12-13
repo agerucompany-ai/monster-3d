@@ -2406,6 +2406,9 @@ const THEME_LOOK={
  volcano:   {sky:['#160806','#5a1c10','#c84a22'], fog:'#4c1b12', ground:'#3a2420', sun:0xff9a50, sunI:1.0, hemi:[0xff8a60,0x2a1010,0.5], amb:0.3, far:'volcano', stars:true, leaf:['#3a2a2a','#4a3a30'], sunU:0.5, sunV:0.47, sunGlow:'rgba(255,140,60,0.9)', sunGlow2:'rgba(220,80,30,0.4)'},
 };
 function lookOf(k){ return THEME_LOOK[k]||THEME_LOOK.forest; }
+// 2026-12-14 本番の点検「7話 発掘場の夜→野生の勝負の盤が昼の明るさ」: 夜の場所の勝負は夜の盤(opts.night)。昼の見た目をもとに 空を夜空・月の光(青白く弱い)・星にする
+function nightLook(k){ const nk=k+'_night'; if(THEME_LOOK[nk]) return nk; const L=lookOf(k); if(L.dark||L.stars) return k;
+  THEME_LOOK[nk]=Object.assign({},L,{sky:['#05081a','#14204a','#2c3c6a'], fog:'#1c2640', sun:0xa8bcff, sunI:0.55, hemi:[0x5a6a9a,0x1a1c24,0.42], amb:0.16, stars:true, cloudN:0, sunGlow:'rgba(220,230,255,0.85)', sunGlow2:'rgba(140,160,220,0.35)', sunU:0.7, sunV:0.2}); return nk; }
 function boardThemeNow(){ if(BT.look&&THEME_LOOK[BT.look]) return BT.look; return mapType==='volcano'?'volcano':(campTheme&&THEME_LOOK[campTheme]?campTheme:'forest'); }
 
 // ---- 空: グラデーション+太陽+雲(+星)のドーム ----
@@ -6517,7 +6520,7 @@ function startBattle(opts){ windFx(false);
     BT.items=Object.assign({heal:0}, pl.items||{}); STORY.items=BT.items; BT.fed={}; BT.guide={}; BT.guideLog=[];   // 2026-10-30 店の肉: BT.fed[enemyParty の idx]=足す確率
     BT.fusionOn=!!opts.fusionUnlocked; BT.tripleOn=!!opts.tripleUnlocked; BT.tune=Object.assign({}, TUNE, opts.tune||{});
     BT.diff=Object.assign({}, KD.ai, wildStageDiff(kind)||{}, en.ai||{}); BT.aiSkill=[ (pl.ai&&pl.ai.skill!=null)?pl.ai.skill:1, BT.diff.skill!=null?BT.diff.skill:1 ];
-    BT.place=resolvePlace(opts.terrainTheme, opts.backdrop); BT.place.sp=!!opts.special;
+    BT.place=resolvePlace(opts.terrainTheme, opts.backdrop); BT.place.sp=!!opts.special; if(opts.night) BT.place.look=nightLook(BT.place.look);
     BT.budget=+opts.budget||(BT.anc?ancientBudget():baseBudget());   // 2段目/3段目から出す地方は出せる段の合計も×段(=出せる体の数は変えない)。古代テリオン戦は全パーティ
     BT.keepTL=+opts.maxTurn>0;
     if(+opts.maxTurn>0){ MAX_TURN=Math.round(+opts.maxTurn); BT.rules=Object.assign({}, BT.rules, {maxTurn:MAX_TURN}); }   // 2026-10-27 CPU対戦(vs.html)のターン数。省略=今まで通り
@@ -6939,7 +6942,7 @@ function simulate(opts){
   BT.items={heal:0}; STORY.items=BT.items;
   BT.fusionOn=!!opts.fusionUnlocked; BT.tripleOn=!!opts.tripleUnlocked; BT.tune=Object.assign({}, TUNE, opts.tune||{});
   BT.diff=Object.assign({}, KD.ai, wildStageDiff(kind)||{}, en.ai||{}); BT.aiSkill=[(pl.ai&&pl.ai.skill!=null)?pl.ai.skill:1, BT.diff.skill!=null?BT.diff.skill:1];
-  BT.place=resolvePlace(opts.terrainTheme, opts.backdrop); BT.place.sp=!!opts.special; BT.budget=+opts.budget||(BT.anc?ancientBudget():baseBudget());
+  BT.place=resolvePlace(opts.terrainTheme, opts.backdrop); BT.place.sp=!!opts.special; if(opts.night) BT.place.look=nightLook(BT.place.look); BT.budget=+opts.budget||(BT.anc?ancientBudget():baseBudget());
   applyPlace(); state=newBattleState(); uidSeq=1; spInit(opts.special);
   spawnEnemy(); ancientEscort(); spPlace(); preparePlaceList(); autoPlace(); state.phase='battle'; ensureLeaders(); firstSetup(); spReady(); setEvoArea(V2ON()||evoNeededNow(), false); state.turn=1; state.cur=0;
   const hp=o=>alive(o).reduce((s,u)=>s+Math.max(0,u.hp),0);
