@@ -2618,12 +2618,13 @@ addEventListener('keydown',e=>{ KEYS.add(e.code); if(e.code==='Digit1') setTime(
 addEventListener('keyup',e=>KEYS.delete(e.code));
 const pointers=new Map();
 cv.addEventListener('pointerdown',e=>{ if(TALK) talkClose(); cv.setPointerCapture(e.pointerId); pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pointers.size>=2){ if(IN.active){ IN.active=false; IN.sx=IN.sy=0; stick.style.display='none'; } const [a,b]=[...pointers.values()]; CAM.pz0=Math.hypot(a.x-b.x,a.y-b.y); CAM.zm0=CAM.zoom||1; return; }   // 2026-12-07 オーナー「手動で調整できてもいい」: 2本指で 開く=寄る・閉じる=引く(0.7〜1.8倍)
+  if(pointers.size>=2){ if(IN.active){ IN.prev={id:IN.id,ox:IN.ox,oy:IN.oy}; IN.active=false; IN.sx=IN.sy=0; stick.style.display='none'; } const [a,b]=[...pointers.values()]; CAM.pz0=Math.hypot(a.x-b.x,a.y-b.y); CAM.zm0=CAM.zoom||1; return; }   // 2026-12-07 オーナー「手動で調整できてもいい」: 2本指で 開く=寄る・閉じる=引く(0.7〜1.8倍)
   IN.active=true; IN.id=e.pointerId; IN.ox=e.clientX; IN.oy=e.clientY; IN.sx=IN.sy=0; stick.style.left=e.clientX+'px'; stick.style.top=e.clientY+'px'; knob.style.transform=''; stick.style.display='block'; });
 cv.addEventListener('pointermove',e=>{ const p=pointers.get(e.pointerId); if(p){ p.x=e.clientX; p.y=e.clientY; }
   if(pointers.size===2&&CAM.pz0){ const [a,b]=[...pointers.values()]; CAM.zoom=Math.max(0.7,Math.min(1.8,CAM.zm0*CAM.pz0/Math.max(20,Math.hypot(a.x-b.x,a.y-b.y)))); try{ localStorage.setItem('gr_zoom',CAM.zoom.toFixed(2)); }catch(_){ } return; }
   if(!IN.active||e.pointerId!==IN.id) return; let dx=e.clientX-IN.ox, dy=e.clientY-IN.oy; const L=Math.hypot(dx,dy), M=52; if(L>M){ dx*=M/L; dy*=M/L; } IN.sx=dx/M; IN.sy=dy/M; knob.style.transform=`translate(${dx}px,${dy}px)`; });
-const pend=e=>{ pointers.delete(e.pointerId); if(pointers.size<2) CAM.pz0=0; if(e.pointerId===IN.id){ IN.active=false; IN.sx=IN.sy=0; stick.style.display='none'; } };
+const pend=e=>{ pointers.delete(e.pointerId); if(pointers.size<2) CAM.pz0=0; if(e.pointerId===IN.id){ IN.active=false; IN.sx=IN.sy=0; stick.style.display='none'; }
+  if(pointers.size===1&&!IN.active&&IN.prev&&pointers.has(IN.prev.id)){ const id=IN.prev.id, p=pointers.get(id), o=IN.prev; IN.prev=null; IN.active=true; IN.id=id; IN.ox=o.ox; IN.oy=o.oy; let dx=p.x-o.ox, dy=p.y-o.oy; const L=Math.hypot(dx,dy), M=52; if(L>M){ dx*=M/L; dy*=M/L; } IN.sx=dx/M; IN.sy=dy/M; stick.style.left=o.ox+'px'; stick.style.top=o.oy+'px'; knob.style.transform=`translate(${dx}px,${dy}px)`; stick.style.display='block'; } else if(!pointers.size) IN.prev=null; };   /* 2026-12-14 本番の点検(iPhoneの大きさ・タッチ): 歩いている指のほかに2本目の指が触れて離れると、残った指を動かしても歩けず、全部の指を離すまで止まっていた → 残ったのが前から歩いていた指なら、もとのスティックの中心のまま歩きに戻す(2本指で寄せたあとの指では歩き出さない) */
 cv.addEventListener('pointerup',pend); cv.addEventListener('pointercancel',pend); cv.addEventListener('contextmenu',e=>e.preventDefault());
 
 // ---------------------------------------------------------------- カメラ(少し後ろ上から、ゆっくり追う)
