@@ -2627,6 +2627,8 @@ cv.addEventListener('pointermove',e=>{ const p=pointers.get(e.pointerId); if(p){
 const pend=e=>{ pointers.delete(e.pointerId); if(pointers.size<2) CAM.pz0=0; if(e.pointerId===IN.id){ IN.active=false; IN.sx=IN.sy=0; stick.style.display='none'; }
   if(pointers.size===1&&!IN.active&&IN.prev&&pointers.has(IN.prev.id)){ const id=IN.prev.id, p=pointers.get(id), o=IN.prev; IN.prev=null; IN.active=true; IN.id=id; IN.ox=o.ox; IN.oy=o.oy; let dx=p.x-o.ox, dy=p.y-o.oy; const L=Math.hypot(dx,dy), M=52; if(L>M){ dx*=M/L; dy*=M/L; } IN.sx=dx/M; IN.sy=dy/M; stick.style.left=o.ox+'px'; stick.style.top=o.oy+'px'; knob.style.transform=`translate(${dx}px,${dy}px)`; stick.style.display='block'; } else if(!pointers.size) IN.prev=null; };   /* 2026-12-14 本番の点検(iPhoneの大きさ・タッチ): 歩いている指のほかに2本目の指が触れて離れると、残った指を動かしても歩けず、全部の指を離すまで止まっていた → 残ったのが前から歩いていた指なら、もとのスティックの中心のまま歩きに戻す(2本指で寄せたあとの指では歩き出さない) */
 cv.addEventListener('pointerup',pend); cv.addEventListener('pointercancel',pend); cv.addEventListener('contextmenu',e=>e.preventDefault());
+const stickReset=()=>{ pointers.clear(); CAM.pz0=0; IN.active=false; IN.prev=null; IN.sx=IN.sy=0; stick.style.display='none'; knob.style.transform=''; };   /* 2026-12-14 本番の点検(iPhone SE): 指を置いたまま画面を回すと、スティックの絵だけが元の位置(画面の外)に残っていた → 画面の大きさ・向きが変わったら、スティックと指の入力を消す(指を置き直せば また歩ける) */
+addEventListener('resize',stickReset); addEventListener('orientationchange',stickReset);
 
 // ---------------------------------------------------------------- カメラ(少し後ろ上から、ゆっくり追う)
 // 固定の斜め見下ろし(北向き・回らない)。主人公を少し遅れて追うだけ
