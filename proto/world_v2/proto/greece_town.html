@@ -5323,7 +5323,7 @@ sc(17,1,KU,'*',{bg:'cn_river_night'});
 go(17,'g',KU,KA,'from_fossil',{tod:'morning'});   // 南の港=南の山(陽朔の西街=港の通り)
 sc(17,2,KA);
 sc(17,3,KA,'*',{bg:'cn_room'});
-sc(17,4,KA,'漓江の橋',{obj:'港の外れの古い桟橋へ',tod:'evening'});
+sc(17,4,KA,'古い桟橋',{obj:'港の外れの古い桟橋へ',tod:'evening'});
 sc(17,5,KA,'*',{bg:'cn_room_night',tod:'night'});
 sc(17,6,KA,'*',{bg:'cn_river_night'});
 // 第18話 二人で一つの陣(ためしの共闘・負けて進む)
@@ -5537,9 +5537,9 @@ OB.swall=(o)=>{ const R=rng(((o.pts[0][0]*17+o.pts[0][1]*29)|0)+733), th=o.th||0
       const rows=Math.max(1,Math.round(H/0.55)); for(let r=0;r<rows;r++) P_(rbox(1,1,1,0.07,1),c24(C24.stone,R,0.9+R()*0.2),T(x+(r%2?0.12:-0.1),top-(r+0.5)*H/rows,z,ry,sl+0.06,H/rows+0.03,th*(0.92+R()*0.14)),{vary:0.1});
       if(o.ivy!==0&&R()<0.4){ const s=0.25+R()*0.25, sd=R()<0.5?1:-1; P_(blob(i,0.28,8,6),c24(C24.fern,R),T(x+sd*Math.sin(ry)*th*0.55,top-0.2-R()*0.5,z+sd*Math.cos(ry)*th*0.55,ry,s*1.5,s,s*0.5),{leaf:1,sway:0.2}); }
       addCol({t:'b',x,z,hw:sl/2+0.08,hd:th/2+0.12,rot:ry,top:top+0.5}); } } };
-// 古い石段。{t:'sstairs',x0,z0,x1,z1,w,rail}  (x0,z0)=下の はし・(x1,z1)=上の はし。地面の坂(terrain.pads の road)の上に段を重ねる。rail=1/-1 で進む向きの右/左に白い手すりと光の線
-OB.sstairs=(o)=>{ const R=rng(((o.x0*13+o.z0*7)|0)+751), dx=o.x1-o.x0, dz=o.z1-o.z0, L=Math.hypot(dx,dz), ry=Math.atan2(dx,dz), w=o.w||4, h0=G(o.x0,o.z0), h1=G(o.x1,o.z1), n=Math.max(2,Math.round(L/0.62)), dep=L/n, ux=dx/L, uz=dz/L, px=Math.cos(ry), pz=-Math.sin(ry);
-  for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=o.x0+dx*t, z=o.z0+dz*t, top=Math.max(G(o.x0+dx*(i+1)/n,o.z0+dz*(i+1)/n),G(x,z))+0.07, bot=Math.min(G(o.x0+dx*i/n,o.z0+dz*i/n),G(x+px*w/2,z+pz*w/2),G(x-px*w/2,z-pz*w/2))-0.5, H=top-bot;
+// 古い石段。{t:'sstairs',x0,z0,x1,z1,w,rail}  (x0,z0)=下の はし・(x1,z1)=上の はし。地面の坂(terrain.pads の road)の上に段を重ねる。一段の高さは 0.3m まで。坂は 10m で 5m 上るくらいまで(急だと向き入れっぱなしで止まる)。【途中 2026-12-15】段の上面を段のまん中の地面+0.12 にしてある: まっすぐ上れるが、段と段のあいだの小さなくぼみのせいで、向き入れっぱなしの下りが止まる(ななめなら下りられる)。上のはしの地面+0.07 に戻すと下りも上りも別の所で止まった。rail=1/-1 で進む向きの右/左に白い手すりと光の線
+OB.sstairs=(o)=>{ const R=rng(((o.x0*13+o.z0*7)|0)+751), dx=o.x1-o.x0, dz=o.z1-o.z0, L=Math.hypot(dx,dz), ry=Math.atan2(dx,dz), w=o.w||4, h0=G(o.x0,o.z0), h1=G(o.x1,o.z1), n=Math.max(2,Math.round(L/0.62),Math.ceil(Math.abs(h1-h0)/0.3)), dep=L/n, ux=dx/L, uz=dz/L, px=Math.cos(ry), pz=-Math.sin(ry);
+  for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=o.x0+dx*t, z=o.z0+dz*t, top=G(x,z)+0.12, bot=Math.min(G(o.x0+dx*i/n,o.z0+dz*i/n),G(x+px*w/2,z+pz*w/2),G(x-px*w/2,z-pz*w/2))-0.5, H=top-bot;
     const m=2+((R()*2)|0); let a=-w/2; for(let q=0;q<m;q++){ const ww=q===m-1?w/2-a:(w/m)*(0.8+R()*0.4); P_(rbox(1,1,1,0.05,1),c24(C24.stone,R,0.92+R()*0.2),T(x+px*(a+ww/2),top-H/2,z+pz*(a+ww/2),ry,ww-0.03,H,dep+0.05),{vary:0.07,ao:bot+0.4}); a+=ww; } }
   for(const s of [-1,1]){ const m=Math.max(1,Math.ceil(L/1.8)); for(let i=0;i<m;i++){ const t=(i+0.5)/m, x=o.x0+dx*t+px*s*(w/2+0.3), z=o.z0+dz*t+pz*s*(w/2+0.3), g=G(x,z), top=Math.max(G(x-px*s*0.6,z-pz*s*0.6),g)+0.45; P_(rbox(1,1,1,0.07,1),c24(C24.stone,R),T(x,top-0.9,z,ry,0.55,1.8,L/m+0.05),{vary:0.1}); addCol({t:'b',x,z,hw:0.3,hd:L/m/2+0.05,rot:ry,top:top+1}); }
     if(o.rail===s){ const m2=Math.max(2,Math.round(L/2.2)); for(let i=0;i<=m2;i++){ const t=i/m2, x=o.x0+dx*t+px*s*(w/2-0.12), z=o.z0+dz*t+pz*s*(w/2-0.12), y=lerp(h0,h1,t)+0.1; P_(U1(),0xf2f3f5,T(x,y+0.5,z,ry,0.07,1.0,0.07));
@@ -5634,6 +5634,19 @@ OB.wbench=(o)=>{ const y=G(o.x,o.z), rot=(o.rot||0)*DEG, M=T(o.x,y,o.z,rot); P_(
 OB.washline=(o)=>{ const [a,b]=o.pts, L=Math.hypot(b[0]-a[0],b[1]-a[1]), ry=Math.atan2(-(b[1]-a[1]),b[0]-a[0]), cx=(a[0]+b[0])/2, cz=(a[1]+b[1])/2, y=Math.max(G(a[0],a[1]),G(b[0],b[1])), M=T(cx,y,cz,ry), R=rng(((cx*5+cz)|0)+859); for(const s of [-1,1]){ P_(U1(),0xf2f3f5,local(M,s*L/2,0.95,0,0,0.06,1.9,0.06)); addCol({t:'c',x:s<0?a[0]:b[0],z:s<0?a[1]:b[1],r:0.15}); } P_(U1(),0xf2f3f5,local(M,0,1.85,0,0,L,0.04,0.04)); const n=Math.round(L/0.8); for(let i=0;i<n;i++){ if(R()<0.3) continue; P_(U1(),c24(['#eef0f2','#cfe0ea','#e9dcc8','#d9e6d2'],R),local(M,-L/2+0.5+i*(L-1)/n,1.45,0,0,0.5+R()*0.2,0.7+R()*0.2,0.03),{sway:0.3}); } };
 // 水場の飛び石(大きな平たい石)。{t:'stepstones',pts,r}  地形の細い浅瀬(terrain.pads の road)の上に並べる
 OB.stepstones=(o)=>{ const R=rng(((o.pts[0][0]*7+o.pts[0][1])|0)+863), r=o.r||0.95; for(let k=0;k<o.pts.length-1;k++){ const [ax,az]=o.pts[k],[bx,bz]=o.pts[k+1], L=Math.hypot(bx-ax,bz-az), n=Math.max(1,Math.round(L/(r*1.75))); for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=lerp(ax,bx,t)+(R()-0.5)*0.3, z=lerp(az,bz,t)+(R()-0.5)*0.2, s=r*(0.85+R()*0.3); P_(blob(i,0.16,12,7),c24(C24.rockW,R,0.95),T(x,G(x,z)-0.12,z,R()*6,s,0.2,s*(0.8+R()*0.3)),{vary:0.06,shadow:false}); } } };
+// 古い石の塔(屋敷のわき。石は何百年も前の物・てっぺんに うすい灰色の板の屋根と光の帯)。{t:'stower',x,z,r,h}
+OB.stower=(o)=>{ const R=rng(((o.x*13+o.z*31)|0)+881), y=G(o.x,o.z), r=o.r||2.3, h=o.h||10, n=Math.round(h/0.8);
+  for(let i=0;i<n;i++){ const k=1-i/n*0.12; P_(cyl(r*k*0.99,r*k,h/n+0.02,14),c24(C24.stone,R,0.9+R()*0.2),T(o.x,y-0.4+(i+0.5)*h/n,o.z,i*0.37),{vary:0.1,ao:i<3?y:undefined,aoH:2}); }
+  P_(cyl(r*0.9+0.5,r*0.9+0.5,0.16,18),C24.roof,T(o.x,y+h-0.3,o.z)); CUR.B.add(cached('c24st'+r.toFixed(1),()=>new THREE.TorusGeometry(r*0.9+0.1,0.05,6,28)),MAT.glow,T(o.x,y+h-0.5,o.z,0,1,1,1,Math.PI/2),{col:C24.band,shadow:false});
+  for(let i=0;i<4;i++){ const a=i*1.571+0.6, yy=y+h*(0.42+0.13*i); P_(U1(),0x23252b,T(o.x+Math.sin(a)*r*0.93,yy,o.z+Math.cos(a)*r*0.93,a,0.5,0.9,0.16),{shadow:false}); }
+  P_(rbox(1.3,2.1,0.2,0.04,1),0x3c4048,T(o.x,y+1.0,o.z+r*0.98)); for(let i=0;i<7;i++){ const a=R()*6.28, s=0.25+R()*0.25; P_(blob(i,0.28,8,6),c24(C24.fern,R),T(o.x+Math.sin(a)*r,y+R()*h*0.5,o.z+Math.cos(a)*r,a,s*1.5,s,s*0.5),{leaf:1,sway:0.2}); }
+  addCol({t:'c',x:o.x,z:o.z,r:r+0.15,top:y+h}); };
+// 古い木の桟橋(色のぬけた板・くい・片がわだけ残った低い手すり)。{t:'oldpier',x0,z0,x1,z1,w,h}  下に細い地形(terrain.pads の rect)を敷くと歩ける
+OB.oldpier=(o)=>{ const R=rng(((o.x0*7+o.z0*3)|0)+883), dx=o.x1-o.x0, dz=o.z1-o.z0, L=Math.hypot(dx,dz), ry=Math.atan2(dx,dz), w=o.w||2.6, h=o.h, n=Math.round(L/0.42), px=Math.cos(ry), pz=-Math.sin(ry), WD=['#9a8f80','#a3988a','#8c8173','#ada294','#958a7b'];
+  for(let i=0;i<n;i++){ if(i>3&&R()<0.05) continue; const t=(i+0.5)/n; P_(U1(),c24(WD,R,0.9+R()*0.2),T(o.x0+dx*t,h+0.06,o.z0+dz*t,ry+(R()-0.5)*0.05,w+R()*0.2,0.08,L/n-0.04),{vary:0.06}); }
+  for(const s of [-1,1]){ P_(U1(),0x7d7366,T(o.x0+dx/2+px*s*(w/2-0.2),h-0.06,o.z0+dz/2+pz*s*(w/2-0.2),ry,0.14,0.16,L)); const m=Math.max(2,Math.round(L/2.6)); for(let i=0;i<=m;i++){ const t=i/m, x=o.x0+dx*t+px*s*(w/2-0.05), z=o.z0+dz*t+pz*s*(w/2-0.05), top=(s>0&&i%3!==2)?0.9:0.25; P_(cyl(0.1,0.12,3.4+top,7),0x7d7366,T(x,h-1.7+top/2,z),{vary:0.08}); }
+    if(s>0) P_(U1(),0x8c8173,T(o.x0+dx*0.36+px*s*(w/2-0.05),h+0.8,o.z0+dz*0.36+pz*s*(w/2-0.05),ry,0.07,0.07,L*0.66)); }
+  P_(cyl(0.16,0.18,0.9,8),0x6f665b,T(o.x1-px*(w/2-0.3),h+0.45,o.z1-pz*(w/2-0.3))); };
 // 草が丸く押しつぶされた空き地(寝床のあと)。{t:'nest',x,z,r}
 OB.nest=(o)=>{ const R=rng(((o.x*3+o.z*13)|0)+877), r=o.r||4; for(let i=0;i<26;i++){ const a=i/26*6.283+R()*0.2, rr=r*(0.5+R()*0.5); P_(rbox(0.16,0.03,1.3,0.012,1),c24(['#b9b26a','#a9a85e','#c4bb74'],R),T(o.x+Math.cos(a)*rr,G(o.x+Math.cos(a)*rr,o.z+Math.sin(a)*rr)+0.05,o.z+Math.sin(a)*rr,-a+0.4,1,1,1),{shadow:false}); } };
 

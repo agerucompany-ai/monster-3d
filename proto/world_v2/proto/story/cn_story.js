@@ -233,7 +233,7 @@ sc(17,1,KU,'*',{bg:'cn_river_night'});
 go(17,'g',KU,KA,'from_fossil',{tod:'morning'});   // 南の港=南の山(陽朔の西街=港の通り)
 sc(17,2,KA);
 sc(17,3,KA,'*',{bg:'cn_room'});
-sc(17,4,KA,'漓江の橋',{obj:'港の外れの古い桟橋へ',tod:'evening'});
+sc(17,4,KA,'古い桟橋',{obj:'港の外れの古い桟橋へ',tod:'evening'});
 sc(17,5,KA,'*',{bg:'cn_room_night',tod:'night'});
 sc(17,6,KA,'*',{bg:'cn_river_night'});
 // 第18話 二人で一つの陣(ためしの共闘・負けて進む)
