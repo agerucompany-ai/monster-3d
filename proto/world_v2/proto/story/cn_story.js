@@ -6,7 +6,7 @@
 //   kind: scene=場面(絵があれば全画面・無ければ地図の上) / battle=勝負(勝ち負けを id+'_b' に記録→あとの場面 key+'w'/'l'→旗) / go=地図を移る / tp=同じ地図の中で場所を移る / fn=しかけ
 //   map+at: その地図のその場所に入った時(at '*' はどこでも=前の段に続けて流す)。obj=目的の表示(その段を待っている間)
 //  場面キー c24_NN_M(NN=話・M=場面の順)。話が終わった旗 c24_NN。24話の終わりに c30(エジプト編の始まり)も立てる。
-//  地図の当て方: 1話の頭=空港(上海 cn_bund の空の港)／秘境(1〜8話)は新しい地図がまだ無いので【仮】: 国境の村と秘境の入口・深い森と原=東の島 cn_thunder／水場=北の大河 cn_gorges／霧の湖・草原=西の高原 cn_plateau／谷の口・峠・鉱山の村=化石の谷 cn_fossil
+//  地図の当て方: 1話の頭=空港(上海 cn_bund の空の港)／秘境(1〜8話)=新しい地図5枚(2026-12-14 regions/cn_border・cn_oasis・cn_lake・cn_deepwood・cn_pass。置き物は story/cn_maps.js): 国境の村と秘境の入口(1・24話)／秘境の水場(2・3話)／霧の湖(4話)／深い森と原(5話)／峠と鉱山の村(8話)。6話の草原=西の高原 cn_plateau・7話と8話の頭の谷の口=化石の谷 cn_fossil
 //   四川(9〜12話)=竹海の村 cn_bamboo＋雲海の石柱 cn_pillars／国境の湖の町(13〜16話)=雪の高原 cn_kunlun／南の港(17〜20話)=南の山 cn_karst／東の海の港町(21〜23話)=上海 cn_bund／防波堤(24話)=東の海 cn_sea
 // ============================================================================
 const CN_ELDER={3024:1024, 3291:291};   // 古の個体(白虎ボルケン・青龍セイリュウ)。仲間に入る時は、ふつうのボルケン・セイリュウの姿(進化の仕方)
@@ -92,44 +92,44 @@ const bt=(ep,n,map,o)=>{ const key='c24_'+pad2(ep)+'_'+n; return S(Object.assign
 const go=(ep,id,map,to,at,o)=>S(Object.assign({id:'c24_'+pad2(ep)+'_'+id,ep,kind:'go',map,to,toAt:at,at:'*'},o||{}));
 const tp=(ep,id,map,x,z,yaw,o)=>S(Object.assign({id:'c24_'+pad2(ep)+'_'+id,ep,kind:'tp',map,x,z,yaw,at:'*'},o||{}));
 const fn=(ep,id,map,f,o)=>S(Object.assign({id:'c24_'+pad2(ep)+'_'+id,ep,kind:'fn',map,f,at:'*'},o||{}));
-const B='cn_bund', BA='cn_bamboo', PL='cn_plateau', FO='cn_fossil', KA='cn_karst', PIL='cn_pillars', GO='cn_gorges', KU='cn_kunlun', SE='cn_sea', TH='cn_thunder';
+const B='cn_bund', BA='cn_bamboo', PL='cn_plateau', FO='cn_fossil', KA='cn_karst', PIL='cn_pillars', GO='cn_gorges', KU='cn_kunlun', SE='cn_sea', TH='cn_thunder', BD='cn_border', OA='cn_oasis', LK='cn_lake', DW='cn_deepwood', PS='cn_pass';
 // === 恐竜の秘境(1〜8話) ===
 // 第1話 道が切れる(空港→乗り場→ロボタクシー→国境の村→秘境の入口)
 sc(1,1,B,'*',{bg:'cn_port',tod:'noon',objAway:'丘の空の船乗り場から、中国へ'});
 sc(1,2,B,'*',{bg:'cn_port'});
 sc(1,3,B,'*',{bg:'cn_car'});
-go(1,'g',B,TH,'from_sea',{tod:'evening'});   // 【仮】国境の村と秘境の入口=東の島
-sc(1,4,TH);
-sc(1,5,TH,'島の森',{obj:'村の裏の石段を下りて、秘境の入口へ'});
+go(1,'g',B,BD,'from_road',{tod:'evening'});   // 国境の村と秘境の入口
+sc(1,4,BD,'石段の上',{obj:'石段を上って、国境の村へ'});
+sc(1,5,BD,'秘境の入口',{obj:'村の裏の石段を下りて、秘境の入口へ'});
 // 第2話 秘境の主(足あとの道→水場→ティラノス1回目→野営)
-sc(2,1,TH);
-go(2,'g',TH,GO,'from_pillars',{tod:'evening'});   // 【仮】秘境の水場=北の大河の岸
-sc(2,2,GO,'大河の岸',{obj:'足あとを追って、水場へ'});
-sc(2,3,GO);
-bt(2,4,GO);
-sc(2,5,GO);
-sc(2,6,GO,'*',{bg:'cn_camp_night',tod:'night'});
+sc(2,1,BD,'足あとの道',{obj:'足あとを追って、森の奥へ'});
+go(2,'g',BD,OA,'from_border',{tod:'evening'});   // 秘境の水場
+sc(2,2,OA,'水場のほとり',{obj:'足あとを追って、水場へ'});
+sc(2,3,OA);
+bt(2,4,OA);
+sc(2,5,OA);
+sc(2,6,OA,'*',{bg:'cn_camp_night',tod:'night'});
 // 第3話 空の目(勝負なし)
-sc(3,1,GO,'*',{tod:'morning'});
-sc(3,2,GO); sc(3,3,GO);
-sc(3,4,GO,'*',{bg:'cn_camp_night',tod:'night'}); sc(3,5,GO,'*',{bg:'cn_camp_night'}); sc(3,6,GO,'*',{bg:'cn_camp_night'});
+sc(3,1,OA,'*',{tod:'morning'});
+sc(3,2,OA); sc(3,3,OA);
+sc(3,4,OA,'*',{bg:'cn_camp_night',tod:'night'}); sc(3,5,OA,'*',{bg:'cn_camp_night'}); sc(3,6,OA,'*',{bg:'cn_camp_night'});
 // 第4話 首の番号(霧の湖・勝負なし)
-go(4,'g',GO,PL,'from_bamboo',{tod:'morning'});   // 【仮】霧の湖=西の高原の鏡の湖
-sc(4,1,PL);
-sc(4,2,PL,'塩の岸',{obj:'霧の湖のほとりへ'});
-sc(4,3,PL,'*',{tod:'noon'}); sc(4,4,PL);
-sc(4,5,PL,'*',{tod:'evening'});
+go(4,'g',OA,LK,'from_oasis',{tod:'morning'});   // 霧の湖
+sc(4,1,LK,'湖の入口',{obj:'草の中の道を、霧の湖へ'});
+sc(4,2,LK,'湖のほとり',{obj:'霧の湖のほとりへ'});
+sc(4,3,LK,'*',{tod:'noon'}); sc(4,4,LK);
+sc(4,5,LK,'*',{tod:'evening'});
 // 第5話 森の壁(深い森→火→ティラノス2回目・3回目→流れのそば)
-sc(5,1,PL,'*',{tod:'morning'});
-go(5,'g',PL,TH,'from_sea',{tod:'noon'});   // 【仮】深い森と原=東の島の森
-sc(5,2,TH,'島の森',{obj:'深い森の中へ'});
-sc(5,3,TH,'*',{bg:'cn_wild'}); sc(5,4,TH,'*',{bg:'cn_wild_dusk'});
-sc(5,5,TH);
-bt(5,6,TH);
-bt(5,7,TH,{tod:'evening'});
-sc(5,8,TH,'*',{bg:'cn_camp_night',tod:'night'});
+sc(5,1,LK,'*',{tod:'morning'});
+go(5,'g',LK,DW,'from_lake',{tod:'noon'});   // 深い森と原
+sc(5,2,DW,'境の道',{obj:'深い森の中へ'});
+sc(5,3,DW,'*',{bg:'cn_wild'}); sc(5,4,DW,'*',{bg:'cn_wild_dusk'});
+sc(5,5,DW,'森のはずれ',{obj:'黒い帯をたどって、森の外へ'});
+bt(5,6,DW);
+bt(5,7,DW,{tod:'evening'});
+sc(5,8,DW,'*',{bg:'cn_camp_night',tod:'night'});
 // 第6話 雷の虎(草原・負けて進む)
-go(6,'g',TH,PL,'from_fossil',{tod:'morning'});   // 草原=西の高原の道
+go(6,'g',DW,PL,'from_fossil',{tod:'morning'});   // 草原=西の高原の道
 sc(6,1,PL); sc(6,2,PL);
 sc(6,3,PL,'*',{tod:'noon'}); sc(6,4,PL);
 bt(6,5,PL);
@@ -149,16 +149,17 @@ sc(7,9,FO,'*',{tod:'dawn'});
 // 第8話 群れごと(ティラノス7回目→仲間に・峠でグー2回目・鉱山の村)
 sc(8,1,FO);
 bt(8,2,FO,{tod:'morning',post:()=>cnJoin(1070)});
-sc(8,3,FO);
-bt(8,4,FO);   // 【仮】峠と鉱山の村=化石の谷のまま(新しい地図は まだ無い)
-sc(8,5,FO,'*',{tod:'evening'});
-sc(8,6,FO,'*',{bg:'cn_room_night',tod:'night'});
-sc(8,7,FO,'*',{tod:'morning'});
-sc(8,8,FO,'*',{bg:'cn_village_night',tod:'night'});
+go(8,'g',FO,PS,'from_fossil',{tod:'noon'});   // 峠と鉱山の村
+sc(8,3,PS,'峠',{obj:'運び道を追って、峠へ'});
+bt(8,4,PS);
+sc(8,5,PS,'鉱山の村',{obj:'峠を越えて、鉱山の村へ',tod:'evening'});
+sc(8,6,PS,'*',{bg:'cn_room_night',tod:'night'});
+sc(8,7,PS,'村の入口',{obj:'坂を下りて、村の入口へ',tod:'morning'});
+sc(8,8,PS,'村の水場',{obj:'村のまん中の、石の水場へ',bg:'cn_village_night',tod:'night'});
 // === 四川(9〜12話) ===
 // 第9話 竹の森(勝負なし)
-sc(9,1,FO,'*',{bg:'cn_village_night'});
-go(9,'g',FO,BA,'from_bund',{tod:'morning'});
+sc(9,1,PS,'*',{bg:'cn_village_night'});
+go(9,'g',PS,BA,'from_bund',{tod:'morning'});
 sc(9,2,BA); sc(9,3,BA);
 sc(9,4,BA,'竹海の村',{obj:'竹の小道を通って、村の坂へ'});
 sc(9,5,BA);
@@ -287,8 +288,8 @@ sc(24,3,SE,'*',{tod:'morning'});
 sc(24,4,SE);
 go(24,'g2',SE,B,'from_sea',{tod:'morning'});
 sc(24,5,B);
-go(24,'g3',B,TH,'from_sea',{tod:'noon'});   // 【仮】国境の村の外れ=東の島
-sc(24,6,TH,'*',{post:()=>{ flag('cn_dragon'); flag('c30'); }});   // c30=エジプト編の始まり
+go(24,'g3',B,BD,'outskirts',{tod:'noon'});   // 国境の村の外れ(秘境の入口)
+sc(24,6,BD,'*',{post:()=>{ flag('cn_dragon'); flag('c30'); }});   // c30=エジプト編の始まり
 { let t=null; CN_STEPS.forEach((s,i)=>{ const n=CN_STEPS[i+1]; s.last=!n||n.ep!==s.ep; if(s.kind==='go') t=s.tod||null; else if(s.tod) t=s.tod; s.todE=t; }); }   // todE=その段の時刻(地図に入った時から引きつぐ)
 
 // ---- 仲間に入る(8話ティラノス・12話白虎・16話ヒョウガイア・20話フェニク・24話セイリュウ)。もう持っていれば足さない ----
@@ -307,6 +308,7 @@ function cnAsk(label,opts){ return new Promise(res=>{ const w=document.createEle
   document.body.appendChild(w); }); }
 
 // ---- 段を進める ----
+function cnFill(f){ let last=-1; CN_STEPS.forEach((s,i)=>{ if(f[s.id]) last=i; }); for(let i=0;i<last;i++){ const s=CN_STEPS[i]; if(!f[s.id]&&s.kind==='go') f[s.id]=1; } }   // あとから足した「地図を移る」段(8話の峠へ)は、先の段が済んでいれば済みにする(途中のセーブを前へ戻さない)
 function cnCur(){ const f=GF(); if(!cnOn()) return null; for(const s of CN_STEPS) if(!f[s.id]) return s; return null; }
 function cnHere(s){ if(!s||s.map!==MAP) return false; if(!s.at||s.at==='*') return true; return (Array.isArray(s.at)?s.at:[s.at]).includes(AREA); }
 let CN_RUN=false, CN_RETRY=false;
@@ -355,7 +357,7 @@ function cnInb(key){ const C=[]; for(let i=1;i<=9&&SC[key+'m'+i];i++) C.push(SC[
 function cnTrials(){ if(!cnOn()||!MONS) return; const f=GF(); for(const m of MONS){ if(m.o.trial&&f[m.o.trial]) m.rematch=true; } }
 
 // ---- 目的の表示 ----
-const CN_MAPJ={cn_bund:'東の海の港町',cn_bamboo:'竹の森の村',cn_plateau:'霧の湖と草原',cn_fossil:'谷の口',cn_karst:'南の港',cn_pillars:'石の柱の谷',cn_gorges:'秘境の水場',cn_capital:'古い都',cn_kunlun:'国境の湖の町',cn_sea:'港の防波堤',cn_thunder:'国境の村'};
+const CN_MAPJ={cn_bund:'東の海の港町',cn_bamboo:'竹の森の村',cn_plateau:'草原',cn_fossil:'谷の口',cn_karst:'南の港',cn_pillars:'石の柱の谷',cn_gorges:'北の大河',cn_capital:'古い都',cn_kunlun:'国境の湖の町',cn_sea:'港の防波堤',cn_thunder:'東の島',cn_border:'国境の村',cn_oasis:'秘境の水場',cn_lake:'霧の湖',cn_deepwood:'深い森',cn_pass:'峠'};
 function cnObjText(f){ const s=cnCur(); if(!s) return null; if(CN_RETRY&&s.kind==='battle') return 'もう一度、勝負する'; if(MAP!==s.map) return s.objAway||(CN_MAPJ[s.map]+'へ'); return s.obj||''; }
 const CN_OLD=['cn_bund','cn_bamboo','cn_dojo','cn_plateau','guard_w','cn_fossil','cn_kagu','cn_karst','guard_s','cn_pillars','cn_gorges','guard_n','cn_thunder','cn_nue','cn_sajin','cn_capital','cn_champ','cn_kunlun','cn_setsu','cn_sea','cn_ransom','cn_dragon'];   // 本体の古い中国の並び(目的の表示)を飛ばすための旗
 
@@ -397,6 +399,6 @@ function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==nul
   const _ep=enterPlace; enterPlace=function(n){ if(n==='上海の研究所') n='アーク研究所';
     if(n==='道しるべ'&&MAP&&MAP.startsWith('cn_')){ toast(GF().c24_24?'この先へ行ける':'今は、先にやることがある'); return; }
     return _ep(n); };
-  const _cg=contGame; contGame=async function(sv){ if(sv&&sv.flags) cnMigrate(sv); return _cg(sv); };
+  const _cg=contGame; contGame=async function(sv){ if(sv&&sv.flags){ cnMigrate(sv); cnFill(sv.flags); } return _cg(sv); };
   window.CN_DBG={ cur:()=>{ const s=cnCur(); return s&&{id:s.id,ep:s.ep,map:s.map,at:s.at,kind:s.kind}; }, steps:CN_STEPS, run:()=>cnRun(), here:()=>cnHere(cnCur()), obj:()=>cnObjText(GF()), retry:()=>CN_RETRY, art:CN_ART, fights:CN_F, join:cnJoin }; }
 function cnStepOf(e){ if(!e) return null; if(e.cn) return e.cn; return null; }

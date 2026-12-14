@@ -23,7 +23,7 @@ let h=fs.readFileSync(HTML,'utf8'); const eol=h.includes('\r\n')?'\r\n':'\n'; co
 const a=lines.findIndex(x=>x.startsWith('// 中国編の物語のしかけ')), b=lines.findIndex(x=>x.startsWith('// エジプト編の会話の場面'));
 if(a<1||b<a||!lines[a-1].startsWith('// ====')) throw new Error('貼りこむ場所が見つからない');
 const rd=f=>fs.readFileSync(path.join(HERE,f),'utf8').split(/\r?\n/).filter((x,i,A)=>!(i===A.length-1&&x===''));
-const neu=rd('cn_story.js').concat([''],rd('cn_scenes.js'),['']);
+const neu=rd('cn_story.js').concat([''],rd('cn_maps.js'),[''],rd('cn_scenes.js'),['']);   // cn_maps.js=24話版の地図の置き物(OB.*)
 lines.splice(a-1, b-(a-1), ...neu);
 fs.writeFileSync(HTML, lines.join(eol));
 console.log('場面',keys.length,'行',nLine,'貼りこみ',neu.length,'行');

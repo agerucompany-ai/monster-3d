@@ -1,0 +1,143 @@
+// ============================================================================
+// 中国編24話版の地図の置き物(2026-12-14 Windows)。story/cn24_build.js が cn_story.js のあとに貼りこむ(ここを直して node story/cn24_build.js)。
+//  新しい地図5枚: 国境の村と秘境の入口 cn_border／秘境の水場 cn_oasis／霧の湖 cn_lake／深い森と原 cn_deepwood／峠と鉱山の村 cn_pass
+//  見た目の決まり(絵の決まり_まとめ.md 2A章): 古いのは石段と石積みの土台だけ・その上は2100年に建て直した白い家(角の丸い白い壁・うすい一枚板の濃い灰色の屋根・大きなガラスの引き戸・軒の下の光の帯・戸口の白い箱に青い灯)。
+//   石段の片がわに白い手すりと光の線。荷車は軸のない わっかの車輪と青白い光の輪。秘境は自然のまま(人の作った物は持ちこんだ物だけ)。読める字は書かない。
+// ============================================================================
+const C24={ stone:['#9c97a6','#8f8a99','#a7a2b0','#86818f','#b0abb8'], stoneD:['#6f6a78','#7a7583','#655f6d'], wall:['#f3efe6','#f0ece2','#f6f2ea'], roof:0x484b53, band:0xffd9a0, blue:0x7fd8ff, glass:0x5f7f98, shut:0xb7bac0,
+  leaf:['#8a9a45','#7d9040','#95a24c','#6f8a3e','#869742'], leafD:['#4f7440','#456a3c','#5a7d45'], fern:['#6fa04a','#7fb054','#5f9042','#8dbb5c'], bark:['#8b8984','#7f7d79','#96938d'], moss:['#9ab24a','#88a544','#a8bd55'],
+  rockW:['#c9c4d0','#bdb8c6','#d4d0da','#b3aebc','#dcd8e0'], rockB:['#3d3a44','#47434e','#35323b','#514c58'], mud:['#4a3b40','#523f42','#43363c'], ash:['#201f22','#232225','#1d1c1f','#252427'] };
+const c24=(a,R,k)=>{ const c=col3(a[(R()*a.length)|0]); if(k) c.multiplyScalar(k); return c.getHex(); };
+const U1=()=>cached('c24u',()=>new THREE.BoxGeometry(1,1,1));
+// 2100年の白い家(石積みの土台の上)。{t:'whouse',x,z,rot,w,d,h,kind:'glass'|'shutter'|'round'|'two'|'deck'|'barn'|'hut',base}  rot=0 で正面が南(+Z)
+OB.whouse=(o)=>{ const R=rng(((o.x*41+o.z*23)|0)+701), rot=(o.rot||0)*DEG, w=o.w||6, d=o.d||5, h=o.h||3, kind=o.kind||'glass', base=o.base!=null?o.base:0.5, y0=footY(o.x,o.z,w,d,rot), M=T(o.x,y0,o.z,rot), wc=c24(C24.wall,R);
+  // 石積みの土台(斜面に深く下ろす)と、石の目地
+  P_(rbox(w+0.7,base+3.2,d+0.7,0.08,1),c24(C24.stone,R),local(M,0,base-(base+3.2)/2,0),{ao:y0-1,vary:0.1});
+  for(let r=0;r<2;r++){ const n=Math.max(3,Math.round(w/1.3)); for(let i=0;i<n;i++){ if(R()<0.25) continue; const bx=-w/2+(i+0.5+(r%2)*0.5)*w/n; if(Math.abs(bx)>w/2-0.3) continue; P_(U1(),c24(C24.stone,R,0.9+R()*0.2),local(M,bx,base-0.22-r*0.42,d/2+0.36,0,w/n-0.08,0.36,0.06)); } }
+  P_(rbox(w+0.9,0.12,d+0.9,0.04,1),c24(C24.stone,R,1.08),local(M,0,base+0.02,0));
+  const front=(yy,ww,hh,zz,wd)=>{   // 正面: ガラスの引き戸 か シャッター
+    if(kind==='shutter'||kind==='barn'){ const sw=Math.min(ww*0.55,3.2), sh=hh*0.72; P_(rbox(sw+0.2,sh+0.14,0.1,0.03,1),0xe4e1da,local(M,0,yy+sh/2+0.05,zz)); P_(U1(),C24.shut,local(M,0,yy+sh/2+0.02,zz+0.04,0,sw,sh,0.08)); for(let i=1;i<7;i++) P_(U1(),0x9a9da4,local(M,0,yy+0.02+i*sh/7,zz+0.09,0,sw,0.03,0.02)); }
+    else { const gw=ww*(wd||0.62), gh=hh*0.7; P_(rbox(gw+0.16,gh+0.14,0.1,0.03,1),0x3c4048,local(M,0,yy+gh/2+0.05,zz)); CUR.B.add(U1(),MAT.win,local(M,0,yy+gh/2+0.05,zz+0.04,0,gw,gh,0.06),{col:C24.glass}); for(const s of [-0.33,0,0.33]) P_(U1(),0x3c4048,local(M,s*gw,yy+gh/2+0.05,zz+0.08,0,0.05,gh,0.03)); }
+    P_(rbox(0.24,0.32,0.12,0.04,1),0xf7f5f0,local(M,ww/2-0.45,yy+1.35,zz+0.03)); CUR.B.add(U1(),MAT.glow,local(M,ww/2-0.45,yy+1.3,zz+0.1,0,0.08,0.08,0.03),{col:C24.blue,shadow:false}); };   // 戸口の白い箱と青い灯
+  const roofBand=(yy,ww,dd,ox,oz)=>{ P_(rbox(ww+1.0,0.14,dd+1.0,0.05,1),C24.roof,local(M,ox,yy+0.1,oz),{vary:0.03}); CUR.B.add(U1(),MAT.glow,local(M,ox,yy-0.04,oz+dd/2+0.3,0,ww+0.4,0.06,0.08),{col:C24.band,shadow:false}); for(const s of [-1,1]) CUR.B.add(U1(),MAT.glow,local(M,ox+s*(ww/2+0.3),yy-0.04,oz,0,0.08,0.06,dd+0.4),{col:C24.band,shadow:false}); };
+  if(kind==='round'){ const r=Math.min(w,d)/2; P_(cyl(r,r,h,22),wc,local(M,0,base+h/2,0),{ao:y0+base,vary:0.03}); P_(cyl(r+0.45,r+0.45,0.14,22),C24.roof,local(M,0,base+h+0.1,0)); CUR.B.add(cached('c24ring'+r.toFixed(1),()=>new THREE.TorusGeometry(r+0.12,0.045,6,28)),MAT.glow,local(M,0,base+h-0.05,0,0,1,1,1,Math.PI/2),{col:C24.band,shadow:false});
+    P_(rbox(1.7,2.0,0.1,0.03,1),0xe4e1da,local(M,0,base+1.0,r-0.02)); P_(U1(),C24.shut,local(M,0,base+0.98,r+0.03,0,1.5,1.86,0.06)); for(let i=1;i<6;i++) P_(U1(),0x9a9da4,local(M,0,base+i*0.31,r+0.07,0,1.5,0.03,0.02));
+    P_(cyl(0.42,0.42,0.1,16),0x3c4048,local(M,0,base+h-0.75,r-0.02,0,1,1,1,Math.PI/2)); CUR.B.add(cyl(0.34,0.34,0.12,16),MAT.win,local(M,0,base+h-0.75,r,0,1,1,1,Math.PI/2),{col:C24.glass}); }
+  else { const stone=kind==='hut'?h*0.5:0;
+    P_(rbox(w,h,d,0.28,2),wc,local(M,0,base+h/2,0),{ao:y0+base,vary:0.03});
+    if(stone){ P_(rbox(w+0.12,stone,d+0.12,0.06,1),c24(C24.stone,R),local(M,0,base+stone/2,0),{vary:0.12}); }
+    if(kind==='barn'){ P_(rbox(w+1.0,0.16,d+1.2,0.05,1),C24.roof,local(M,0,base+h+0.35,0,0,1,1,1,0.16,0)); P_(rbox(w,0.7,d*0.5,0.1,1),wc,local(M,0,base+h+0.2,-d*0.22)); CUR.B.add(U1(),MAT.glow,local(M,0,base+h-0.3,d/2+0.12,0,w-0.4,0.06,0.06),{col:C24.band,shadow:false}); }
+    else roofBand(base+h,w,d,0,0);
+    front(base,w,Math.min(h,3),d/2-0.02,kind==='glass'?0.72:0.5);
+    for(const s of [-1,1]){ CUR.B.add(U1(),MAT.win,local(M,s*(w/2-0.02),base+h*0.62,-d*0.08,0,0.06,0.55,d*0.5),{col:C24.glass}); }   // 横長の窓
+    if(kind==='two'){ const w2=w*0.62, d2=d*0.7, h2=2.5, ox=w*0.14, oz=d*0.2; P_(rbox(w2,h2,d2,0.26,2),c24(C24.wall,R),local(M,ox,base+h+0.2+h2/2,oz),{vary:0.03}); roofBand(base+h+0.2+h2,w2,d2,ox,oz); CUR.B.add(U1(),MAT.win,local(M,ox-w2*0.12,base+h+0.2+h2*0.58,oz+d2/2,0,w2*0.5,0.9,0.06),{col:C24.glass}); }
+    if(kind==='deck'){ P_(rbox(w,0.14,1.7,0.04,1),0xa9825c,local(M,0,base+0.02,d/2+0.85)); for(let i=0;i<=4;i++) P_(U1(),0x8c6a48,local(M,-w/2+i*w/4,base+0.5,d/2+1.65,0,0.08,0.95,0.08)); P_(U1(),0x8c6a48,local(M,0,base+0.95,d/2+1.65,0,w,0.07,0.08)); P_(U1(),0x8c6a48,local(M,0,base+0.55,d/2+1.65,0,w,0.05,0.05)); } }
+  // 土台を這うツタ
+  for(let i=0;i<5;i++){ const s=0.22+R()*0.2; P_(blob(i,0.28,8,6),c24(C24.fern,R),local(M,(R()-0.5)*w,base-0.1-R()*0.5,d/2+0.4,0,s*1.4,s,s*0.5),{leaf:1,sway:0.2}); }
+  addCol({t:'b',x:o.x,z:o.z,hw:w/2+0.4,hd:d/2+(kind==='deck'?1.3:0.4),rot,top:y0+base+h+1}); };
+// 古い石積みの壁(土どめ)。{t:'swall',pts,h,th,top}  top=てっぺんの高さ(決めると水平)・無ければ地面から h
+OB.swall=(o)=>{ const R=rng(((o.pts[0][0]*17+o.pts[0][1]*29)|0)+733), th=o.th||0.8;
+  for(let k=0;k<o.pts.length-1;k++){ const [ax,az]=o.pts[k],[bx,bz]=o.pts[k+1], L=Math.hypot(bx-ax,bz-az), n=Math.max(1,Math.ceil(L/1.6)), ry=Math.atan2(-(bz-az),bx-ax), sl=L/n;
+    for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=lerp(ax,bx,t), z=lerp(az,bz,t), g=Math.min(G(x,z),G(x+Math.sin(ry)*th,z+Math.cos(ry)*th),G(x-Math.sin(ry)*th,z-Math.cos(ry)*th)), top=o.top!=null?o.top:G(x,z)+(o.h||1.2), H=top-g+1.0; if(H<0.5) continue;
+      const rows=Math.max(1,Math.round(H/0.55)); for(let r=0;r<rows;r++) P_(rbox(1,1,1,0.07,1),c24(C24.stone,R,0.9+R()*0.2),T(x+(r%2?0.12:-0.1),top-(r+0.5)*H/rows,z,ry,sl+0.06,H/rows+0.03,th*(0.92+R()*0.14)),{vary:0.1});
+      if(o.ivy!==0&&R()<0.4){ const s=0.25+R()*0.25, sd=R()<0.5?1:-1; P_(blob(i,0.28,8,6),c24(C24.fern,R),T(x+sd*Math.sin(ry)*th*0.55,top-0.2-R()*0.5,z+sd*Math.cos(ry)*th*0.55,ry,s*1.5,s,s*0.5),{leaf:1,sway:0.2}); }
+      addCol({t:'b',x,z,hw:sl/2+0.08,hd:th/2+0.12,rot:ry,top:top+0.5}); } } };
+// 古い石段。{t:'sstairs',x0,z0,x1,z1,w,rail}  (x0,z0)=下の はし・(x1,z1)=上の はし。地面の坂(terrain.pads の road)の上に段を重ねる。rail=1/-1 で進む向きの右/左に白い手すりと光の線
+OB.sstairs=(o)=>{ const R=rng(((o.x0*13+o.z0*7)|0)+751), dx=o.x1-o.x0, dz=o.z1-o.z0, L=Math.hypot(dx,dz), ry=Math.atan2(dx,dz), w=o.w||4, h0=G(o.x0,o.z0), h1=G(o.x1,o.z1), n=Math.max(2,Math.round(L/0.62)), dep=L/n, ux=dx/L, uz=dz/L, px=Math.cos(ry), pz=-Math.sin(ry);
+  for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=o.x0+dx*t, z=o.z0+dz*t, top=Math.max(G(o.x0+dx*(i+1)/n,o.z0+dz*(i+1)/n),G(x,z))+0.07, bot=Math.min(G(o.x0+dx*i/n,o.z0+dz*i/n),G(x+px*w/2,z+pz*w/2),G(x-px*w/2,z-pz*w/2))-0.5, H=top-bot;
+    const m=2+((R()*2)|0); let a=-w/2; for(let q=0;q<m;q++){ const ww=q===m-1?w/2-a:(w/m)*(0.8+R()*0.4); P_(rbox(1,1,1,0.05,1),c24(C24.stone,R,0.92+R()*0.2),T(x+px*(a+ww/2),top-H/2,z+pz*(a+ww/2),ry,ww-0.03,H,dep+0.05),{vary:0.07,ao:bot+0.4}); a+=ww; } }
+  for(const s of [-1,1]){ const m=Math.max(1,Math.ceil(L/1.8)); for(let i=0;i<m;i++){ const t=(i+0.5)/m, x=o.x0+dx*t+px*s*(w/2+0.3), z=o.z0+dz*t+pz*s*(w/2+0.3), g=G(x,z), top=Math.max(G(x-px*s*0.6,z-pz*s*0.6),g)+0.45; P_(rbox(1,1,1,0.07,1),c24(C24.stone,R),T(x,top-0.9,z,ry,0.55,1.8,L/m+0.05),{vary:0.1}); addCol({t:'b',x,z,hw:0.3,hd:L/m/2+0.05,rot:ry,top:top+1}); }
+    if(o.rail===s){ const m2=Math.max(2,Math.round(L/2.2)); for(let i=0;i<=m2;i++){ const t=i/m2, x=o.x0+dx*t+px*s*(w/2-0.12), z=o.z0+dz*t+pz*s*(w/2-0.12), y=lerp(h0,h1,t)+0.1; P_(U1(),0xf2f3f5,T(x,y+0.5,z,ry,0.07,1.0,0.07));
+        if(i<m2){ const t2=(i+0.5)/m2, x2=o.x0+dx*t2+px*s*(w/2-0.12), z2=o.z0+dz*t2+pz*s*(w/2-0.12), y2=lerp(h0,h1,t2)+0.1, sl=Math.hypot(L/m2,(h1-h0)/m2), pit=-Math.atan2((h1-h0)/m2,L/m2); P_(U1(),0xf2f3f5,T(x2,y2+1.0,z2,ry,0.07,0.07,sl,pit)); CUR.B.add(U1(),MAT.glow,T(x2,y2+0.86,z2,ry,0.04,0.04,sl,pit),{col:C24.band,shadow:false}); } } } } };
+// 空中の板(字なし・うすい水色)。{t:'holoboard',x,z,rot,w,h,y}
+OB.holoboard=(o)=>{ const y=G(o.x,o.z)+(o.y||1.5), M=T(o.x,y,o.z,(o.rot||0)*DEG), w=o.w||1.8, h=o.h||1.1; CUR.B.add(U1(),MAT.holo,local(M,0,0,0,0,w,h,0.03),{col:0x8fe4ff,shadow:false}); for(const s of [-1,1]){ CUR.B.add(U1(),MAT.glow,local(M,0,s*h/2,0,0,w,0.03,0.03),{col:0xbdf0ff,shadow:false}); CUR.B.add(U1(),MAT.glow,local(M,s*w/2,0,0,0,0.03,h,0.03),{col:0xbdf0ff,shadow:false}); } };
+// 「土地を買い取ります」の札(背の高い白い板・細い白い足一本・右下に紺の盾の印。字は書かない)。{t:'landsign',x,z,rot,lit}
+OB.landsign=(o)=>{ const y=G(o.x,o.z), M=T(o.x,y,o.z,(o.rot||0)*DEG); P_(cyl(0.05,0.06,1.5,8),0xf2f3f5,local(M,0,0.75,0),{ao:y}); P_(rbox(1.25,1.9,0.07,0.03,1),0xf6f6f4,local(M,0,2.4,0));
+  if(o.lit) CUR.B.add(U1(),MAT.glow,local(M,0,2.4,0.04,0,1.15,1.8,0.02),{col:0xf4fbff,shadow:false}); else for(let i=0;i<3;i++) P_(U1(),0xd9dcdf,local(M,-0.1,2.95-i*0.3,0.04,0,0.8-i*0.12,0.07,0.01));
+  P_(U1(),0x1f2f5a,local(M,0.4,1.75,0.045,0,0.26,0.26,0.01)); P_(U1(),0x1f2f5a,local(M,0.4,1.6,0.045,Math.PI/4*0,0.18,0.12,0.01,0,Math.PI/4)); addCol({t:'c',x:o.x,z:o.z,r:0.25}); };
+// 新しい金属の札(銀色の細い柱に横長の板・彫った線3段・足もとに新しい土)。{t:'metalsign',x,z,rot}
+OB.metalsign=(o)=>{ const y=G(o.x,o.z), M=T(o.x,y,o.z,(o.rot||0)*DEG); P_(blob(3,0.25,9,6),0x7a5f48,local(M,0,0.02,0,0,0.75,0.16,0.7),{vary:0.08}); P_(cyl(0.035,0.035,1.3,8),0xc6ccd2,local(M,0,0.65,0),{ao:y}); P_(rbox(0.75,0.42,0.04,0.02,1),0xd3d8dd,local(M,0,1.25,0.03)); for(let i=0;i<3;i++) P_(U1(),0x9aa1a8,local(M,0,1.36-i*0.11,0.055,0,0.56,0.025,0.01)); addCol({t:'c',x:o.x,z:o.z,r:0.3}); };
+// ハオの荷車(白い荷台・軸のない わっかの車輪二つ・内がわに青白い光の輪・白い箱と灰色の袋・緑のロープ・引き手の棒)。{t:'ringcart',x,z,rot,empty}
+OB.ringcart=(o)=>{ const y=G(o.x,o.z), rot=(o.rot||0)*DEG, M=T(o.x,y,o.z,rot), TOR=cached('c24wh',()=>new THREE.TorusGeometry(0.72,0.1,8,28)), TG=cached('c24whg',()=>new THREE.TorusGeometry(0.6,0.03,6,28));
+  P_(rbox(1.5,0.5,2.3,0.14,2),0xf3f3f0,local(M,0,0.85,0),{ao:y,aoH:0.8}); P_(rbox(1.56,0.1,2.36,0.04,1),0xcfd3d6,local(M,0,0.6,0));
+  for(const s of [-1,1]){ P_(TOR,0xeceeee,local(M,s*0.9,0.82,0.1,Math.PI/2)); CUR.B.add(TG,MAT.glow,local(M,s*0.9,0.82,0.1,Math.PI/2),{col:0xa9ecff,shadow:false}); P_(rbox(0.16,0.5,0.9,0.06,1),0xdfe2e4,local(M,s*0.78,0.5,0.1)); }
+  if(!o.empty){ P_(rbox(1.2,0.5,0.9,0.08,1),0xfafaf8,local(M,0,1.36,-0.55)); P_(rbox(1.0,0.4,0.8,0.08,1),0xf0f1f0,local(M,0.05,1.8,-0.55)); CUR.B.add(U1(),MAT.glow,local(M,-0.35,1.36,-0.09,0,0.14,0.06,0.02),{col:C24.blue,shadow:false});
+    P_(blob(2,0.18,10,7),0x5b5f66,local(M,0,1.38,0.55,0,0.62,0.3,0.5)); P_(blob(5,0.18,10,7),0x666a72,local(M,0.1,1.78,0.5,0.4,0.52,0.26,0.44));
+    for(const zz of [-0.55,0.5]){ P_(U1(),0x4f8a3c,local(M,0,1.62,zz,0,1.36,0.035,0.035)); for(const s of [-1,1]) P_(U1(),0x4f8a3c,local(M,s*0.68,1.3,zz,0,0.035,0.7,0.035)); } }
+  P_(cyl(0.035,0.035,1.5,6),0xc9cdd1,local(M,0,0.7,1.85,0,1,1,1,Math.PI/2-0.28,0)); P_(U1(),0xc9cdd1,local(M,0,0.5,2.55,0,0.5,0.05,0.05));
+  addCol({t:'b',x:o.x,z:o.z,hw:1.15,hd:1.5,rot,top:y+2.1}); };
+// 大きなシダ。{t:'fern',x,z,s}
+OB.fern=(o)=>{ const R=rng(((o.x*31+o.z*13)|0)+761), s=(o.s||1)*(0.8+R()*0.5), y=G(o.x,o.z)-0.03, M=T(o.x,y,o.z,R()*6.28,s), n=IS_MOBILE?6:8; _v.set(0,0.6,0).applyMatrix4(M); const nc=[_v.x,_v.y,_v.z,1.4];
+  for(let i=0;i<n;i++){ const a=i/n*6.283+R()*0.4, tl=0.5+R()*0.35, c=c24(C24.fern,R); P_(rbox(0.34,0.03,1.5,0.015,1),c,MM(M,T(Math.sin(a)*0.62,0.42+tl*0.2,Math.cos(a)*0.62,a,1,1,1,-tl,0)),{leaf:1,sway:0.45,nc}); P_(rbox(0.2,0.03,0.7,0.015,1),c,MM(M,T(Math.sin(a)*1.4,0.3+tl*0.3,Math.cos(a)*1.4,a,1,1,1,0.25,0)),{leaf:1,sway:0.6,nc}); } };
+// 秘境の高い広葉の木(幹は灰色・葉は にぶい黄緑の大きなかたまり)。{t:'jtree',x,z,s,claw,gouge,dark}  claw=大人の頭より高い所に爪あと・gouge=根もとが角でえぐれている
+OB.jtree=(o)=>{ const R=rng(((o.x*19+o.z*37)|0)+773), s=(o.s||1)*(0.85+R()*0.35), y=G(o.x,o.z)-0.1, ry=R()*6.28, M=T(o.x,y,o.z,ry,s), H=4.8+R()*1.8, bk=c24(C24.bark,R), LF=o.dark?C24.leafD:C24.leaf;
+  P_(cyl(0.24,0.42,H,9,3),bk,MM(M,T(0,H/2,0,0,1,1,1,(R()-0.5)*0.08,(R()-0.5)*0.08)),{ao:y,aoH:1.5,vary:0.08}); for(let i=0;i<4;i++){ const a=i/4*6.28+R(); P_(cyl(0.08,0.3,1.4,6),bk,MM(M,T(Math.cos(a)*0.5,0.5,Math.sin(a)*0.5,-a,1,1,1,0,-0.45)),{vary:0.08}); }
+  _v.set(0,H+0.5,0).applyMatrix4(M); const nc=[_v.x,_v.y,_v.z,1.2]; const nb=IS_MOBILE?4:6;
+  for(let i=0;i<nb;i++){ const a=i/nb*6.28+R(), rr=i?1.1+R()*0.8:0, r=1.45+R()*0.7; P_(blob(i+((o.x*3)|0),0.3,10,7),c24(LF,R,0.92+R()*0.2),MM(M,T(Math.cos(a)*rr,H+(i?R()*0.8-0.3:0.7),Math.sin(a)*rr,R()*6,r,r*0.62,r)),{leaf:1,sway:0.3,nc}); }
+  for(let i=0;i<3;i++){ const a=i/3*6.28+R(), hy=H*0.55+R()*H*0.25; P_(cyl(0.06,0.14,2.6,5),bk,MM(M,T(Math.cos(a)*1.0,hy,Math.sin(a)*1.0,-a,1,1,1,0,Math.PI/2-0.5))); }
+  if(o.claw){ const a=(o.claw===true?0:o.claw*DEG)-ry; for(let i=0;i<4;i++) P_(U1(),0x8a3f2c,MM(M,T(Math.sin(a)*0.43+Math.cos(a)*(i-1.5)*0.13,(2.25+i*0.03)/s,Math.cos(a)*0.43-Math.sin(a)*(i-1.5)*0.13,a,0.05,0.75/s,0.06,0,0.22))); }
+  if(o.gouge){ const a=(o.gouge===true?0:o.gouge*DEG)-ry; P_(blob(4,0.3,8,6),0xd9c8a4,MM(M,T(Math.sin(a)*0.42,0.75/s,Math.cos(a)*0.42,a,0.3,0.34/s,0.14))); P_(blob(6,0.3,8,6),0xc4b08a,MM(M,T(Math.sin(a)*0.44,0.55/s,Math.cos(a)*0.44,a,0.2,0.2/s,0.1))); }
+  addCol({t:'c',x:o.x,z:o.z,r:0.5*s,top:y+H*s,tree:1,cr:2.0*s}); };
+// 木生シダ(幹の上にシダの葉)。{t:'treefern',x,z,s}
+OB.treefern=(o)=>{ const R=rng(((o.x*29+o.z*11)|0)+787), s=(o.s||1)*(0.85+R()*0.3), y=G(o.x,o.z)-0.05, M=T(o.x,y,o.z,R()*6.28,s), H=2.6+R()*1.6; P_(cyl(0.16,0.22,H,7,2),0x5f4a3a,MM(M,T(0,H/2,0)),{ao:y,vary:0.1});
+  _v.set(0,H,0).applyMatrix4(M); const nc=[_v.x,_v.y,_v.z,1.5], n=IS_MOBILE?7:9; for(let i=0;i<n;i++){ const a=i/n*6.283+R()*0.3, tl=0.3+R()*0.4; P_(rbox(0.4,0.04,2.4,0.02,1),c24(C24.fern,R),MM(M,T(Math.sin(a)*1.05,H+0.15-tl*0.5,Math.cos(a)*1.05,a,1,1,1,tl-0.75,0)),{leaf:1,sway:0.5,nc}); }
+  addCol({t:'c',x:o.x,z:o.z,r:0.28*s,top:y+H*s,tree:1,cr:1.6*s}); };
+// 苔の大きな岩。{t:'boulder',x,z,r,hk,dark,moss,flat}  flat=上が平らな一枚岩(6話 草原のまん中の大岩)
+OB.boulder=(o)=>{ const R=rng(((o.x*23+o.z*41)|0)+797), r=o.r||1.6, hk=o.hk||0.7, y=G(o.x,o.z), CL=o.dark?C24.rockB:(o.cols||C24.rockW), ry=R()*6.28;
+  if(o.flat){ const H=o.h||3.4; P_(cyl(0.94,1.06,1,11,2),c24(CL,R),T(o.x,y+H/2-0.2,o.z,ry,r,H+0.4,r*0.82),{vary:0.07,ao:y,aoH:1.6}); for(let i=0;i<7;i++){ const a=i/7*6.28+R(), s=r*(0.3+R()*0.2); P_(blob(i,0.35,9,7),c24(CL,R,0.92),T(o.x+Math.cos(a+ry)*r*0.95,y+s*0.4,o.z+Math.sin(a+ry)*r*0.78,R()*6,s,s*(0.8+R()*0.8),s),{vary:0.1,ao:y}); } addCol({t:'c',x:o.x,z:o.z,r:r*0.98,top:y+H}); addCol({t:'c',x:o.x+Math.cos(ry)*r*0.3,z:o.z-Math.sin(ry)*r*0.3,r:r*0.9,top:y+H}); return; }
+  P_(blob(((o.x*3+o.z)|0),0.36,12,9),c24(CL,R),T(o.x,y+r*hk*0.38,o.z,ry,r,r*hk,r*(0.8+R()*0.3)),{vary:0.1,ao:y,aoH:r*0.5}); if(r>1.2) P_(blob(((o.x+o.z*5)|0)+2,0.36,10,7),c24(CL,R,0.93),T(o.x+Math.cos(ry)*r*0.75,y+r*0.2,o.z+Math.sin(ry)*r*0.6,R()*6,r*0.5,r*0.42,r*0.55),{vary:0.1,ao:y});
+  if(o.moss!==0){ const n=Math.round(2+r*2); for(let i=0;i<n;i++){ const a=R()*6.28, d=R()*r*0.55, s=r*(0.22+R()*0.2); P_(blob(i+3,0.3,8,6),c24(C24.moss,R),T(o.x+Math.cos(a)*d,y+r*hk*(1.1-0.5*(d/r)),o.z+Math.sin(a)*d,R()*6,s,s*0.3,s),{vary:0.05}); } }
+  if(o.ferns) for(let i=0;i<o.ferns;i++){ const a=R()*6.28; OB.fern({x:o.x+Math.cos(a)*(r+0.5),z:o.z+Math.sin(a)*(r+0.5),s:0.7}); }
+  addCol({t:'c',x:o.x,z:o.z,r:r*0.92,top:y+r*hk*1.3}); };
+// 河原の白い丸い石(大小を混ぜる・等間隔にしない)。{t:'pebbles',x,z,rx,rz,n,seed,big}  水の中の石は底に置く
+OB.pebbles=(o)=>{ const R=rng((o.seed||0)*131+((o.x*7+o.z*3)|0)+809), n=o.n||40; for(let i=0;i<n;i++){ const a=R()*6.283, rr=Math.sqrt(R()), x=o.x+Math.cos(a)*rr*o.rx, z=o.z+Math.sin(a)*rr*(o.rz||o.rx), g=G(x,z); if(g<-0.75) continue; const q=R(), s=q<0.62?0.12+R()*0.14:(q<0.92?0.26+R()*0.2:(o.big||0.55)+R()*0.3);
+    P_(blob(i,0.22,8,6),c24(C24.rockW,R,g<0.05?0.82:1),T(x,g+s*0.22,z,R()*6,s,s*(0.45+R()*0.2),s*(0.75+R()*0.4)),{vary:0.07,shadow:s>0.3}); if(s>0.62&&g>0.2){ addCol({t:'c',x,z,r:s*0.8}); if(R()<0.6) P_(blob(i+2,0.3,7,5),c24(C24.moss,R),T(x,g+s*0.5,z,R()*6,s*0.5,s*0.14,s*0.5)); } } };
+// 水ぎわの黒い泥(水たまりと草の株)。{t:'mud',x,z,rx,rz}
+OB.mud=(o)=>{ const R=rng(((o.x*11+o.z*17)|0)+811), rx=o.rx||4, rz=o.rz||3; for(let i=0;i<9;i++){ const a=R()*6.28, d=i?Math.sqrt(R())*0.6:0, x=o.x+Math.cos(a)*d*rx, z=o.z+Math.sin(a)*d*rz, s=i?0.35+R()*0.3:0.75; P_(cyl(1,1,0.06,18),c24(C24.mud,R),T(x,G(x,z)+0.03+i*0.004,z,R()*6,rx*s,1,rz*s),{shadow:false,vary:0.04}); }
+  for(let i=0;i<4;i++){ const a=R()*6.28, d=R()*0.5, x=o.x+Math.cos(a)*d*rx, z=o.z+Math.sin(a)*d*rz; P_(cyl(1,1,0.02,14),0x55677a,T(x,G(x,z)+0.085,z,R()*6,0.5+R()*0.5,1,0.3+R()*0.3),{shadow:false}); }
+  for(let i=0;i<6;i++){ const a=R()*6.28, x=o.x+Math.cos(a)*rx*0.95, z=o.z+Math.sin(a)*rz*0.95; for(let q=0;q<3;q++) P_(blob(q+i,0.3,6,5),c24(C24.fern,R),T(x+(R()-0.5)*0.3,G(x,z)+0.3,z+(R()-0.5)*0.3,R()*6,0.08,0.34+R()*0.2,0.08),{leaf:1,sway:0.5}); } };
+// 足あと・車輪のあと・すべりあと。{t:'tracks',pts,kind:'foot3'|'wheel'|'slide',step,size}  foot3=三本指の大きな足あと(長さ=ハオの背丈 1.8m・一歩はヤマトの五歩)
+OB.tracks=(o)=>{ const R=rng(((o.pts[0][0]*7+o.pts[0][1]*5)|0)+821), kind=o.kind||'foot3', sz=o.size||1.8, dk=0x5b3f33, dk2=0x4a3229; let side=1;
+  for(let k=0;k<o.pts.length-1;k++){ const [ax,az]=o.pts[k],[bx,bz]=o.pts[k+1], L=Math.hypot(bx-ax,bz-az), ry=Math.atan2(bx-ax,bz-az), px=Math.cos(ry), pz=-Math.sin(ry);
+    if(kind==='foot3'){ const st=o.step||3.6, n=Math.max(1,Math.round(L/st)); for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=lerp(ax,bx,t)+px*side*sz*0.45, z=lerp(az,bz,t)+pz*side*sz*0.45, y=G(x,z)+0.035, M=T(x,y,z,ry+(R()-0.5)*0.15); side=-side;
+        P_(cyl(1,1,0.05,12),dk,local(M,0,0,-sz*0.14,0,sz*0.26,1,sz*0.3),{shadow:false}); for(const q of [-1,0,1]) P_(cyl(1,1,0.05,10),q?dk:dk2,local(M,q*sz*0.2,0.004,sz*0.2+(q?0:sz*0.06),q*0.4,sz*0.085,1,sz*0.24),{shadow:false}); } }
+    else if(kind==='wheel'){ const n=Math.max(1,Math.ceil(L/3)); for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=lerp(ax,bx,t), z=lerp(az,bz,t); for(const s of [-1,1]) P_(U1(),dk2,T(x+px*s*1.1,G(x+px*s*1.1,z+pz*s*1.1)+0.03,z+pz*s*1.1,ry,0.5,0.05,L/n+0.05),{shadow:false}); } }
+    else { const n=Math.max(1,Math.ceil(L/2)); for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=lerp(ax,bx,t), z=lerp(az,bz,t); P_(cyl(1,1,0.05,12),i%2?dk:dk2,T(x,G(x,z)+0.04,z,ry,sz*0.34,1,L/n*0.62),{shadow:false}); } P_(blob(5,0.3,9,6),0x6a4a3a,T(bx,G(bx,bz)+0.1,bz,ry,sz*0.7,0.32,sz*0.5),{vary:0.08}); } } };
+// 焼け跡の黒い帯(平らな黒い灰の地面・ふちは うす茶の草とまじる)。{t:'ashband',pts,w,smoke}
+OB.ashband=(o)=>{ const R=rng(((o.pts[0][0]*3+o.pts[0][1]*11)|0)+823), w=o.w||7;
+  for(let k=0;k<o.pts.length-1;k++){ const [ax,az]=o.pts[k],[bx,bz]=o.pts[k+1], L=Math.hypot(bx-ax,bz-az), ry=Math.atan2(bx-ax,bz-az), px=Math.cos(ry), pz=-Math.sin(ry), n=Math.max(1,Math.ceil(L/1.5));
+    for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=lerp(ax,bx,t), z=lerp(az,bz,t); for(let q=0;q<4;q++){ const u=(q+0.5)/4-0.5, xx=x+px*u*w, zz=z+pz*u*w; P_(U1(),c24(C24.ash,R),T(xx,G(xx,zz)+0.045,zz,ry,w/4+0.06,0.05,L/n+0.08),{shadow:false}); }
+      for(const s of [-1,1]){ if(R()<0.75){ const e=w/2+R()*0.5, xx=x+px*s*e, zz=z+pz*s*e, r=0.5+R()*0.6; P_(cyl(1,1,0.05,10),c24(C24.ash,R),T(xx,G(xx,zz)+0.04,zz,R()*6,r,1,r*(0.6+R()*0.5)),{shadow:false}); }
+        if(R()<0.3){ const e=w/2+0.5+R()*0.6, xx=x+px*s*e, zz=z+pz*s*e; for(let q=0;q<3;q++) P_(blob(q,0.3,6,5),0xb9a468,T(xx+(R()-0.5)*0.3,G(xx,zz)+0.25,zz+(R()-0.5)*0.3,R()*6,0.07,0.3+R()*0.15,0.07),{leaf:1,sway:0.5}); } } } }
+  if(o.smoke){ const [sx,sz]=o.smoke, y=G(sx,sz); for(let i=0;i<5;i++) CUR.B.add(sph(1,8,6),MAT.holo,T(sx+i*0.25,y+0.6+i*0.7,sz,0,0.25+i*0.1,0.45,0.25+i*0.1),{col:0x9aa0a6,shadow:false}); } };
+// たき火のあと(石の囲いと白い灰)。{t:'campfire',x,z,lit}
+OB.campfire=(o)=>{ const R=rng(((o.x*5+o.z*9)|0)+827), y=G(o.x,o.z); P_(cyl(0.6,0.62,0.06,14),0xe6e3de,T(o.x,y+0.04,o.z),{shadow:false}); P_(cyl(0.3,0.32,0.08,10),0x3a3836,T(o.x,y+0.06,o.z),{shadow:false});
+  for(let i=0;i<9;i++){ const a=i/9*6.28+R()*0.2, s=0.2+R()*0.1; P_(blob(i,0.25,8,6),c24(C24.rockW,R,0.85),T(o.x+Math.cos(a)*0.72,y+s*0.4,o.z+Math.sin(a)*0.72,R()*6,s,s*0.7,s),{vary:0.08}); }
+  if(o.lit){ CUR.B.add(sph(1,8,6),MAT.glow,T(o.x,y+0.3,o.z,0,0.22,0.36,0.22),{col:0xffb45a,shadow:false}); CUR.B.add(sph(1,8,6),MAT.holo,T(o.x,y+0.4,o.z,0,0.55,0.7,0.55),{col:0xff9a40,shadow:false}); } addCol({t:'c',x:o.x,z:o.z,r:0.8}); };
+// 倒れた木・折れた若い木。{t:'log',x,z,rot,L}／{t:'sapling',x,z,rot}
+OB.log=(o)=>{ const y=G(o.x,o.z), rot=(o.rot||0)*DEG, L=o.L||5, M=T(o.x,y,o.z,rot); P_(cyl(0.3,0.36,1,9),0x7d756c,local(M,0,0.32,0,0,1,L,1,0,Math.PI/2),{vary:0.08,ao:y}); for(let i=0;i<4;i++) P_(blob(i,0.3,8,6),c24(C24.moss,rng(i+((o.x*3)|0))),local(M,-L/2+0.6+i*L/4.5,0.62,0,0,0.5,0.1,0.26)); addCol({t:'b',x:o.x,z:o.z,hw:L/2,hd:0.4,rot,top:y+0.8}); };
+OB.sapling=(o)=>{ const y=G(o.x,o.z), rot=(o.rot||0)*DEG, M=T(o.x,y,o.z,rot), R=rng(((o.x+o.z)|0)+829); P_(cyl(0.09,0.12,0.9,7),0x9a8f80,local(M,0,0.45,0),{ao:y}); P_(cyl(0.02,0.1,0.3,5),0xd9c8a4,local(M,0.03,0.98,0)); P_(cyl(0.06,0.09,3.2,6),0x9a8f80,local(M,1.6,0.25,0.2,0,1,1,1,0,Math.PI/2-0.1)); for(let i=0;i<4;i++) P_(blob(i,0.3,8,6),c24(C24.leaf,R),local(M,2.6+R()*0.9,0.4,0.2+(R()-0.5)*1.0,R()*6,0.55,0.3,0.5),{leaf:1,sway:0.2}); addCol({t:'c',x:o.x,z:o.z,r:0.25}); };
+// 崖の上の、岩の色に塗った金属の箱(合わせ目と青い灯)。{t:'hidebox',x,z,rot}
+OB.hidebox=(o)=>{ const R=rng(((o.x*3+o.z*7)|0)+839), y=G(o.x,o.z), M=T(o.x,y,o.z,(o.rot||0)*DEG+R()*0.5), w=1.2+R()*0.5; P_(rbox(1,1,1,0.18,2),c24(C24.rockW,R,0.82),local(M,0,0.4,0,0,w,0.8,0.9),{vary:0.14,ao:y}); P_(U1(),0x77727f,local(M,0,0.5,0.455,0,w*0.8,0.02,0.01)); CUR.B.add(U1(),MAT.glow,local(M,w*0.3,0.62,0.46,0,0.06,0.06,0.02),{col:C24.blue,shadow:false}); addCol({t:'c',x:o.x,z:o.z,r:0.8}); };
+// 木と木のあいだに張った銀色の網(通れない)。{t:'net',pts,h}
+OB.net=(o)=>{ const [a,b]=o.pts, L=Math.hypot(b[0]-a[0],b[1]-a[1]), ry=Math.atan2(-(b[1]-a[1]),b[0]-a[0]), h=o.h||3.2, cx=(a[0]+b[0])/2, cz=(a[1]+b[1])/2, y=Math.min(G(a[0],a[1]),G(b[0],b[1])), M=T(cx,y,cz,ry);
+  for(let i=0;i<=Math.round(L/0.6);i++) P_(U1(),0xcfd6dc,local(M,-L/2+i*0.6,h/2+0.1,0,0,0.025,h,0.025),{shadow:false}); for(let j=0;j<=Math.round(h/0.5);j++) P_(U1(),0xcfd6dc,local(M,0,0.1+j*0.5,0,0,L,0.025,0.025),{shadow:false}); for(const s of [-1,1]) P_(cyl(0.05,0.05,h+0.4,6),0xaeb6bd,local(M,s*L/2,h/2+0.1,0)); addCol({t:'b',x:cx,z:cz,hw:L/2+0.2,hd:0.5,rot:ry,top:y+h}); };
+// 村の石の水場(古い大きな石をくりぬいた ひざの高さの長い水槽・水の出る口は細い白い管と青い灯)。{t:'trough',x,z,rot}
+OB.trough=(o)=>{ const y=G(o.x,o.z), rot=(o.rot||0)*DEG, M=T(o.x,y,o.z,rot), R=rng(((o.x*7+o.z)|0)+853); P_(rbox(4.0,0.6,1.5,0.14,2),c24(C24.stone,R),local(M,0,0.3,0),{vary:0.1,ao:y}); P_(U1(),c24(C24.stoneD,R),local(M,0,0.56,0,0,3.5,0.1,1.05)); CUR.B.add(U1(),MAT.win,local(M,0,0.585,0,0,3.44,0.06,1.0),{col:0x5f9fc0,shadow:false});
+  P_(rbox(5.6,0.1,3.0,0.04,1),c24(C24.stone,R,1.06),local(M,0,0.03,0),{vary:0.08,shadow:false}); P_(cyl(0.035,0.035,1.1,6),0xf2f3f5,local(M,-1.85,0.55,-0.6)); P_(cyl(0.035,0.035,0.5,6),0xf2f3f5,local(M,-1.85,1.08,-0.38,0,1,1,1,Math.PI/2,0)); CUR.B.add(U1(),MAT.glow,local(M,-1.85,0.9,-0.56,0,0.07,0.07,0.03),{col:C24.blue,shadow:false}); addCol({t:'b',x:o.x,z:o.z,hw:2.1,hd:0.85,rot,top:y+0.7}); };
+// 会社の四本足のロボット(腰の高さの白い胴)。{t:'qbot',x,z,rot,carry}
+OB.qbot=(o)=>{ const y=G(o.x,o.z), rot=(o.rot||0)*DEG, M=T(o.x,y,o.z,rot); P_(rbox(0.6,0.4,1.15,0.14,2),0xf4f5f6,local(M,0,0.82,0),{ao:y,aoH:0.8}); for(const sx of [-1,1]) for(const sz of [-1,1]){ P_(U1(),0xdfe2e5,local(M,sx*0.3,0.62,sz*0.42,0,0.09,0.42,0.09,sz*0.3,0)); P_(U1(),0xc9cdd1,local(M,sx*0.3,0.22,sz*0.5,0,0.07,0.44,0.07,-sz*0.25,0)); }
+  CUR.B.add(U1(),MAT.glow,local(M,0,0.86,0.58,0,0.3,0.06,0.02),{col:C24.blue,shadow:false}); if(o.carry){ P_(U1(),0xf2f3f5,local(M,0,1.1,0,0,0.07,0.07,2.0)); } addCol({t:'c',x:o.x,z:o.z,r:0.55}); };
+// 鉱山の口(山の斜面の石の枠・中は暗い・白い柵で閉じてある)。{t:'adit',x,z,rot}
+OB.adit=(o)=>{ const y=G(o.x,o.z), rot=(o.rot||0)*DEG, M=T(o.x,y,o.z,rot), R=rng(((o.x*9+o.z*5)|0)+857); for(const s of [-1,1]) for(let i=0;i<4;i++) P_(rbox(1,1,1,0.08,1),c24(C24.stone,R),local(M,s*1.75,0.4+i*0.75,0,0,0.9,0.78,1.4),{vary:0.1,ao:y});
+  for(let i=0;i<5;i++){ const a=(i+0.5)/5*Math.PI; P_(rbox(1,1,1,0.08,1),c24(C24.stone,R),local(M,-Math.cos(a)*1.75,3.0+Math.sin(a)*1.2,0,0,1.05,0.8,1.4,0,-(a-Math.PI/2)),{vary:0.1}); }
+  P_(U1(),0x15141a,local(M,0,1.7,-0.3,0,3.0,3.6,0.6),{shadow:false}); P_(blob(3,0.3,10,7),c24(C24.stone,R,0.9),local(M,0,2.2,-2.6,0,4.5,3.6,2.6),{vary:0.1}); for(let i=0;i<5;i++) P_(U1(),0xf2f3f5,local(M,-1.1+i*0.55,1.0,0.5,0,0.06,2.0,0.06)); for(const yy of [0.7,1.5]) CUR.B.add(U1(),MAT.glow,local(M,0,yy,0.5,0,2.4,0.04,0.04),{col:C24.band,shadow:false});
+  addCol({t:'b',x:o.x,z:o.z,hw:2.6,hd:1.4,rot,top:y+4}); };
+// 腰かけ(白い曲面の長いす)。{t:'wbench',x,z,rot}
+OB.wbench=(o)=>{ const y=G(o.x,o.z), rot=(o.rot||0)*DEG, M=T(o.x,y,o.z,rot); P_(rbox(1.9,0.14,0.55,0.07,2),0xf6f5f1,local(M,0,0.46,0),{ao:y,aoH:0.5}); for(const s of [-1,1]) P_(rbox(0.16,0.42,0.5,0.07,1),0xecebe6,local(M,s*0.75,0.22,0)); P_(rbox(1.9,0.5,0.1,0.05,1),0xf6f5f1,local(M,0,0.8,-0.26,0,1,1,1,-0.15,0)); addCol({t:'b',x:o.x,z:o.z,hw:1.0,hd:0.35,rot,top:y+0.9}); };
+// 物干しの棒と洗濯物(鉱山の村)。{t:'washline',pts}
+OB.washline=(o)=>{ const [a,b]=o.pts, L=Math.hypot(b[0]-a[0],b[1]-a[1]), ry=Math.atan2(-(b[1]-a[1]),b[0]-a[0]), cx=(a[0]+b[0])/2, cz=(a[1]+b[1])/2, y=Math.max(G(a[0],a[1]),G(b[0],b[1])), M=T(cx,y,cz,ry), R=rng(((cx*5+cz)|0)+859); for(const s of [-1,1]){ P_(U1(),0xf2f3f5,local(M,s*L/2,0.95,0,0,0.06,1.9,0.06)); addCol({t:'c',x:s<0?a[0]:b[0],z:s<0?a[1]:b[1],r:0.15}); } P_(U1(),0xf2f3f5,local(M,0,1.85,0,0,L,0.04,0.04)); const n=Math.round(L/0.8); for(let i=0;i<n;i++){ if(R()<0.3) continue; P_(U1(),c24(['#eef0f2','#cfe0ea','#e9dcc8','#d9e6d2'],R),local(M,-L/2+0.5+i*(L-1)/n,1.45,0,0,0.5+R()*0.2,0.7+R()*0.2,0.03),{sway:0.3}); } };
+// 水場の飛び石(大きな平たい石)。{t:'stepstones',pts,r}  地形の細い浅瀬(terrain.pads の road)の上に並べる
+OB.stepstones=(o)=>{ const R=rng(((o.pts[0][0]*7+o.pts[0][1])|0)+863), r=o.r||0.95; for(let k=0;k<o.pts.length-1;k++){ const [ax,az]=o.pts[k],[bx,bz]=o.pts[k+1], L=Math.hypot(bx-ax,bz-az), n=Math.max(1,Math.round(L/(r*1.75))); for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=lerp(ax,bx,t)+(R()-0.5)*0.3, z=lerp(az,bz,t)+(R()-0.5)*0.2, s=r*(0.85+R()*0.3); P_(blob(i,0.16,12,7),c24(C24.rockW,R,0.95),T(x,G(x,z)-0.12,z,R()*6,s,0.2,s*(0.8+R()*0.3)),{vary:0.06,shadow:false}); } } };
+// 草が丸く押しつぶされた空き地(寝床のあと)。{t:'nest',x,z,r}
+OB.nest=(o)=>{ const R=rng(((o.x*3+o.z*13)|0)+877), r=o.r||4; for(let i=0;i<26;i++){ const a=i/26*6.283+R()*0.2, rr=r*(0.5+R()*0.5); P_(rbox(0.16,0.03,1.3,0.012,1),c24(['#b9b26a','#a9a85e','#c4bb74'],R),T(o.x+Math.cos(a)*rr,G(o.x+Math.cos(a)*rr,o.z+Math.sin(a)*rr)+0.05,o.z+Math.sin(a)*rr,-a+0.4,1,1,1),{shadow:false}); } };
