@@ -4530,7 +4530,7 @@ function grHotelTick(s){ const on=!!(s&&s.at==='ホテル'&&s.map==='oliva_town'
   if(!on){ if(GR_HOTEL){ GR_HOTEL.lbl.remove(); GR_HOTEL=null; } return; }
   if(!GR_HOTEL) GR_HOTEL={lbl:makeLabel(''),x:-4.8,z:17.4,h:3.2,grp:{position:{y:groundAt(-4.8,17.4)}}};
   grLabel(GR_HOTEL,'アナのホテル',true); }
-function grGuideTick(){ try{ if(!SAVE||!HERO) return; const s=grCur(); grHotelTick(s); grCrewTick(s); grCastTick(s); grEllyTick(s); grGoMarkTick(); grExtrasTick(s);
+function grGuideTick(){ try{ if(!SAVE||!HERO) return; const s=grCur(); if(s&&s.tod&&s.wobj&&TOD[s.tod]&&TODN!==s.tod&&!STORY&&!TRANS&&!ENC&&s.map===MAP) setTime(s.tod,true);   /* 2026-12-14 プレイ係「案内は『夜ふけ。ホテルのロビーへ』なのに、歩く間は昼の明るさ」: 場面の時間(tods)を、着いてからでなく、そこへ歩きだす時に */ grHotelTick(s); grCrewTick(s); grCastTick(s); grEllyTick(s); grGoMarkTick(); grExtrasTick(s);
   if(GR_GUIDE) Object.values(GR_GUIDE.mem).forEach(grFace); grFace(GR_ELLY);
   if(s&&s.wobj&&!STORY&&!TRANS&&!ENC&&!GR_RUN&&!SPOT_BUSY&&!(GR_RETRY&&s.kind==='battle')&&grHere(s)) grRun();   /* 2026-12-08 歩いて行く勝負(18話のミノタス)は、負けるとすぐ同じ勝負が始まり、メニューも開けず抜けられなかった → ほかの勝負と同じく「もう一度勝負」を押すまで待つ */
   // 2026-11-30 オーナー「永久にすすまん」: 話の続きがここで始まるはずなのに何も起きていない時は、1.5秒で必ず始める(負けて「もう一度勝負」を待っている間だけは始めない)
