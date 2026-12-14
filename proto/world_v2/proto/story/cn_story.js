@@ -371,7 +371,8 @@ const CN_OLD=['cn_bund','cn_bamboo','cn_dojo','cn_plateau','guard_w','cn_fossil'
 // ---- 古いセーブ(30話版の中国編を進めていた人): 一度だけ(旗 cn24Mig)。設計の案A ----
 //  途中だった人(30話版の段の旗あり・c30 なし)=新しい1話の頭から(中国の地図にいたら空港へ移す)。手持ち・Lv・図鑑・お金はそのまま
 //  終わっていた人(c30 あり)=新しい中国編は「済み」(24話の旗を全部立てる)＋ティラノスと四神を仲間に(読みこんだあと cnMigGive)。先(エジプト以降)はそのまま
-function cnMigrate(sv){ const f=sv&&sv.flags; if(!f||f.cn24Mig) return; f.cn24Mig=1; if(!f.ep30) return;
+function cnMigrate(sv){ const f=sv&&sv.flags; if(!f) return; if(!f.cnMap2){ f.cnMap2=1; if(sv.map==='cn_sea'||sv.map==='cn_pillars') sv.x=sv.z=null; }   // 2026-12-15 形が変わった地図(前の島の上で記録した人が海の中から始まった)は、一度だけ地図の入口から
+  if(f.cn24Mig) return; f.cn24Mig=1; if(!f.ep30) return;
   const old=Object.keys(f).some(k=>/^c(0[1-9]|[12]\d|30)_[0-9a-z]+$/.test(k)&&!/^c24_\d\d(_|$)/.test(k));   // 30話版の段の旗(c01_1〜c30_4)
   if(f.cn_dragon&&!f.c30) f.c30=1;
   if(f.c30){ for(const s of CN_STEPS){ f[s.id]=1; if(s.kind==='battle') f[s.id+'_b']=2; if(s.last) f['c24_'+pad2(s.ep)]=1; } f.cn24Give=1; return; }
