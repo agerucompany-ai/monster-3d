@@ -6456,7 +6456,7 @@ const DOM=`<div id="mb-wrap"><canvas id="mb-cv"></canvas><div id="mb-hud"><div i
 <div id="mb-ovPlace"><div id="mb-placeBar">
   <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="font-size:14px;color:#ffd86b;white-space:nowrap">配置</b><span id="mb-placeHint" style="font-size:12px;color:#cfe0ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span><span id="mb-placeCount" style="margin-left:auto;font-size:12px;color:#8ee0ff;white-space:nowrap"></span></div>
   <div id="mb-placeRow"></div>
-  <div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="bt" id="mb-btAutoPlace">おまかせ配置</button><button class="bt" id="mb-btSwap" style="display:none">入れかえ</button><button class="bt" id="mb-btResetPlace">やり直す</button><button class="bt go" id="mb-btBegin" disabled style="flex:1 1 100%;min-height:50px;font-size:16px;padding:10px 18px">バトル開始</button></div>
+  <div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="bt" id="mb-btAutoPlace">おまかせ配置</button><button class="bt" id="mb-btSwap" style="display:none">入れかえ</button><button class="bt" id="mb-btResetPlace">やり直す</button><button class="bt go" id="mb-btBegin" disabled style="flex:1 1 100%;margin-top:10px;min-height:50px;font-size:16px;padding:10px 18px">バトル開始</button></div>
 </div></div>
 <div id="mb-ovDetail"><div class="box" id="mb-detailBox"></div></div>
 <div id="mb-ovEnd"><h1 id="mb-endTitle"></h1><div id="mb-endCard"></div><div id="mb-endList"></div><button class="bt go" id="mb-btEnd" style="font-size:16px;padding:12px 30px;margin-top:6px">もどる</button></div>
@@ -6469,7 +6469,7 @@ function buildDom(){
   ROOT=document.createElement('div'); ROOT.id='mbRoot'; ROOT.innerHTML=DOM; document.body.appendChild(ROOT);
   $id('cutin').addEventListener('pointerdown',(e)=>{ e.preventDefault(); _ci.q.length=0; _cutinEnd(); });
   $id('menu').addEventListener('click',(e)=>{ const b=e.target.closest('[data-m]'); if(b){ menuClick(b.dataset.m); return; } if(Date.now()-(BT._menuAt||0)<600) return;   /* 2026-12-09 オーナー「メニューでバツとかタイトルに戻るが押せない」: スマホでは ≡ を指で押した瞬間(pointerdown)に開き、同じタップの click がメニューの背景に当たって すぐ閉じていた(開いて0.6秒は背景の click を無視) */ if(!e.target.closest('#mb-menuBox')) closeMenu(); });
-  $id('btAutoPlace').onclick=autoPlace; $id('btSwap').onclick=benchOpen; $id('btResetPlace').onclick=resetPlace; $id('btBegin').onclick=beginBattle;
+  $id('btAutoPlace').onclick=autoPlace; $id('btSwap').onclick=benchOpen; $id('btResetPlace').onclick=resetPlace; { const bb=$id('btBegin'); let pd=0; bb.addEventListener('pointerdown',()=>{ pd=Date.now(); }); bb.onclick=()=>{ if(Date.now()-pd>1200) return; pd=0; beginBattle(); }; }   /* 2026-12-15 オーナー「バトルの始まりでやり直しって押したらバトルスタートするバグ」: iPhone は ボタンの少し外の押しを近いボタンへ回すので、すぐ下の幅いっぱいのバトル開始に入っていた → 指がバトル開始の上で下りた時だけ始める */
   { const b=$id('camAll'); b.querySelector('img').src=icSrc('terrain'); b.addEventListener('click',e=>{ e.stopPropagation(); camAll(); }); }
   initThree();
 }
