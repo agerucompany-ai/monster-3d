@@ -783,7 +783,9 @@ function floorBake(c,Bd){ const ks=c.flk=[]; const gAt=(x,z)=>{ const q=chunkAt(
       const x0=Math.floor(Math.min(ax,bx,cx)/FLC), x1=Math.floor(Math.max(ax,bx,cx)/FLC), z0=Math.floor(Math.min(az,bz,cz)/FLC), z1=Math.floor(Math.max(az,bz,cz)/FLC);
       for(let ix=x0;ix<=x1;ix++) for(let iz=z0;iz<=z1;iz++){ const px=(ix+0.5)*FLC, pz=(iz+0.5)*FLC;
         const l1=((bz-cz)*(px-cx)+(cx-bx)*(pz-cz))/den, l2=((cz-az)*(px-cx)+(ax-cx)*(pz-cz))/den, l3=1-l1-l2; if(l1<-1e-4||l2<-1e-4||l3<-1e-4) continue;
-        const y=l1*ay+l2*by+l3*cy, g=gAt(px,pz); if(g==null||y<g+0.06||y>g+1.7) continue; const k=flK(ix,iz), o=FLOOR.get(k); if(o==null||y>o){ FLOOR.set(k,y); ks.push(k); } } } } }
+        const y=l1*ay+l2*by+l3*cy, g=gAt(px,pz); if(g==null||y<g+0.06||y>g+1.7) continue; const k=flK(ix,iz), o=FLOOR.get(k); if(o==null||y>o){ FLOOR.set(k,y); ks.push(k); } } } } 
+  for(const q of (Bd.ramps||[])){ const x1=q.x0+q.ux*q.L, z1=q.z0+q.uz*q.L, e=q.hw+FLC;   // 2026-12-15 石段(OB.sstairs): 段の箱の上面ではなく、地面の坂に沿ったなめらかな面を床にする
+    for(let ix=Math.floor((Math.min(q.x0,x1)-e)/FLC);ix<=Math.floor((Math.max(q.x0,x1)+e)/FLC);ix++) for(let iz=Math.floor((Math.min(q.z0,z1)-e)/FLC);iz<=Math.floor((Math.max(q.z0,z1)+e)/FLC);iz++){ const px=(ix+0.5)*FLC, pz=(iz+0.5)*FLC, dx=px-q.x0, dz=pz-q.z0, l=dx*q.ux+dz*q.uz, s=dx*q.uz-dz*q.ux; if(l<0||l>q.L||Math.abs(s)>q.hw) continue; const g=gAt(px,pz), k=flK(ix,iz); if(g==null) continue; if(!FLOOR.has(k)) ks.push(k); FLOOR.set(k,g+q.up); } } }
 function groundAt(x,z){ const d=TER.deckAt(x,z); if(d!=null) return d; const g=G(x,z), f=FLOOR.size?floorAt(x,z):null; return (f!=null&&f>g)?f:g; }
 
 // 区画の地面(細かい=1m・粗い=4m)
@@ -5537,8 +5539,8 @@ OB.swall=(o)=>{ const R=rng(((o.pts[0][0]*17+o.pts[0][1]*29)|0)+733), th=o.th||0
       const rows=Math.max(1,Math.round(H/0.55)); for(let r=0;r<rows;r++) P_(rbox(1,1,1,0.07,1),c24(C24.stone,R,0.9+R()*0.2),T(x+(r%2?0.12:-0.1),top-(r+0.5)*H/rows,z,ry,sl+0.06,H/rows+0.03,th*(0.92+R()*0.14)),{vary:0.1});
       if(o.ivy!==0&&R()<0.4){ const s=0.25+R()*0.25, sd=R()<0.5?1:-1; P_(blob(i,0.28,8,6),c24(C24.fern,R),T(x+sd*Math.sin(ry)*th*0.55,top-0.2-R()*0.5,z+sd*Math.cos(ry)*th*0.55,ry,s*1.5,s,s*0.5),{leaf:1,sway:0.2}); }
       addCol({t:'b',x,z,hw:sl/2+0.08,hd:th/2+0.12,rot:ry,top:top+0.5}); } } };
-// 古い石段。{t:'sstairs',x0,z0,x1,z1,w,rail}  (x0,z0)=下の はし・(x1,z1)=上の はし。地面の坂(terrain.pads の road)の上に段を重ねる。一段の高さは 0.3m まで。坂は 10m で 5m 上るくらいまで(急だと向き入れっぱなしで止まる)。【途中 2026-12-15】段の上面を段のまん中の地面+0.12 にしてある: まっすぐ上れるが、段と段のあいだの小さなくぼみのせいで、向き入れっぱなしの下りが止まる(ななめなら下りられる)。上のはしの地面+0.07 に戻すと下りも上りも別の所で止まった。rail=1/-1 で進む向きの右/左に白い手すりと光の線
-OB.sstairs=(o)=>{ const R=rng(((o.x0*13+o.z0*7)|0)+751), dx=o.x1-o.x0, dz=o.z1-o.z0, L=Math.hypot(dx,dz), ry=Math.atan2(dx,dz), w=o.w||4, h0=G(o.x0,o.z0), h1=G(o.x1,o.z1), n=Math.max(2,Math.round(L/0.62),Math.ceil(Math.abs(h1-h0)/0.3)), dep=L/n, ux=dx/L, uz=dz/L, px=Math.cos(ry), pz=-Math.sin(ry);
+// 古い石段。{t:'sstairs',x0,z0,x1,z1,w,rail}  (x0,z0)=下の はし・(x1,z1)=上の はし。地面の坂(terrain.pads の road)の上に段を重ねる。一段の高さは 0.3m まで。坂は 10m で 5m 上るくらいまで(急だと向き入れっぱなしで止まる)。段の箱は見た目だけで、歩く床は「地面の坂+0.13」のなめらかな面(floorBake の ramps)。箱の上面を床にすると、段と地面でのこぎりの歯の高さになり、向き入れっぱなしで止まった(2026-12-15)。rail=1/-1 で進む向きの右/左に白い手すりと光の線
+OB.sstairs=(o)=>{ const R=rng(((o.x0*13+o.z0*7)|0)+751), dx=o.x1-o.x0, dz=o.z1-o.z0, L=Math.hypot(dx,dz), ry=Math.atan2(dx,dz), w=o.w||4, h0=G(o.x0,o.z0), h1=G(o.x1,o.z1), n=Math.max(2,Math.round(L/0.62),Math.ceil(Math.abs(h1-h0)/0.3)), dep=L/n, ux=dx/L, uz=dz/L, px=Math.cos(ry), pz=-Math.sin(ry); (CUR.B.ramps=CUR.B.ramps||[]).push({x0:o.x0,z0:o.z0,ux,uz,L,hw:w/2+0.1,up:0.13});
   for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=o.x0+dx*t, z=o.z0+dz*t, top=G(x,z)+0.12, bot=Math.min(G(o.x0+dx*i/n,o.z0+dz*i/n),G(x+px*w/2,z+pz*w/2),G(x-px*w/2,z-pz*w/2))-0.5, H=top-bot;
     const m=2+((R()*2)|0); let a=-w/2; for(let q=0;q<m;q++){ const ww=q===m-1?w/2-a:(w/m)*(0.8+R()*0.4); P_(rbox(1,1,1,0.05,1),c24(C24.stone,R,0.92+R()*0.2),T(x+px*(a+ww/2),top-H/2,z+pz*(a+ww/2),ry,ww-0.03,H,dep+0.05),{vary:0.07,ao:bot+0.4}); a+=ww; } }
   for(const s of [-1,1]){ const m=Math.max(1,Math.ceil(L/1.8)); for(let i=0;i<m;i++){ const t=(i+0.5)/m, x=o.x0+dx*t+px*s*(w/2+0.3), z=o.z0+dz*t+pz*s*(w/2+0.3), g=G(x,z), top=Math.max(G(x-px*s*0.6,z-pz*s*0.6),g)+0.45; P_(rbox(1,1,1,0.07,1),c24(C24.stone,R),T(x,top-0.9,z,ry,0.55,1.8,L/m+0.05),{vary:0.1}); addCol({t:'b',x,z,hw:0.3,hd:L/m/2+0.05,rot:ry,top:top+1}); }
