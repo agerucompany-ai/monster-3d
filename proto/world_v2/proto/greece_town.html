@@ -2824,7 +2824,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   if(e.n){ HERO.yaw=Math.atan2(e.n.x-HERO.x,e.n.z-HERO.z); e.n.yaw=Math.atan2(HERO.x-e.n.x,HERO.z-e.n.z); talkTo(e.n,e.n.o.n+'が勝負をしかけてきた！'); { const sc0=grTrainerScene(e.n); if(sc0&&SC[sc0]&&!(SAVE&&SAVE.flags['seen_'+sc0])){ await sleep(500); bangEl.style.display='none'; talkClose(); await grScene(sc0,e.n); if(SAVE) SAVE.flags['seen_'+sc0]=1; } } }
   if(e.m) toast(e.m.o.ancient?'古代テリオン・'+monName(e.m.o.id)+'が、こちらを見た！':(e.m.o.boss?monName(e.m.o.id)+'が、嵐の中から現れた！':'野生の'+monName(e.m.o.id)+'が飛び出してきた！'));
   if(e.m&&e.m.o.scene&&SC[e.m.o.scene]&&!(SAVE&&SAVE.flags['seen_'+e.m.o.scene])){ await sleep(500); bangEl.style.display='none'; await storyField(e.m.o.scene); if(SAVE) SAVE.flags['seen_'+e.m.o.scene]=1; }   // 古代テリオン(守り)・ボスに会う場面
-  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261214p');
+  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261214r');
   await new Promise(r=>setTimeout(r,e.n?1300:700)); bangEl.style.display='none'; talkClose();
   flashEl.style.opacity=1; await load; await new Promise(r=>setTimeout(r,350));
   PAUSED=true; flashEl.style.opacity=0; const place=placeAt(HERO.x,HERO.z); STATS.battles=(STATS.battles||0)+1;
@@ -3082,7 +3082,7 @@ function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false
 addEventListener('resize',resize);
 
 // ---------------------------------------------------------------- マップ(街と自然を分けて、そのマップの分だけ読む。出入口で暗転して切り替え)
-const REG_VER='20261214a';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
+const REG_VER='20261214k';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fadeEl=document.getElementById('fade'), objEl=document.getElementById('obj');
 function clearMap(){
@@ -3141,7 +3141,7 @@ const BRIEF_NO={};   // 野生のいない土地(村)
 const briefRegion=id=>MAPC[id]?Promise.resolve(MAPC[id]):fetch('regions/'+id+'.json?v='+REG_VER).then(r=>r.json()).then(j=>(MAPC[id]=j));
 const briefHas=R=>!!(R&&(R.wild||[]).some(w=>!w.ancient&&!w.boss));
 const briefArc=id=>id.startsWith('cn_')?'china':id.startsWith('eg_')?'egypt':id.startsWith('nr_')?'norse':'greece';
-async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261214p'); await MONS_P; return window.MonBattle; }
+async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261214r'); await MONS_P; return window.MonBattle; }
 const BRIEF_TK=['plain','forest','wasteland','sea','water','ruins','lava','snow','gloom'];
 function briefBoards(R){ const B=R.battle, out=[]; const add=(tt,a)=>{ if(!tt||typeof tt!=='string') return; let o=out.find(x=>x.tt===tt); if(!o){ o={tt,areas:[]}; out.push(o); } if(a&&!o.areas.includes(a)) o.areas.push(a); };
   if(!B){ add('meadow'); add('olive'); if(R.terrain&&(R.terrain.streams||[]).length) add('stream','川ぞい'); if(R.terrain&&(R.terrain.coast||[]).length) add('seaside','海ぞい'); return out; }   // 盤の指定が無いマップ(オリーブの丘)は placeAt と同じ(草原・オリーブ畑・小川・海辺)
@@ -4048,6 +4048,7 @@ function grSpots(best,bd){ if(!storyOn()) return {best,bd};
   return {best,bd}; }
 // 勝負の調整(startEncounter の opt を作ったあと)
 function grBattleOpt(e,opt){ if(!storyOn()) return; if(e&&e.gr){ grFightOpt(opt,e.gr.F); return; }
+  if(!GF().g17_b){ opt.fusionUnlocked=false; opt.tripleUnlocked=false; }   /* 2026-12-14 プレイ係「迷宮の入口の野生のフクピィ戦(オート)で、フォルレオンとグリフォが勝手に融合(ブレイグリオ)」: 初めての融合は迷宮のミノタス戦(手首が光る演出の中)。それより前の野生・町の人との勝負では融合しない */
   { const f=GF(); if(f.g19_10&&!f.g21_b&&opt.player&&Array.isArray(opt.player.party)){ const FL=[1001,1002,1003], P=window.Progress; const keep=opt.player.party.filter(c=>!FL.includes(+((P&&P.baseOf)?P.baseOf(+c.mid):c.mid))&&!FL.includes(+c.mid)); if(keep.length) opt.player.party=keep; } }   /* 2026-12-14 プレイ係「『お前は、もう勝負に出なくていいからな』と置いていったのに、野生の勝負でフォルンがリーダー」: 22話の山場(g21_b)まではフォルンを勝負に出さない */
   const r=e.n?(e.n.rule||ruleOf(e.n.o)):null; if(e.n&&r) storyStage(opt); }
 function storyStage(opt){ if(!opt||opt.kind==='wild') return; opt.alignMinions=true; if(opt.player) opt.player.stageFree=true; }
@@ -4103,7 +4104,7 @@ const GR_PLAN={
   14:{ walk:{'g14_03': {'at': '獅子の門', 'obj': '丘の上の、獅子の門へ'}, 'g14_04': {'at': '丘の上の館', 'obj': 'ヴィクターの屋敷へ上がる'}, 'g14_06': {'at': '獅子の門', 'obj': '夕方。アレクと、獅子の門まで丘を下りる'}, 'g14_02': {'at': 'ふもとのオリーブ林', 'obj': '丘のふもとの、オリーブ林へ'}},map:'liongate', at:'*', tod:'morning', obj:'山の尾根をこえて、獅子門の丘へ', tods:{g14_02:'noon', g14_06:'evening', g14_07:'night', g14_08:'night'}},   // 2026-12-03 23話版: 新16話(大理石の谷のあと)
   15:{ walk:{'g15_04': {'at': 'ディオルコス', 'obj': '運河ぞいの石の道「ディオルコス」へ。黒い荷の船がいる'}, 'g15_07': {'at': '港', 'obj': '夕方。西の岸の「港」へ。待合所の裏の岸でひと休み'}, 'g15_08': {'at': '運河の大橋', 'obj': '「運河の大橋」の、ノモスの机へもどる'}},map:'corinth', at:'運河の大橋', tod:'morning', obj:'運河の町コリンタの、大橋へ', end:{to:'marble', at:'from_corinth', obj:'大理石の谷へ'}},
   16:{ walk:{'g16_03': {'at': '保管庫', 'obj': '谷のいちばん奥の、保管庫へ'}, 'g16_07': {'at': '大理石の崖', 'obj': 'その夜。山の中腹の岩かげで休む'}},map:'marble', at:'谷の入口', tod:'dawn', obj:'大理石の谷へ', end:{to:'liongate', at:'from_cloud', obj:'届け先は獅子門の丘。谷の奥から、山の尾根をこえよう'}},   /* 2026-12-09 出口は谷の奥の台地の西のはし(南ではない) */   // 2026-12-03 23話版: 迷宮でなく獅子門の丘へ
-  17:{ walk:{'g17_03': {'at': '迷宮', 'obj': 'コグリフについて、右の道へ'}, 'g17_04': {'at': '広間の前', 'obj': '迷宮の奥の、広間の上へ'}, 'B': {'at': '迷宮の広間', 'obj': '階段を下りて、広間へ'}}, pre:2,map:'crete_maze', at:'迷宮の入口', obj:'白い都の、丘の下の迷宮の入口へ', end:{to:'oliva_hill', at:'from_sky', obj:'白い都の空の港へ。空の船でオリーヴァへ帰ろう'}},
+  17:{ walk:{'g17_03': {'at': '迷宮', 'obj': 'コグリフについて、右の道へ'}, 'g17_04': {'at': '広間の前', 'obj': '迷宮の奥の、広間の上へ'}, 'B': {'at': '迷宮の広間', 'obj': '階段を下りて、広間へ'}}, pre:2,map:'crete_maze', at:'迷宮の入口', obj:'白い都の、丘の下の迷宮の入口へ', tods:{g17_02:'morning', g17_10:'evening'},   /* 2026-12-14 プレイ係「夜に着いたのに場面は昼前」「日が傾きはじめたのに真昼」: 丘の下で朝を待ってから入る・出た時は夕方 */ end:{to:'oliva_hill', at:'from_town', obj:'ロボタクシーで、オリーヴァ村へ帰る'}},
   18:{ pre:1, walk:{'g18_02': {'at': '競技場の下の扉', 'obj': '競技場の下の、石の扉へ'}},map:'oliva_hill', at:'競技場の跡', tod:'night', obj:'夜。村の古代の競技場へ', end:{to:'oliva_town', at:'start', obj:'夜ふけ。裏の畑の道から、村のホテルへ帰ろう'}},
   19:{ walk:{'g19_04': {'at': '研究所あと', 'obj': 'アナさんがまだ池に！丘の上の研究所あとへ'}, 'g19_09': {'at': 'いこいの広場', 'obj': 'フォルンの足を見せに、村の広場へ'}, 'g19_10': {'at': 'ホテル', 'obj': '夜ふけ。ホテルのロビーへ'}},map:'oliva_town', at:'ホテル', tod:'night', obj:'夜ふけ。村のホテルの裏口へ', tods:{g19_03:'dawn', g19_04:'dawn', B:'dawn', g19_08:'dawn', g19_09:'noon', g19_10:'night'},   /* 2026-12-14 プレイ係: 東が白む→負け(夜明け)→昼すぎ(動物病院)→夜ふけ(フォルンを置いていく)。次の話は負けた次の日の夜明け前 */
       go:[{after:'g19_03', to:'oliva_hill', at:'from_town', obj:'アナさんがまだ池に！丘の上の研究所あとへ'}, {after:'g19_08', to:'oliva_town', at:'start', obj:'フォルンをつれて、村へ下りる'}]},   // 2026-11-20 オーナー「全然道中なのにホテルの会話ムービーが流れてきた」: ホテルの場面は村のホテルに着いてから
@@ -4116,7 +4117,7 @@ const GR_PLAN={
   23:{ map:'athens', at:'空の港', tod:'dawn', obj:'夜明け前。海ぞいの船着き場へ', walk:{g23_02:{at:'モナスティラキ', obj:'朝。屋台の町の宿の前へ'}, g23_04:{at:'霧の岩場', obj:'坂の上の道へ。トラックを追う'}, B:{at:'霧の岩場'}},
       go:[{after:'g23_02', to:'cloudroad', at:'from_athens', obj:'トラックを追って、白い都の南から山の道へ'}, {after:'g23_06', to:'corinth', at:'from_cloud', obj:'夕方。山の道を下りて、運河の方へ'}],
       tods:{g23_02:'morning', g23_03:'morning', g23_04:'noon', g23_06:'noon', g23_07:'evening', g23_08:'night'}, walk2:1},
-  24:{ map:'liongate', at:'ふもとのオリーブ林', tod:'night', obj:'夜ふけ。丘のふもとの、オリーブ林へ', walk:{g24_02:{at:'獅子門の坂の石段', obj:'獅子門の坂の、石段へ'}, B:{at:'獅子門の坂の石段'}, g24_07:{at:'丘の上の館', obj:'昼。丘の上の岩場から、屋敷の裏の道へ'}, g24_09:{at:'ふもとのオリーブ林', obj:'夜。丘のふもとの、オリーブ林へもどる'}},
+  24:{ map:'liongate', at:'ふもとのオリーブ林', tod:'night', obj:'夜ふけ。丘のふもとの、オリーブ林へ', walk:{g24_02:{at:'獅子門の坂の石段', obj:'獅子門の坂の、石段へ'}, B:{at:'獅子門の坂の石段'}, g24_06:{at:'ふもとのオリーブ林', obj:'朝。丘のふもとの、オリーブ林へもどる'}, g24_07:{at:'丘の上の館', obj:'昼。丘の上の岩場から、屋敷の裏の道へ'}, g24_09:{at:'ふもとのオリーブ林', obj:'夜。丘のふもとの、オリーブ林へもどる'}},
       tods:{g24_05:'dawn', g24_06:'morning', g24_07:'noon', g24_08:'night', g24_09:'night'}, end:{to:'crete_maze', at:'from_surface', obj:'船着き場の船で白い都へ。丘の下の迷宮をめざそう'}},
 };
 // 全画面の絵で見せる場面(その場にいない所・回想・夜の部屋など)。ほかは今いる地図の上で見せる。代わりの絵は BG_ALIAS。場面の番号は 11/08 の台本(gr_scenes.js の GR_EP)
@@ -4188,7 +4189,7 @@ const GR_SAY={ 1:['elly','surprised','あの大きな木の根もとなら、火
    12:['hero','serious','待ってくれ、フォルコン。目を合わせるな。'],
   13:['alek','serious','羽の音がしねえ。目、離すなよ、ヤマト！'],
   15:['alek','normal','木の中に入られたら、当たらねえぞ。'], 16:['hero','normal','左の羽には撃つなよ。逃げ道に先に立て。'],
-  17:['alek','serious','クロコディア、まだだ！　気を抜くな！'], 18:['hero','normal','大波は二回。数えて、撃ちつくさせる。'],
+  17:['alek','serious','あいつの赤い光が、どこで止まるか、よく見とけ。'],   /* 2026-12-14 プレイ係「勝負の前なのに『まだだ！気を抜くな！』と戦っている途中の台詞」 */ 18:['hero','normal','大波は二回。数えて、撃ちつくさせる。'],
   19:['alek','serious','……でけえ。光と地、二つの力を持ってるぞ。'], 20:['hero','serious','……まん中だと、雷、細くなってた。'],
   21:['hero','serious','でかい方は、エリーにまかせた。おれたちは、あのコウモリだ！'], 22:['hero','serious','地面にもぐった蛇が、出てくる所をねらうぞ。'] };
 // 話の中の決まった所で動かすしかけ(場面の前)
@@ -4570,6 +4571,7 @@ async function grRun(){ if(GR_RUN) return; GR_RUN=true;
 async function grStep(s){ const f=GF();
   if(s.tod&&TODN!==s.tod&&TOD[s.tod]) setTime(s.tod,true);
   if(s.kind==='scene'){ bgmScene(s.key); if(GR_HOOK[s.key]) await GR_HOOK[s.key](); if(SC[s.key]){ if(s.bg) await runScene(SC[s.key],{bg:s.bg}); else await storyField(s.key); }
+    if(s.key==='g17_10'&&MAP==='crete_maze'){ await goMap('oliva_hill','from_town'); if(TOD.night) setTime('night',true); }   /* 2026-12-14 プレイ係「『長い通路をぬけると』外に出たのに3Dは迷宮の暗い中から再開」「タクシーなのか空の船なのか分からない」: 場面の終わりにロボタクシーに乗ったので、着いたオリーヴァ村の丘から歩く(次の話の頭=夜の村に着いたロボタクシーの絵) */
     if(s.key==='g05_08'&&!(SAVE.crew&&SAVE.crew.alekV)){ SAVE.crew=SAVE.crew||{elly:1}; SAVE.crew.alek=1; SAVE.crew.alekV=1; await crewFxShow('alek'); }   // 2026-11-30 オーナー「アレクが仲間になったというとこで、エリーみたいに画像出てこなかった」: 場面の終わりに必ず出す
     const A=(GR_PLAN[s.ep]||{}).after; if(A&&A[s.key]==='bond'&&!SAVE.flags.gr_bond) grBond(); }
   else if(s.kind==='go'){ if(MAP!==s.to){ if(grNextHop(MAP,s.to)) return false; await goMap(s.to,s.toAt); if(MAP!==s.to) return false; } }   // 道の無い時だけ前のように移す
@@ -4616,7 +4618,8 @@ const GR_INB_EV={
   5:[{on:'foeevo', L:['カブッコ、進化']}, {on:'evo', to:71, L:['ピリポン、進化']}],
   6:[{on:'evo', to:1012, L:['クロッコ、上がってこい','クロッコ、進化']}],
   9:[{on:'evo', to:1003, L:['フォルコン、進化','フォルレオン、今だ']}],
-  17:[{on:'turn', n:1, until:'fuse', L:['赤い光、あの左の柱のかげで止まったぞ','……おれも、今そこを指してた','手首が光った！　フォルレオンとクロコディア、今なら融合できるぞ']},   /* 勝負の前から移した3行(GR_BT[17].inb)。なぜ融合できるようになったかの説明 */  {on:'fuse', L:['ヤマトとアレク、同時に左の手首','フォルレオン、クロコディア、融合','グレンダイル！！','……でかくなったな']}],
+  17:[{on:'evo', to:1002, L:['フォルン、進化']}, {on:'evo', to:1003, L:['フォルコン、もう一段だ']}, {on:'evo', to:1012, L:['クロッコ、進化']}, {on:'evo', to:1013, L:['クロベク、おれたちも']},   /* 2026-12-14 プレイ係「勝負の前の会話で進化を全部言ってしまう」: 進化の声は盤で進化した時に(GR_BT[17].inb へ移した) */
+      {on:'turn', n:1, until:'fuse', L:['赤い光、あの左の柱のかげで止まったぞ','……おれも、今そこを指してた','手首が光った！　フォルレオンとクロコディア、今なら融合できるぞ']},   /* 勝負の前から移した3行(GR_BT[17].inb)。なぜ融合できるようになったかの説明 */  {on:'fuse', L:['ヤマトとアレク、同時に左の手首','フォルレオン、クロコディア、融合','グレンダイル！！','……でかくなったな']}],
   18:[{on:'foefuse', L:['うそだろ、あいつらも','二人組なのは']}, {on:'fuse', L:['フォルレオン、クロコディア、融合']}],
   19:[{on:'evo', to:1025, L:['ピリムサ、進化']}, {on:'fuse', L:['フォルレオン、クロコディア、融合']}],
   20:[{on:'evo', to:1013, L:['……クロベク！','クロベク、進化','クロコディア、まん中へ行け']}] };
@@ -6113,6 +6116,52 @@ const GAME_CUT_STALE=[];
             N(null,'村の外れの、古い競技場。',{bg:'anime_ep18g_01'})); } }
       // 12/13 一覧C: アレクの「貸し」(タクシー代)のやりとりは筋に関係ない小ネタ → 外す
       cut('g18_01',['柵の前。アレク、自分の手首の画面','「ヤマトに貸し','ヤマト、数字を見る。','なんでだよ。フォルンは、おれの膝','膝の上だって、席は席','フォルン、ヤマトの頭から、アレクの頭','頭の上から、フォルンが前足で']);
+      /* 2026-12-14 プレイ係(17話 迷宮・24話 獅子門の坂): 唐突な所に前ふりを足し、順番と表情と絵を直す(ゲームだけ・足した行は声なし) */
+      { const rep=(k,h,o)=>{ const i=idx(k,h); if(i>=0){ S[k][i]=Object.assign({},S[k][i],o); delete S[k][i].v; } return i; };
+        const face=(k,h,f)=>{ const i=idx(k,h); if(i>=0) S[k][i].f=f; };
+        const G=(k,b)=>{ if(typeof GR_BG!=='undefined'){ if(b) GR_BG[k]=b; else delete GR_BG[k]; } };
+        if(typeof IMG_HAS!=='undefined') Object.assign(IMG_HAS,{"anime_ep17g_07e":"alek,hero","anime_gr23_g24_05m":"elly,kasia"});
+        // 表情: 怒る・驚く・あせる台詞を、いつもの笑顔の立ち絵で出さない(12/13 アレクの表情と同じ型)
+        face('g15_01','（空中の文字に）コリンタまで','serious'); face('g15_01','獅子門は、あとだ','serious'); face('g15_01','きのう、あいつが言ってたよな','serious'); face('g15_01','なあ。社長のこと','angry'); face('g15_01','結局、金かよ','angry');
+        face('g23_06','エリー！','surprised'); face('g23_06','いすの焦げあと','surprised'); face('g23_06','おい、エリーはどこだよ','angry'); face('g23_06','コリンタって、どこだ','serious');
+        face('g24_01','……行くぞ、フォルン。','serious'); face('g24_02','どけよ。エリーを','angry'); face('g24_06','……うん。','sad'); face('g24_06','……屋敷で腕を引っぱっても','sad'); face('g24_06','だからさ、エリーが自分で','serious'); face('g24_07','……今度は、合わせろよ。','serious');
+        // 24話 屋敷の朝: あいさつを先に・窓の外を朝の色に
+        { const a=idx('g24_05','ゆうべ、坂で'), o=idx('g24_05','おはよう。あした'); if(a>=0&&o>a){ rep('g24_05','おはよう。あした',{t:'あした、海の向こうの白い都へ移るわ。'}); S.g24_05.splice(a,0,N('kasia','おはよう。')); } G('g24_05','anime_gr23_g24_05m'); }
+        // 24話 林の電話: 目を閉じた顔のまま・アレクの頭が切れた絵 → 朝の林(3D)の上で、台詞ごとの表情の立ち絵
+        G('g24_06',null);   // 場所は歩いて林へもどってから(GR_PLAN[24].walk.g24_06)
+        // 24話 夜の林: 人のいない門の絵に動きの語りが9行 → 遠くに屋敷の明かりが見える林の絵。アナさんの動画をここで見て、おばあさんが扉の子を眠らせたと分かる(17話の終わりの台詞の前ふり)
+        { const L=S.g24_09; if(Array.isArray(L)&&L.length&&idx('g24_09','その夜おそく。オリーブ林')===0){ const hint=L.filter(x=>x&&x.hint), B9='anime_gr23_g24_01';
+            L.splice(0,L.length, N(null,'その夜おそく。ふもとのオリーブ林。丘の上に、屋敷の明かりが小さく見える。',{bg:B9}), N(null,'ヤマト、アナさんから届いた動画を開く。',{keep:1}), N(null,'画面の中に、エリーのおばあさん。',{keep:1}),
+              N('oba','エリー。ちゃんと、ごはんは食べてるかい。'), N('oba','古い扉の前に立たされても、手を当てちゃいけないよ。'), N('oba','あの扉の向こうの子は、昔、わたしが眠らせた子なんだから。'), N(null,'動画が終わる。'),
+              N('hero','……あの扉の子、おばあさんが眠らせたのか。',{f:'serious'}), N('hero','エリーに、ちゃんと見せないとな。',{f:'serious'}), ...hint); G('g24_09',B9); } }
+        // 17話 迷宮の入口: 場所は白い都の丘の下・夜に着いたので朝まで待つ・前の晩に「合わせる」と言ったのに突っぱねる言い合いは外す
+        { const i=idx('g17_02','昼前。荷の札にあった'); if(i>=0) S.g17_02.splice(i,1, N(null,'夜の船で白い都に着いた二人は、丘の下で朝を待った。',{keep:1}), N(null,'朝。白い都の丘の下の、古い迷宮。'));
+          const a=idx('g17_02','お前の言う道なんか'), b=idx('g17_02','アレク、横を向いて'); if(a>=0&&b>=a) S.g17_02.splice(a,b-a+1, N('hero','おう。……コグリフ、案内たのむぞ。',{f:'serious'})); }
+        // 17話 迷宮の中: 3Dに無い「崩れる石」「五つの分かれ道」の語りを外す
+        { const a=idx('g17_03','足もとの石が'), b=idx('g17_03','ヤマト、立ち上がって'); if(a>=0&&b>=a) S.g17_03.splice(a,b-a+1); }
+        // 17話 広間の前: 7行の説明を3行に。分からない赤い光の一文は外し、ルナウルはカシアのフクロウだと台詞で
+        { const a=idx('g17_04','広間の右の柱は'), b=idx('g17_04','左の柱のかげの床だけ'); if(a>=0&&b>=a) S.g17_04.splice(a,b-a+1, N(null,'回廊の下に、広い石の広間。奥に、こじあけられた扉と台座。',{bg:'anime_ep17g_05'}), N(null,'台座の上で、大きな古代のテリオン、ミノタスが半分目をあけている。',{keep:1}), N(null,'段の手すりに、胸に金の三日月の茶色いフクロウ。'), N('alek','……ルナウルだ。カシアのフクロウだな。',{f:'serious'})); }
+        // 17話 ミノタス戦の前: 進化の声は勝負の中へ(11/30 の型)・表情・広間の絵
+        { const B=(typeof GR_BT!=='undefined')&&GR_BT[17]; if(B&&Array.isArray(B.midAll)&&B.midAll[1]){ const P=B.midAll[1], A0=B.midAll[0]||[], mv=[];
+            for(const h of ['フォルン、進化','クロッコ、進化','フォルコン、もう一段だ','クロベク、おれたちも']){ const i=P.findIndex(x=>x&&typeof x.t==='string'&&x.t.startsWith(h)); if(i>=0) mv.push(P.splice(i,1)[0]); } B.inb=(B.inb||[]).concat(mv);
+            const fc=(A,h,f)=>{ const x=A.find(y=>y&&typeof y.t==='string'&&y.t.startsWith(h)); if(x) x.f=f; };
+            fc(A0,'（コグリフをあごで','serious'); fc(A0,'エリー！','surprised'); fc(A0,'エリーを置いて','angry'); fc(P,'おい、そこどけ','angry'); fc(P,'（つばをのんで）','surprised'); fc(P,'おう。行くぞ、アレク','serious'); fc(P,'ヤマト。……合図は','serious');
+            B.preBg='anime_ep17g_05'; }
+          // ミノタス戦のあと: エリーが連れていかれるところを見せる(勝負のすぐあと・広間の絵。奥の段にヴィクター・カシア・エリー)
+          const Q=B&&B.post; if(Array.isArray(Q)&&!Q._take){ Q._take=1; const at=h=>Q.findIndex(x=>x&&typeof x.t==='string'&&x.t.startsWith(h)), T='anime_ep17g_05';
+            const e=at('ヤマトとアレク、同じ方を見ている'); if(e>=0) Q.splice(e,1);
+            const m=at('グレンダイルの光がほどけて'); if(m>=0) Q.splice(m+1,0, N('victor','……もういい。見えた。',{bg:T}), N(null,'ヴィクター、段を上がる。奥の通路の入口で、カシアがエリーの腕をつかんでいる。',{keep:1}), N('victor','この子は置いていく。カシア、港で待て。お客を待たせるな。'), N('kasia','ええ。お先に。'),
+              N(null,'カシア、エリーの腕を引いて、通路の暗がりへ入っていく。',{keep:1}), N('elly','ヤマト……！',{f:'sad'}), N('hero','エリー！',{f:'angry'}), N(null,'ヤマト、段へかけだす。その前に、ミノタスの大きな体が横たわっている。',{keep:1}));
+            Q.push(N(null,'通路の奥は、もう、しんとしている。')); } }
+        // 17話の終わり: 車を見送ったら、まずあせる・追おうとする。融合のふり返りは外す。おばあさんは24話の動画で知った。乗り物はロボタクシー一つ(18話の頭の絵も夜の村に着いたロボタクシー)。夕方の絵
+        { const L=S.g17_10, a=idx('g17_10','……融合、できたな'), b=idx('g17_10','二人、丘を下りる道を歩きだす'); if(a>=0&&b>a) L.splice(a,b-a,
+              N('hero','エリー！　……待てよ！',{f:'angry'}), N(null,'ヤマト、坂をかけ下りかける。アレクが、その腕をつかむ。',{keep:1}), N('alek','車だぞ。走っても追いつかない。',{f:'serious'}), N('hero','じゃあ、どうすんだよ！',{f:'angry'}),
+              N('alek','……あの扉の子のことを知ってる人に、聞くしかない。',{f:'serious'}), N('hero','……おばあさんだ。動画で言ってた。あの扉の子は、自分が眠らせたって。',{f:'serious'}), N('alek','なら、村へ帰るぞ。',{f:'serious'}));
+          const i0=idx('g17_10','長い通路をぬけると'); if(i0>=0) L[i0].bg='anime_ep17g_07e'; G('g17_10','anime_ep17g_07e');
+          const it=idx('g17_10','坂の下の道に、白いロボタクシー'); if(it>=0) L[it].bg='anime_ep17g_08e';
+          const ih=L.findIndex(x=>x&&x.hint); if(ih>=0) L[ih]=Object.assign({},L[ih],{t:'ロボタクシーで、オリーヴァ村へ帰る。'}); }
+        if(typeof IMG_HAS!=='undefined'&&IMG_HAS.anime_ep17g_08) IMG_HAS.anime_ep17g_08e=IMG_HAS.anime_ep17g_08;
+      }
     }catch(e){ console.warn('時計の行き先の直しはしない',e&&e.message); }
     // 2026-12-12 オーナーが iPhone で撮った画面の直し(絵と文の割り当て・ゲームだけ。台本の正本は変えない)
     try{ const S=GR_SC, at=(k,h,b)=>{ const x=(S[k]||[]).find(y=>y&&typeof y.t==='string'&&y.t.startsWith(h)); if(x){ x.bg=b; x.bgF=1; } return !!x; };

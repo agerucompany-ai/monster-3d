@@ -5415,6 +5415,11 @@ function enterPlace(){   // world_v2: 編成と配置を1画面に(パーティ�
   preparePlaceList();
   buildTerrain(); buildStructures(); syncUnits(); fit();
   drawPlaceHL(); renderPlaceRow(); updateUI();
+  /* 2026-12-14 プレイ係「24話の石段の勝負の1回目、配置の札のフォルンとクロッコの絵が空(枠だけ)。2回目は出た」: 札の絵が読みこめるまで配置の画面を見せない(読めなかった絵は1回だけ読み直す・5秒で出す) */
+  if(!BT.headless){ const ov=$id('ovPlace'), ims=[...$id('placeRow').querySelectorAll('img')].filter(im=>!(im.complete&&im.naturalWidth));
+    if(ims.length){ ov.style.visibility='hidden'; let n=ims.length; const show=()=>{ ov.style.visibility=''; renderPlaceRow(); }; const to=setTimeout(show,5000);
+      const one=()=>{ if(--n<=0){ clearTimeout(to); show(); } };
+      ims.forEach(im=>{ im.addEventListener('load',one,{once:true}); im.addEventListener('error',()=>{ const s=im.getAttribute('src')||''; const r=new Image(); r.onload=r.onerror=one; r.src=s+(s.includes('?')?'&':'?')+'r='+Date.now(); },{once:true}); }); } }
   if(camOn()){ CAMV.uz=CAMV.cZ=1; camBtnSync(); const p=camHomeOf(); CAMV.tx=CAMV.cx=p[0]; CAMV.tz=CAMV.cz=p[1]; CAMV.showZ=null; CAMV.lockUntil=0; }   // 配置: はじめは全体(2026-10-30)
 }
 let placePick=null;
