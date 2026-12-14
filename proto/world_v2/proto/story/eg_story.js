@@ -151,7 +151,7 @@ const EG_Q18=[['手がかり①',['古い図面のまま。だれも直さない
 xArc('eg','e',f=>!!f.c30,EG_MAPJ,({sc,bt,go,fn})=>{
   const CA='eg_cairo', GZ='eg_giza', LU='eg_luxor', VA='eg_valley', TB='eg_tomb', AS='eg_aswan', AB='eg_abusimbel';
   // 第1話 止まった街(空の港→タハリール通り→病院)
-  sc(1,'e01_1',CA,'*',{tod:'noon',objAway:'青龍の岩の北の桟橋から、空の船でカイロへ'});
+  sc(1,'e01_1',CA,'*',{tod:'noon',objAway:'港町の防波堤の先の船で、エジプトのナディアのところへ'});
   sc(1,'e01_2',CA,'*',{bg:'anime_eg_port'});
   sc(1,'e01_3',CA,'タハリール通り',{obj:'港の外、タハリール通りへ'});
   bt(1,'e01_b','e01_4',CA,{foe:()=>cnFoe({n:ZD,zeroday:1,party:P(1031,1005)}),R:{terrain:'desert'}});

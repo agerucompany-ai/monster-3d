@@ -3351,7 +3351,7 @@ function objText(){ const f=SAVE?SAVE.flags:{}; if(!f.arrived||TESTMODE) return 
   if(!f.cn_capital) return '島の北の船着き場から、古い都へ'; if(!f.cn_champ) return '鐘楼の前のメイリンと勝負して、古印をもらう'; if(!f.cn_kunlun) return '都の北門から、雪の高原へ';
   if(!f.cn_setsu) return '氷河の奥で、雪の竜セツリュウをしずめる'; if(!f.cn_sea) return '空の船で都市へ戻り、外灘の船着き場から東の海へ'; if(!f.cn_ransom) return '海の上の台で、ランサムを止める'; if(!f.cn_dragon) return '青龍の眠る岩で、セイリュと青龍の前に立つ';
   // 第3期 エジプト編(2026-10-26 regions/make_egypt_arc.py)
-  if(!f.eg_cairo) return '青龍の岩の北の桟橋から、空の船でカイロへ'; if(!f.eg_giza) return 'ナイルの橋を西へ渡り、ギザの台地へ'; if(!f.eg_sphinga) return 'スフィンクスの前で、スフィンガに会う';
+  if(!f.eg_cairo) return '港町の防波堤の先の船で、エジプトのナディアのところへ'; if(!f.eg_giza) return 'ナイルの橋を西へ渡り、ギザの台地へ'; if(!f.eg_sphinga) return 'スフィンクスの前で、スフィンガに会う';
   if(!f.eg_delta) return 'カイロの船着き場から、ナイルデルタへ'; if(!f.eg_doroka) return '湿地の奥で、ポタミオスをしずめる'; if(!f.eg_luxor) return 'カイロのリニアの駅から、ルクソールへ';
   if(!f.eg_osira) return 'カルナック神殿の前庭で、オシラントに会う'; if(!f.eg_valley) return 'ナイルの渡し場から、王家の谷へ'; if(!f.eg_tomb) return '王家の谷の墓の入口から、王の墓の回廊へ'; if(!f.eg_anubid) return '玄室で、アヌビドに会う';
   if(!f.eg_aswan) return '谷の空の船乗り場から、アスワンへ'; if(!f.eg_ransom) return 'ハイダムの上で、ランサムを止める'; if(!f.eg_eleki) return 'ダムの上で、ライロンをしずめる'; if(!f.eg_abusimbel) return 'ナセル湖の船着き場から、アブ・シンベルへ';
@@ -5158,22 +5158,22 @@ const cnLv=ep=>30+Math.floor(ep/4);
 const cnFx=(mid,o)=>Object.assign({mid,fixed:true},o||{});
 const CN_F={
   c24_02_4:{ep:2,  foe:{n:'野生のティラノス', party:[cnFx(1070)]}, me:[1003], noPick:1, must:1, board:'cn02', look:'desert', ai:{hpX:0.4,atkX:0.35}},   // ティラノス1回目(一体どうし)
-  c24_05_6:{ep:5,  foe:{n:'野生のティラノス', party:[cnFx(1070),cnFx(1069),cnFx(1069)]}, me:[1003], noPick:1, must:1, board:'cn05a', look:'grove', gim:{watch:[1069]}, ai:{hpX:0.42,atkX:0.36}},   // 2回目(ラプント2は見ているだけ)
+  c24_05_6:{ep:5,  foe:{n:'野生のティラノス', party:[cnFx(1070),cnFx(1069),cnFx(1069)]}, me:[1003], noPick:1, must:1, board:'cn05a', look:'grove', gim:{watch:[1069]}, ai:{hpX:0.27,atkX:0.24}},   // 2回目(ラプント2は見ているだけ)
   c24_05_7:{ep:5,  foe:{n:'野生のティラノス', party:[cnFx(1070),cnFx(1069),cnFx(1069),cnFx(1069),cnFx(1069)]}, me:[1003], noPick:1, must:1, board:'cn05b', look:'desert', gim:{watch:[1069],watchRun:1}, ai:{hpX:0.22,atkX:0.33}},   // 3回目(ラプントは走りまわって灰を上げるだけ)
   c24_06_5:{ep:6,  foe:{n:'サンドラタイガー', party:[cnFx(2077)]}, me:[1003,1013], noPick:1, must:0, board:'cn06', look:'olive', gim:{cut:{turn:3,heal:1,hpX:2.2,atkX:2.3,ring:1,msg:'網が落ちてきた！ 虎の首に 青い光'}}, ai:{hpX:0.9,atkX:0.7}},   // 雷の虎(3番目の番に網とチップの割りこみ→あとは歯が立たない。負けて進む)
   c24_07_4:{ep:7,  foe:{n:'グー', party:[cnFx(2079),cnFx(1069),cnFx(1069),cnFx(1069)]}, me:[1003], noPick:1, must:0, board:'cn07a', look:'desert', ai:{hpX:1.2,atkX:1.0}},   // グー1回目(負けて進む)
   c24_07_7:{ep:7,  foe:{n:'野生のティラノス', party:[cnFx(1070)]}, me:[1003], noPick:1, must:1, board:'cn07b', look:'desert', ai:{hpX:0.35,atkX:0.3}, rounds:[{m:1,ai:{hpX:0.3,atkX:0.28}},{m:2,ai:{hpX:0.34,atkX:0.3}},{m:3,ai:{hpX:0.38,atkX:0.32}}]},   // 4・5・6回目(続けて3戦。m=その戦いの台詞の番号。負けたら その戦いから)
-  c24_08_2:{ep:8,  foe:{n:'野生のティラノス', party:[cnFx(1070)]}, me:[1003], noPick:1, must:1, board:'cn08a', look:'desert', ai:{hpX:0.55,atkX:0.42}},   // 7回目(勝つとティラノスが仲間に)
-  c24_08_4:{ep:8,  foe:{n:'グー', party:[cnFx(2079),cnFx(2013)]}, me:[1003,1070], must:1, board:'cn08b', look:'desert', ai:{hpX:0.7,atkX:0.7}},
+  c24_08_2:{ep:8,  foe:{n:'野生のティラノス', party:[cnFx(1070)]}, me:[1003], noPick:1, must:1, board:'cn08a', look:'desert', ai:{hpX:0.4,atkX:0.32}},   // 7回目(勝つとティラノスが仲間に)
+  c24_08_4:{ep:8,  foe:{n:'グー', party:[cnFx(2079),cnFx(2013)]}, me:[1003,1070], must:1, board:'cn08b', look:'desert', ai:{hpX:0.5,atkX:0.5}},
   c24_10_4:{ep:10, foe:{n:'アーサー', party:[cnFx(1041),cnFx(1038)]}, me:[1003,1070], must:1, board:'cn10', look:'agora', gim:{pil:CN_PIL,stay:1}, ai:{hpX:0.75,atkX:0.75}},
   c24_12_3:{ep:12, anc:{mid:3024, tier:3, tune:{hp:2.4,atk:0.85}, minions:[]}, me:[1003,1070], must:1, board:'cn12', look:'agora', gim:{cut:{turn:3,msg:'グーの一団が 入ってきた！'}, phase:{turn:5,grid:CN_BAMBOO,look:'grove',msg:'外の竹の森へ！'}}},   // 白虎(勝つと仲間に)
   c24_14_2:{ep:14, foe:{n:'レオン', party:[cnFx(2077)]}, me:[1003,1070,1024], noPick:1, must:0, board:'cn14', look:'snow', gim:{ice:1,noIce:[2077]}, ai:{hpX:3.0,atkX:2.2}},   // レオン1回目(負けて進む)
   c24_15_3:{ep:15, foe:{n:'倉の番', party:[cnFx(1046),cnFx(1046),cnFx(1049),cnFx(1051)]}, me:[1003,1070,1025,1013], must:1, board:'cn15', look:'snow', gim:{ice:1}, ai:{hpX:0.9,atkX:0.85}},
   c24_16_2:{ep:16, foe:{n:'レオン', party:[cnFx(2077)]}, me:[1070,1024], noPick:1, must:1, board:'cn16a', look:'snow', gim:{ice:1}, ai:{hpX:0.5,atkX:0.45}},
-  c24_16_4:{ep:16, anc:{mid:2053, tier:3, tune:{hp:2.4,atk:0.85}, minions:[]}, me:[1003,1025,1013], noPick:1, must:1, board:'cn16b', look:'snow', gim:{ice:1}},   // ドミニクのヒョウガイア(勝つと仲間に)
+  c24_16_4:{ep:16, anc:{mid:2053, tier:3, tune:{hp:2.1,atk:0.72}, minions:[]}, me:[1003,1025,1013], noPick:1, must:1, board:'cn16b', look:'snow', gim:{ice:1}},   // ドミニクのヒョウガイア(勝つと仲間に)
   c24_18_2:{ep:18, foe:{n:'ゲイリー', party:[cnFx(1010),cnFx(1015),cnFx(1015)]}, me:[1003,1024,2054,2031], noPick:1, must:0, board:'cn18', look:'aegean', gim:{ally:[2054,2031]}, ai:{hpX:2.0,atkX:1.6}},   // ためしの共闘(負けて進む・レンの子は、レンが動かす)
   c24_19_4:{ep:19, foe:{n:'ワンの会社の船団', party:[cnFx(2008,{leader:true}),cnFx(2008),cnFx(2008),cnFx(2007),cnFx(2007)]}, me:[1003,1024,1025,2054,2031], noPick:1, must:1, board:'cn19', look:'aegean', wind:{dir:1}, gim:{ally:[2054,2031],chain:1}, ai:{hpX:0.3,atkX:0.4,winAll:true}},   // 船団(二人で一つの陣=レンの子はレンが動かす・風は山の方から・先頭を倒すと全部が1回止まる)
-  c24_20_4:{ep:20, foe:{n:'ジュリアン', party:[cnFx(2004,{leader:true}),cnFx(1032),cnFx(2042)]}, me:[1003,1024,2053], must:1, board:'cn20', look:'aegean', wind:{dir:-1,len:[3,3]}, gim:{limit:{turns:10,msg:'舟が 渦に流された…'}}, ai:{hpX:0.32,atkX:0.32}},   // 朱雀(風は向こう岸から=19話と逆・10番までに勝つ・勝つと仲間に)
+  c24_20_4:{ep:20, foe:{n:'ジュリアン', party:[cnFx(2004,{leader:true}),cnFx(1032),cnFx(2042)]}, me:[1003,1024,2053], must:1, board:'cn20', look:'aegean', wind:{dir:-1,len:[3,3]}, gim:{limit:{turns:12,msg:'舟が 渦に流された…'}}, ai:{hpX:0.32,atkX:0.32}},   // 朱雀(風は向こう岸から=19話と逆・12番までに勝つ・勝つと仲間に)
   c24_21_4:{ep:21, foe:{n:'マックス', party:[cnFx(1044),cnFx(1071)]}, me:[1003,1070], must:1, board:'cn21', look:'agora', wind:{axis:'v',dir:1}, ai:{hpX:0.8,atkX:0.8}},
   c24_23_4:{ep:23, foe:{n:'放たれた群れ', party:[cnFx(1069),cnFx(1069),cnFx(2009),cnFx(2007),cnFx(1069)]}, me:[1003,1024,2053,2004,1070], noPick:1, must:1, board:'cn23', look:'agora', gim:{wave:{keep:5}}, special:{mode:'guard',turns:6,look:'people',wardHp:2.5}, ai:{hpX:0.6,atkX:0.6}},   // 持ちこたえる(倒しても次が来る・決めた番数を守りきる)
   c24_24_2:{ep:24, anc:{mid:3291, tier:4, tune:{hp:2.6,atk:0.85}, minions:[]}, me:[1024,2053,2004,1003], noPick:1, must:1, board:'cn24', look:'aegean', gim:{ice:1,float:[3291]}} };   // 青龍(勝つと仲間に)
@@ -5265,7 +5265,7 @@ sc(9,7,BA,'*',{tod:'night'});
 sc(9,8,BA,'*',{bg:'cn_village_night'}); sc(9,9,BA,'*',{bg:'cn_room_night'});
 // 第10話 石の陣(アーサー)
 sc(10,1,BA,'*',{bg:'cn_room',tod:'morning'}); sc(10,2,BA,'*',{bg:'cn_room'});
-go(10,'g',BA,PIL,'from_karst',{tod:'morning'});   // 石の柱の谷=雲海の石柱
+go(10,'g',BA,PIL,'valley',{tod:'morning'});   // 石の柱の谷(谷の入口)
 sc(10,3,PIL);
 bt(10,4,PIL);
 sc(10,5,PIL);
@@ -5274,9 +5274,10 @@ sc(10,6,BA,'*',{bg:'cn_village_dusk'});
 sc(10,7,BA);
 // 第11話 橋と三回目(勝負なし)
 sc(11,1,BA,'*',{tod:'morning'}); sc(11,2,BA);
-go(11,'g',BA,PIL,'from_karst',{tod:'morning'});   // つり橋=雲海の石柱の橋
+go(11,'g',BA,PIL,'bridge',{tod:'morning'});   // 谷の北のつり橋
 sc(11,3,PIL);
 sc(11,4,PIL,'*',{bg:'cn_wild'});
+tp(11,'t',PIL,-3,32,3.14159);   // 石の柱の谷の入口
 sc(11,5,PIL,'*',{tod:'evening'});
 go(11,'g2',PIL,BA,'from_plateau',{tod:'night'});
 sc(11,6,BA,'*',{bg:'cn_village_night'});
@@ -5379,7 +5380,7 @@ sc(23,6,B,'*',{bg:'cn_ship_night'});
 // 第24話 青龍(ワン)
 go(24,'g',B,SE,'from_bund',{tod:'dawn'});   // 防波堤=東の海
 sc(24,1,SE);
-sc(24,2,SE,'海の上の台',{obj:'防波堤の先へ'});
+sc(24,2,SE,'防波堤の先',{obj:'防波堤の先へ'});
 bt(24,2,SE,{post:()=>cnJoin(3291)});
 sc(24,3,SE,'*',{tod:'morning'});
 sc(24,4,SE);
@@ -5405,7 +5406,7 @@ function cnAsk(label,opts){ return new Promise(res=>{ const w=document.createEle
   document.body.appendChild(w); }); }
 
 // ---- 段を進める ----
-function cnFill(f){ let last=-1; CN_STEPS.forEach((s,i)=>{ if(f[s.id]) last=i; }); for(let i=0;i<last;i++){ const s=CN_STEPS[i]; if(!f[s.id]&&s.kind==='go') f[s.id]=1; } }   // あとから足した「地図を移る」段(8話の峠へ)は、先の段が済んでいれば済みにする(途中のセーブを前へ戻さない)
+function cnFill(f){ let last=-1; CN_STEPS.forEach((s,i)=>{ if(f[s.id]) last=i; }); for(let i=0;i<last;i++){ const s=CN_STEPS[i]; if(!f[s.id]&&(s.kind==='go'||s.kind==='tp')) f[s.id]=1; } }   // あとから足した「地図を移る」段(8話の峠へ)は、先の段が済んでいれば済みにする(途中のセーブを前へ戻さない)
 function cnCur(){ const f=GF(); if(!cnOn()) return null; for(const s of CN_STEPS) if(!f[s.id]) return s; return null; }
 function cnHere(s){ if(!s||s.map!==MAP) return false; if(!s.at||s.at==='*') return true; return (Array.isArray(s.at)?s.at:[s.at]).includes(AREA); }
 let CN_RUN=false, CN_RETRY=false;
@@ -5661,6 +5662,15 @@ OB.oldpier=(o)=>{ const R=rng(((o.x0*7+o.z0*3)|0)+883), dx=o.x1-o.x0, dz=o.z1-o.
   P_(cyl(0.16,0.18,0.9,8),0x6f665b,T(o.x1-px*(w/2-0.3),h+0.45,o.z1-pz*(w/2-0.3))); };
 // 草が丸く押しつぶされた空き地(寝床のあと)。{t:'nest',x,z,r}
 OB.nest=(o)=>{ const R=rng(((o.x*3+o.z*13)|0)+877), r=o.r||4; for(let i=0;i<26;i++){ const a=i/26*6.283+R()*0.2, rr=r*(0.5+R()*0.5); P_(rbox(0.16,0.03,1.3,0.012,1),c24(['#b9b26a','#a9a85e','#c4bb74'],R),T(o.x+Math.cos(a)*rr,G(o.x+Math.cos(a)*rr,o.z+Math.sin(a)*rr)+0.05,o.z+Math.sin(a)*rr,-a+0.4,1,1,1),{shadow:false}); } };
+// 石の陣の柱(大人の背より高い・太さも高さも同じ)。{t:'stonecol',x,z,r,h}／柱の根もとをつなぐ細いみぞ。{t:'groove',x0,z0,x1,z1}
+OB.stonecol=(o)=>{ const R=rng(((o.x*17+o.z*29)|0)+911), y=G(o.x,o.z), r=o.r||0.75, h=o.h||3.6; P_(cyl(r*1.16,r*1.2,0.24,16),c24(C24.stoneD,R),T(o.x,y+0.1,o.z),{vary:0.06}); P_(cyl(r*0.94,r,h,16),c24(C24.stone,R),T(o.x,y+h/2,o.z,R()*6),{vary:0.1,ao:y,aoH:1.6}); P_(cyl(r*1.1,r*1.04,0.3,16),c24(C24.stone,R,1.05),T(o.x,y+h+0.1,o.z),{vary:0.06}); for(let i=0;i<2;i++){ const a=R()*6.28; P_(blob(i,0.3,8,6),c24(C24.moss,R),T(o.x+Math.sin(a)*r*0.9,y+0.2+R()*0.5,o.z+Math.cos(a)*r*0.9,a,0.34,0.22,0.12)); } addCol({t:'c',x:o.x,z:o.z,r:r+0.08,top:y+h}); };
+OB.groove=(o)=>{ const dx=o.x1-o.x0, dz=o.z1-o.z0, L=Math.hypot(dx,dz), ry=Math.atan2(dx,dz), n=Math.ceil(L/3); for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=o.x0+dx*t, z=o.z0+dz*t; P_(U1(),0x5a5560,T(x,G(x,z)+0.02,z,ry,0.16,0.04,L/n),{shadow:false}); } };
+// 古いつり橋(細い板・両側の綱・両岸の杭)。地形の bridges(kind:'pier') と同じ矩形に置く。{t:'ropebridge',x0,x1,z0,z1,h}
+OB.ropebridge=(o)=>{ const R=rng(919), w=o.x1-o.x0, L=o.z1-o.z0, cx=(o.x0+o.x1)/2, n=Math.round(L/0.46), WD=['#8f8476','#9a8f80','#83786a','#a3988a']; for(let i=0;i<n;i++) P_(U1(),c24(WD,R,0.9+R()*0.2),T(cx,o.h+0.0,o.z0+(i+0.5)*L/n,(R()-0.5)*0.06,w,0.08,L/n-0.07),{vary:0.06});
+  for(const s of [-1,1]){ const x=cx+s*(w/2+0.02), m=12; const yy=t=>o.h+1.75-Math.sin(t*Math.PI)*0.85; for(let i=0;i<m;i++){ const a=i/m, b=(i+1)/m, ya=yy(a), yb=yy(b), l=L/m; P_(U1(),0x6f5f4a,T(x,(ya+yb)/2,o.z0+(a+b)/2*L,0,0.08,0.08,Math.hypot(l,yb-ya)+0.03,-Math.atan2(yb-ya,l))); P_(U1(),0x6f5f4a,T(x,(o.h+ya)/2,o.z0+a*L,0,0.05,ya-o.h,0.05)); } P_(U1(),0x6f5f4a,T(x,o.h-0.06,o.z0+L/2,0,0.1,0.1,L));
+    for(const z of [o.z0-0.2,o.z1+0.2]){ const y=G(x+s*0.25,z); P_(cyl(0.17,0.21,2.5,9),0x6f665b,T(x+s*0.25,y+1.1,z),{vary:0.08,ao:y}); addCol({t:'c',x:x+s*0.25,z,r:0.25,top:y+2.3}); } addCol({t:'b',x:x+s*0.12,z:o.z0+L/2,hw:0.1,hd:L/2,rot:0,top:o.h+1}); } };
+// 2100年の白い船(海に浮く・ガラスの操縦室)。{t:'wboat',x,z,rot,s}
+OB.wboat=(o)=>{ const s=o.s||1, M=T(o.x,0,o.z,(o.rot||0)*DEG,s); P_(rbox(2.6,1.2,7.6,0.5,2),0xf4f5f6,local(M,0,0.45,0)); P_(rbox(2.7,0.18,7.7,0.08,1),0x39424e,local(M,0,0.2,0)); P_(rbox(2.0,1.1,2.8,0.3,1),0xf4f5f6,local(M,0,1.5,0.5)); CUR.B.add(rbox(2.04,0.5,2.6,0.16,1),MAT.win,local(M,0,1.66,0.45),{col:0x5f7f98}); P_(cyl(0.04,0.04,1.5,6),0xdfe2e5,local(M,0,2.7,1.2)); addCol({t:'b',x:o.x,z:o.z,hw:1.4*s,hd:3.9*s,rot:(o.rot||0)*DEG,top:2}); };
 
 // 中国編の会話の場面(24話版・2026-12-14。story/cn24_build.js が cn24_src/*.json から作る。ここは直接直さない)
 const CN_SC={}, CN_DIR={};
@@ -6719,7 +6729,7 @@ const EG_Q18=[['手がかり①',['古い図面のまま。だれも直さない
 xArc('eg','e',f=>!!f.c30,EG_MAPJ,({sc,bt,go,fn})=>{
   const CA='eg_cairo', GZ='eg_giza', LU='eg_luxor', VA='eg_valley', TB='eg_tomb', AS='eg_aswan', AB='eg_abusimbel';
   // 第1話 止まった街(空の港→タハリール通り→病院)
-  sc(1,'e01_1',CA,'*',{tod:'noon',objAway:'青龍の岩の北の桟橋から、空の船でカイロへ'});
+  sc(1,'e01_1',CA,'*',{tod:'noon',objAway:'港町の防波堤の先の船で、エジプトのナディアのところへ'});
   sc(1,'e01_2',CA,'*',{bg:'anime_eg_port'});
   sc(1,'e01_3',CA,'タハリール通り',{obj:'港の外、タハリール通りへ'});
   bt(1,'e01_b','e01_4',CA,{foe:()=>cnFoe({n:ZD,zeroday:1,party:P(1031,1005)}),R:{terrain:'desert'}});

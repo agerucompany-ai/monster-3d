@@ -66,22 +66,22 @@ const cnLv=ep=>30+Math.floor(ep/4);
 const cnFx=(mid,o)=>Object.assign({mid,fixed:true},o||{});
 const CN_F={
   c24_02_4:{ep:2,  foe:{n:'野生のティラノス', party:[cnFx(1070)]}, me:[1003], noPick:1, must:1, board:'cn02', look:'desert', ai:{hpX:0.4,atkX:0.35}},   // ティラノス1回目(一体どうし)
-  c24_05_6:{ep:5,  foe:{n:'野生のティラノス', party:[cnFx(1070),cnFx(1069),cnFx(1069)]}, me:[1003], noPick:1, must:1, board:'cn05a', look:'grove', gim:{watch:[1069]}, ai:{hpX:0.42,atkX:0.36}},   // 2回目(ラプント2は見ているだけ)
+  c24_05_6:{ep:5,  foe:{n:'野生のティラノス', party:[cnFx(1070),cnFx(1069),cnFx(1069)]}, me:[1003], noPick:1, must:1, board:'cn05a', look:'grove', gim:{watch:[1069]}, ai:{hpX:0.27,atkX:0.24}},   // 2回目(ラプント2は見ているだけ)
   c24_05_7:{ep:5,  foe:{n:'野生のティラノス', party:[cnFx(1070),cnFx(1069),cnFx(1069),cnFx(1069),cnFx(1069)]}, me:[1003], noPick:1, must:1, board:'cn05b', look:'desert', gim:{watch:[1069],watchRun:1}, ai:{hpX:0.22,atkX:0.33}},   // 3回目(ラプントは走りまわって灰を上げるだけ)
   c24_06_5:{ep:6,  foe:{n:'サンドラタイガー', party:[cnFx(2077)]}, me:[1003,1013], noPick:1, must:0, board:'cn06', look:'olive', gim:{cut:{turn:3,heal:1,hpX:2.2,atkX:2.3,ring:1,msg:'網が落ちてきた！ 虎の首に 青い光'}}, ai:{hpX:0.9,atkX:0.7}},   // 雷の虎(3番目の番に網とチップの割りこみ→あとは歯が立たない。負けて進む)
   c24_07_4:{ep:7,  foe:{n:'グー', party:[cnFx(2079),cnFx(1069),cnFx(1069),cnFx(1069)]}, me:[1003], noPick:1, must:0, board:'cn07a', look:'desert', ai:{hpX:1.2,atkX:1.0}},   // グー1回目(負けて進む)
   c24_07_7:{ep:7,  foe:{n:'野生のティラノス', party:[cnFx(1070)]}, me:[1003], noPick:1, must:1, board:'cn07b', look:'desert', ai:{hpX:0.35,atkX:0.3}, rounds:[{m:1,ai:{hpX:0.3,atkX:0.28}},{m:2,ai:{hpX:0.34,atkX:0.3}},{m:3,ai:{hpX:0.38,atkX:0.32}}]},   // 4・5・6回目(続けて3戦。m=その戦いの台詞の番号。負けたら その戦いから)
-  c24_08_2:{ep:8,  foe:{n:'野生のティラノス', party:[cnFx(1070)]}, me:[1003], noPick:1, must:1, board:'cn08a', look:'desert', ai:{hpX:0.55,atkX:0.42}},   // 7回目(勝つとティラノスが仲間に)
-  c24_08_4:{ep:8,  foe:{n:'グー', party:[cnFx(2079),cnFx(2013)]}, me:[1003,1070], must:1, board:'cn08b', look:'desert', ai:{hpX:0.7,atkX:0.7}},
+  c24_08_2:{ep:8,  foe:{n:'野生のティラノス', party:[cnFx(1070)]}, me:[1003], noPick:1, must:1, board:'cn08a', look:'desert', ai:{hpX:0.4,atkX:0.32}},   // 7回目(勝つとティラノスが仲間に)
+  c24_08_4:{ep:8,  foe:{n:'グー', party:[cnFx(2079),cnFx(2013)]}, me:[1003,1070], must:1, board:'cn08b', look:'desert', ai:{hpX:0.5,atkX:0.5}},
   c24_10_4:{ep:10, foe:{n:'アーサー', party:[cnFx(1041),cnFx(1038)]}, me:[1003,1070], must:1, board:'cn10', look:'agora', gim:{pil:CN_PIL,stay:1}, ai:{hpX:0.75,atkX:0.75}},
   c24_12_3:{ep:12, anc:{mid:3024, tier:3, tune:{hp:2.4,atk:0.85}, minions:[]}, me:[1003,1070], must:1, board:'cn12', look:'agora', gim:{cut:{turn:3,msg:'グーの一団が 入ってきた！'}, phase:{turn:5,grid:CN_BAMBOO,look:'grove',msg:'外の竹の森へ！'}}},   // 白虎(勝つと仲間に)
   c24_14_2:{ep:14, foe:{n:'レオン', party:[cnFx(2077)]}, me:[1003,1070,1024], noPick:1, must:0, board:'cn14', look:'snow', gim:{ice:1,noIce:[2077]}, ai:{hpX:3.0,atkX:2.2}},   // レオン1回目(負けて進む)
   c24_15_3:{ep:15, foe:{n:'倉の番', party:[cnFx(1046),cnFx(1046),cnFx(1049),cnFx(1051)]}, me:[1003,1070,1025,1013], must:1, board:'cn15', look:'snow', gim:{ice:1}, ai:{hpX:0.9,atkX:0.85}},
   c24_16_2:{ep:16, foe:{n:'レオン', party:[cnFx(2077)]}, me:[1070,1024], noPick:1, must:1, board:'cn16a', look:'snow', gim:{ice:1}, ai:{hpX:0.5,atkX:0.45}},
-  c24_16_4:{ep:16, anc:{mid:2053, tier:3, tune:{hp:2.4,atk:0.85}, minions:[]}, me:[1003,1025,1013], noPick:1, must:1, board:'cn16b', look:'snow', gim:{ice:1}},   // ドミニクのヒョウガイア(勝つと仲間に)
+  c24_16_4:{ep:16, anc:{mid:2053, tier:3, tune:{hp:2.1,atk:0.72}, minions:[]}, me:[1003,1025,1013], noPick:1, must:1, board:'cn16b', look:'snow', gim:{ice:1}},   // ドミニクのヒョウガイア(勝つと仲間に)
   c24_18_2:{ep:18, foe:{n:'ゲイリー', party:[cnFx(1010),cnFx(1015),cnFx(1015)]}, me:[1003,1024,2054,2031], noPick:1, must:0, board:'cn18', look:'aegean', gim:{ally:[2054,2031]}, ai:{hpX:2.0,atkX:1.6}},   // ためしの共闘(負けて進む・レンの子は、レンが動かす)
   c24_19_4:{ep:19, foe:{n:'ワンの会社の船団', party:[cnFx(2008,{leader:true}),cnFx(2008),cnFx(2008),cnFx(2007),cnFx(2007)]}, me:[1003,1024,1025,2054,2031], noPick:1, must:1, board:'cn19', look:'aegean', wind:{dir:1}, gim:{ally:[2054,2031],chain:1}, ai:{hpX:0.3,atkX:0.4,winAll:true}},   // 船団(二人で一つの陣=レンの子はレンが動かす・風は山の方から・先頭を倒すと全部が1回止まる)
-  c24_20_4:{ep:20, foe:{n:'ジュリアン', party:[cnFx(2004,{leader:true}),cnFx(1032),cnFx(2042)]}, me:[1003,1024,2053], must:1, board:'cn20', look:'aegean', wind:{dir:-1,len:[3,3]}, gim:{limit:{turns:10,msg:'舟が 渦に流された…'}}, ai:{hpX:0.32,atkX:0.32}},   // 朱雀(風は向こう岸から=19話と逆・10番までに勝つ・勝つと仲間に)
+  c24_20_4:{ep:20, foe:{n:'ジュリアン', party:[cnFx(2004,{leader:true}),cnFx(1032),cnFx(2042)]}, me:[1003,1024,2053], must:1, board:'cn20', look:'aegean', wind:{dir:-1,len:[3,3]}, gim:{limit:{turns:12,msg:'舟が 渦に流された…'}}, ai:{hpX:0.32,atkX:0.32}},   // 朱雀(風は向こう岸から=19話と逆・12番までに勝つ・勝つと仲間に)
   c24_21_4:{ep:21, foe:{n:'マックス', party:[cnFx(1044),cnFx(1071)]}, me:[1003,1070], must:1, board:'cn21', look:'agora', wind:{axis:'v',dir:1}, ai:{hpX:0.8,atkX:0.8}},
   c24_23_4:{ep:23, foe:{n:'放たれた群れ', party:[cnFx(1069),cnFx(1069),cnFx(2009),cnFx(2007),cnFx(1069)]}, me:[1003,1024,2053,2004,1070], noPick:1, must:1, board:'cn23', look:'agora', gim:{wave:{keep:5}}, special:{mode:'guard',turns:6,look:'people',wardHp:2.5}, ai:{hpX:0.6,atkX:0.6}},   // 持ちこたえる(倒しても次が来る・決めた番数を守りきる)
   c24_24_2:{ep:24, anc:{mid:3291, tier:4, tune:{hp:2.6,atk:0.85}, minions:[]}, me:[1024,2053,2004,1003], noPick:1, must:1, board:'cn24', look:'aegean', gim:{ice:1,float:[3291]}} };   // 青龍(勝つと仲間に)
@@ -173,7 +173,7 @@ sc(9,7,BA,'*',{tod:'night'});
 sc(9,8,BA,'*',{bg:'cn_village_night'}); sc(9,9,BA,'*',{bg:'cn_room_night'});
 // 第10話 石の陣(アーサー)
 sc(10,1,BA,'*',{bg:'cn_room',tod:'morning'}); sc(10,2,BA,'*',{bg:'cn_room'});
-go(10,'g',BA,PIL,'from_karst',{tod:'morning'});   // 石の柱の谷=雲海の石柱
+go(10,'g',BA,PIL,'valley',{tod:'morning'});   // 石の柱の谷(谷の入口)
 sc(10,3,PIL);
 bt(10,4,PIL);
 sc(10,5,PIL);
@@ -182,9 +182,10 @@ sc(10,6,BA,'*',{bg:'cn_village_dusk'});
 sc(10,7,BA);
 // 第11話 橋と三回目(勝負なし)
 sc(11,1,BA,'*',{tod:'morning'}); sc(11,2,BA);
-go(11,'g',BA,PIL,'from_karst',{tod:'morning'});   // つり橋=雲海の石柱の橋
+go(11,'g',BA,PIL,'bridge',{tod:'morning'});   // 谷の北のつり橋
 sc(11,3,PIL);
 sc(11,4,PIL,'*',{bg:'cn_wild'});
+tp(11,'t',PIL,-3,32,3.14159);   // 石の柱の谷の入口
 sc(11,5,PIL,'*',{tod:'evening'});
 go(11,'g2',PIL,BA,'from_plateau',{tod:'night'});
 sc(11,6,BA,'*',{bg:'cn_village_night'});
@@ -287,7 +288,7 @@ sc(23,6,B,'*',{bg:'cn_ship_night'});
 // 第24話 青龍(ワン)
 go(24,'g',B,SE,'from_bund',{tod:'dawn'});   // 防波堤=東の海
 sc(24,1,SE);
-sc(24,2,SE,'海の上の台',{obj:'防波堤の先へ'});
+sc(24,2,SE,'防波堤の先',{obj:'防波堤の先へ'});
 bt(24,2,SE,{post:()=>cnJoin(3291)});
 sc(24,3,SE,'*',{tod:'morning'});
 sc(24,4,SE);
@@ -313,7 +314,7 @@ function cnAsk(label,opts){ return new Promise(res=>{ const w=document.createEle
   document.body.appendChild(w); }); }
 
 // ---- 段を進める ----
-function cnFill(f){ let last=-1; CN_STEPS.forEach((s,i)=>{ if(f[s.id]) last=i; }); for(let i=0;i<last;i++){ const s=CN_STEPS[i]; if(!f[s.id]&&s.kind==='go') f[s.id]=1; } }   // あとから足した「地図を移る」段(8話の峠へ)は、先の段が済んでいれば済みにする(途中のセーブを前へ戻さない)
+function cnFill(f){ let last=-1; CN_STEPS.forEach((s,i)=>{ if(f[s.id]) last=i; }); for(let i=0;i<last;i++){ const s=CN_STEPS[i]; if(!f[s.id]&&(s.kind==='go'||s.kind==='tp')) f[s.id]=1; } }   // あとから足した「地図を移る」段(8話の峠へ)は、先の段が済んでいれば済みにする(途中のセーブを前へ戻さない)
 function cnCur(){ const f=GF(); if(!cnOn()) return null; for(const s of CN_STEPS) if(!f[s.id]) return s; return null; }
 function cnHere(s){ if(!s||s.map!==MAP) return false; if(!s.at||s.at==='*') return true; return (Array.isArray(s.at)?s.at:[s.at]).includes(AREA); }
 let CN_RUN=false, CN_RETRY=false;
