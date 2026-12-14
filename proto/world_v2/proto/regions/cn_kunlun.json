@@ -41,7 +41,9 @@
     70
    ],
    "to": "cn_capital",
-   "at": "from_kunlun"
+   "at": "from_kunlun",
+   "need": "c24_24",
+   "lock": "今は、先にやることがある"
   },
   {
    "r": [
@@ -52,8 +54,8 @@
    ],
    "to": "cn_sea",
    "at": "from_kunlun",
-   "need": "c22",
-   "lock": "空の船は、吹雪がやんでから",
+   "need": "c24_24",
+   "lock": "今は、先にやることがある",
    "was": "cn_bund"
   }
  ],
@@ -114,58 +116,6 @@
    "ai": {
     "hpX": 3.742,
     "atkX": 3.742
-   }
-  },
-  {
-   "n": "手下のスーラン",
-   "m": "v3:petra",
-   "h": 1.55,
-   "x": -12,
-   "z": -50,
-   "rot": 120,
-   "line": "",
-   "trainer": 1,
-   "lineAfter": "",
-   "party": [
-    {
-     "mid": 1046
-    },
-    {
-     "mid": 1060
-    }
-   ],
-   "zeroday": 1,
-   "todo": "手下の絵は未作成(ギリシャの体を仮に使用)",
-   "rule": "cn_off:c22",
-   "ai": {
-    "hpX": 4.805,
-    "atkX": 4.805
-   }
-  },
-  {
-   "n": "手下のカイ",
-   "m": "v3:tasos",
-   "h": 1.55,
-   "x": 14,
-   "z": -48,
-   "rot": 240,
-   "line": "",
-   "trainer": 1,
-   "lineAfter": "",
-   "party": [
-    {
-     "mid": 1040
-    },
-    {
-     "mid": 71
-    }
-   ],
-   "zeroday": 1,
-   "todo": "手下の絵は未作成(ギリシャの体を仮に使用)",
-   "rule": "cn_off:c22",
-   "ai": {
-    "hpX": 4.067,
-    "atkX": 4.067
    }
   },
   {
@@ -302,6 +252,25 @@
     "hp": 3.765,
     "atk": 1.393
    }
+  },
+  {
+   "id": 2053,
+   "x": -34,
+   "z": -14,
+   "r": 0,
+   "h": 1.4,
+   "ancient": 1,
+   "scene": null,
+   "after": null,
+   "flag": "cn_hyogaia",
+   "lv": 25,
+   "tier": 4,
+   "tune": {
+    "hp": 3.69,
+    "atk": 1.99
+   },
+   "need": "c24_16",
+   "trial": "c24_16"
   }
  ],
  "drones": [],

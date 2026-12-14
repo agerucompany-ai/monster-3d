@@ -52,7 +52,9 @@
    ],
    "to": "cn_gorges",
    "at": "from_capital",
-   "was": "cn_thunder"
+   "was": "cn_thunder",
+   "need": "c24_24",
+   "lock": "今は、先にやることがある"
   },
   {
    "r": [
@@ -63,8 +65,8 @@
    ],
    "to": "cn_kunlun",
    "at": "from_capital",
-   "need": "c20",
-   "lock": "都を出るのは、まだ先"
+   "need": "c24_24",
+   "lock": "今は、先にやることがある"
   }
  ],
  "nature": true,
@@ -129,128 +131,6 @@
  },
  "npcs": [
   {
-   "n": "メイリン",
-   "m": "v3:petra",
-   "h": 1.55,
-   "x": -6,
-   "z": 8,
-   "rot": 120,
-   "line": "",
-   "trainer": 1,
-   "lineAfter": "",
-   "party": [
-    {
-     "mid": 1053,
-     "lv": 24,
-     "evo": true
-    },
-    {
-     "mid": 1055,
-     "lv": 25,
-     "fixed": true
-    },
-    {
-     "mid": 1030,
-     "lv": 24,
-     "evo": true
-    }
-   ],
-   "master": 1,
-   "scene": "meiling",
-   "flagWin": "cn_champ",
-   "todo": "メイリンの絵は未作成(ペトラの体を仮に使用)",
-   "ai": {
-    "hpX": 1.295,
-    "atkX": 1.483
-   },
-   "rule": "cn_off:c20"
-  },
-  {
-   "n": "都の衛兵",
-   "m": "v3:stavros",
-   "h": 1.55,
-   "x": 8,
-   "z": 34,
-   "rot": 0,
-   "line": "",
-   "trainer": 1,
-   "lineAfter": "",
-   "party": [
-    {
-     "mid": 1039
-    },
-    {
-     "mid": 1053
-    }
-   ],
-   "todo": "3Dはヤニスの体を仮に使用",
-   "rule": "cn_off:c20",
-   "ai": {
-    "hpX": 3.742,
-    "atkX": 3.742
-   }
-  },
-  {
-   "n": "レン",
-   "m": "v3:dimi",
-   "h": 1.22,
-   "x": 18,
-   "z": -8,
-   "rot": 240,
-   "line": "",
-   "trainer": 1,
-   "lineAfter": "",
-   "party": [
-    {
-     "mid": 1034,
-     "lv": 25
-    },
-    {
-     "mid": 1069,
-     "lv": 26,
-     "fixed": true
-    },
-    {
-     "mid": 1027,
-     "lv": 24
-    }
-   ],
-   "scene": "dimi5",
-   "after": "dimi5_win",
-   "flagWin": "dimi5",
-   "until": "ep30",
-   "ai": {
-    "hpX": 3.243,
-    "atkX": 3.243
-   }
-  },
-  {
-   "n": "手下のタオ",
-   "m": "v3:tasos",
-   "h": 1.55,
-   "x": -40,
-   "z": -12,
-   "rot": 90,
-   "line": "",
-   "trainer": 1,
-   "lineAfter": "",
-   "party": [
-    {
-     "mid": 1060
-    },
-    {
-     "mid": 1040
-    }
-   ],
-   "zeroday": 1,
-   "todo": "手下の絵は未作成(ギリシャの体を仮に使用)",
-   "rule": "cn_off:c20",
-   "ai": {
-    "hpX": 3.742,
-    "atkX": 3.742
-   }
-  },
-  {
    "n": "都の人",
    "m": "v3:tasos",
    "h": 1.55,
@@ -259,17 +139,6 @@
    "rot": 0,
    "line": "",
    "role": "shop"
-  },
-  {
-   "n": "リーファ",
-   "m": "v3:elena",
-   "h": 1.6,
-   "x": 6,
-   "z": -16,
-   "rot": 180,
-   "line": "",
-   "role": "guide",
-   "todo": "リーファの絵は未作成(エレナの体を仮に使用)"
   }
  ],
  "entrances": [
@@ -421,8 +290,7 @@
     "hp": 4.373,
     "atk": 2.274
    },
-   "need": "c17",
-   "trial": "c17"
+   "need": "c24_24"
   }
  ],
  "drones": [],

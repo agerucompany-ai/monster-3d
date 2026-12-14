@@ -51,7 +51,9 @@
     70
    ],
    "to": "cn_pillars",
-   "at": "from_gorges"
+   "at": "from_gorges",
+   "need": "c24_24",
+   "lock": "今は、先にやることがある"
   },
   {
    "r": [
@@ -62,8 +64,8 @@
    ],
    "to": "cn_capital",
    "at": "from_gorges",
-   "need": "c16",
-   "lock": "向こう岸へは、まだ渡れない",
+   "need": "c24_24",
+   "lock": "今は、先にやることがある",
    "was": "cn_thunder"
   }
  ],
@@ -168,58 +170,6 @@
    "ai": {
     "hpX": 3.628,
     "atkX": 3.628
-   }
-  },
-  {
-   "n": "手下のロン",
-   "m": "v3:tasos",
-   "h": 1.55,
-   "x": -14,
-   "z": -2,
-   "rot": 90,
-   "line": "",
-   "trainer": 1,
-   "lineAfter": "",
-   "party": [
-    {
-     "mid": 1060
-    },
-    {
-     "mid": 71
-    }
-   ],
-   "zeroday": 1,
-   "todo": "手下の絵は未作成(ギリシャの体を仮に使用)",
-   "rule": "cn_off:c16",
-   "ai": {
-    "hpX": 3.223,
-    "atkX": 3.223
-   }
-  },
-  {
-   "n": "手下のチュンファ",
-   "m": "v3:petra",
-   "h": 1.55,
-   "x": 20,
-   "z": 4,
-   "rot": 270,
-   "line": "",
-   "trainer": 1,
-   "lineAfter": "",
-   "party": [
-    {
-     "mid": 1015
-    },
-    {
-     "mid": 1059
-    }
-   ],
-   "zeroday": 1,
-   "todo": "手下の絵は未作成(ギリシャの体を仮に使用)",
-   "rule": "cn_off:c16",
-   "ai": {
-    "hpX": 4.182,
-    "atkX": 4.182
    }
   },
   {
@@ -346,25 +296,6 @@
    "z": 24,
    "r": 5,
    "h": 0.72
-  },
-  {
-   "id": 2053,
-   "x": -30,
-   "z": -20,
-   "r": 0,
-   "h": 1.4,
-   "ancient": 1,
-   "scene": null,
-   "after": null,
-   "flag": "cn_hyogaia",
-   "lv": 25,
-   "tier": 4,
-   "tune": {
-    "hp": 3.69,
-    "atk": 1.99
-   },
-   "need": "c16",
-   "trial": "c16"
   }
  ],
  "drones": [],

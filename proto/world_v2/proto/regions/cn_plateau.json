@@ -47,8 +47,8 @@
    ],
    "to": "cn_bamboo",
    "at": "from_plateau",
-   "need": "c08",
-   "lock": "まだ上海へ戻っていない"
+   "need": "c24_24",
+   "lock": "今は、先にやることがある"
   },
   {
    "r": [
@@ -59,8 +59,8 @@
    ],
    "to": "cn_fossil",
    "at": "from_plateau",
-   "need": "c08",
-   "lock": "まだ上海へ戻っていない"
+   "need": "c24_24",
+   "lock": "今は、先にやることがある"
   }
  ],
  "nature": true,
@@ -171,43 +171,6 @@
     "hpX": 3.744,
     "atkX": 3.744
    }
-  },
-  {
-   "n": "手下のミン",
-   "m": "v3:tasos",
-   "h": 1.55,
-   "x": 14,
-   "z": -40,
-   "rot": 220,
-   "line": "",
-   "trainer": 1,
-   "lineAfter": "",
-   "party": [
-    {
-     "mid": 1046
-    },
-    {
-     "mid": 1059
-    }
-   ],
-   "zeroday": 1,
-   "todo": "手下の絵は未作成(ギリシャの体を仮に使用)",
-   "ai": {
-    "hpX": 3.634,
-    "atkX": 3.634
-   }
-  },
-  {
-   "n": "ハオ",
-   "m": "v3:zoi",
-   "h": 1.1,
-   "x": 4,
-   "z": -66,
-   "rot": 90,
-   "line": "",
-   "kid": 1,
-   "role": "guide",
-   "todo": "ハオの絵は未作成(ゾイの体を仮に使用)"
   }
  ],
  "entrances": [
@@ -301,27 +264,6 @@
    "z": 40,
    "r": 5,
    "h": 0.72
-  },
-  {
-   "id": 3024,
-   "x": 38,
-   "z": -70,
-   "r": 0,
-   "h": 1.4,
-   "ancient": 1,
-   "scene": null,
-   "after": null,
-   "flag": "cn_bolken",
-   "lv": 22,
-   "tier": 3,
-   "tune": {
-    "hp": 7.892,
-    "atk": 6.001,
-    "minions": 2
-   },
-   "was": 1024,
-   "need": "c07",
-   "trial": "c07"
   }
  ],
  "drones": [],

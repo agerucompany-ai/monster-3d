@@ -46,7 +46,9 @@
     70
    ],
    "to": "cn_karst",
-   "at": "from_pillars"
+   "at": "from_pillars",
+   "need": "c24_24",
+   "lock": "今は、先にやることがある"
   },
   {
    "r": [
@@ -56,7 +58,9 @@
     -88
    ],
    "to": "cn_gorges",
-   "at": "from_pillars"
+   "at": "from_pillars",
+   "need": "c24_24",
+   "lock": "今は、先にやることがある"
   }
  ],
  "nature": true,
@@ -125,67 +129,6 @@
     "hpX": 3.744,
     "atkX": 3.744
    }
-  },
-  {
-   "n": "手下のヤーティン",
-   "m": "v3:petra",
-   "h": 1.55,
-   "x": -6,
-   "z": -12,
-   "rot": 90,
-   "line": "",
-   "trainer": 1,
-   "lineAfter": "",
-   "party": [
-    {
-     "mid": 1060
-    },
-    {
-     "mid": 71
-    }
-   ],
-   "zeroday": 1,
-   "todo": "手下の絵は未作成(ギリシャの体を仮に使用)",
-   "ai": {
-    "hpX": 3.742,
-    "atkX": 3.742
-   }
-  },
-  {
-   "n": "手下のポン",
-   "m": "v3:tasos",
-   "h": 1.55,
-   "x": 8,
-   "z": -4,
-   "rot": 270,
-   "line": "",
-   "trainer": 1,
-   "lineAfter": "",
-   "party": [
-    {
-     "mid": 1031
-    },
-    {
-     "mid": 1059
-    }
-   ],
-   "zeroday": 1,
-   "todo": "手下の絵は未作成(ギリシャの体を仮に使用)",
-   "ai": {
-    "hpX": 3.742,
-    "atkX": 3.742
-   }
-  },
-  {
-   "n": "エリー",
-   "m": "v3:petra",
-   "h": 1.55,
-   "x": -8,
-   "z": -62,
-   "rot": 90,
-   "line": "",
-   "role": "guide",
-   "todo": "エリーの3Dは仮(ペトラの体)"
   }
  ],
  "entrances": [

@@ -56,7 +56,9 @@
     68
    ],
    "to": "cn_bund",
-   "at": "from_sea"
+   "at": "from_sea",
+   "need": "c24_24",
+   "lock": "今は、先にやることがある"
   },
   {
    "r": [
@@ -94,119 +96,7 @@
    ]
   ]
  },
- "npcs": [
-  {
-   "n": "ランサム",
-   "m": "v3:tasos",
-   "h": 1.55,
-   "x": 0,
-   "z": 12,
-   "rot": 0,
-   "line": "",
-   "trainer": 1,
-   "lineAfter": "",
-   "party": [
-    {
-     "mid": 1067,
-     "lv": 27,
-     "fixed": true
-    },
-    {
-     "mid": 1060,
-     "lv": 25
-    },
-    {
-     "mid": 71,
-     "lv": 25
-    }
-   ],
-   "master": 1,
-   "zeroday": 1,
-   "scene": "ransom",
-   "after": "ransom_win",
-   "flagWin": "cn_ransom",
-   "todo": "ランサムの絵は未作成(タソスの体を仮に使用)",
-   "ai": {
-    "hpX": 0.917,
-    "atkX": 2.044
-   },
-   "until": "ep30"
-  },
-  {
-   "n": "手下のワンイー",
-   "m": "v3:petra",
-   "h": 1.55,
-   "x": -24,
-   "z": -8,
-   "rot": 120,
-   "line": "",
-   "trainer": 1,
-   "lineAfter": "",
-   "party": [
-    {
-     "mid": 1060
-    },
-    {
-     "mid": 1015
-    }
-   ],
-   "zeroday": 1,
-   "todo": "手下の絵は未作成(ギリシャの体を仮に使用)",
-   "rule": "cn_off:c29",
-   "ai": {
-    "hpX": 3.742,
-    "atkX": 3.742
-   }
-  },
-  {
-   "n": "手下のホウ",
-   "m": "v3:tasos",
-   "h": 1.55,
-   "x": 22,
-   "z": -38,
-   "rot": 200,
-   "line": "",
-   "trainer": 1,
-   "lineAfter": "",
-   "party": [
-    {
-     "mid": 1060
-    },
-    {
-     "mid": 71
-    }
-   ],
-   "zeroday": 1,
-   "todo": "手下の絵は未作成(ギリシャの体を仮に使用)",
-   "rule": "cn_off:c29",
-   "ai": {
-    "hpX": 3.742,
-    "atkX": 3.742
-   }
-  },
-  {
-   "n": "リーファ",
-   "m": "v3:elena",
-   "h": 1.6,
-   "x": -4,
-   "z": 42,
-   "rot": 0,
-   "line": "",
-   "role": "guide",
-   "todo": "リーファの絵は未作成(エレナの体を仮に使用)"
-  },
-  {
-   "n": "レン",
-   "m": "v3:dimi",
-   "h": 1.22,
-   "x": 14,
-   "z": -66,
-   "rot": 300,
-   "line": "",
-   "role": "guide",
-   "until": "ep30"
-  }
- ],
+ "npcs": [],
  "entrances": [
   {
    "n": "道しるべ",
@@ -325,8 +215,8 @@
     "minions": 3
    },
    "was": 291,
-   "need": "c30",
-   "trial": "c30"
+   "need": "c24_24",
+   "trial": "c24_24"
   },
   {
    "id": 26,

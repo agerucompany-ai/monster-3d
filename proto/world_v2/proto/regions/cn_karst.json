@@ -47,8 +47,8 @@
    ],
    "to": "cn_fossil",
    "at": "from_karst",
-   "need": "c14",
-   "lock": "リニアは、まだ止まっている"
+   "need": "c24_24",
+   "lock": "今は、先にやることがある"
   },
   {
    "r": [
@@ -59,8 +59,8 @@
    ],
    "to": "cn_pillars",
    "at": "from_karst",
-   "need": "c14",
-   "lock": "リニアは、まだ止まっている"
+   "need": "c24_24",
+   "lock": "今は、先にやることがある"
   }
  ],
  "nature": true,
@@ -170,66 +170,6 @@
    "ai": {
     "hpX": 3.028,
     "atkX": 3.028
-   }
-  },
-  {
-   "n": "手下のホンメイ",
-   "m": "v3:petra",
-   "h": 1.55,
-   "x": 10,
-   "z": -44,
-   "rot": 140,
-   "line": "",
-   "trainer": 1,
-   "lineAfter": "",
-   "party": [
-    {
-     "mid": 1060
-    },
-    {
-     "mid": 1069
-    }
-   ],
-   "zeroday": 1,
-   "todo": "手下の絵は未作成(ギリシャの体を仮に使用)",
-   "rule": "cn_off:c10",
-   "ai": {
-    "hpX": 3.361,
-    "atkX": 3.361
-   }
-  },
-  {
-   "n": "レン",
-   "m": "v3:dimi",
-   "h": 1.22,
-   "x": 8,
-   "z": -68,
-   "rot": 140,
-   "line": "",
-   "trainer": 1,
-   "lineAfter": "",
-   "party": [
-    {
-     "mid": 1034,
-     "lv": 23
-    },
-    {
-     "mid": 1069,
-     "lv": 24,
-     "fixed": true
-    },
-    {
-     "mid": 1026,
-     "lv": 22
-    }
-   ],
-   "scene": "dimi4",
-   "after": "dimi4_win",
-   "flagWin": "dimi4",
-   "until": "ep30",
-   "ai": {
-    "hpX": 3.024,
-    "atkX": 3.024
    }
   },
   {
@@ -380,8 +320,8 @@
     "hp": 4.79,
     "atk": 1.705
    },
-   "need": "c29",
-   "trial": "c29"
+   "need": "c24_20",
+   "trial": "c24_20"
   }
  ],
  "drones": [],

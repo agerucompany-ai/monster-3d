@@ -47,8 +47,8 @@
    ],
    "to": "cn_bund",
    "at": "from_bamboo",
-   "need": "c05",
-   "lock": "師範の口伝を聞いてから"
+   "need": "c24_24",
+   "lock": "今は、先にやることがある"
   },
   {
    "r": [
@@ -59,8 +59,8 @@
    ],
    "to": "cn_plateau",
    "at": "from_bamboo",
-   "need": "c05",
-   "lock": "師範の口伝を聞いてから"
+   "need": "c24_24",
+   "lock": "今は、先にやることがある"
   }
  ],
  "nature": true,
@@ -113,100 +113,6 @@
  },
  "npcs": [
   {
-   "n": "ハオ",
-   "m": "v3:zoi",
-   "h": 1.1,
-   "x": -6,
-   "z": -24,
-   "rot": 120,
-   "line": "",
-   "trainer": 1,
-   "lineAfter": "",
-   "party": [
-    {
-     "mid": 1019,
-     "lv": 20
-    },
-    {
-     "mid": 1030,
-     "lv": 19
-    }
-   ],
-   "kid": 1,
-   "scene": "hao",
-   "flagWin": "hao",
-   "todo": "ハオの絵は未作成(ゾイの体を仮に使用)",
-   "rule": "cn_off:never",
-   "until": "c05",
-   "ai": {
-    "hpX": 3.742,
-    "atkX": 3.742
-   }
-  },
-  {
-   "n": "師範",
-   "m": "v3:stavros",
-   "h": 1.55,
-   "x": 0,
-   "z": -38,
-   "rot": 0,
-   "line": "",
-   "trainer": 1,
-   "lineAfter": "",
-   "party": [
-    {
-     "mid": 1019,
-     "lv": 21,
-     "evo": true
-    },
-    {
-     "mid": 1021,
-     "lv": 22,
-     "fixed": true
-    },
-    {
-     "mid": 1031,
-     "lv": 21,
-     "evo": true
-    }
-   ],
-   "master": 1,
-   "scene": "shifu",
-   "after": "shifu_win",
-   "flagWin": "cn_dojo",
-   "todo": "師範の絵は未作成(ヤニスの体を仮に使用)",
-   "ai": {
-    "hpX": 1.38,
-    "atkX": 1.563
-   },
-   "rule": "cn_shifu",
-   "cnStep": "c04_b"
-  },
-  {
-   "n": "道場の弟子",
-   "m": "v3:tasos",
-   "h": 1.55,
-   "x": 10,
-   "z": -30,
-   "rot": 270,
-   "line": "",
-   "trainer": 1,
-   "lineAfter": "",
-   "party": [
-    {
-     "mid": 1019
-    },
-    {
-     "mid": 1039
-    }
-   ],
-   "todo": "3Dはタソスの体を仮に使用",
-   "ai": {
-    "hpX": 3.188,
-    "atkX": 3.188
-   }
-  },
-  {
    "n": "茶畑の人",
    "m": "v3:petra",
    "h": 1.55,
@@ -225,31 +131,6 @@
    "rot": 0,
    "line": "",
    "role": "shop"
-  },
-  {
-   "n": "手下のシュエ",
-   "m": "v3:petra",
-   "h": 1.55,
-   "x": 40,
-   "z": 40,
-   "rot": 200,
-   "line": "",
-   "trainer": 1,
-   "lineAfter": "",
-   "party": [
-    {
-     "mid": 1059
-    },
-    {
-     "mid": 1039
-    }
-   ],
-   "zeroday": 1,
-   "todo": "手下の絵は未作成(ギリシャの体を仮に使用)",
-   "ai": {
-    "hpX": 2.915,
-    "atkX": 2.915
-   }
   }
  ],
  "entrances": [
@@ -355,6 +236,27 @@
    "z": -80,
    "r": 5,
    "h": 0.98
+  },
+  {
+   "id": 3024,
+   "x": -44,
+   "z": -40,
+   "r": 0,
+   "h": 1.4,
+   "ancient": 1,
+   "scene": null,
+   "after": null,
+   "flag": "cn_bolken",
+   "lv": 22,
+   "tier": 3,
+   "tune": {
+    "hp": 7.892,
+    "atk": 6.001,
+    "minions": 2
+   },
+   "was": 1024,
+   "need": "c24_12",
+   "trial": "c24_12"
   }
  ],
  "drones": [],
