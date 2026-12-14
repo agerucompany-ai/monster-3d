@@ -103,8 +103,8 @@ const POISON_FRAC = 0.045;   // 毒：毎ターン最大HPの7%
 const BURN_FRAC   = 0.06;   // やけど：毎ターン最大HPの7%（炎タイプの攻撃で治る）
 function procChance(level){ return 0.30 + 0.08*Math.max(0,(level-1)); }  // Lv1:30% Lv2:38% Lv3:46%
 const TERR = ['plain','forest','wasteland','sea','water','ruins'];
-const TERR_JP = {plain:'平原',forest:'森',wasteland:'荒地',sea:'海',water:'水辺',ruins:'遺跡',lava:'溶岩',snow:'雪原',gloom:'瘴気',cloud:'島雲',seacloud:'海雲'};
-const TERR_HEX = {plain:0x83c258, forest:0x2c6a3a, wasteland:0xc39a57, sea:0x265f9e, water:0x4f9fb0, ruins:0xcfc4a8, lava:0x3a1206, snow:0xdde8f2, gloom:0x4a2e5e};
+const TERR_JP = {plain:'平原',forest:'森',wasteland:'荒地',sea:'海',water:'水辺',ruins:'遺跡',lava:'溶岩',snow:'雪原',ice:'氷原',gloom:'瘴気',cloud:'島雲',seacloud:'海雲'};
+const TERR_HEX = {plain:0x83c258, forest:0x2c6a3a, wasteland:0xc39a57, sea:0x265f9e, water:0x4f9fb0, ruins:0xcfc4a8, lava:0x3a1206, snow:0xdde8f2, ice:0xa5dcf0, gloom:0x4a2e5e};
 // 2026-10-27 オーナー「地形はタイプごとの持ち味に」: タイプごとに 得意な地形(そこから攻撃 +30%・とくちょう1つ)と 苦手な地形(−30%)。どの地方の盤にもある地形(平原・森・荒地・水辺・海・遺跡)を必ず1つ入れた
 //   up=得意(攻撃+TERR_X) / dn=苦手(攻撃−TERR_X) / fx=とくちょう(その地形に立っている時だけ): evade=よけ+ / guard=受けるダメージ− / mob=移動+ / range=その地形で射程+1(技のタイプ) / heal=回復の技×
 const TYPE_TERR = {
@@ -114,14 +114,14 @@ const TYPE_TERR = {
   雷:{up:['sea','ruins'],       dn:['forest'],      fx:{range:['ruins']},            tx:'海・水辺で 通電・遺跡で 射程+1'},
   風:{up:['plain'],             dn:['ruins'],       fx:{mob:['plain']},              tx:'平原で 移動+1'},
   地:{up:['wasteland','ruins'], dn:['sea'],         fx:{guard:['wasteland','ruins']}, tx:'荒地・遺跡で 受けるダメージ−20%・荒地に 地割れ'},
-  氷:{up:['snow','sea'],        dn:['lava'],        fx:{range:['sea']},              tx:'海で 射程+1・海と水辺を 凍らせる'},
+  氷:{up:['snow','sea','ice'],        dn:['lava'],        fx:{range:['sea']},              tx:'海で 射程+1・海と水辺を 凍らせる'},
   光:{up:['ruins','snow'],      dn:['gloom'],       fx:{heal:['ruins']},             tx:'遺跡で 回復の技+50%'},
   闇:{up:['gloom','ruins'],     dn:['plain'],       fx:{evade:['ruins','gloom'], range:['gloom']}, tx:'遺跡・瘴気で よけやすい'},
-  竜:{up:['wasteland','lava'],  dn:['snow'],        fx:{},                           tx:'荒地・溶岩で 攻撃+30%'},
+  竜:{up:['wasteland','lava'],  dn:['snow','ice'],        fx:{},                           tx:'荒地・溶岩で 攻撃+30%'},
 };
 const TERR_FX = {evade:0.10, guard:0.20, mob:1, heal:1.5};
 const TERR_BONUS = {}, TERR_WEAK = {};
-for(const t of ['plain','forest','wasteland','sea','water','ruins','lava','snow','gloom']){ TERR_BONUS[t]=[]; TERR_WEAK[t]=[]; }
+for(const t of ['plain','forest','wasteland','sea','water','ruins','lava','snow','ice','gloom']){ TERR_BONUS[t]=[]; TERR_WEAK[t]=[]; }
 for(const ty in TYPE_TERR){ for(const t of TYPE_TERR[ty].up) TERR_BONUS[t].push(ty); for(const t of TYPE_TERR[ty].dn) TERR_WEAK[t].push(ty); }
 const TERR_X = 0.30;   // 地形の得意/不得意の強さ
 // その子(2タイプならどちらか)がこの地形でとくちょうを持つか
@@ -161,7 +161,7 @@ function onWet(u){ try{ return !!(u && state && state.terrain && WET_T[state.ter
 const HIDE_COOL=2;
 function hideCoolTick(u){ if(u.noHide>0) u.noHide--; if(u.dug>0){ u.dug--; if(u.dug<=0){ u.hideK=null; u.noHide=HIDE_COOL; floatText(u.r,u.c,IC('dig')+'浮上','#e0c060'); } else { floatText(u.r,u.c,`${IC('dig')}潜行(残${u.dug})`,'#c9a24a'); } } }
 function canDive(u){ return !!u && !!hideKind(u) && !(u.dug>0) && !(u.noHide>0) && !u.acted && !u.wait && !u.anc; }
-function hidFrom(t, att, mv){ if(!(t&&t.dug>0)) return false; const H=HIDE_T[t.hideK]; if(!H) return true;
+function hidFrom(t, att, mv){ if(t&&t.gwatch) return true; if(!(t&&t.dug>0)) return false; const H=HIDE_T[t.hideK]; if(!H) return true;
   const tys=mv?mvTypes(mv):(att?monTypes(mon(att)):[]); if(tys.includes(H.hit)) return false;
   if(att && uHasType(att,t.hideK) && hideCell(t.hideK,att.r,att.c)) return false; return true; }   // 同じ地形の中の同じタイプには見える
 function hideOut(u){ if(u&&u.dug>0&&u.hideK&&!hideCell(u.hideK,u.r,u.c)){ u._hk=u.hideK; u.dug=0; u.noHide=HIDE_COOL; const H=HIDE_T[u.hideK]; u.hideK=null; floatText(u.r,u.c,'見つかった！','#ffd24a'); if(!BT.headless) toast(`${mon(u).name}が${u._hk==='水'?'水':u._hk==='森'?'森':'闇'}から出て、見つかった！`); } }
@@ -294,21 +294,22 @@ function windOn(){ return !!(state&&state.wind&&state.wind.on); }
 function windBand(r){ return r>=WIND.rows[0] && r<=WIND.rows[1]; }
 function windBuff(u){ return windOn() && !!u && windBand(u.r) && hasType(mon(u),'風'); }
 function windAtkX(u){ return windBuff(u)?WIND.atkX:1; }
-function windMoveAdj(u, dc){ if(!windOn()||!u||!windBand(u.r)||!dc) return 0; return Math.sign(dc)===state.wind.dir ? (hasType(mon(u),'風')?WIND.tailW:WIND.tail) : WIND.head; }
+function windMoveAdj(u, dc, dr){ if(windOn()&&state.wind.v) dc=dr; if(!windOn()||!u||!windBand(u.r)||!dc) return 0; return Math.sign(dc)===state.wind.dir ? (hasType(mon(u),'風')?WIND.tailW:WIND.tail) : WIND.head; }
 function windTick(){ if(!state||!BT.opts||!BT.opts.wind||state.phase!=='battle') return; const W=state.wind||(state.wind={on:false,done:false});
   if(W.on && state.turn>=W.end){ W.on=false; W.done=true; windFx(false); if(!BT.headless) showBanner('風がやんだ'); return; }
-  if(!W.on && !W.done && state.turn>=WIND.from){ W.on=true; W.dir=Math.random()<0.5?1:-1; W.start=state.turn; W.end=state.turn+WIND.len[0]+Math.floor(Math.random()*(WIND.len[1]-WIND.len[0]+1)); W.n=(W.n||0)+1;
-    windFx(true); if(!BT.headless) showBanner(W.dir>0?'風が吹き出した！ 西→東':'風が吹き出した！ 東→西'); } }
+  const O=typeof BT.opts.wind==='object'?BT.opts.wind:{}, LN=O.len||WIND.len;   // 2026-12-15 台本で向きが決まっている勝負: dir=1(西→東 / 向こう→こちら)・-1、axis:'v'=たての風
+  if(!W.on && !W.done && state.turn>=(O.from||WIND.from)){ W.on=true; W.v=O.axis==='v'?1:0; W.dir=O.dir||(Math.random()<0.5?1:-1); W.start=state.turn; W.end=state.turn+LN[0]+Math.floor(Math.random()*(LN[1]-LN[0]+1)); W.n=(W.n||0)+1;
+    windFx(true); if(!BT.headless) showBanner('風が吹き出した！ '+(W.v?(W.dir>0?'向こう→こちら':'こちら→向こう'):(W.dir>0?'西→東':'東→西'))); } }
 let _windG=null;
 function windFx(on){ if(_windG){ try{ scene.remove(_windG); _windG.traverse(o=>{ if(o.material) o.material.dispose(); if(o.geometry) o.geometry.dispose(); }); }catch(e){} _windG=null; }
   if(!on||BT.headless||typeof THREE==='undefined'||!scene||!state||!state.wind) return;
   const cv=document.createElement('canvas'); cv.width=128; cv.height=64; const x=cv.getContext('2d'); x.fillStyle='rgba(255,255,255,1)'; x.strokeStyle='rgba(40,90,140,0.9)'; x.lineWidth=4;
   x.beginPath(); x.moveTo(8,24); x.lineTo(78,24); x.lineTo(78,8); x.lineTo(122,32); x.lineTo(78,56); x.lineTo(78,40); x.lineTo(8,40); x.closePath(); x.fill(); x.stroke();
-  const tex=new THREE.CanvasTexture(cv); const dir=state.wind.dir; const G=_windG=new THREE.Group(); const items=[];
+  const tex=new THREE.CanvasTexture(cv); const dir=state.wind.dir, vert=state.wind.v; const G=_windG=new THREE.Group(); const items=[];
   for(let r=WIND.rows[0]; r<=WIND.rows[1]; r++) for(let k=0;k<3;k++){ const mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:0,depthWrite:false,depthTest:false}); mat.toneMapped=false;
-    const m=new THREE.Mesh(new THREE.PlaneGeometry(0.95,0.48),mat); m.rotation.set(-Math.PI/2,0,dir<0?Math.PI:0); m.renderOrder=30; G.add(m); items.push({m,r,ph:k/3+((r*0.37)%1)}); }
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(0.95,0.48),mat); m.rotation.set(-Math.PI/2,0,vert?(dir>0?-Math.PI/2:Math.PI/2):(dir<0?Math.PI:0)); m.renderOrder=30; G.add(m); items.push({m,r,ph:k/3+((r*0.37)%1)}); }
   scene.add(G);
-  ambient.push(t=>{ if(_windG!==G) return; const span=NC+1.5; for(const it of items){ const p=(it.ph+t*0.32)%1; const cx=dir>0?(-0.75+p*span):(NC-0.25-p*span); const z=cell2world(it.r,0).z; const cc=Math.max(0,Math.min(NC-1,Math.round(cx)));
+  ambient.push(t=>{ if(_windG!==G) return; const span=NC+1.5; for(const it of items){ const p=(it.ph+t*0.32)%1; if(vert){ const n=WIND.rows[1]-WIND.rows[0]+1, c=((it.r-WIND.rows[0])*3+Math.round(it.ph*3))%NC, rr=dir>0?WIND.rows[0]-0.5+p*n:WIND.rows[1]+0.5-p*n, w=cell2world(Math.max(0,Math.min(NR-1,Math.round(rr))),c); it.m.position.set(w.x, cellH(Math.round(rr),c)+0.14, rr-(NR-1)/2); it.m.material.opacity=0.8*Math.sin(Math.PI*p); continue; } const cx=dir>0?(-0.75+p*span):(NC-0.25-p*span); const z=cell2world(it.r,0).z; const cc=Math.max(0,Math.min(NC-1,Math.round(cx)));
     it.m.position.set(cx-(NC-1)/2, cellH(it.r,cc)+0.14, z); it.m.material.opacity=0.8*Math.sin(Math.PI*p); } }); }
 function moveRange(u, mv){ let a=mv.range[0], b=mv.range[1]; if(isOffense(mv) && mv.target!=='map') b+=terrRangeUpMv(u, mv)+(windBuff(u)?WIND.rng:0); if(isOffense(mv) && (u.freeze>0||u.para>0)) b=Math.min(b,1); return [a,b]; }
 // 地形の範囲(雷×海の通電・炎×森の延焼・闇×瘴気)は技のタイプで(攻撃の技だけ・2つのタイプの技は どれかで)
@@ -326,7 +327,7 @@ function attackTargetsV2(u, mv){
   mv=mvNow(u,mv); if(!isOffense(mv) || mv.target==='map' || !moveUsable(u,mv)) return [];
   const [a,b]=moveRange(u,mv), res=[]; const thunderSea=(mvHas(mv,'雷') && mv.category==='attack' && nearTerrain(u,'sea')); const sea=thunderSea?connectedSea(u):null;
   for(const e of alive(1-u.owner)){ if(hidFrom(e,u,mv)) continue; if(mv.target==='single' && isHidden(e)) continue;
-    const d=cheby(e,u); let ok=d>=a && d<=b; if(!ok && thunderSea && sea.has(e.r+','+e.c)) ok=true; if(ok) res.push(e); }
+    const d=cheby(e,u); let ok=d>=a && d<=b; if(!ok && thunderSea && sea.has(e.r+','+e.c) && !gimFloatSafe(e)) ok=true; if(ok && gimLos(u,e)) res.push(e); }
   return res; }
 function reachV2(u){ let R=0; for(const mv of movesV2(u)) if(isOffense(mv) && mv.target!=='map' && usesLeft(u,mv)>=1) R=Math.max(R, moveRange(u,mv)[1]); return Math.max(1,R); }
 // マップの技の形: around(r)=まわり / cross(r)=たて・よこ / line(len)=8方向の1本(aim=[dr,dc]) / blast(r,reach)=reach 以内のマス(aim=[r,c])のまわり r
@@ -338,7 +339,7 @@ function mapCells(u, mv, aim){ const S=mv.shape||{}, out=[]; const inB=(r,c)=>r>
   if(S.shape==='blast'){ const a=aim||[u.r,u.c]; for(let r=a[0]-S.r;r<=a[0]+S.r;r++) for(let c=a[1]-S.r;c<=a[1]+S.r;c++){ if(!inB(r,c)||(r===u.r&&c===u.c)) continue; out.push([r,c]); } return out; }
   const R=S.r||2; for(let r=u.r-R;r<=u.r+R;r++) for(let c=u.c-R;c<=u.c+R;c++){ if(!inB(r,c)||(r===u.r&&c===u.c)) continue; if(S.shape==='cross' && r!==u.r && c!==u.c) continue; out.push([r,c]); }
   return out; }
-function mapUnits(u, mv, aim){ const res=[]; for(const [r,c] of mapCells(u,mv,aim)){ const x=unitAt(r,c); if(x && x.uid!==u.uid && !hidFrom(x,u,mv)) res.push(x); } return res; }
+function mapUnits(u, mv, aim){ const res=[]; for(const [r,c] of mapCells(u,mv,aim)){ const x=unitAt(r,c); if(x && x.uid!==u.uid && !hidFrom(x,u,mv) && !((mv.shape||{}).shape==='line' && !gimLos(u,x))) res.push(x); } return res; }
 // 1本の道すじの aim をタップしたマスから決める(line=向き・blast=そのマス)
 function aimFromCell(u, mv, r, c){ const S=mv.shape||{}; if(S.shape==='line'){ const dr=Math.sign(r-u.r), dc=Math.sign(c-u.c); if(!dr&&!dc) return null; return [dr,dc]; }
   if(S.shape==='blast'){ if(Math.max(Math.abs(r-u.r),Math.abs(c-u.c))>S.reach) return null; return [r,c]; } return null; }
@@ -708,7 +709,7 @@ function genTerrain(){
   return t;
 }
 // 地形の高さ（一体化した起伏に）
-const TERR_H = {plain:0, forest:0.22, wasteland:0.13, sea:-0.22, water:-0.12, ruins:0.06, lava:-0.05, snow:0.1};
+const TERR_H = {ice:0.0, plain:0, forest:0.22, wasteland:0.13, sea:-0.22, water:-0.12, ruins:0.06, lava:-0.05, snow:0.1};
 function terrAt(r,c){ const rr=Math.min(NR-1,Math.max(0,r)), cc=Math.min(NC-1,Math.max(0,c)); return state.terrain[rr][cc]; }
 function cellH(r,c){ return TERR_H[terrAt(r,c)]||0; }
 
@@ -827,7 +828,7 @@ function moveTargets(u){
       const k=rr+','+cc; if(k===start) continue;
       if(u.dug>0 && !u.hideK && (state.terrain[rr][cc]==='sea'||state.terrain[rr][cc]==='lava')) continue;   // 潜行中は海・溶岩を潜って越えられない
       const nd=d+moveCost(u,rr,cc); if(nd>maxd) continue;
-      if(state.sp && spBlk(rr,cc)) continue;   // 2026-10-31 専用の盤: 守る相手・壁のマス
+      if(spBlk(rr,cc)) continue;   // 2026-10-31 専用の盤: 守る相手・壁のマス
       const occ=unitAt(rr,cc);
       if(occ){
         if(occ.owner===u.owner && !fz.has(k) && (fusionResult(u,occ)!=null || tripleResult(u,occ))){ fz.add(k); fuse.push([rr,cc]); fzd[k]=nd; }
@@ -838,7 +839,7 @@ function moveTargets(u){
       seen[k]=nd; q.push([nd,rr,cc]);
     }
   }
-  if(wnd){ const ok=(r,c,d)=>d<=Math.max(1, base+windMoveAdj(u, c-u.c)); return {move:res.filter(([r,c])=>ok(r,c,seen[r+','+c])), fuse:fuse.filter(([r,c])=>ok(r,c,fzd[r+','+c]))}; }
+  if(wnd){ const ok=(r,c,d)=>d<=Math.max(1, base+windMoveAdj(u, c-u.c, r-u.r)); return {move:res.filter(([r,c])=>ok(r,c,seen[r+','+c])), fuse:fuse.filter(([r,c])=>ok(r,c,fzd[r+','+c]))}; }
   return {move:res, fuse};
 }
 function fuseWindow(o){ const T=BT.tune||TUNE; if(!state) return false; return T.fuseBehind==null || hpShare(o)<T.fuseBehind; }   // 既定は勝ち負けを問わない(2026-10-27)
@@ -981,7 +982,7 @@ function inflictStatusV2(att, t, mv){
     if(Math.random()<ch){ t[ail]=Math.max(t[ail]||0, AIL_TURNS[ail]); floatText(t.r,t.c,AIL_ICON[ail]+AIL_LABEL[ail],'#e0b0ff'); statusFx(t.r,t.c,ail); } } }
 function freezeRoll(att, t){ if(!state.units[t.uid] || t.hp<=0 || mapType==='volcano' || uHasType(t,'炎')) return; if(Math.random()<procChance(mon(att).level)){ t.freeze=Math.max(t.freeze||0, AIL_TURNS.freeze); floatText(t.r,t.c,AIL_ICON.freeze+AIL_LABEL.freeze,'#e0b0ff'); statusFx(t.r,t.c,'freeze'); } }   // 2026-10-30 氷×海・水辺: 水が凍る
 function knockBack(att, t, n){ if(!n || !state.units[t.uid] || t.hp<=0 || t.anc) return; const dr=Math.sign(t.r-att.r), dc=Math.sign(t.c-att.c); const r=t.r+dr, c=t.c+dc;
-  if(r<0||c<0||r>=NR||c>=NC||unitAt(r,c)||(state.sp&&spBlk(r,c))) return; state.board[t.r][t.c]=null; t.r=r; t.c=c; state.board[r][c]=t.uid; floatText(r,c,'おしだし','#cfe0ff'); }
+  if(r<0||c<0||r>=NR||c>=NC||unitAt(r,c)||(spBlk(r,c))) return; state.board[t.r][t.c]=null; t.r=r; t.c=c; state.board[r][c]=t.uid; floatText(r,c,'おしだし','#cfe0ff'); }
 function hitOne(att, t, mv, area, sure){   // 1体に当てる。戻り値 {dmg, miss, crit, kill}
   const isFoe=t.owner!==att.owner;
   if(isFoe && !sure && Math.random()>=hitChance(att,t,mv,area)){ floatText(t.r,t.c,'よけた','#cfe8ff','tag'); if(_seq&&_seq.miss) _seq.miss[t.uid]=1;   /* 見た目だけ: 技がそれて飛ぶ */ if(state.stats){ const s=state.stats.miss||(state.stats.miss=[0,0]); s[att.owner]++; } return {miss:true, isFoe}; }
@@ -1003,7 +1004,7 @@ function doAttackV2(att, def, mv){
   if(mv.target==='map') return doMapAttack(att, mv, null);
   const m=mon(att); const terr=isAreaTerrainMv(att,mv); let targets;
   const spTy=terr?areaTyOf(att,mv):null;
-  if(terr){ const set=terrAreaSet(att,mv); targets=Object.values(state.units).filter(x=>x.uid!==att.uid && set.has(x.r+','+x.c)); if(!BT.headless) _fxSpread={ty:spTy, cells:[...set].map(k=>k.split(',').map(Number))}; }
+  if(terr){ const set=terrAreaSet(att,mv); targets=Object.values(state.units).filter(x=>x.uid!==att.uid && set.has(x.r+','+x.c) && !(spTy==='雷' && gimFloatSafe(x) && cheby(x,att)>moveRange(att,mv)[1]) && gimLos(att,x)); if(!BT.headless) _fxSpread={ty:spTy, cells:[...set].map(k=>k.split(',').map(Number))}; }
   else if(mv.target==='area') targets=attackTargetsV2(att,mv);
   else targets=def?[def]:[];
   if(def && !targets.includes(def)) targets.push(def);
@@ -1011,11 +1012,12 @@ function doAttackV2(att, def, mv){
   att.acted=true; spendMove(att,mv); if(state.stats&&state.stats.atk) state.stats.atk[att.owner]++;
   attackFx(att, targets, def, mv);
   const advTerr=terrBonusMv(m, state.terrain[att.r][att.c], mv)>0;
-  let dealt=0, hitN=0, first=null;
+  let dealt=0, hitN=0, first=null; const gcells=[];
   for(const t of targets){ if(!state.units[t.uid] || t.uid===att.uid || hidFrom(t,att,mv)) continue;
-    const r=hitOne(att, t, mv, mv.target==='area'||terr, false);
-    if(r.miss) continue; if(r.isFoe){ dealt+=r.dmg; hitN++; if(!first) first={t, r}; if(spTy==='氷' && !mvAils(mv).includes('freeze')) freezeRoll(att, t); } }
+    const gc=[t.r,t.c], r=hitOne(att, t, mv, mv.target==='area'||terr, false);
+    if(r.miss) continue; gcells.push(gc); if(r.isFoe){ dealt+=r.dmg; hitN++; if(!first) first={t, r}; if(spTy==='氷' && !mvAils(mv).includes('freeze')) freezeRoll(att, t); } }
   if(att.buf && att.buf.charge && mv.power>0) delete att.buf.charge;   // ためた攻撃は1回で消える
+  gimStrike(mv, gcells);   // 2026-12-15 氷の盤
   if(hitN) addGauge(att, (first&&first.r.adv)?GAUGE_HIT_WEAK:GAUGE_HIT);
   if(mvHas(mv,'炎')) cureBurnByFire(att, targets);
   const dr=(mv.effect&&mv.effect.drain)||0;
@@ -1035,6 +1037,7 @@ function doMapAttack(att, mv, aim){
   if(!BT.headless){ camPunch(att.r,att.c,0.7,600); for(const [r,c] of cells) if(Math.random()<0.3) fxTerrain(r,c,1.4); }
   let n=0, dealt=0; for(const t of targets){ if(!state.units[t.uid]) continue; const r=hitOne(att,t,mv,false,true); if(r.isFoe){ n++; dealt+=r.dmg; } }
   if(n) addGauge(att, GAUGE_HIT);
+  gimStrike(mv, cells);   // 2026-12-15 氷の盤
   if(mvHas(mv,'炎')) cureBurnByFire(att, targets);
   const dr=(mv.effect&&mv.effect.drain)||0; if(dealt>0 && dr>0 && !att.anc && state.units[att.uid]){ const heal=Math.min(att.maxhp-att.hp, Math.round(dealt*dr*sustainX())); if(heal>0){ att.hp+=heal; floatText(att.r,att.c,`+${heal}`,'#7ee08a'); } }
   awayArm(att);
@@ -1052,7 +1055,7 @@ function supportReady(u, mv){ if(!moveUsable(u,mv)) return false; const e=mv.eff
   if(e.dig) return !(u.dug>0) && !(u.noHide>0) && !onWet(u);   // 2026-11-20 水のマスでは地中に潜れない
   if(e.jump) return jumpCells(u,mv).length>0;
   return true; }
-function jumpCells(u, mv){ const n=(mv.effect&&mv.effect.jump)||3, out=[]; for(let r=0;r<NR;r++) for(let c=0;c<NC;c++){ const d=Math.abs(r-u.r)+Math.abs(c-u.c); if(d<1||d>n||unitAt(r,c)) continue; if(state.terrain[r][c]==='lava') continue; if(state.sp && spBlk(r,c)) continue; out.push([r,c]); } return out; }
+function jumpCells(u, mv){ const n=(mv.effect&&mv.effect.jump)||3, out=[]; for(let r=0;r<NR;r++) for(let c=0;c<NC;c++){ const d=Math.abs(r-u.r)+Math.abs(c-u.c); if(d<1||d>n||unitAt(r,c)) continue; if(state.terrain[r][c]==='lava') continue; if(spBlk(r,c)) continue; out.push([r,c]); } return out; }
 function doSupport(u, mv, tgt, cell){
   if(!supportReady(u,mv)){ if(u.owner===0) toast('その技は使えない'); return false; }
   const e=mv.effect||{}; const nm=mon(u).name; let msg='';
@@ -1179,6 +1182,7 @@ function doCombo(u){
 }
 // killUnitはtrueで実際に消滅、falseで変身(生存)
 function killUnit(u){
+  if(u.owner===1&&!u.gwatch&&gimOn('cut')&&!state.gim.done.cut){ u.hp=1; return false; }   // 2026-12-15 割りこみの番までは倒れない(6・12話)
   if(foeEvoCan(u) && foeEvoRun(u)){ syncUnits(); return false; }   // 2026-12-12 相手の台本どおりの進化(opts.enemy.evoAt): 倒される所で進化して残る
   // 裏ボス: ラグナディオ(245)は倒れるとニドグラを喰らい完全体(267)へ変身(一度きり)
   if(u.mid===245 && u.owner===1 && typeof CAMP!=='undefined' && CAMP.free && CAMP.encMid===245 && !state._ragPerfect){
@@ -1194,7 +1198,7 @@ function killUnit(u){
   if(u.owner===1 && BT.diff && BT.diff.rage && !BT.headless){ const L=leaderOf(1); if(L && L.uid!==u.uid) floatText(L.r,L.c,`本気 攻撃+${Math.round(BT.diff.rage*state.koN[1]*100)}%`,'#ff8a60'); }   // 2026-10-27 終盤のボス: 部下が倒れるほど本気
   if(_seq && !_seq.done && _seq.q[u.r+','+u.c] && sprites[u.uid]){ const r0=u.r, c0=u.c, ow=u.owner, md=u.mid; _hold[u.uid]=_seq; _seq.q[r0+','+c0].push(()=>deathFx(r0,c0,ow,md)); }   // 着弾まで絵を残す
   else deathFx(u.r,u.c,u.owner,u.mid);
-  state.board[u.r][u.c]=null; delete state.units[u.uid]; markSprite(u.uid,'dead');
+  state.board[u.r][u.c]=null; delete state.units[u.uid]; markSprite(u.uid,'dead'); gimKilled(u);
   return true;
 }
 
@@ -1317,7 +1321,8 @@ function moveUnit(u, r, c, pref){   // pref: 'triple'|'pair'|undefined(=プレ�
     if(t3 && pref!=='pair' && (pref==='triple' || fusionResult(u,occ)==null || u.owner!==0 || BT.auto)){ tryTriple(u,occ,t3.c,r,c); return; }
     tryFusion(u,occ,r,c); return; }
   const fr=u.r, fc=u.c;
-  state.board[u.r][u.c]=null; u.r=r; u.c=c; state.board[r][c]=u.uid; u.moved=true; hideOut(u);   // 2026-11-20 かくれた地形の外へ出たら見つかる
+  { const r0=r, c0=c; if(state.gim){ const L=gimLand(u,r,c); r=L[0]; c=L[1]; }   // 2026-12-15 氷の上で止まると もう1マスすべる
+  state.board[u.r][u.c]=null; u.r=r; u.c=c; state.board[r][c]=u.uid; u.moved=true; if(state.gim){ gimSlid(u,r0,c0); gimTurnPil(u,fr); } } hideOut(u);   // 2026-11-20 かくれた地形の外へ出たら見つかる
   zoneEvolve(u, fr, fc);   // 2026-10-29: 進化のマスに入ったら必ず進化
   if(u.away>0 && u.acted){ u.away=0; }   // 下がったら終わり
   if(T3()){ if(hasType(mon(u),'風') && chargeSteps(u)>=TACT.charge.min) u.blur=(state.ht||0)+2; }   // 戦術v3: 風は動くとよけやすい
@@ -1521,8 +1526,9 @@ function afterAction(){
 // 時間切れ: ストーリー/CPU戦=敗北(やり直し)、オンライン対戦=残りHPの多い側の勝ち
 // 2026-11-13 オーナー「時間切れいらん。意味わからん」: ゲームの勝負は手数の上限なし(残りターンも決戦も出さない)。vs.html の手数指定・専用の盤(守る等)・シム(headless)は今まで通り。念のため 99 ターンで打ち切り
 function noTL(){ return !BT.headless && !BT.keepTL && !(state&&state.sp); }
-function overTurn(){ return state.turn>(noTL()?99:MAX_TURN); }
+function overTurn(){ return gimOver() || state.turn>(noTL()?99:MAX_TURN); }
 function finishByTimeout(){
+  if(gimOver()){ state.endHow='limit'; return endGame(1, state.gim.limit.msg||'時間切れ'); }
   if(state.sp && spTimeout()) return;   // 2026-10-31 専用の盤: 守る=勝ち・ほか=負け
   state.endHow='timeout';
   if(BT.kind==='wild') return endGame(-1, '時間切れ');
@@ -1580,7 +1586,7 @@ function spdRound(first){ const S=state.spd; if(!first) S.tie=1-S.tie; state.ht=
   if(state.sp) spTurnStart(0);   // 水の盤: ラウンドごとに水位
   if(T3()){ const tot=Object.values(state.units).reduce((a,x)=>a+Math.max(0,x.hp),0)+Object.keys(state.units).length*1e6; state.idle=(state._idleHp===tot)?(state.idle||0)+2:0; state._idleHp=tot; }   // 交互の2手番ぶん
   if(!BT.headless){ const fx=finalX(); if(fx>1){ showBanner(`${IC('warn')}決戦 ダメージ+${Math.round((fx-1)*100)}%`); if(state.turn===finalStart()) toast(`決戦！ 残り${MAX_TURN-state.turn+1}ターン・ダメージが上がる`); } }
-  windTick(); }   // 2026-11-29 風の決まり(素早さ順: ラウンドの頭)
+  windTick(); gimRound(); }   // 2026-11-29 風の決まり(素早さ順: ラウンドの頭)
 function spdNext(){ const S=state.spd; if(!S||state.phase!=='battle') return;
   const pu=state.units[S.cur]; if(pu){ pu.sdone=true; pu.wait=true; pu.moved=true; pu.acted=true; pu.away=0; }
   S.cur=null;
@@ -1627,6 +1633,7 @@ function spdAct(u){ const S=state.spd;
   if(checkWin()) return;
   scrTick(u); foeFuseTick(u); foeEvoTick(u);
   if(window._SIM || BT.headless) return;
+  if(state.gim&&gimAct(u)){ S.last=u.owner; return; }   // 2026-12-15 中国編24話版のしかけ
   const sw=S.last!==u.owner; S.last=u.owner;
   if(u.owner===0){ undoStack=[]; if(sw) showBanner('あなたの番'); clearSel(); updateUI(); if(BT.auto) autoTurn(); else selectUnit(u); }
   else { clearSel(); updateUI(); setTimeout(cpuTurn, 200); } }
@@ -1723,8 +1730,8 @@ function aiPlanAt(u, moved, noRand){ const opts=[];
   if(!noRand && opts.length>1 && Math.random()>aiSkillOf(u)) return opts[1+((Math.random()*Math.min(3,opts.length-1))|0)];
   return opts[0]; }
 function aiPlanFrom(u, r, c){ if(r===u.r && c===u.c) return aiPlanAt(u, u.moved, true);
-  const or=u.r, oc=u.c; state.board[or][oc]=null; u.r=r; u.c=c; state.board[r][c]=u.uid;
-  const p=aiPlanAt(u, true, true); state.board[r][c]=null; u.r=or; u.c=oc; state.board[or][oc]=u.uid; return p; }
+  const or=u.r, oc=u.c; state.board[or][oc]=null; u.r=r; u.c=c; state.board[r][c]=u.uid; const G=state.gim, pf=G&&G.pil&&gimFwd(u,or,r); if(pf) G.off++;   // 前に出たあとの柱で考える
+  const p=aiPlanAt(u, true, true); if(pf) G.off--; state.board[r][c]=null; u.r=or; u.c=oc; state.board[or][oc]=u.uid; return p; }
 function aiStrikeV2(u){ if(!state.units[u.uid] || u.acted || u.dug>0) return false; const p=aiPlanAt(u, u.moved, false); if(!p) return false;
   if(p.mv.target==='map') doMapAttack(u, p.mv, p.aim); else doAttackV2(u, p.t, p.mv); return true; }
 // 支えの技: 回復(手負いの味方)・浄化・蘇生。動く前に(今の場所から届く時)
@@ -1800,8 +1807,8 @@ function aiBestMove(u){
   const idle = T3() ? Math.min(4, state.idle||0) : 0;   // 戦術v3: だれも当たらない手番が続いたら前へ(川・かげでにらみ合いのまま時間切れにしない)
   const pullW = (u.anc ? 30 : (lone ? 40 : 12))*(1+idle*0.5)*(tac==='atk'?1.7:tac==='def'?0.5:1);   // 古代テリオンは子分がいても前に出る
   let best=null, bs=-1e9; const cand=[];
-  for(const [r,c] of cells){
-    let sc=0;
+  for(const [r0,c0] of cells){ const [r,c]=state.gim?gimLand(u,r0,c0):[r0,c0];   // 2026-12-15 氷ですべった先で考える
+    let sc=0; if(state.gim){ if(gimHas('noIce',u)&&state.terrain[r][c]==='ice') sc-=900; if(me===1&&gimOn('stay')&&gimFwd(u,u.r,r)&&!aiPlanFrom(u,r,c)) sc-=2000; }
     if(V2ON()){ const pl=aiPlanFrom(u,r,c); if(pl) sc+=120+pl.sc*0.6; }   // 技 v2: その場所から使える一番の技(P×の技は動かない時だけ)
     else { const tg=aiTargetsFrom(u,r,c);
     if(tg.length){ let m=0; for(const e of tg) m=Math.max(m, aiTargetScore(u,e)); sc+=120+m*0.6; } }
@@ -1822,14 +1829,15 @@ function aiBestMove(u){
     if(u.leader && !u.anc && !push && mode!=='evo' && alive(me).length>1){ const back=START_ROWS[me][0]; sc-=Math.max(0, (me===0?(back-r):(r-back))-2)*70; }
     else if(bossHoldOn(u) && !bossAdv){ const back=START_ROWS[me][0]; sc-=Math.max(0, Math.abs(r-back)-BOSS_HOLD.depth)*BOSS_HOLD.w; }   // 2026-10-30: 古代テリオン・ボス(1体だけの時も)は 前に出る時まで自陣の奥   // リーダーは前に出すぎない(進化に向かう時を除く・古代テリオンは除く)
     if(me===0 && BT.anc && BT.anc.charge && BT.anc.charge.set.has(r+','+c)){ const b=ancUnit(); if(b){ const d=ancBigDmg(b,u); sc-=(d/Math.max(1,u.maxhp))*1600*(u.leader?2.2:1.2)+(d>=u.hp?600:0); } }   // 古代テリオンの大技の赤いマスからにげる(かげなら半分)
-    if(sc>bs){ bs=sc; best=[r,c]; }
-    cand.push([sc,r,c]);
+    if(sc>bs){ bs=sc; best=[r0,c0]; }
+    cand.push([sc,r0,c0]);
   }
   if(cand.length>1 && Math.random()>aiSkillOf(u)){ cand.sort((a,b)=>b[0]-a[0]); const k=cand[1+((Math.random()*Math.min(3,cand.length-1))|0)]; return [k[1],k[2]]; }   // world_v2: 迷った時は2〜4番目の手
   return best;
 }
 function aiOneUnit(u){
   if(!state.units[u.uid] || state.phase==='end') return;
+  if(gimSkip(u)){ if(BT.headless||window._SIM) gimWatchMove(u); u.moved=true; u.acted=true; return; }   // 2026-12-15 休み・見ているだけ
   const me=u.owner, foe=1-me;
   if(u.anc){ ancientAct(u); return; }   // 古代テリオン(守り・王)・ボスの手番(ANCIENT)
   if(state.sp && spAi(u)) return;   // 2026-10-31 専用の盤のAI(逃げる・追う・守る・ねらう・巡回・忍ぶ)
@@ -2601,6 +2609,7 @@ function updateLiquids(t){ for(const m of waterMats) m.uniforms.uT.value=t; for(
 
 // ---- 戦闘盤: なめらかな地形 ----
 const TERR_PAL={
+  ice:['#9fd8ee','#8acce6','#b9e6f5'],
   plain:['#6eac48','#7fbd58','#5f9b3d'], forest:['#3e7c33','#356c2b','#4a8e3e'], wasteland:['#b08c5c','#9c7a4b','#c29f6c'],
   sea:['#3b6f8f','#356580','#467c9c'], lava:['#2e1710','#3a1d12','#241109'], snow:['#e9f0f6','#dbe5ee','#f6f9fc'],
   gloom:['#4a3660','#3f2c54','#56416c'], mountain:['#8d8477','#7a7268','#9c948a'],
@@ -2650,6 +2659,7 @@ function paintBoardTex(theme){
     else if(t==='wasteland'||t==='mountain'){ for(let i=0;i<14;i++){ x.fillStyle=rnd()<0.5?'rgba(255,255,255,0.12)':'rgba(0,0,0,0.12)'; x.beginPath(); x.arc(ox+rnd()*cp,oy+rnd()*cp,1+rnd()*2.2,0,6.283); x.fill(); }
       if(theme==='castle'&&t==='wasteland'){ x.strokeStyle='rgba(20,20,30,0.35)'; x.lineWidth=2; x.strokeRect(ox+3,oy+3,cp-6,cp-6); x.beginPath(); x.moveTo(ox+cp/2,oy+3); x.lineTo(ox+cp/2,oy+cp-3); x.moveTo(ox+3,oy+cp/2); x.lineTo(ox+cp-3,oy+cp/2); x.stroke(); } }
     else if(t==='snow'){ x.fillStyle='rgba(170,200,230,0.18)'; for(let i=0;i<6;i++){ x.beginPath(); x.ellipse(ox+rnd()*cp,oy+rnd()*cp,cp*0.14,cp*0.07,0,0,6.283); x.fill(); } }
+    else if(t==='ice'){ x.strokeStyle='rgba(255,255,255,0.75)'; x.lineWidth=2; for(let i=0;i<4;i++){ const px=ox+cp*(0.1+rnd()*0.6), py=oy+cp*(0.15+rnd()*0.7); x.beginPath(); x.moveTo(px,py); x.lineTo(px+cp*0.26,py-cp*0.12); x.stroke(); } x.strokeStyle='rgba(50,120,165,0.45)'; x.lineWidth=1.4; x.beginPath(); x.moveTo(ox+cp*rnd(),oy+cp*0.1); x.lineTo(ox+cp*(0.3+rnd()*0.4),oy+cp*0.5); x.lineTo(ox+cp*rnd(),oy+cp*0.9); x.stroke(); }
     else if(t==='sea'){ x.strokeStyle='rgba(255,255,255,0.10)'; x.lineWidth=2; for(let i=0;i<3;i++){ const py=oy+cp*(0.2+i*0.3); x.beginPath(); x.moveTo(ox,py); x.quadraticCurveTo(ox+cp*0.5,py+(rnd()-0.5)*8,ox+cp,py); x.stroke(); } }
     else if(t==='gloom'){ x.fillStyle='rgba(180,120,255,0.12)'; for(let i=0;i<5;i++){ x.beginPath(); x.arc(ox+rnd()*cp,oy+rnd()*cp,1.5+rnd()*3,0,6.283); x.fill(); } }
     else if(t==='ruins'){ x.strokeStyle='rgba(90,76,52,0.38)'; x.lineWidth=2; const k=cp/2; for(let yy=0;yy<2;yy++) for(let xx=0;xx<2;xx++){ x.strokeRect(ox+xx*k+2+((yy%2)?k*0.25:0)%k,oy+yy*k+2,k-4,k-4); }   // 遺跡=石の床
@@ -4621,7 +4631,7 @@ function buildStructures(){
   _altar=null;
   // 城と旗は廃止(2026-10-20)。盤中央に進化エリア(祭壇)
   buildAltar();   // 中央=進化の3列のしるし(2026-10-29 盤 v4: 回復の泉・旗・盤の回復薬はなくした)
-  spBuild3D();    // 2026-10-31 専用の盤の印(出口・水・守る相手・壁・見張りの視界)
+  gimBuild3D(); spBuild3D();    // 2026-10-31 専用の盤の印(出口・水・守る相手・壁・見張りの視界)
   structGroup.traverse(o=>{ if(o.isMesh && o.material && o.material.type!=='MeshBasicMaterial'){ o.castShadow=true; o.receiveShadow=true; } });
 }
 function refreshFlags(){ buildStructures(); }
@@ -5009,12 +5019,12 @@ function feedUnit(a, t, k){ if(!a||!t||!MEAT[k]||!((STORY.items[k]||0)>0)||a.act
   if(!(STORY.items[k]>0)) BT.meatSel=MEAT_KEYS.find(x=>(STORY.items[x]||0)>0); clearSel(); return true; }
 // ---- 待った（1手戻す）----
 let undoStack=[];
-function snapshot(){ return JSON.stringify({units:state.units, board:state.board, energy:state.energy, flags:state.flags, items:state.items, castleHP:state.castleHP, killLv:state.killLv||0, uidSeq, fed:Object.assign({},BT.fed||{}), sp:spSnap(), spd:state.spd?state.spd.cur:null}); }
+function snapshot(){ return JSON.stringify({units:state.units, board:state.board, energy:state.energy, flags:state.flags, items:state.items, castleHP:state.castleHP, killLv:state.killLv||0, uidSeq, fed:Object.assign({},BT.fed||{}), sp:spSnap(), gim:state.gim||null, terr:state.gim?state.terrain:null, spd:state.spd?state.spd.cur:null}); }
 function pushUndo(){ if(state.cur!==0||state.phase!=='battle')return; undoStack.push(snapshot()); if(undoStack.length>40)undoStack.shift(); }
 function doUndo(){
   if(!undoStack.length){ toast('待ったできる手がない'); return; }
   const s=JSON.parse(undoStack.pop());
-  state.units=s.units; state.board=s.board; state.energy=s.energy; state.flags=s.flags; state.items=s.items; state.castleHP=s.castleHP; state.killLv=s.killLv||0; uidSeq=s.uidSeq; if(s.fed) BT.fed=s.fed; if(s.sp) state.sp=s.sp; if(state.spd&&s.spd!=null) state.spd.cur=s.spd;
+  state.units=s.units; state.board=s.board; state.energy=s.energy; state.flags=s.flags; state.items=s.items; state.castleHP=s.castleHP; state.killLv=s.killLv||0; uidSeq=s.uidSeq; if(s.fed) BT.fed=s.fed; if(s.sp) state.sp=s.sp; if(s.gim){ state.gim=s.gim; if(s.terr&&JSON.stringify(s.terr)!==JSON.stringify(state.terrain)){ state.terrain=s.terr; gimRedraw(); } } if(state.spd&&s.spd!=null) state.spd.cur=s.spd;
   sel=null; selMode='none'; selMoves=null; selAtks=null; selMove=null; clearHL();
   buildStructures(); syncUnits(); updateUI(); if(state.spd){ const cu=state.units[state.spd.cur]; if(cu&&cu.owner===0) selectUnit(cu); }
   toast('待った（1手戻した）');
@@ -5077,7 +5087,7 @@ function updateUI(){ if(BT.headless) return;
     const am=autoMode();
     const autoB = BT.autoButton!==false && state.phase==='battle' ? `<button class="tbb auto ${am?'on':''}" data-m="cycleAuto">${am===2?'オート×2':am?'オート':'手動'}</button>`+(am?`<button class="tbb on tac" data-m="cycleTac">${TAC_JP[BT.tac||'nor']}</button>`:'') : '';
     const tbH = (state.phase==='battle'
-      ? (state.sp?`<span class="tchip ${state.cur===0?'me':'foe'}">のこり<b>${Math.max(0,MAX_TURN-state.turn+1)}</b><i>${state.cur===0?'自分':'相手'}</i></span>`+spChip()+(state.sp.mode==='sneak'&&!state.sp.alert?'':lm(0)+lm(1)):`<span class="tchip ${state.cur===0?'me':'foe'}">T<b>${state.turn}</b>${noTL()?'':'/'+MAX_TURN}<i>${state.cur===0?'自分':(BT.kind==='wild'?'野生':'相手')}</i></span>`+lm(0)+lm(1))
+      ? (state.sp?`<span class="tchip ${state.cur===0?'me':'foe'}">のこり<b>${Math.max(0,MAX_TURN-state.turn+1)}</b><i>${state.cur===0?'自分':'相手'}</i></span>`+spChip()+(state.sp.mode==='sneak'&&!state.sp.alert?'':lm(0)+lm(1)):`<span class="tchip ${state.cur===0?'me':'foe'}">T<b>${state.turn}</b>${noTL()?'':'/'+MAX_TURN}<i>${state.cur===0?'自分':(BT.kind==='wild'?'野生':'相手')}</i></span>`+gimChip()+lm(0)+lm(1))
       : `<span class="tchip">配置</span><span class="sp"></span>`)
       +autoB+`<button class="tbb help" data-m="help" aria-label="遊び方">？</button>`+`<button class="tbb menu" data-m="menu" aria-label="メニュー">≡</button>`+(state.phase==='battle'&&state.spd?spdRowHTML():'');
     if(tb._h!==tbH){ tb._h=tbH; tb.innerHTML=tbH; }   // 2026-11-18 オーナー「バトル中オートにできない」: 前は毎回作り直していた(オート中は6秒に27回)→押した指を離す前にボタンが消えて押せなかった。中身が同じなら作り直さない
@@ -5387,7 +5397,7 @@ function showMonsterDetail(id, u){
   $id('detailClose').onclick=()=>{ $id('ovDetail').style.display='none'; };
 }
 // ==== [template 5843-5910] 配置 ====
-function castleArea(owner){ const cells=[]; for(const r of START_ROWS[owner]) for(let c=0;c<NC;c++) if(!(state&&state.sp&&spBlk(r,c))) cells.push([r,c]); return cells; }
+function castleArea(owner){ const cells=[]; for(const r of START_ROWS[owner]) for(let c=0;c<NC;c++) if(!(spBlk(r,c))) cells.push([r,c]); return cells; }
 function inCastleArea(owner,r,c){ return castleArea(owner).some(([rr,cc])=>rr===r&&cc===c); }
 function drawPlaceHL(){
   clearHL();
@@ -5499,7 +5509,7 @@ function beginBattle(){
   if(!BT.headless){ for(const id of ['ovPlace','ovDetail']) $id(id).style.display='none'; setBoardVisible(true); }
   state.phase='battle'; pickEnabled=true; if(!BT.headless) clearSel();
   ensureLeaders(); firstSetup(); BT.startedAt=(typeof performance!=='undefined'?performance.now():Date.now());
-  spReady();   // 2026-10-31 専用の盤
+  spReady(); gimPlace();   // 2026-10-31 専用の盤
   setEvoArea(V2ON()||evoNeededNow(), false);
   if(!BT.headless) setTimeout(flashGoodTerrain, 900);
   scrHead();
@@ -6535,7 +6545,7 @@ function startBattle(opts){ windFx(false);
     applyPlace();
     if(!BT.headless){ const old=effects.splice(0); for(const e of old){ try{ e.cleanup&&e.cleanup(); }catch(err){} } tpClear(); }   // 2026-10-30 バグ直し: 前の戦いで止まったままの演出(途中でやめた時など)を 前の戦いの状態のうちに片づける(新しい戦いで名前の帯や光が出ないように)
     state=newBattleState(); uidSeq=1; for(const k in sprites){ m3dDetach(sprites[k]); if(unitGroup) unitGroup.remove(sprites[k].grp); delete sprites[k]; }
-    spInit(opts.special);   // 2026-10-31 専用の盤
+    spInit(opts.special); gimInit(opts.gim);   // 2026-10-31 専用の盤
     spawnEnemy(); ancientEscort(); spPlace(); setEvoArea(V2ON()||evoNeededParty(), false);
     BT.startedAt=(typeof performance!=='undefined'?performance.now():Date.now());
     if(BT.headless){ preparePlaceList(); autoPlace(); beginBattle(); return; }
@@ -6741,7 +6751,7 @@ const SP_DEF={
 const SP_SNEAK={ walls:{1:[0,1,7,8], 3:[1,2,6,7], 4:[4], 5:[4], 8:[1,2,3,5,6,7]}, goal:[0,4],
   posts:[{s:[2,4],a:[2,1],b:[2,7],i:1}, {s:[7,4],a:[7,0],b:[7,8],i:0}, {s:[5,1],a:[5,0],b:[5,3],i:1}, {s:[5,7],a:[5,5],b:[5,8],i:0}] };
 function spOn(m){ return !!(state && state.sp && (!m || state.sp.mode===m)); }
-function spBlk(r,c){ return !!(state && state.sp && state.sp.blk[r+','+c]); }
+function spBlk(r,c){ return !!(state && ((state.sp && state.sp.blk[r+','+c]) || (state.gim && gimPil(r,c)))); }
 // 戦いの state を作った直後(敵を置く前)
 function spInit(o){ if(!state) return; state.sp=null; if(!o || !SP_DEF[o.mode]) return;
   const S=Object.assign({}, SP_DEF[o.mode], o); S.blk={}; S.got=0; S.out=[]; S.alert=false; S.guards=[];
@@ -6796,7 +6806,7 @@ function spCheck(){ const S=state.sp; const a0=alive(0), a1=alive(1);
   if(S.mode==='sneak'){ if(S.alert) return null;
     if(a0.some(u=>u.r===S.goal[0]&&u.c===S.goal[1])) return end(0,'見つからずに着いた！');
     if(!a1.length) return end(0,'見張りを全員倒した！'); if(!a0.length) return end(1,'全員倒れた…'); return false; }
-  if(!a1.length) return end(0,'敵を全員倒した！');
+  if(!a1.length && !gimOn('wave')) return end(0,'敵を全員倒した！');
   if(S.mode==='guard'){ if(S.ward.hp<=0) return end(1,'守りきれなかった…'); if(!a0.length) return end(1,'全員倒れた…'); return false; }
   if(S.got>=S.need) return end(0, S.mode==='flood'?'高い所へ逃げきった！':'逃げきった！');
   if(S.got+a0.length<S.need) return end(1,'逃げきれなかった…');
@@ -6948,8 +6958,8 @@ function simulate(opts){
   BT.fusionOn=!!opts.fusionUnlocked; BT.tripleOn=!!opts.tripleUnlocked; BT.tune=Object.assign({}, TUNE, opts.tune||{});
   BT.diff=Object.assign({}, KD.ai, wildStageDiff(kind)||{}, en.ai||{}); BT.aiSkill=[(pl.ai&&pl.ai.skill!=null)?pl.ai.skill:1, BT.diff.skill!=null?BT.diff.skill:1];
   BT.place=resolvePlace(opts.terrainTheme, opts.backdrop); BT.place.sp=!!opts.special; if(opts.night) BT.place.look=nightLook(BT.place.look); BT.budget=+opts.budget||(BT.anc?ancientBudget():baseBudget());
-  applyPlace(); state=newBattleState(); uidSeq=1; spInit(opts.special);
-  spawnEnemy(); ancientEscort(); spPlace(); preparePlaceList(); autoPlace(); state.phase='battle'; ensureLeaders(); firstSetup(); spReady(); setEvoArea(V2ON()||evoNeededNow(), false); state.turn=1; state.cur=0;
+  applyPlace(); state=newBattleState(); uidSeq=1; spInit(opts.special); gimInit(opts.gim);
+  spawnEnemy(); ancientEscort(); spPlace(); preparePlaceList(); autoPlace(); state.phase='battle'; ensureLeaders(); firstSetup(); spReady(); gimPlace(); setEvoArea(V2ON()||evoNeededNow(), false); state.turn=1; state.cur=0;
   const hp=o=>alive(o).reduce((s,u)=>s+Math.max(0,u.hp),0);
   const log=[]; let guard=0; const tl={act:[0,0], turns:[0,0]};
   startTurn(0);
@@ -6971,6 +6981,70 @@ function simulate(opts){
 // CPUの手番=実際の待ち時間(開始0.55秒+1体0.64秒+終了0.45秒)+CPUの攻撃カットイン1.1秒、進化1.4秒・融合1.5秒、つなぎの光と配置で10秒
 const TIME_MODEL={perUnit:8, turnSwitch:2, cpuStart:1.0, cpuPerUnit:0.64, cutAtk:1.1, cutEvo:1.4, cutFuse:1.5, setup:10};
 function estSeconds(r){ const T=TIME_MODEL; return Math.round(T.setup + r.act[0]*T.perUnit + r.sideTurns[0]*T.turnSwitch + r.sideTurns[1]*T.cpuStart + r.act[1]*T.cpuPerUnit + r.atk[1]*T.cutAtk + (r.evo[0]+r.evo[1])*T.cutEvo + (r.fuse[0]+r.fuse[1])*T.cutFuse); }
+
+// =====================================================================================
+// 2026-12-15 中国編24話版の勝負のしかけ(opts.gim={…}。渡さない戦いは何も変わらない=state.gim は null)。決まり: テリオンアニメ/ゲーム_氷の決まり_中国編_20261130.md・設計_中国編24話.md 3章
+//   ice:1            氷原(terrain 'ice')のすべる・炎で溶ける(→海)・氷の技で海と水辺が凍る(→氷原)
+//   noIce:[mid]      その子(CPU)は、氷の上で止まらない(14話の虎=岩から岩へ)
+//   float:[mid]      浮いている子: 海を走る雷(通電)が届かない(24話)
+//   pil:["..#.." …]  石の柱(#)。通れない・攻撃が止まる。だれかが前に出るたびに、全部の柱が右へ1マス(はしは反対のはしへ)。子のいるマスの柱は沈んでいる
+//   stay:1           相手は、当てられる時しか前に出ない(10話のアーサー)
+//   watch:[mid]      見ているだけの相手: 動かない・技を撃たない・当たらない・勝ち負けに数えない / watchRun:1 走りまわるだけ(5話)
+//   ally:[mid]       となりの人の子(レンの子)。自分の側だが、その人が動かす(18・19話)
+//   chain:1          相手の先頭(リーダー)を倒すと、残りの相手が全部1回休む(19話。enemy.ai.winAll といっしょに使う)
+//   limit:{turns,msg} この番までに勝てなければ負け(20話)
+//   wave:{keep,turns} 番の頭に、相手が keep 体になるまで次が出てくる(23話。special:guard といっしょに使う)
+//   cut:{turn,heal,atkX,hpX,msg,ring} この番に割りこみ: 盤の全員が1回休む・相手の体力が heal まで戻る・攻撃×atkX(6・12話)
+//   phase:{turn,grid,look,msg}  この番に盤の地形が入れかわる(12話: 部屋→竹の森)
+// =====================================================================================
+function gimOn(k){ return !!(state&&state.gim&&state.gim[k]); }
+function gimHas(k,u){ const L=state&&state.gim&&state.gim[k]; return !!(L&&u&&L.includes(+u.mid)); }
+function gimInit(o){ if(!state) return; state.gim=o?Object.assign(JSON.parse(JSON.stringify(o)),{off:0,done:{}}):null; _gim3=null; }
+function gimPlace(){ const G=state&&state.gim; if(!G||!G.watch) return; for(const u of alive(1)) if(gimHas('watch',u)&&!u.leader) u.gwatch=1; }
+// ---- 石の柱 ----
+function gimPil(r,c,raw){ const G=state&&state.gim; if(!G||!G.pil||r<0||c<0||r>=NR||c>=NC) return false; const R=G.pil[r]; if(!R) return false; const k=(((c-G.off)%NC)+NC)%NC; return R[k]==='#' && (raw||!unitAt(r,c)); }
+function gimFwd(u,fr,r){ return u.owner===0?r<fr:r>fr; }
+function gimLos(a,b){ if(!gimOn('pil')) return true; const n=Math.max(Math.abs(b.r-a.r),Math.abs(b.c-a.c)); if(n<=1) return true;
+  for(let k=1;k<n*2;k++){ const r=Math.round(a.r+(b.r-a.r)*k/(n*2)), c=Math.round(a.c+(b.c-a.c)*k/(n*2)); if((r===a.r&&c===a.c)||(r===b.r&&c===b.c)) continue; if(gimPil(r,c)) return false; } return true; }
+function gimTurnPil(u,fr){ const G=state.gim; if(!G||!G.pil||!gimFwd(u,fr,u.r)) return; G.off=(G.off+1)%NC; if(state.stats) state.stats.pil=(state.stats.pil||0)+1; if(!BT.headless){ gimPilSync(); addShake(0.12); toast('柱が 右へ1つ 動いた'); } }
+// ---- 氷 ----
+function gimDir(dr,dc){ if(!dr&&!dc) return [0,0]; const a=Math.abs(dr), b=Math.abs(dc); if(a>b*2.4142) return [Math.sign(dr),0]; if(b>a*2.4142) return [0,Math.sign(dc)]; return [Math.sign(dr),Math.sign(dc)]; }   // 動きの向き=8方向でいちばん近い向き
+function gimLand(u,r,c){ if(!gimOn('ice')||(r===u.r&&c===u.c)||state.terrain[r][c]!=='ice') return [r,c]; const d=gimDir(r-u.r,c-u.c), rr=r+d[0], cc=c+d[1];
+  if(rr<0||cc<0||rr>=NR||cc>=NC||spBlk(rr,cc)) return [r,c]; const o=unitAt(rr,cc); if(o&&o.uid!==u.uid) return [r,c]; return [rr,cc]; }   // 止まったマスが氷なら 同じ向きにもう1マス(1回だけ・ふさがっていれば止まる)
+function gimSlid(u,r,c){ if(u.r===r&&u.c===c) return; if(state.stats) state.stats.slide=(state.stats.slide||0)+1; floatText(u.r,u.c,'すべった','#bfeaff','tag'); }
+function gimSetTerr(r,c,t){ if(state.terrain[r][c]===t) return; state.terrain[r][c]=t; const u=unitAt(r,c); if(u) hideOut(u); gimRedraw(); }
+function gimStrike(mv,cells){ if(!gimOn('ice')||!cells||!cells.length) return; const f=mvHas(mv,'炎'), i=mvHas(mv,'氷'); if(!f&&!i) return; let n=0;   // 当たったマスだけ。よけられた時は変わらない
+  for(const [r,c] of cells){ const t=state.terrain[r][c]; if(f&&t==='ice'){ gimSetTerr(r,c,'sea'); n++; } else if(i&&!f&&(t==='sea'||t==='water')){ gimSetTerr(r,c,'ice'); n++; } }
+  if(n&&state.stats){ const s=state.stats.ice||(state.stats.ice=[0,0]); s[f?0:1]+=n; } if(n&&!BT.headless) toast(f?'氷が とけて 湖になった':'水が こおった'); }
+function gimFloatSafe(t){ return gimHas('float',t) && state.terrain[t.r][t.c]==='sea'; }
+// ---- 番を休む・見ているだけ・となりの人の子 ----
+function gimSkip(u){ if(!state||!state.gim||!u) return false; return u.grest===state.turn || !!u.gwatch; }
+function gimWatchMove(u){ if(!u.gwatch||!state.gim.watchRun||u.grest===state.turn) return; const L=moveTargets(u).move.filter(([r])=>r<=MIDR+1); if(L.length){ const p=L[(Math.random()*L.length)|0]; moveUnit(u,p[0],p[1]); } }
+function gimRest(u){ u.grest=(u.sdone||(state.spd&&state.spd.cur===u.uid))?state.turn+1:state.turn; }
+function gimKilled(u){ const G=state&&state.gim; if(!G||!G.chain||u.owner!==1||!u.leader||G.done.chain) return; G.done.chain=state.turn; for(const e of alive(1)) if(e.uid!==u.uid){ gimRest(e); if(!BT.headless) floatText(e.r,e.c,'止まった','#bfe0ff','tag'); } if(!BT.headless) showBanner('先頭が倒れて、相手の動きが止まった！'); }
+// 自分で選ばない番(休み・見ているだけ・となりの人の子)を進める。true=ここで受け持った
+function gimAct(u){ const G=state&&state.gim; if(!G) return false; const skip=gimSkip(u), al=u.owner===0&&gimHas('ally',u)&&!BT.auto; if(!skip&&!al) return false;
+  const st=state, uid=u.uid; pickEnabled=false; clearSel(); updateUI(); const end=()=>{ if(state!==st) return; pickEnabled=true; if(st.phase==='battle'&&st.spd&&(st.spd.cur===uid||!st.units[st.spd.cur])) endTurn(); };
+  const wait=()=>{ if(state!==st||st.phase!=='battle'){ return; } if(animBusy()){ setTimeout(wait,90); return; } end(); };
+  setTimeout(()=>{ if(state!==st||st.phase!=='battle') return; if(skip) gimWatchMove(u); else { aiSideStart(0); aiOneUnit(u); } syncUnits(); updateUI(); setTimeout(wait,(skip?220:520)/SPD()); },(skip?160:380)/SPD()); return true; }
+// ---- ラウンドの頭 ----
+function gimRound(){ const G=state&&state.gim; if(!G||state.phase!=='battle') return; const D=G.done;
+  if(G.cut&&!D.cut&&state.turn>=G.cut.turn){ D.cut=state.turn; const C=G.cut; for(const u of Object.values(state.units)) u.grest=state.turn;
+    for(const u of alive(1)) if(!u.gwatch){ if(C.hpX){ u.maxhp=Math.round(u.maxhp*C.hpX); } if(C.heal) u.hp=Math.max(u.hp,Math.round(u.maxhp*C.heal)); if(C.atkX) u.atkX=(u.atkX||1)*C.atkX; if(C.ring&&!BT.headless){ fxRing(u.r,u.c,0x4aa8ff,{max:2.4,dur:900}); fxPillar(u.r,u.c,0x4aa8ff,{dur:900}); } }
+    if(!BT.headless){ showBanner(C.msg||'割りこみ！'); undoStack=[]; } }
+  if(G.phase&&!D.phase&&state.turn>=G.phase.turn){ D.phase=state.turn; const g=G.phase.grid; for(let r=0;r<NR;r++) for(let c=0;c<NC;c++) if(g[r]&&g[r][c]) state.terrain[r][c]=g[r][c]; if(G.phase.look&&BT.place) BT.look=BT.place.look=G.phase.look; for(const u of Object.values(state.units)) hideOut(u); gimRedraw(); if(!BT.headless){ showBanner(G.phase.msg||'場所が変わった'); undoStack=[]; } }
+  if(G.wave&&state.turn>1){ const L=BT.enemyParty; let n=0; while(alive(1).length<G.wave.keep&&n++<6){ const e=L[(D.wave=(D.wave||0)+1)%L.length]; let at=null; for(let r=0;r<3&&!at;r++){ const cs=[]; for(let c=0;c<NC;c++) if(!unitAt(r,c)&&!spBlk(r,c)) cs.push(c); if(cs.length) at=[r,cs[(Math.random()*cs.length)|0]]; } if(!at) break; const u=spAddFoe(e,at[0],at[1]); u.src=[]; if(!BT.headless) fxPillar(u.r,u.c,0x6ab8ff,{dur:800}); } }
+  const lf=gimLeft(); if(lf!=null&&lf<=2&&!BT.headless) toast('のこり '+lf+'ターン'); }
+function gimLeft(){ const G=state&&state.gim; return G&&G.limit?Math.max(0,G.limit.turns-state.turn+1):null; }
+function gimOver(){ const G=state&&state.gim; return !!(G&&G.limit&&state.turn>G.limit.turns); }
+function gimChip(){ const n=gimLeft(); return n==null?'':`<span class="tchip foe">のこり<b>${n}</b></span>`; }
+// ---- 見た目: 盤の地形の描き直し(演出が終わってから1回)・石の柱 ----
+let _gimT=null, _gim3=null;
+function gimRedraw(){ if(BT.headless||typeof THREE==='undefined'||!scene) return; if(_gimT) return; const st=state; const go=()=>{ if(state!==st||st.phase==='place'){ _gimT=null; return; } if(animBusy()){ _gimT=setTimeout(go,120); return; } _gimT=null; buildTerrain(); buildStructures(); if(windOn()) windFx(true); syncUnits(); if(typeof updateUI==='function') updateUI(); }; _gimT=setTimeout(go,120); }
+function gimBuild3D(){ _gim3=null; const G=state&&state.gim; if(!G||!G.pil||BT.headless||!structGroup) return; const g=new THREE.Group(); structGroup.add(g); const L=[]; const m1=new THREE.MeshLambertMaterial({color:0xa9a396}), m2=new THREE.MeshLambertMaterial({color:0x8d8678});
+  for(let r=0;r<NR;r++) for(let k=0;k<NC;k++) if(G.pil[r]&&G.pil[r][k]==='#'){ const p=new THREE.Group(); const b=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.34,1.25,10),m1); b.position.y=0.62; const t=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.36,0.12,10),m2); t.position.y=1.27; const f=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.42,0.1,10),m2); f.position.y=0.05; for(const q of [b,t,f]) q.geometry.userData.own=true; p.add(b,t,f); g.add(p); L.push({p,r,k}); }
+  const S=_gim3={L}; gimPilSync(true); ambient.push(()=>{ if(_gim3!==S) return; for(const q of S.L){ q.p.position.x+=(q.x-q.p.position.x)*0.16; q.p.position.y+=(q.y-q.p.position.y)*0.16; } }); }
+function gimPilSync(now){ const G=state&&state.gim; if(!_gim3||!G) return; for(const q of _gim3.L){ const c=(q.k+G.off)%NC, w=cell2world(q.r,c), y=heightAt(w.x,w.z)-(unitAt(q.r,c)?1.45:0); if(now||q.x==null||Math.abs(q.x-w.x)>1.5) q.p.position.x=w.x; if(now) q.p.position.y=y; q.x=w.x; q.y=y; q.p.position.z=w.z; } }
 
 // ---- 外に出すもの ----
 const API={ init, startBattle, simulate, _fxFalcon:(a,b)=>fxFalcon(a,b), TACT, PVE_STAGE, PVE_EVO, get guideLog(){ return (BT.guideLog||[]).slice(); }, get minionStage(){ return BT.minionSt; }, get SERIES(){ return SERIES; }, seriesOf:(mid)=>seriesOf(+mid).map(s=>s.id),   /* 2026-10-28 戦術v3 */ V2, FINAL_V2, TYPE_TERR, TERR_FX, TERR_BONUS, TERR_WEAK, dropDominated:(ids)=>dropDominated(ids.map(id=>MV2[id]).filter(Boolean),null).map(m=>m.id), get MOVES2(){ return MV2; }, get v2Ready(){ return V2DATA; }, learnedIds:(mid,lv)=>learnedIds(mid,lv,false), estSeconds, TIME_MODEL, SIZE_RULES, KIND_DEFAULTS, ANCIENT, STAGE_HUMAN, TUNE, STAGE_DMGX, WILD_STAGE, packCount, PLACES, THEME_LOOK, BRIEF:{TERR_JP, TERR_HEX, TERR_X, CAMP_THEMES, THEME_JP, STRONG, WEAK, TYPES, TYPE_COL},   /* 2026-10-27 地図の案内(greece_town.html の briefing)が読むだけの表。ルールは変えない */ rankX, STACK_RANK, STACK_GEM, LV_MAX, lvRank, stageForm:(mid,stage,owned)=>stageForm(mid,stage,owned),
@@ -6996,6 +7070,7 @@ const API={ init, startBattle, simulate, _fxFalcon:(a,b)=>fxFalcon(a,b), TACT, P
     sizeOf(mid,o){ const u=Object.assign({mid:+mid},o||{}); const e=ci3Ext(+mid); return {k:unitSizeK(u), h:m3dHeight(u), ext:e?{w:e.w,d:e.d,h:e.h}:null}; },   // 2026-10-30 確認用: 体の大きさ
     m3dLoaded(){ return Object.values(sprites).filter(s=>s.m3d).length; }, m3dLoadAll(){ return Promise.all(Object.values(state.units).map(u=>M3D.load(u.mid).catch(()=>null))); },
     terr(){ const f={}; for(const row of state.terrain) for(const t of row) f[t]=(f[t]||0)+1; return f; }, look(){ return BT.look; }, sel(uid){ const u=state.units[uid]; if(u) selectUnit(u); return !!u; }, detail(uid){ const u=state.units[uid]; if(u) showMonsterDetail(u.mid,u); return !!u; },
+    gim(){ return state.gim?JSON.parse(JSON.stringify(state.gim)):null; }, gimLand(uid,r,c){ return gimLand(state.units[uid],r,c); }, gimStrike(ty,cells){ gimStrike({types:[ty],type:ty},cells); }, reach(uid){ return moveTargets(state.units[uid]).move; }, undoPush(){ pushUndo(); }, undo(){ doUndo(); },   // 2026-12-15 確認用: 中国編24話版のしかけ
     sp(){ return spSnap(); }, spVis(){ return state.sp?[...spVisAll(false)]:[]; },   // 2026-10-31 確認用: 専用の盤
     leaders(){ return [0,1].map(o=>{ const L=leaderOf(o); return L?{uid:L.uid,mid:L.mid,r:L.r,c:L.c,hp:L.hp,maxhp:L.maxhp}:null; }); }, cells(){ return {NR, NC, EVO_CELLS, EVO_BASE, evoOn:BT.evoOn, START_ROWS, MAX_TURN}; }, zoneCells(uid){ const u=state.units[uid]; return u?evoZoneCells(u):[]; }, attack(a,b){ const A=state.units[a], B=state.units[b]; if(!A||!B) return false; A.acted=false; A.amp=null; doAttack(A,B); return true; }, setMid(uid,mid){ const u=state.units[uid]; if(!u||!MID[mid]) return false; u.mid=+mid; syncUnits(); return true; }, dmg(aMid,dMid,terr){ const t0=state.terrain[0][0]; state.terrain[0][0]=terr||'plain'; const v=calcDamage({mid:+aMid,r:0,c:0,atkX:1,owner:0},{mid:+dMid,owner:1},null); state.terrain[0][0]=t0; return v; }, dmgRaw(aMid,dMid,terr){ const s0=BT.dmgX; BT.dmgX=1000; const v=this.dmg(aMid,dMid,terr); BT.dmgX=s0; return v; }, get dmgX(){ return BT.dmgX; }, showTable:(k)=>showTable(k), openMenu:()=>openMenu(), closeMenu:()=>closeMenu(), menuClick:(k)=>menuClick(k), autoMode:()=>autoMode(), setAutoMode:(m)=>setAutoMode(m), get fxCount(){ return effects.length; }, get renderer(){ return renderer; }, get partCount(){ return PART.count; }, get partPeak(){ return PART.peak; }, tfx:()=>({q:+TFX.q.toFixed(2), fpsB:Math.round(TFX.fpsB), fpsE:Math.round(TFX.fpsE), live:TP.live, peak:TP.peak, N:TP.N, em:TFX.em.length, fx3:FX3.live}), tfxDump:()=>{ const o=[]; for(let j=0;j<TP.n;j++){ const i=TP.idx[j]; if(TP.age[i]<0) continue; o.push([+TP.px[i].toFixed(2),+TP.py[i].toFixed(2),+TP.pz[i].toFixed(2),Math.floor(TP.kd[i]),+TP.s0[i].toFixed(2),TP.orb[i]?1:0]); } return o; }, FX2, bossIntro:()=>bossIntro(), fxTerrain:(r,c,k)=>fxTerrain(r,c,k), deathFx:(r,c,o,m)=>deathFx(r,c,o,m), hitStop:(ms)=>hitStop(ms), cutin:(k,o)=>cutin(k,o), get ci3(){ return CI3; } }
 };
