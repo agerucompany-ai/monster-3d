@@ -4551,7 +4551,7 @@ async function grStep(s){ const f=GF();
   else if(s.kind==='tp'){ await grTp(s.x,s.z,s.yaw); }
   else if(s.kind==='battle'){ const b=f[s.id+'_b'];
     if(!b){ GR_RETRY=false; const P=GR_PLAN[s.ep]||{}, B=GR_BT[s.ep];
-      if(P.pre&&B&&B.midAll&&!f['seen_pre_'+s.id]){ const L=B.midAll.slice(0,P.pre).flat().filter(x=>x.w); if(L.length) await runScene(L,{field:true}); f['seen_pre_'+s.id]=1; saveGame(); }   // 2026-11-13 出会いの台詞→勝負
+      if(P.pre&&B&&B.midAll&&!f['seen_pre_'+s.id]){ const L=B.midAll.slice(0,P.pre).flat().filter(x=>x.w||x.keep);   /* 2026-12-14 プレイ係: 勝負の前の行は話し手の行だけだったので、だれに言うか・何をするかの語り(keep)が出なかった */ if(L.length) await runScene(L,{field:true}); f['seen_pre_'+s.id]=1; saveGame(); }   // 2026-11-13 出会いの台詞→勝負
       await grFight(s); return false; }
     const win=b===2;
     if(!win&&s.F.must){ delete f[s.id+'_b']; GR_RETRY=true; saveGame(); await runScene(grLoseLines(s.F),{field:true}); objUpdate(); return false; }
