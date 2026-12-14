@@ -1045,7 +1045,7 @@ OB.m=(o)=>{ const F=mFoot(o); if(!F) return; const I=F.I, rot=(o.rot||0)*DEG; le
   const s=o.s||3; const M=T(o.x,y0,o.z,rot+I.front,s*I.sx,s*(o.sy||1),s); (CUR.inst[o.k]||(CUR.inst[o.k]=[])).push(M);
   const ck=F.kind; if(ck==='flora'||o.k==='steps'||o.nocol) return;
   if(ck==='tree') addCol({t:'c',x:o.x,z:o.z,r:Math.max(0.3,Math.min(F.w,F.d)*(I.colR||0.12)),top:y0+F.h,tree:1,cr:F.w*0.45});
-  else addCol({t:'b',x:o.x,z:o.z,hw:F.w/2*(ck==='bld'?0.94:0.8),hd:F.d/2*(ck==='bld'?0.9:0.8),rot,top:y0+F.h});
+  else addCol({t:'b',x:o.x,z:o.z,hw:F.w/2*(ck==='bld'?0.94:ck==='wall'?1.0:0.8),hd:F.d/2*(ck==='bld'?0.9:0.8),rot,top:y0+F.h});   /* 2026-12-14 本番の点検: 塀(wall)を線に並べると、当たりの長さが見た目の8割で、つなぎ目ごとに0.65mのすき間ができ、村の白い塀を斜めに走ると抜けられた → 塀は長さの向きを見た目どおりにする */
   if(o.door&&o.name){ _v.set(0,0,F.d/2+0.8).applyAxisAngle(_v2.set(0,1,0),rot); return {door:[o.x+_v.x,o.z+_v.z]}; } };
 const _v2=new THREE.Vector3();
 const VARY={flowers:[0.5,0.3,0.45,0.35],lavender:[0.25,0.3,0.25,0.2],olive:[0.18,0.22,0.16,0.12],olive2:[0.16,0.2,0.16,0.12],cypress:[0.15,0.22,0.15,0.1],bougain:[0.25,0.2,0.25,0.3],rocks:[0.16,0.16,0.18,0.06],planter:[0.15,0.15,0.15,0.2],crates:[0.2,0.15,0.1,0.1],props:[0.15,0.12,0.1,0.1]};
