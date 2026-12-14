@@ -5192,7 +5192,7 @@ function updateUI(){ if(BT.headless) return;
       }
       if(V2ON() && !canEvolveSomeday(sel) && !sel.anc){ const ok=canAwaken(sel);
         ac.appendChild(mkbt(`${IC('evolve')}覚醒${sel.awoke?'(済)':(gaugeOf(sel)<GAUGE_MAX?`(闘気${gaugeOf(sel)}/${GAUGE_MAX})`:'')}`,'evo', ok, ()=>{ pushUndo(); doAwaken(sel); reselectAfter(); })); }
-      if(m.evolves_to!=null){
+      if(m.evolves_to!=null && (ONLINE || STORY.owned.includes(m.evolves_to))){   // 2026-12-14 プレイ係「1話から『進化→フォルコン(まだ覚えていない…)』と出て、先の進化の名前が分かってしまう」: 進化を知るまでは、このボタンを出さない
         const nm=MID[m.evolves_to];
         let ok=true, why='';
         if(!ONLINE && !STORY.owned.includes(m.evolves_to)){ ok=false; why=`(まだ覚えていない：${evoHintOf(sel)})`; }   // 2026-11-17 覚えるわけを出す
