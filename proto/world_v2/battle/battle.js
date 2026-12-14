@@ -456,7 +456,7 @@ function evoHintOf(u){ const m=mon(u); try{ const P=(typeof window!=='undefined'
 function zoneEvoWhyNot(u, fr, fc){ return;   /* 2026-11-29 オーナー「ビーグルはまだ進化できないとか全然ださんくていい」: 出さない */ if(!u||u.owner!==0||ONLINE||BT.headless||u.anc||BT.noEvoWhy) return; const m=mon(u); if(m.evolves_to==null||m.role==='fusion') return;
   if(!evoZoneOK(u,u.r,u.c) || evoZoneOK(u,fr,fc) || aiCanEvo(u)) return; if(u._whyEvo) return; u._whyEvo=1;
   toast(`${m.name}はまだ進化できない：${evoHintOf(u)}`); }
-function zoneEvolve(u, fr, fc){ if(!zoneEvoOK(u,fr,fc)){ zoneEvoWhyNot(u,fr,fc); return false; } if(state.stats){ const s=state.stats.zoneEvo||(state.stats.zoneEvo=[0,0]); s[u.owner]++; } return evolveUnit(u,true,'zone'); }
+function zoneEvolve(u, fr, fc){ if(wildEvoEarly(u)) return false; if(!zoneEvoOK(u,fr,fc)){ zoneEvoWhyNot(u,fr,fc); return false; } if(state.stats){ const s=state.stats.zoneEvo||(state.stats.zoneEvo=[0,0]); s[u.owner]++; } return evolveUnit(u,true,'zone'); }
 // 2026-10-27 技 v2: 古代テリオン・人(9×9 以上)の戦いも 最後の left ターンは「決戦」(ダメージ +step ずつ)。時間切れを減らすつまみ(人の3段目は STAGE_HUMAN.final のまま)
 const FINAL_V2={left:6, step:0.35}; try{ if(IS_NODE && process.env.FINV2) Object.assign(FINAL_V2, JSON.parse(process.env.FINV2)); }catch(e){}
 function finCfg(){ if(state&&state.sp) return null; if(noTL()) return null; if(BT.sh&&BT.sh.final) return BT.sh.final; if(V2ON() && FINAL_V2 && BT.size!==7 && (BT.kind==='ancient'||BT.kind==='trainer'||BT.kind==='master')) return (T3()&&TACT.final)||FINAL_V2; return null; }   // 戦術v3: かげ・陣地で長引くので 決戦を2ターン早く(TACT.final)
@@ -1681,7 +1681,8 @@ function refreshEvoArea(){ if(!state||BT.evoOn||state.phase!=='battle') return; 
 // 2026-10-29 進化の2段構え(AI): 進化のマスに入れば闘気なしで進化できる子(zoneGo)は、この手番で届くなら闘気を使わずに入る
 function aiZoneGo(u){ const me=u.owner; if(mon(u).level>=2 && TACT.ai.zone2===false) return false; return !u.anc && mon(u).evolves_to!=null && mon(u).role!=='fusion' && aiCanEvo(u) && !!EVO_CELLS.length && !evoZoneOK(u,u.r,u.c) && !(u.leader && mon(u).level>=2 && alive(me).length>1) && !bossHoldOn(u); }   // 2026-10-30: 相手のリーダー・ボスは進化のマスへ向かわない
 function aiZoneReach(u){ if(!aiZoneGo(u) || u.moved || !canMove(u)) return false; return moveTargets(u).move.some(([r,c])=>evoZoneOK(u,r,c)); }
-function aiGaugeEvo(u){ if(canEvolveHere(u) && aiCanEvo(u) && !aiZoneReach(u)){ evolveUnit(u,false); return true; } return false; }
+function wildEvoEarly(u){ return !!(u&&u.owner===1&&BT.kind==='wild'&&state&&(state.turn||1)<3); }   /* 2026-12-14 プレイ係「野生の勝負の1行目が『フクピィ → ヨルフク に進化！』」(12/7 オーナー「1ターン目から進化はやめて」): 野生の子は3番目の番まで進化しない */
+function aiGaugeEvo(u){ if(wildEvoEarly(u)) return false; if(canEvolveHere(u) && aiCanEvo(u) && !aiZoneReach(u)){ evolveUnit(u,false); return true; } return false; }
 function aiSideStart(me){ for(const u of (state.spd?spdMine(me):alive(me)).slice()){ if(u.anc){ u._ancN=0; if(BT.anc&&BT.anc.cd>0) BT.anc.cd--; } if(!aiGaugeEvo(u) && canAwaken(u)) doAwaken(u); } }
 function aiOrder(me){ const fl=leaderOf(1-me); const us=(state.spd?spdMine(me):alive(me)).slice();
   const d=u=>fl?Math.abs(u.r-fl.r)+Math.abs(u.c-fl.c):0;

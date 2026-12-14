@@ -551,7 +551,7 @@ function patchLit(m,key,o){ o=o||{};
         ${o.canopy?'if(vSw>0.001&&t>0.0&&t<L+3.0) k=max(k,(1.0-smoothstep(2.2,3.8,length(vWq-uCamW-dir*t)*kc))*smoothstep(0.12,0.45,up));':''}   // 木の葉(ゆれる所): 奥がわと すそ も抜く(輪の形の切り口を残さない)
         k=max(k,1.0-smoothstep(1.2,3.2,cd));
         /* 2026-12-10 切り抜きが効くようになったら、葉の塊に硬いふちの丸い穴があき、輪の形の切り口が見えていた → ふちを 1.6m ぶん 1画素の細かい点でだんだん薄く(4x4 の網の点々ではない)。木の葉は奥がわ・すそ まで抜いて、切り口を残さない */
-        ${(o.propSway||o.front||o.push)?'':'if(vSw<=0.001) k=smoothstep(0.38,0.62,k);'}   /* 2026-12-12 建物・岩など(ゆれない物)は、ふちの点々の帯を細く(1.6m → 約0.3m)。広い帯の点々は、スマホでは粒が大きく見えて目立つ。木の葉(ゆれる所)は 12/10 のまま、だんだん薄く */
+        ${(o.propSway||o.front||o.push)?'':'if(vSw<=0.001&&uCity<0.5) k=max((t>0.0&&t<L-0.6)?(1.0-smoothstep(0.9,2.0,seg))*smoothstep(mix(0.1,0.8,w),mix(0.4,1.3,w),up):0.0,1.0-smoothstep(1.2,3.2,cd));'}   /* 2026-12-14 プレイ係「獅子門の丘(カメラを寄せた)で、赤い屋根の家の屋根が硬いふちの半円にえぐれ、中の灰色が見える。穴の中にヤマトはいない」: 建物・岩など(ゆれない物)は、穴を画面の上でヤマトの体のまわり(半径0.9m・2mまでだんだん薄く)だけにする(ヤマトを隠していない屋根は抜かない)。ふちは細かい点でぼかす(12/12 の細い帯にする直しは、穴が大きかった時のもの) */   /* 2026-12-12 建物・岩など(ゆれない物)は、ふちの点々の帯を細く(1.6m → 約0.3m)。広い帯の点々は、スマホでは粒が大きく見えて目立つ。木の葉(ゆれる所)は 12/10 のまま、だんだん薄く */
         ${o.noDither?'k=0.0;':''}if(k>0.05+0.9*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))))) discard; }`);   /* 2026-12-03 オーナー「新設マップにモザイクがかかって見える」: 点々(4x4の網)で透かすのをやめ、主人公の手前だけきれいに切り抜く */
     sh.fragmentShader=sh.fragmentShader.replace('* getShadowMask()','* (0.30+0.70*getShadowMask())');
     if(o.white){ sh.uniforms.uWhite=U.uWhite; sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uWhite;').replace('#include <map_fragment>',`#include <map_fragment>
@@ -762,7 +762,7 @@ function pushOut(x,z,R,dyn){ // 円(主人公)を障害物の外へ押し出す
           const qx=clamp(lx,-c.hw,c.hw), qz=clamp(lz,-c.hd,c.hd); let ex=lx-qx, ez=lz-qz, d=Math.hypot(ex,ez);
           if(d<R){ let nx,nz; if(d>1e-5){ nx=ex/d; nz=ez/d; } else { const px=c.hw-Math.abs(lx), pz=c.hd-Math.abs(lz); if(px<pz){ nx=Math.sign(lx)||1; nz=0; d=-px; } else { nx=0; nz=Math.sign(lz)||1; d=-pz; } }
             const push=R-d; const wx=nx*c.cs+nz*c.sn, wz=-nx*c.sn+nz*c.cs; x+=wx*push; z+=wz*push; } } } }
-    if(dyn) for(const e of dyn){ const dx=x-e.x, dz=z-e.z, d=Math.hypot(dx,dz), m=e.r+R; if(d<m&&d>1e-5){ x=e.x+dx/d*m; z=e.z+dz/d*m; } } }
+    if(dyn&&it===0) for(const e of dyn){ const dx=x-e.x, dz=z-e.z, d=Math.hypot(dx,dz), m=e.r+R; if(d<m&&d>1e-5){ x=e.x+dx/d*m; z=e.z+dz/d*m; } } }   /* 2026-12-14 人や野生の子に押されるのは1回目だけ。最後は必ず壁で押し返す(押されて壁にめりこんだまま終わらない) */
   return [x,z]; }
 
 // ---------------------------------------------------------------- 区画(chunk)
@@ -2551,7 +2551,9 @@ function walkOK(x,z){ const w=D.walk; if(x<w[0]||x>w[2]||z<w[1]||z>w[3]) return 
   const sq=TER.streamQ(x,z); if(TER.streams.length&&(sq[0]<TER.streams[0].w+0.55||(sq[0]<TER.streams[0].bank&&h<sq[1]-0.02))) return false; const c=chunkAt(x,z); if(!c||c.state!==2) return false; return true; }   /* 2026-12-14 プレイ係「川に入ると上がれない・アレクとワニが水の上に立っている」: 川のくぼみの中で地面が水面より下の所も歩けない所にする(橋の床は前で歩ける) */
 function inStreamWater(x,z){ if(!TER.streams.length) return false; const q=TER.streamQ(x,z); return q[0]<TER.streams[0].bank&&G(x,z)<q[1]-0.02; }
 function colFree(x,z,r){ const q=pushOut(x,z,r); return Math.hypot(q[0]-x,q[1]-z)<1e-3; }   // 障害物(壁など)に触れないか。迷宮(monCol)の野生の子の歩き先に使う
-function moveHero(nx,nz){ const ox=HERO.x, oz=HERO.z, rx=nx, rz=nz; [nx,nz]=pushOut(nx,nz,0.3,dynCols());
+/* 2026-12-14 プレイ係「17話 迷宮の左の部屋の上の通路の角で、北の壁を抜けて迷宮の外に出た(詰み)」: 野生の勝負のあとに、相手の子から1.6m 一気に離す(下の startEncounter のあと)など、一度に壁の厚み(1.2m)より長く動かすと、壁の向こう側へ押し出されていた → 長い動きは0.25mずつに分けて動かす */
+function moveHero(nx,nz){ const L=Math.hypot(nx-HERO.x,nz-HERO.z); if(!(L>0.3)) return moveHero1(nx,nz); const n=Math.ceil(L/0.25), sx=(nx-HERO.x)/n, sz=(nz-HERO.z)/n; for(let i=0;i<n;i++){ const px=HERO.x, pz=HERO.z; moveHero1(px+sx,pz+sz); if(Math.hypot(HERO.x-px,HERO.z-pz)<1e-4) break; } }
+function moveHero1(nx,nz){ const ox=HERO.x, oz=HERO.z, rx=nx, rz=nz; [nx,nz]=pushOut(nx,nz,0.3,dynCols());
   const ok=(x,z)=>{ if(!walkOK(x,z)){ if(!(inStreamWater(ox,oz)&&TER.streamQ(x,z)[0]>TER.streamQ(ox,oz)[0]+1e-4&&TER.deckAt(x,z)==null)) return false; }   /* 2026-12-14 水の中に立っていたら(古いセーブ・押された時)、川の中心から離れる向きには歩いて上がれる */ const st=Math.hypot(x-ox,z-oz); if(st<1e-4) return true; const dh=groundAt(x,z)-groundAt(ox,oz); if(Math.abs(dh)>0.02&&Math.abs(dh)/st>=1.35){ const L=0.5, ga=groundAt(ox+(x-ox)/st*L,oz+(z-oz)/st*L)-groundAt(ox,oz); if(Math.abs(ga)/L>=1.35) return false; }   /* 2026-12-14 本番の点検: 白い都のアクロポリスの左の崖(傾き3ほど)を、1コマずつ0.42m以内の段として下りられ、崖の面を歩いたあと下の溝で「岸に上がった」と瞬間移動していた → 0.5m先までの傾きが坂の上限(1.35)より急なら、段とみなさない(橋の5cm・階段はそのまま上り下りできる)。崖の面に立ってしまっても、崖に沿った横へは歩ける(傾きが無いので) */
     return (Math.abs(dh)<=0.42||Math.abs(dh)/st<1.35)&&!(dh<-0.9&&reachLost(x,z))&&!(dh<0&&reachLost(x,z)&&!reachLost(ox,oz))&&!(reachNear(x,z)&&!reachNear(ox,oz)); };   /* 2026-12-14 本番の点検: アルカディア・発掘場の川の土手(地図の左はし)で、ますのまん中が歩けない ます(本土にもくぼみにも入らない)を通って、上り坂で くぼみへ入り、「岸に上がった」と戻されていた → くぼみのそば(reachNear)へは、外から上りでも下りでも入らない(中からは出られる) */   /* 2026-12-14 本番の点検: 発掘場の川の土手(傾き1.2)を下りると、水ぎわの細い砂地(本土とつながらない くぼみ)で動けなくなり、水に入っていないのに「岸に上がった」と戻されていた → 本土から くぼみへは下りない(戻す仕組みは、押されて入った時のために残す) */   /* 2026-12-06 オーナー「14話で先に行けへん」: 運河の大橋の床は道より5cm高い。1コマの歩幅が小さい(iPhoneの120コマ・ゆっくり歩き)と5cmでも急な坂に見えて橋に上がれなかった → 25cmまでの段は坂として見ない */
   if(!ok(nx,nz)&&ok(rx,rz)&&Math.hypot(nx-rx,nz-rz)>1e-4){ nx=rx; nz=rz; }   /* 2026-12-05 オーナー「14話で川に落ちて上がれない」: 物や野生の子に押されて、段の下(戻れない所)へ出ない */
@@ -2824,7 +2826,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   if(e.n){ HERO.yaw=Math.atan2(e.n.x-HERO.x,e.n.z-HERO.z); e.n.yaw=Math.atan2(HERO.x-e.n.x,HERO.z-e.n.z); talkTo(e.n,e.n.o.n+'が勝負をしかけてきた！'); { const sc0=grTrainerScene(e.n); if(sc0&&SC[sc0]&&!(SAVE&&SAVE.flags['seen_'+sc0])){ await sleep(500); bangEl.style.display='none'; talkClose(); await grScene(sc0,e.n); if(SAVE) SAVE.flags['seen_'+sc0]=1; } } }
   if(e.m) toast(e.m.o.ancient?'古代テリオン・'+monName(e.m.o.id)+'が、こちらを見た！':(e.m.o.boss?monName(e.m.o.id)+'が、嵐の中から現れた！':'野生の'+monName(e.m.o.id)+'が飛び出してきた！'));
   if(e.m&&e.m.o.scene&&SC[e.m.o.scene]&&!(SAVE&&SAVE.flags['seen_'+e.m.o.scene])){ await sleep(500); bangEl.style.display='none'; await storyField(e.m.o.scene); if(SAVE) SAVE.flags['seen_'+e.m.o.scene]=1; }   // 古代テリオン(守り)・ボスに会う場面
-  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261214r');
+  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261214s');
   await new Promise(r=>setTimeout(r,e.n?1300:700)); bangEl.style.display='none'; talkClose();
   flashEl.style.opacity=1; await load; await new Promise(r=>setTimeout(r,350));
   PAUSED=true; flashEl.style.opacity=0; const place=placeAt(HERO.x,HERO.z); STATS.battles=(STATS.battles||0)+1;
@@ -2841,7 +2843,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   if(anc||boss){ opt.enemy.catchable=true; opt.recruit=l=>Progress.learnBoss(l); }   // 2026-10-28 オーナー: 倒すと だいたい33%(Progress.config.cfg.bossLearn)で覚える。古代テリオン(融合体)=融合の仕方・ボスの姿(セイリュウ・ボルケン・トールガ)=進化の仕方。覚えるまで再戦できる   // 2026-10-28 オーナー「ボスだけは倒さないと仲間にならない」: 系統の子のボス(トールガ・ボルケン・セイリュウ)は倒すと必ず仲間(初めての時)。生み出すでは出ない。古代テリオン(融合の守り・王)は仲間にならない
   if(e.m&&e.m.o.ai&&!(anc||boss)) opt.enemy.ai=Object.assign({},e.m.o.ai);
   if(e.n&&e.n.o.ai) opt.enemy.ai=Object.assign({},e.n.o.ai);
-  if(e.m&&!(anc||boss)){ let ep=0; try{ ep=+(Progress.storyEp&&Progress.storyEp())||0; }catch(err){} if(ep>=13) opt.enemy.ai=Object.assign({evo:ep>=17?2:1, wildEvo:1, eg:0.6}, opt.enemy.ai||{}); }   // 2026-11-20 オーナー「後半の野生が進化してこない・弱すぎる・グリズガルドとかにガンガン進化して」: 13話からの野生は勝負の中で進化する(13〜16話は1回・ミノタスのあと17話からは2回)。はじめの姿はこちらと同じ1段目(シム AI同士 進化なし100%→1回88%・2回40%)   // 2026-10-27 人の札の強さ(北欧編の終盤のボス: 体力・攻撃の倍率 hpX/atkX)   // 野生の個別の強さ(任意)。古代テリオン・ボスの強さは battle.js の ANCIENT(tier)で決まる(2026-10-26: マップ側の hpX/atkX はやめた)
+  if(e.m&&!(anc||boss)){ let ep=0; try{ ep=+(Progress.storyEp&&Progress.storyEp())||0; }catch(err){} if(ep>=13) opt.enemy.ai=Object.assign({evo:(ep>=17&&!!(SAVE&&SAVE.flags&&SAVE.flags.g17_b))?2:1, wildEvo:1, eg:0.6}, opt.enemy.ai||{}); }   /* 2026-12-14 プレイ係「迷宮の入口の野生のフクピィの群れが勝負の中で三段目(ルナウル)まで進化し、オートで3連敗」: 2回の進化はミノタス戦に勝ったあと(迷宮の中まではミノタスの前なので1回) */   // 2026-11-20 オーナー「後半の野生が進化してこない・弱すぎる・グリズガルドとかにガンガン進化して」: 13話からの野生は勝負の中で進化する(13〜16話は1回・ミノタスのあと17話からは2回)。はじめの姿はこちらと同じ1段目(シム AI同士 進化なし100%→1回88%・2回40%)   // 2026-10-27 人の札の強さ(北欧編の終盤のボス: 体力・攻撃の倍率 hpX/atkX)   // 野生の個別の強さ(任意)。古代テリオン・ボスの強さは battle.js の ANCIENT(tier)で決まる(2026-10-26: マップ側の hpX/atkX はやめた)
   if(unlocks().fusion) opt.fusionUnlocked=true; if(unlocks().triple) opt.tripleUnlocked=true;   // 3体融合はラグナディオのあと(北欧編 2026-10-27)   // 融合は解禁のあとだけ渡す(守り④のあと)
   if(D.battle){ const bt=(D.battle.byArea&&D.battle.byArea[zoneAt(HERO.x,HERO.z)])||D.battle[place]||D.battle.default; if(bt) Object.assign(opt,bt); }   // マップごとの盤の見た目(遺跡・海辺など)。バランスは触らない
   grBattleOpt(e,opt);   // ---- 物語(gr_story.js): 盤・強さ・相棒一体(one)・借りる子(guests)
@@ -3082,7 +3084,7 @@ function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false
 addEventListener('resize',resize);
 
 // ---------------------------------------------------------------- マップ(街と自然を分けて、そのマップの分だけ読む。出入口で暗転して切り替え)
-const REG_VER='20261214k';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
+const REG_VER='20261214m';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fadeEl=document.getElementById('fade'), objEl=document.getElementById('obj');
 function clearMap(){
@@ -3141,7 +3143,7 @@ const BRIEF_NO={};   // 野生のいない土地(村)
 const briefRegion=id=>MAPC[id]?Promise.resolve(MAPC[id]):fetch('regions/'+id+'.json?v='+REG_VER).then(r=>r.json()).then(j=>(MAPC[id]=j));
 const briefHas=R=>!!(R&&(R.wild||[]).some(w=>!w.ancient&&!w.boss));
 const briefArc=id=>id.startsWith('cn_')?'china':id.startsWith('eg_')?'egypt':id.startsWith('nr_')?'norse':'greece';
-async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261214r'); await MONS_P; return window.MonBattle; }
+async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261214s'); await MONS_P; return window.MonBattle; }
 const BRIEF_TK=['plain','forest','wasteland','sea','water','ruins','lava','snow','gloom'];
 function briefBoards(R){ const B=R.battle, out=[]; const add=(tt,a)=>{ if(!tt||typeof tt!=='string') return; let o=out.find(x=>x.tt===tt); if(!o){ o={tt,areas:[]}; out.push(o); } if(a&&!o.areas.includes(a)) o.areas.push(a); };
   if(!B){ add('meadow'); add('olive'); if(R.terrain&&(R.terrain.streams||[]).length) add('stream','川ぞい'); if(R.terrain&&(R.terrain.coast||[]).length) add('seaside','海ぞい'); return out; }   // 盤の指定が無いマップ(オリーブの丘)は placeAt と同じ(草原・オリーブ畑・小川・海辺)
@@ -3603,6 +3605,7 @@ async function runScene(lines,opt){ opt=opt||{}; if(Array.isArray(lines)&&!lines
       if(R.getAttribute('src')!==src) R.src=src; R.dataset.w=w; R.classList.remove('off','dim'); R2.classList.add('dim'); ST.L.classList.add('dim'); }
     else { ST.L.classList.add('dim'); ST.R.classList.add('dim'); ST.R2.classList.add('dim'); if(w){ ST.L.classList.add('off'); ST.R.classList.add('off'); ST.R2.classList.add('off'); } }   /* 2026-12-09 名前の札の人の立ち絵が出ない行(場面の絵の中に本人がいる・顔の絵が無い人)で、前に話した別の人の立ち絵が残り、札と顔が別人に見えていた(3話: 札はアレク・顔はヤマト) → その行はほかの人の立ち絵を出さない。語りの行は今までどおり暗くするだけ */
     if(drawn){ if(drawn.includes('hero')) ST.L.classList.add('off'); for(const q of [ST.R,ST.R2]) if(q.dataset.w&&drawn.includes(q.dataset.w)) q.classList.add('off'); }
+    if(L.clr){ for(const q of [ST.R,ST.R2]){ q.classList.add('off'); q.dataset.w=''; } }   /* 2026-12-14 clr=その場からいなくなった人(右の立ち絵)を消す(17話 エリーが連れていかれたあとの絵にエリーとカシアが立っていた) */
     pFace(ST.L,'L'); pFace(ST.R,'R'); pFace(ST.R2,'R');
     ST.el.classList.toggle('trio',!ST.R2.classList.contains('off')&&!!ST.R2.getAttribute('src'));
     vcPlay(L.w==null?null:L.v);   /* 2026-11-20 オーナー「ゲームでは声のナレーションいらない」: 語り(話す人なし)の声は鳴らさない */ { const P=splitT(grStageOff(L,fillT(L.t))); for(let pi=0;pi<P.length;pi++){ await typeOut(ST.tx,P[pi]); if(SKIP_SCENE) break; await waitAdvFF(P[pi].length); if(SKIP_SCENE) break; } } if(SKIP_SCENE){ vcStop(); continue; } vcStop(); }
@@ -4062,7 +4065,7 @@ const GR_FN={};
 function grNext(n){ return typeof n==='string'?GR_FN[n]:n; }
 let STOPPED29=false;
 function stopAll29(on){ STOPPED29=false; followersSet(); }
-function grFollow(ids){ return ids; }
+function grFollow(ids){ try{ if(storyOn()){ const s=grCur(); if(s&&s.id==='g24_02') return ids.filter(id=>!ENJU_LINE.includes(+id)); } }catch(e){} return ids; }   /* 2026-12-14 プレイ係「24話の石段で『フォルンが、石段をかけ上がってくる…来てくれたのかよ』なのに、3Dではずっとヤマトについて歩いていた」: 林を出てから石段の場面まではフォルンを連れて歩かない(林で目を閉じて来なかった) */
 function startWaitStill(){ }
 function joinStory(mid){ if(window.Progress&&Progress.state()){ Progress.add(mid, Progress.wildLv(MAP), 'story'); } else { BOX[mid]=BOX[mid]||{rank:5}; PARTY.push({mid,rank:5}); } }
 const stubFoe=o=>({o, x:HERO.x, z:HERO.z-2, yaw:0, stub:1});
@@ -4249,6 +4252,7 @@ if(window.Progress) Progress.evo3Gate=function(){ if(!grOn()) return true; const
 if(window.Progress) Progress.storyEp=function(){ if(!grOn()) return 0; const s=grCur(); return s?grDisp(s.ep):23; };   // 2026-11-18 野生のLvは今の話数で(lib/progress.js wildLvW)
 function grHere(s){ if(s&&s.kind==='go') return MAP===s.to;   // 2026-11-17 地図を移る段は、ヤマトが歩いて出口を通り、行き先の地図に着いた時に終わる
   if(!s||s.map!==MAP) return false; if(!s.at||s.at==='*') return true;
+  if(s.kind==='battle'&&GF()[s.id+'_b']) return true;   /* 2026-12-14 プレイ係「ミノタス戦に勝って『もどる』を押すと、勝負の前の位置(広間へ下りる階段の上)に戻るだけで、勝負のあとの場面が始まらない」: 勝負の結果が記録されたら、場所の名前の外にいても、そのまま勝負のあとの場面へ */
   if(!(Array.isArray(s.at)?s.at:[s.at]).includes(AREA)){ const g=GR_GUIDE; if(!(s.wobj&&g&&g.id===s.id&&g.walk&&!g.lead&&Math.hypot(HERO.x-g.x,HERO.z-g.z)<3.4)) return false; }   // 話す人のそばまで来たら(場所の名前の外でも)始める
   return grGuideNear(s); }
 // ---- 2026-11-14 場面に出る人を、その場に立たせる(オーナー: アレクがいないのに会話が始まる・話したあとどこにいるか分からない・エリーもアニメで出てる人も全員いる) ----
@@ -4571,6 +4575,7 @@ async function grRun(){ if(GR_RUN) return; GR_RUN=true;
 async function grStep(s){ const f=GF();
   if(s.tod&&TODN!==s.tod&&TOD[s.tod]) setTime(s.tod,true);
   if(s.kind==='scene'){ bgmScene(s.key); if(GR_HOOK[s.key]) await GR_HOOK[s.key](); if(SC[s.key]){ if(s.bg) await runScene(SC[s.key],{bg:s.bg}); else await storyField(s.key); }
+    if(s.key==='g24_01'||s.key==='g24_02'){ flag(s.id); followersSet(); }   // 石段までフォルン抜き・石段の場面のあとはまた一緒
     if(s.key==='g17_10'&&MAP==='crete_maze'){ await goMap('oliva_hill','from_town'); if(TOD.night) setTime('night',true); }   /* 2026-12-14 プレイ係「『長い通路をぬけると』外に出たのに3Dは迷宮の暗い中から再開」「タクシーなのか空の船なのか分からない」: 場面の終わりにロボタクシーに乗ったので、着いたオリーヴァ村の丘から歩く(次の話の頭=夜の村に着いたロボタクシーの絵) */
     if(s.key==='g05_08'&&!(SAVE.crew&&SAVE.crew.alekV)){ SAVE.crew=SAVE.crew||{elly:1}; SAVE.crew.alek=1; SAVE.crew.alekV=1; await crewFxShow('alek'); }   // 2026-11-30 オーナー「アレクが仲間になったというとこで、エリーみたいに画像出てこなかった」: 場面の終わりに必ず出す
     const A=(GR_PLAN[s.ep]||{}).after; if(A&&A[s.key]==='bond'&&!SAVE.flags.gr_bond) grBond(); }
@@ -4611,7 +4616,7 @@ async function grFight(s){ const F=s.F; F._ep=s.ep; const say=GR_SAY[s.ep];
 //   出す物は二つ: ①手ほどき(GR_BT[話].mid=TEACH・自分の番ごとに1かたまり) ②台本の勝負の中の台詞(GR_BT[話].midAll)のうち 融合・進化・筋に要る物だけ(GR_INB_EV)を、その出来事が盤で起きた時に。かけ声の連発は出さない。
 //   吹き出しは盤の上の側(上の帯のすぐ下・右上の「全体」ボタンの左)。さわれない(pointer-events:none=下の盤もボタンもそのまま押せる)。文の長さで1.5〜3秒たつと消える。次の台詞が来たら前のは消える。おまかせ・早送りでも出る。
 //   全画面の演出(進化・融合のカットイン、姿の動画、上の案内の札)が出ている間は待って、終わってから出す。battle.js は変えない(MonBattle._dbg.state の子の姿と番を見るだけ)
-//  GR_INB_EV[話(中の番号)]=[{on, to, n, until, L}]  on: evo=こちらの子が姿 to になった / foeevo=相手の子が進化した / fuse=こちらが融合した / foefuse=相手が融合した / turn=番 n になった(until:'fuse'=もう融合していたら出さない)
+//  GR_INB_EV[話(中の番号)]=[{on, to, n, until, L}]  on: have=こちらの盤に mids の子が全部そろった / evo=こちらの子が姿 to になった / foeevo=相手の子が進化した / fuse=こちらが融合した / foefuse=相手が融合した / turn=番 n になった(until:'fuse'=もう融合していたら出さない)
 //   L=台詞の頭の字(文は台本のまま。その話の勝負の中の台詞から引く・勝負の前に流す分(GR_PLAN.pre)は除く・見つからない行は出さない)
 const GR_INB_EV={
   4:[{on:'foeevo', L:['スミヤモ、進化だ','……オキヤモ？']}, {on:'evo', to:1002, L:['（小さく、呼ぶだけ）','フォルン、進化']}],
@@ -4619,7 +4624,7 @@ const GR_INB_EV={
   6:[{on:'evo', to:1012, L:['クロッコ、上がってこい','クロッコ、進化']}],
   9:[{on:'evo', to:1003, L:['フォルコン、進化','フォルレオン、今だ']}],
   17:[{on:'evo', to:1002, L:['フォルン、進化']}, {on:'evo', to:1003, L:['フォルコン、もう一段だ']}, {on:'evo', to:1012, L:['クロッコ、進化']}, {on:'evo', to:1013, L:['クロベク、おれたちも']},   /* 2026-12-14 プレイ係「勝負の前の会話で進化を全部言ってしまう」: 進化の声は盤で進化した時に(GR_BT[17].inb へ移した) */
-      {on:'turn', n:1, until:'fuse', L:['赤い光、あの左の柱のかげで止まったぞ','……おれも、今そこを指してた','手首が光った！　フォルレオンとクロコディア、今なら融合できるぞ']},   /* 勝負の前から移した3行(GR_BT[17].inb)。なぜ融合できるようになったかの説明 */  {on:'fuse', L:['ヤマトとアレク、同時に左の手首','フォルレオン、クロコディア、融合','グレンダイル！！','……でかくなったな']}],
+      {on:'have', mids:[1003,1013], until:'fuse', L:['赤い光、あの左の柱のかげで止まったぞ','……おれも、今そこを指してた','手首が光った！　フォルレオンとクロコディア、今なら融合できるぞ']},   /* 2026-12-14 プレイ係「始まってすぐ、まだ一段目なのに『手首が光った』」: 二体とも三段目(フォルレオン・クロコディア)になった時に初めて出す(24話のアレク『三段目まで進化させてから』と同じ順) */   /* 勝負の前から移した3行(GR_BT[17].inb)。なぜ融合できるようになったかの説明 */  {on:'fuse', L:['ヤマトとアレク、同時に左の手首','フォルレオン、クロコディア、融合','グレンダイル！！','……でかくなったな']}],
   18:[{on:'foefuse', L:['うそだろ、あいつらも','二人組なのは']}, {on:'fuse', L:['フォルレオン、クロコディア、融合']}],
   19:[{on:'evo', to:1025, L:['ピリムサ、進化']}, {on:'fuse', L:['フォルレオン、クロコディア、融合']}],
   20:[{on:'evo', to:1013, L:['……クロベク！','クロベク、進化','クロコディア、まん中へ行け']}] };
@@ -4665,6 +4670,7 @@ function grInbStart(ep){ const B=GR_BT[ep]; const C=(B&&B.mid)||[]; if(!storyOn(
     if(evs.includes('fuse')) fused=true;
     for(const X of EV){ if(X.done) continue; const e=X.e;
       if(e.on==='turn'){ if(e.until==='fuse'&&fused){ X.done=true; continue; } if(st.turn>=e.n) fire(X); }
+      else if(e.on==='have'){ if(e.until==='fuse'&&fused){ X.done=true; continue; } const U=Object.values(st.units||{}); if(e.mids.every(m=>U.some(u=>u&&u.hp>0&&u.owner===0&&+u.mid===m))) fire(X); }
       else if(e.on==='evo'){ if(evs.includes('evo:'+e.to)) fire(X); }
       else if(evs.includes(e.on)) fire(X); }
     if(st.turn!==turn&&!q.length&&!cur&&!blocked()){ turn=st.turn; if(ci<C.length){ push(C[ci++]); next(); } } },120);   // 手ほどき: 前のかたまりを出し終えてから、次の番で次のかたまり
@@ -6162,6 +6168,30 @@ const GAME_CUT_STALE=[];
           const ih=L.findIndex(x=>x&&x.hint); if(ih>=0) L[ih]=Object.assign({},L[ih],{t:'ロボタクシーで、オリーヴァ村へ帰る。'}); }
         if(typeof IMG_HAS!=='undefined'&&IMG_HAS.anime_ep17g_08) IMG_HAS.anime_ep17g_08e=IMG_HAS.anime_ep17g_08;
       }
+      /* 2026-12-14 プレイ係(2回目・17話 迷宮と24話 獅子門の坂): 分からない言葉の前ふり・言い方・絵と立ち絵・3Dと合わない語りを直す(ゲームだけ・足した行は声なし) */
+      { const rep=(k,h,o)=>{ const i=idx(k,h); if(i>=0){ S[k][i]=Object.assign({},S[k][i],o); delete S[k][i].v; } return i; };
+        // 17話 迷宮の中: 3Dではフォルンはヤマトのうしろを歩くので「頭の上のフォルン」の語りは外す(11/30 絵で分かる動作を語らない)
+        cut('g17_03',['ヤマトの頭の上のフォルンと']);
+        // 17話 ミノタス戦: 「赤い光」の前ふり(勝負の前にミノタスの目が赤く光る)・ヴィクターの「見えた」と「置いていく」を何のことか分かる言い方に・エリーが連れていかれたあとは立ち絵を消す
+        { const B=(typeof GR_BT!=='undefined')&&GR_BT[17];
+          if(B&&Array.isArray(B.midAll)&&B.midAll[1]&&!B._red){ B._red=1; const P=B.midAll[1], i=P.findIndex(x=>x&&typeof x.t==='string'&&x.t.startsWith('ヴィクター、手首の画面にふれる')); if(i>=0) P.splice(i+1,0,N(null,'台座のミノタスの目が、赤く光る。その赤い光が、広間の床をゆっくりなめていく。',{keep:1})); }
+          const Q=B&&B.post; if(Array.isArray(Q)&&!Q._see){ Q._see=1; const at=h=>Q.findIndex(x=>x&&typeof x.t==='string'&&x.t.startsWith(h));
+            const v=at('……もういい。見えた。'); if(v>=0) Q.splice(v,1, N(null,'ヴィクター、手首の画面にふれる。ミノタスは、横になったまま動かない。',{keep:1,bg:Q[v].bg}), N('victor','……もういい。こいつがどこまで戦えるかは、見えた。'));
+            const c=at('この子は置いていく'); if(c>=0) Q[c]=Object.assign({},Q[c],{t:'このミノタスは、ここに置いていく。カシア、港で待て。お客を待たせるな。'});
+            const r=at('ヤマト、段へかけだす'); if(r>=0) Q[r]=Object.assign({},Q[r],{clr:1}); } }
+        // 17話の終わり: 帰りの車の場面に前ふりなしでヴィクターの車の中が1枚入っていた → 外す(扉の字と声の波形は、扉の前の場面で見せている)。帰る案内はヤマトたちのロボタクシーの絵の上
+        cut('g17_10',['ハンドルを握るヴィクターの','ヴィクターの画面に、扉の字の写し','ヴィクターの指輪の指が、その行の上']);
+        // 24話 石段の勝負のあと: 勝ったのに引き下がる理由(屋敷でエリーが自分で残ると言った)を受けで見せる。アレクのカードは15話の「結局、金かよ」(ロケットの金)の答え
+        { const L=S.g24_04; if(Array.isArray(L)&&!L._why){ L._why=1; const b=idx('g24_04','ヤマト、足をもどす'); if(b>=0) L.splice(b+1,0, N('hero','……エリー、屋敷で「ここに残る」って、自分で言ったんだよな。',{f:'serious'}), N('hero','夜中に門をこえて、むりやり連れ出しても、エリーは、またもどっちまう。',{f:'serious'}));
+            rep('g24_04','……いいよ。通らねえよ。',{t:'……いいよ。今夜は、通らねえよ。'});
+            const a=idx('g24_04','石段の下で、アレクとすれちがう'); if(a>=0) L.splice(a+1,0, N('alek','……先に下りてろ。おれも、片づけることがある。',{f:'serious'}));
+            rep('g24_04','アレク、ヴィクターの会社からもらっている',{t:'アレク、ヴィクターの会社から出ている、ロケットの研究のお金のカードを出す。'}); } }
+        // 17話 扉の前: 同じ場面の2枚で服がちがった(1枚目のエリーが黒いコート・2枚目のヴィクターが明るい青のストライプと水色のシャツ) → 設定画どおり(エリー=紺の長いワンピース・ヴィクター=こい紺のストライプのスーツと白いシャツ)に色をそろえた絵(01n・02n)にかえる
+        { const RN={anime_ep17g_01:'anime_ep17g_01n',anime_ep17g_02:'anime_ep17g_02n'}; for(const k in S) for(const x of (S[k]||[])) if(x&&RN[x.bg]) x.bg=RN[x.bg];
+          if(typeof GR_BG!=='undefined') for(const k in GR_BG) if(RN[GR_BG[k]]) GR_BG[k]=RN[GR_BG[k]]; if(typeof IMG_HAS!=='undefined') for(const k in RN) if(IMG_HAS[k]) IMG_HAS[RN[k]]=IMG_HAS[k]; }
+        // 24話 夜の林 アナさんの動画: おばあさんは1・2話の絵(家の戸口)で見せる(白衣の若く見える立ち絵を出さない)。動画が終わったら林の絵にもどす
+        { const i=idx('g24_09','画面の中に、エリーのおばあさん'); if(i>=0){ S.g24_09[i]=Object.assign({},S.g24_09[i],{bg:'anime_ep2c_S5_03',bgF:1}); const e=idx('g24_09','動画が終わる'); if(e>=0) S.g24_09[e]=Object.assign({},S.g24_09[e],{bg:'anime_gr23_g24_01',bgF:1}); } }
+      }
     }catch(e){ console.warn('時計の行き先の直しはしない',e&&e.message); }
     // 2026-12-12 オーナーが iPhone で撮った画面の直し(絵と文の割り当て・ゲームだけ。台本の正本は変えない)
     try{ const S=GR_SC, at=(k,h,b)=>{ const x=(S[k]||[]).find(y=>y&&typeof y.t==='string'&&y.t.startsWith(h)); if(x){ x.bg=b; x.bgF=1; } return !!x; };
@@ -6740,7 +6770,17 @@ async function contGame0(sv){ ST.title.style.display='none'; SAVE=sv; if(sv.g!==
     cload(false); await ep1Open(); await arriveTown(); return; }   // 古いセーブ(tokyo/skyport/airship)も v11 の頭から
   { const g4=grEp4(); if(g4&&sv.map!=='oliva_town'){ sv.map='oliva_town'; sv.x=sv.z=null; GR_RESCUE_AT='ホテル'; } }   // 4話の途中で村の外に出て止まったセーブは、ホテルの前から
   fadeEl.classList.add('on'); stHide(); await loadMap(sv.map,null,sv.x!=null&&sv.z!=null?[sv.x,sv.z,sv.yaw||0]:null); followersSet(); if(sv.tod) setTime(sv.tod,true);   // 位置の無いセーブ(grRescue で地図を移した時)はその地図の入口
-  await settleMap(4000); LAST=performance.now(); PAUSED=false; await sleep(60); fadeEl.classList.remove('on'); showArea(D.name); AREA=D.name; objUpdate(); grArrive(); }
+  await settleMap(4000); mazeRescue(); LAST=performance.now(); PAUSED=false; await sleep(60); fadeEl.classList.remove('on'); showArea(D.name); AREA=D.name; objUpdate(); grArrive(); }
+/* 2026-12-14 プレイ係「迷宮の外の真っ暗な所に出て、その位置で自動セーブされ、読み込み直しても外のまま(詰み)」: 迷宮(石の壁 mazewall のある地図)の記録で始めた時、入口から壁を通らずに行けない所にいたら、いちばん近い通路の中へ戻す */
+function mazeRescue(){ try{ if(!D||!D.walk||!(D.objects||[]).some(o=>o.t==='mazewall')||!D.spawn) return false; const w=D.walk, st=0.5, nx=Math.ceil((w[2]-w[0])/st), nz=Math.ceil((w[3]-w[1])/st), X=i=>w[0]+(i+0.5)*st, Z=j=>w[1]+(j+0.5)*st, seen=new Uint8Array(nx*nz), okC=new Int8Array(nx*nz).fill(-1);
+  const ex=(D.exits||[]).map(e=>e.r).filter(Boolean), inEx=(x,z)=>ex.some(r=>x>r[0]-1.5&&x<r[2]+1.5&&z>r[1]-1.5&&z<r[3]+1.5);   /* 出口(門)の先は外とつながっているので通さない */
+  const segs=[]; for(const o of D.objects){ if(o.t!=='mazewall') continue; for(let k=0;k<o.pts.length-1;k++) segs.push([o.pts[k][0],o.pts[k][1],o.pts[k+1][0],o.pts[k+1][1],(o.th||1.2)/2+0.25]); }   /* 当たりは読みこんだ区画にしか無いので、壁は地図の書きつけ(線)から見る */
+  const wallAt=(x,z)=>segs.some(([ax,az,bx,bz,r])=>{ const vx=bx-ax, vz=bz-az, L2=vx*vx+vz*vz||1, t=Math.max(0,Math.min(1,((x-ax)*vx+(z-az)*vz)/L2)); return Math.hypot(x-ax-vx*t,z-az-vz*t)<r; });
+  const ok=k=>{ if(okC[k]<0){ const x=X(k%nx), z=Z((k/nx)|0); okC[k]=(walkOK(x,z)&&!inEx(x,z)&&!wallAt(x,z))?1:0; } return okC[k]===1; }, cell=(x,z)=>{ const i=Math.floor((x-w[0])/st), j=Math.floor((z-w[1])/st); return (i<0||j<0||i>=nx||j>=nz)?-1:j*nx+i; };
+  let s0=cell(D.spawn[0],D.spawn[1]); if(s0<0) return false; if(!ok(s0)){ let b=-1,bd=1e9; for(let k=0;k<nx*nz;k++){ const d=Math.hypot(X(k%nx)-D.spawn[0],Z((k/nx)|0)-D.spawn[1]); if(d<3&&d<bd&&ok(k)){ bd=d; b=k; } } if(b<0) return false; s0=b; }
+  const q=[s0]; seen[s0]=1; while(q.length){ const k=q.pop(), i=k%nx, j=(k/nx)|0; for(const m of [i+1<nx?k+1:-1, i>0?k-1:-1, j+1<nz?k+nx:-1, j>0?k-nx:-1]){ if(m<0||seen[m]||!ok(m)) continue; seen[m]=1; q.push(m); } }
+  const h=cell(HERO.x,HERO.z); if(h>=0&&seen[h]) return false; let b=-1,bd=1e9; for(let k=0;k<nx*nz;k++){ if(!seen[k]) continue; const d=Math.hypot(X(k%nx)-HERO.x,Z((k/nx)|0)-HERO.z); if(d<bd){ bd=d; b=k; } } if(b<0) return false;
+  WORLD.tp(X(b%nx),Z((b/nx)|0)); partnerPlace&&partnerPlace(); saveGame(); return true; }catch(e){ console.warn('mazeRescue',e&&e.message); return false; } }
 // ---- 全部ためす(2026-10-27 オーナー「操作性を確かめたい・全部モンスターが使える・全マップ」) ----
 //  別のセーブ w2_save_test_v1: 全154体を牧場に(Lv50)・パーティ6体(メニューでいつでも入れかえ)・進化/融合/3体融合の解禁・ジェム99999・出口の旗の条件なし・HUD の「ワープ」で全マップへ
 const WARP_ARCS=[['ギリシャ',['oliva_town','oliva_hill','arcadia','dig','facility','nafria','liongate','cloudroad','corinth','marble','athens','crete_maze']],   // 2026-11-04 ギリシャ編 23話版の道の順
