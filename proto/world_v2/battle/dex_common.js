@@ -41,7 +41,7 @@ function dxParseMd(md){   // テリオン_編ごとの表.md → 編・ふるさ
 DX.load = async function(){
   const j=u=>fetch(u).then(r=>{ if(!r.ok) throw new Error(u+' '+r.status); return r.json(); });
   const t=u=>fetch(u).then(r=>{ if(!r.ok) throw new Error(u+' '+r.status); return r.text(); });
-  const [mons, stats, moves, md, bjs, app] = await Promise.all([ j('data/monsters.json'), j('data/stats_v2.json'), j('data/moves.json'), t(encodeURI('../テリオン_編ごとの表.md')+'?v=20261204p'), t('battle.js'), j('data/appear.json?v=20261213a').catch(()=>({})) ]);
+  const [mons, stats, moves, md, bjs, app] = await Promise.all([ j('data/monsters.json'), j('data/stats_v2.json'), j('data/moves.json'), t(encodeURI('../テリオン_編ごとの表.md')+'?v=20261215c'), t('battle.js'), j('data/appear.json?v=20261213a').catch(()=>({})) ]);
   DX.TYPES=dxGrab(bjs,'TYPES'); DX.TYPE_COL=dxGrab(bjs,'TYPE_COL'); DX.STRONG=dxGrab(bjs,'STRONG'); DX.WEAK=dxGrab(bjs,'WEAK');
   DX.TYPE_TERR=dxGrab(bjs,'TYPE_TERR'); DX.TERR_JP=dxGrab(bjs,'TERR_JP');
   DX.RANK_STEP=dxNum(bjs,'RANK_STEP',0.02); DX.LV_MAX=dxNum(bjs,'LV_MAX',99);
@@ -75,7 +75,7 @@ DX.fuseArc=id=>{ if(DX.FUSE_ARC[id]) return DX.FUSE_ARC[id];
   const ap=DX.APP[id]||{}; if(ap.greece) return 'greece'; { const m0=DX.M[id]; const ps0=(m0&&(m0.recipe||m0.recipe3))||[]; if(ps0.some(p=>[198,199,290].includes(+p))) return 'norse'; }   /* 11/29 オーナー「リュバーン使う系は全部北欧」 */ { const mdA=DX.md.arc[id]; if(mdA&&mdA!=='greece'&&mdA!=='starter') return mdA; }   /* オーナー「モスノシシとかも中国やろ」: 出ない融合は編ごとの表.md の編 */ for(const k of ['china','egypt','norse']) if(ap[k]) return k;
   { const m=DX.M[id]; const ps=(m&&(m.recipe||m.recipe3))||[]; let best=0; for(const p of ps){ const i=DX.AK.indexOf(DX.arcOf(p)); if(i>best) best=i; } return best>0?DX.AK[best]:'norse'; } const m=DX.M[id]; const ps=(m&&(m.recipe||m.recipe3))||[]; let best=-1; for(const p of ps){ let a=DX.arcOf(p); if(a==='starter') a='greece'; const i=DX.AK.indexOf(a); if(i>best) best=i; } return best>=0?DX.AK[best]:(DX.md.arc[id]||null); };
 DX.HOME_GR=new Set([1014,1030,1039,1053]);   // 2026-12-03 オーナー: ギリシャの子(スコルン・ホエマル・ピーグル・アルマド・コクワッコ・パオッコ・コグリフの系統)。融合の編もこれで決まる
-DX.arcOf=id=>{ const fm=DX.M[id]; if(fm&&(fm.recipe||fm.recipe3)) return DX.fuseArc(id); if(DX.isStarter(id)) return 'starter'; if(DX.HOME_GR.has(+(DX.root[id]??id))) return 'greece'; const w=DX.wildArcs(id); if(w.length) return w[0]; return DX.md.arc[DX.root[id]??id]||DX.md.arc[id]||null; };
+DX.arcOf=id=>{ const fm=DX.M[id]; if(fm&&(fm.recipe||fm.recipe3)){ if(DX.FUSE_ARC[id]) return DX.FUSE_ARC[id]; const ma=DX.md.arc[id]; return ma&&ma!=='starter'?ma:DX.fuseArc(id); } if(DX.isStarter(id)) return 'starter'; if(DX.HOME_GR.has(+(DX.root[id]??id))) return 'greece'; { const ma=DX.md.arc[DX.root[id]??id]||DX.md.arc[id]; if(ma) return ma; }   /* 2026-12-15 オーナー「設定の正本でまず直せ」: 編は テリオン_編ごとの表.md(正本)どおり */ const w=DX.wildArcs(id); if(w.length) return w[0]; return DX.md.arc[DX.root[id]??id]||DX.md.arc[id]||null; };
 DX.inArc=(id,a)=>DX.arcOf(id)===a;   // 2026-12-15 オーナー「北欧はクマッパとかプカッコ出んの」: 1体は1つの編にだけ載せる(よその編で野生に出ても重ねて載せない)
 DX.whereTxt=id=>{ if(DX.isStarter(id)) return '最初の相棒'; const o=DX.appOf(DX.idsOf(id)); const J=t=>DX.AK.filter(k=>o[k]&&o[k].has(t)).map(k=>DX.ARC_JP[k]).join('・');
   const w=J('野生'), an=J('古代'); return w?'野生 '+w:an?'古代 '+an:'野生では出ない'; };
