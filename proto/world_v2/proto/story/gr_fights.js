@@ -55,7 +55,7 @@ const GR_FIGHTS={
       hint:'ぬれた甲板では炎が細る。クロッコは、まん中の三列でクロベクに進化できる。'},   // 11/08: ライガ→アロガルド(系統の重なりをなくした)・クロッコの初進化はこの回
   10:{tadj:1.5, foe:{n:'タリク', party:[{mid:1043,fixed:true},{mid:1036,fixed:true},{mid:1005,fixed:true}]}, me:['P2',71,1012], lv:10, board:'ep10', look:'agora', must:1, ai:{hpX:0.967,atkX:0.967},
       hint:'地の子は石の床で強い。穴から出た所をねらえ。'},
-  11:{tadj:1.5, foe:{n:'ハオ', party:[{mid:1015,fixed:true,evo:true},{mid:1020,fixed:true},{mid:1040,fixed:true}]}, me:['P2',71,1012], lv:11, board:'ep11', look:'agora', must:1, fuse:[2072], ai:{hpX:0.359,atkX:0.359},
+  11:{tadj:1.5, foe:{n:'リュウ', party:[{mid:1015,fixed:true,evo:true},{mid:1020,fixed:true},{mid:1040,fixed:true}]}, me:['P2',71,1012], lv:11, board:'ep11', look:'agora', must:1, fuse:[2072], ai:{hpX:0.359,atkX:0.359},
       hint:'炎は森によく効く。フォルコンとピリムサをくっつけると、エルレオンになれる。'},   // 11/08: 初めての融合はこの回(フォルコン＋ピリムサ→エルレオン 2072)
   12:{tadj:1.5, foe:{n:'レン', party:[{mid:2054,fixed:true}]}, me:['P2',71,1012], lv:12, board:'ep12', look:'agora', must:1, own:[1003], ai:{hpX:0.596,atkX:0.596},
       hint:'相手の陣の三列まで入ると、フォルコンはフォルレオンに進化できる。'},

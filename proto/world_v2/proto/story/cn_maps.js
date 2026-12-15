@@ -70,7 +70,7 @@ OB.landsign=(o)=>{ const y=G(o.x,o.z), M=T(o.x,y,o.z,(o.rot||0)*DEG); P_(cyl(0.0
   P_(U1(),0x1f2f5a,local(M,0.4,1.75,0.045,0,0.26,0.26,0.01)); P_(U1(),0x1f2f5a,local(M,0.4,1.6,0.045,Math.PI/4*0,0.18,0.12,0.01,0,Math.PI/4)); addCol({t:'c',x:o.x,z:o.z,r:0.25}); };
 // 新しい金属の札(銀色の細い柱に横長の板・彫った線3段・足もとに新しい土)。{t:'metalsign',x,z,rot}
 OB.metalsign=(o)=>{ const y=G(o.x,o.z), M=T(o.x,y,o.z,(o.rot||0)*DEG); P_(blob(3,0.25,9,6),0x7a5f48,local(M,0,0.02,0,0,0.75,0.16,0.7),{vary:0.08}); P_(cyl(0.035,0.035,1.3,8),0xc6ccd2,local(M,0,0.65,0),{ao:y}); P_(rbox(0.75,0.42,0.04,0.02,1),0xd3d8dd,local(M,0,1.25,0.03)); for(let i=0;i<3;i++) P_(U1(),0x9aa1a8,local(M,0,1.36-i*0.11,0.055,0,0.56,0.025,0.01)); addCol({t:'c',x:o.x,z:o.z,r:0.3}); };
-// ハオの荷車(白い荷台・軸のない わっかの車輪二つ・内がわに青白い光の輪・白い箱と灰色の袋・緑のロープ・引き手の棒)。{t:'ringcart',x,z,rot,empty}
+// リュウの荷車(白い荷台・軸のない わっかの車輪二つ・内がわに青白い光の輪・白い箱と灰色の袋・緑のロープ・引き手の棒)。{t:'ringcart',x,z,rot,empty}
 OB.ringcart=(o)=>{ const y=G(o.x,o.z), rot=(o.rot||0)*DEG, M=T(o.x,y,o.z,rot), TOR=cached('c24wh',()=>new THREE.TorusGeometry(0.72,0.1,8,28)), TG=cached('c24whg',()=>new THREE.TorusGeometry(0.6,0.03,6,28));
   P_(rbox(1.5,0.5,2.3,0.14,2),0xf3f3f0,local(M,0,0.85,0),{ao:y,aoH:0.8}); P_(rbox(1.56,0.1,2.36,0.04,1),0xcfd3d6,local(M,0,0.6,0));
   for(const s of [-1,1]){ P_(TOR,0xeceeee,local(M,s*0.9,0.82,0.1,Math.PI/2)); CUR.B.add(TG,MAT.glow,local(M,s*0.9,0.82,0.1,Math.PI/2),{col:0xa9ecff,shadow:false}); P_(rbox(0.16,0.5,0.9,0.06,1),0xdfe2e4,local(M,s*0.78,0.5,0.1)); }
@@ -109,7 +109,7 @@ OB.pebbles=(o)=>{ const R=rng((o.seed||0)*131+((o.x*7+o.z*3)|0)+809), n=o.n||40;
 OB.mud=(o)=>{ const R=rng(((o.x*11+o.z*17)|0)+811), rx=o.rx||4, rz=o.rz||3; for(let i=0;i<9;i++){ const a=R()*6.28, d=i?Math.sqrt(R())*0.6:0, x=o.x+Math.cos(a)*d*rx, z=o.z+Math.sin(a)*d*rz, s=i?0.35+R()*0.3:0.75; P_(cyl(1,1,0.06,18),c24(C24.mud,R),T(x,G(x,z)+0.03+i*0.004,z,R()*6,rx*s,1,rz*s),{shadow:false,vary:0.04}); }
   for(let i=0;i<4;i++){ const a=R()*6.28, d=R()*0.5, x=o.x+Math.cos(a)*d*rx, z=o.z+Math.sin(a)*d*rz; P_(cyl(1,1,0.02,14),0x55677a,T(x,G(x,z)+0.085,z,R()*6,0.5+R()*0.5,1,0.3+R()*0.3),{shadow:false}); }
   for(let i=0;i<6;i++){ const a=R()*6.28, x=o.x+Math.cos(a)*rx*0.95, z=o.z+Math.sin(a)*rz*0.95; for(let q=0;q<3;q++) P_(blob(q+i,0.3,6,5),c24(C24.fern,R),T(x+(R()-0.5)*0.3,G(x,z)+0.3,z+(R()-0.5)*0.3,R()*6,0.08,0.34+R()*0.2,0.08),{leaf:1,sway:0.5}); } };
-// 足あと・車輪のあと・すべりあと。{t:'tracks',pts,kind:'foot3'|'wheel'|'slide',step,size}  foot3=三本指の大きな足あと(長さ=ハオの背丈 1.8m・一歩はヤマトの五歩)
+// 足あと・車輪のあと・すべりあと。{t:'tracks',pts,kind:'foot3'|'wheel'|'slide',step,size}  foot3=三本指の大きな足あと(長さ=リュウの背丈 1.8m・一歩はヤマトの五歩)
 OB.tracks=(o)=>{ const R=rng(((o.pts[0][0]*7+o.pts[0][1]*5)|0)+821), kind=o.kind||'foot3', sz=o.size||1.8, dk=0x5b3f33, dk2=0x4a3229; let side=1;
   for(let k=0;k<o.pts.length-1;k++){ const [ax,az]=o.pts[k],[bx,bz]=o.pts[k+1], L=Math.hypot(bx-ax,bz-az), ry=Math.atan2(bx-ax,bz-az), px=Math.cos(ry), pz=-Math.sin(ry);
     if(kind==='foot3'){ const st=o.step||3.6, n=Math.max(1,Math.round(L/st)); for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=lerp(ax,bx,t)+px*side*sz*0.45, z=lerp(az,bz,t)+pz*side*sz*0.45, y=G(x,z)+0.035, M=T(x,y,z,ry+(R()-0.5)*0.15); side=-side;

@@ -390,7 +390,7 @@ function cnMigGive(){ const f=SAVE&&SAVE.flags; if(!f||!f.cn24Give) return; if(!
 
 // ---- 本体とギリシャのしかけにつなぐ(ここで包む。本体の html は直さない) ----
 function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==null) L.keep=1;   // 24話版の語りは全部出す(名前の入る語りを消す仕組み narDrop は、確定した文にはかけない。「ロボット」「ユキヒョウ」がエジプト・北欧の人の名前(ボット・ユキ)に当たって消えていた)
-  Object.assign(SC,CN_SC); toastEl.style.zIndex=40; Object.assign(WHO,{hao:'ハオ'});
+  Object.assign(SC,CN_SC); toastEl.style.zIndex=40; Object.assign(WHO,{hao:'リュウ'});
   GR_BOARD_T.i='ice'; for(const k in CN_BOARDS) GR_BOARDS[k]=CN_BOARDS[k];
   for(const k in CN_F) GR_SCRIPT[CN_F[k]._ep]={head:0};   // 隊は表の姿のまま出る(一段目に戻さない。台詞の「進化！」は勝負の前の場面)
   for(const k in CN_BG) BG_ALIAS[k]=CN_BG[k];

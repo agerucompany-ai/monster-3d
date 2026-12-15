@@ -299,12 +299,12 @@ const GR_GUIDE_ART={
   // 2026-11-17 オーナー「登場人物が全くできていない」: 場面で話す人・勝負の相手は全員その場に立たせる。絵は設定画(キャラ立ち絵_追加_20261108)から切り抜いた立て看板。
   //  cut=絵に写っている体の割合(ひざ下が切れている絵は下をぼかしてあり、地面から頭までを身長の高さで立てる=草の中に立って見える)・guest=旅の連れでない人(全画面の絵の場面=その場にいない時は立たせない)
   dimi:{img:'../v3/chars/dimi_stand.webp', h:1.42, n:'レン', cut:0.72, guest:1},
-  hao:{img:'../v3/chars/hao_stand.webp', h:1.30, n:'ハオ', cut:0.70, guest:1},
+  hao:{img:'../v3/chars/hao_stand.webp', h:1.30, n:'リュウ', cut:0.70, guest:1},
   kasia:{img:'../v3/chars/kasia_stand.webp', h:1.42, n:'カシア', cut:0.72, guest:1},
   tarik:{img:'../v3/chars/tarik_stand.webp', h:1.30, n:'タリク', cut:0.75, guest:1},
   zeno:{img:'../v3/chars/zeno_stand.webp', h:1.62, n:'ゼノ', cut:0.68, guest:1},
   victor:{img:'../v3/chars/victor_stand.webp', h:1.55, n:'ヴィクター', guest:1} };
-const GR_FOEKEY={'ニーナ':'nina','マルコ':'marco','アレク':'alek','レン':'dimi','ゼノ':'zeno','タリク':'tarik','ハオ':'hao','カシア':'kasia','ヴィクター':'victor'};
+const GR_FOEKEY={'ニーナ':'nina','マルコ':'marco','アレク':'alek','レン':'dimi','ゼノ':'zeno','タリク':'tarik','リュウ':'hao','カシア':'kasia','ヴィクター':'victor'};
 // 2026-11-15 ol=縁の色(絵の色×ol。黒い縁をやめて髪は濃い金・服は灰茶に)・pose=[あごを上げる,首のかしげを戻す](エリーは下を向いて前髪で顔が隠れていた)
 let GR_GUIDE=null;   // 立たせている組 {id,map,x,z,walk,mem:{who:{grp,sp,mk,lbl,x,z,h}}}
 let GR_ELLY=null;    // うしろを歩くエリー
@@ -737,7 +737,7 @@ function grFree(x,z){ return colFree(x+0.013,z+0.011,0.4)&&colFree(x-0.011,z-0.0
 
 // ---- 本体の SC のすぐあとで呼ぶ ----
 function grInit(){ Object.assign(SC,GR_SC);
-  Object.assign(WHO,{nina:'ニーナ',marco:'マルコ',ana:'アナ',oba:'おばあさん',marina:'マリナ',victor:'ヴィクター',bella:'ベラドンナ',nomos:'ノモス',yusuf:'ユスフ',mihalis:'ミハリス',kenkyu:'研究者',shocho:'所長',kasia:'カシア',zeno:'ゼノ',hao:'ハオ',tarik:'タリク',aura:'オーラ'});
+  Object.assign(WHO,{nina:'ニーナ',marco:'マルコ',ana:'アナ',oba:'おばあさん',marina:'マリナ',victor:'ヴィクター',bella:'ベラドンナ',nomos:'ノモス',yusuf:'ユスフ',mihalis:'ミハリス',kenkyu:'研究者',shocho:'所長',kasia:'カシア',zeno:'ゼノ',hao:'リュウ',tarik:'タリク',aura:'オーラ'});
   if(!TOD.night) TOD.night=Object.assign({},TOD.cave,{top:'#0f1a33',mid:'#1c2a4a',hor:'#33476e',sunD:[0.3,0.6,-0.6],sunC:'#b8c8f0',sunI:0.42,hS:'#7f90c0',hG:'#2c3040',hI:0.48,fog:'#18223a',glow:1.0,win:0.85,cloud:0.04,mot:'#cfe0ff',expo:0.95,bloom:0.3,bT:0.7,gain:[0.9,0.96,1.1],sat:0.95,vig:0.4,hazeK:0.5});
   if(!TOD.dawn) TOD.dawn=Object.assign({},TOD.morning,{top:'#7d94c2',mid:'#c9bcd0',hor:'#ffd9b8',sunD:[0.7,0.18,0.6],sunC:'#ffc896',sunI:0.62,hS:'#b4bcd8',hI:0.42,fog:'#d8ccd4',expo:0.9,sat:1.05});
   grBuild();
