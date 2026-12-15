@@ -6335,7 +6335,7 @@ const CSS=`
 #mb-ovEnd.play #mb-endList .gem{display:inline-block;animation:mbResPop .283s cubic-bezier(.5,0,.75,.4) .2s both}
 #mb-ovEnd.play #mb-btEnd{animation:mbResUp .28s ease-out .46s both;pointer-events:none}
 #mb-ovEnd.play.done #mb-endTitle,#mb-ovEnd.play.done #mb-endCard,#mb-ovEnd.play.done #mb-endCard img,#mb-ovEnd.play.done #mb-endList>div,#mb-ovEnd.play.done #mb-endList .gem,#mb-ovEnd.play.done #mb-btEnd{animation:none}
-#mb-ovEnd.play.done #mb-btEnd{pointer-events:auto}
+#mb-ovEnd.play.done #mb-btEnd,#mb-ovEnd.play.btn #mb-btEnd{pointer-events:auto}   /* 2026-12-15 ボタンは見えはじめた時(.46s)から押せる。前は出そろう .76s まで押せず、見えているのに1回目のタップが流れていた */
 #mb-ovEnd.done .rpart{display:none}
 #mb-btEnd{min-width:min(300px,80vw);min-height:52px}
 #mbRoot .rpart{position:absolute;width:20px;height:20px;margin:-10px;background:#ffff50;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);pointer-events:none;animation:mbResBurst .7s ease-out .05s both}
@@ -6724,9 +6724,9 @@ function showResult(res, done){
 
   if(res.fusions.length) rows.push('融合の記録 '+res.fusions.map(f=>MID[f].name).join('・'));
   list.innerHTML=rows.map(r=>`<div>${r}</div>`).join('');
-  ov.classList.remove('done','play'); ov.querySelectorAll('.rpart').forEach(e=>e.remove()); void ov.offsetWidth; ov.classList.add('play'); ov.style.display='flex';   // 2026-11-08 出す順: 見出し→獲得物→ボタン。途中のタップで全部出す
+  ov.classList.remove('done','play','btn'); ov.querySelectorAll('.rpart').forEach(e=>e.remove()); void ov.offsetWidth; ov.classList.add('play'); ov.style.display='flex';   // 2026-11-08 出す順: 見出し→獲得物→ボタン。途中のタップで全部出す
   if(res.result==='win'&&res.winner===0) resBurst(ov);
-  const fin=()=>ov.classList.add('done'); clearTimeout(BT._resT); BT._resT=setTimeout(fin,760); ov.onclick=()=>{ if(!ov.classList.contains('done')) fin(); };
+  const fin=()=>ov.classList.add('done'); clearTimeout(BT._resT); BT._resT=setTimeout(fin,760); clearTimeout(BT._resT2); BT._resT2=setTimeout(()=>ov.classList.add('btn'),460); ov.onclick=()=>{ if(!ov.classList.contains('done')) fin(); };
   $id('btEnd').onclick=()=>{ clearTimeout(BT._resT); ov.onclick=null; ov.style.display='none'; done(); };
 }
 function resBurst(ov){ const t=$id('endTitle').getBoundingClientRect(), o=ov.getBoundingClientRect(), x=t.left+t.width/2-o.left, y=t.top+t.height/2-o.top;
