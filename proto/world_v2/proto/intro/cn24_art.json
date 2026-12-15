@@ -494,5 +494,40 @@
  "anime_cn24_09_6a": {
   "has": "hero,hao",
   "v": "1"
+ },
+ "anime_cn24_09_6b": {
+  "at": "空が暗くなっ",
+  "has": "alek,elly,hero",
+  "v": "1"
+ },
+ "anime_cn24_09_7a": {
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_09_7b": {
+  "at": "いいんだ、ザ",
+  "has": "hero",
+  "v": "1"
+ },
+ "anime_cn24_09_8a": {
+  "has": "hao,hero",
+  "v": "1"
+ },
+ "anime_cn24_09_9a": {
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_10_1a": {
+  "has": "hero,elly",
+  "v": "1"
+ },
+ "anime_cn24_10_2a": {
+  "has": "elly",
+  "v": "1"
+ },
+ "anime_cn24_10_2b": {
+  "at": "戸をたたく音",
+  "has": "hero",
+  "v": "1"
  }
 }
