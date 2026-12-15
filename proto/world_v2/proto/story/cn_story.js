@@ -85,7 +85,9 @@ const CN_F={
   c24_21_4:{ep:21, foe:{n:'マックス', party:[cnFx(1044),cnFx(1071)]}, me:[1003,1070], must:1, board:'cn21', look:'agora', wind:{axis:'v',dir:1}, ai:{hpX:0.8,atkX:0.8}},
   c24_23_4:{ep:23, foe:{n:'放たれた群れ', party:[cnFx(1069),cnFx(1069),cnFx(2009),cnFx(2007),cnFx(1069)]}, me:[1003,1024,2053,2004,1070], noPick:1, must:1, board:'cn23', look:'agora', gim:{wave:{keep:5}}, special:{mode:'guard',turns:6,look:'people',wardHp:2.5}, ai:{hpX:0.6,atkX:0.6}},   // 持ちこたえる(倒しても次が来る・決めた番数を守りきる)
   c24_24_2:{ep:24, anc:{mid:3291, tier:4, tune:{hp:2.6,atk:0.85}, minions:[]}, me:[1024,2053,2004,1003], noPick:1, must:1, board:'cn24', look:'aegean', gim:{ice:1,float:[3291]}} };   // 青龍(勝つと仲間に)
-{ let i=0; for(const k in CN_F){ const F=CN_F[k]; F.key=k; F.lv=F.lv0=cnLv(F.ep); F._ep=9000+(i++); if(F.foe) F.foe.noAdd=1; if(F.rounds) F.rounds=F.rounds.map(r=>Object.assign({},F,r,{rounds:null})); } }
+{ let i=0; for(const k in CN_F){ const F=CN_F[k]; F.key=k; F.lv=F.lv0=cnLv(F.ep); F._ep=9000+(i++); if(F.foe) F.foe.noAdd=1;
+  if(F.must===0&&F.foe){ F.maxTurn=F.maxTurn||7; F.ai=Object.assign({},F.ai,{hpX:Math.max((F.ai&&F.ai.hpX)||1,10)}); }   // 2026-12-15 負けて進む勝負(must:0 = 6話 雷の虎・7話 グー1回目・14話 レオン1回目・18話 ためし)は、勝ちの場面が無いか、勝ちの場面も負けの筋なので、勝つと話が食いちがっていた。勝てない形にする: 7番 持ちこたえたら打ち切り(時間切れ=残りの体力の多い相手の勝ち)・相手の体力は倒しきれない ×10 以上
+  if(F.rounds) F.rounds=F.rounds.map(r=>Object.assign({},F,r,{rounds:null})); } }
 const cnFNow=s=>{ const F=s.F, R=F&&F.rounds; return R?R[Math.min(R.length-1,(GF()[s.id+'_r']||0))]:F; };   // 続けて戦う勝負(7話夜)の、今の戦い
 // me の 1024=ボルケン: 仲間に入る白虎は ふつうの姿(CN_ELDER)。古代の番号 3024 は技を覚えていない(相手として出す時だけ使う)ので、こちらの隊に入れると攻撃できなかった
 

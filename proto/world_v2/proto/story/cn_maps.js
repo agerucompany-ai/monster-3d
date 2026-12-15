@@ -6,7 +6,7 @@
 // ============================================================================
 const C24={ stone:['#9c97a6','#8f8a99','#a7a2b0','#86818f','#b0abb8'], stoneD:['#6f6a78','#7a7583','#655f6d'], wall:['#f3efe6','#f0ece2','#f6f2ea'], roof:0x484b53, band:0xffd9a0, blue:0x7fd8ff, glass:0x5f7f98, shut:0xb7bac0,
   leaf:['#8a9a45','#7d9040','#95a24c','#6f8a3e','#869742'], leafD:['#4f7440','#456a3c','#5a7d45'], fern:['#6fa04a','#7fb054','#5f9042','#8dbb5c'], bark:['#8b8984','#7f7d79','#96938d'], moss:['#9ab24a','#88a544','#a8bd55'],
-  rockW:['#c9c4d0','#bdb8c6','#d4d0da','#b3aebc','#dcd8e0'], rockB:['#3d3a44','#47434e','#35323b','#514c58'], mud:['#4a3b40','#523f42','#43363c'], ash:['#201f22','#232225','#1d1c1f','#252427'] };
+  rockW:['#c9c4d0','#bdb8c6','#d4d0da','#b3aebc','#dcd8e0'], rockB:['#3d3a44','#47434e','#35323b','#514c58'], mud:['#4a3b40','#523f42','#43363c'], ash:['#3b3631','#433d37','#322e2a','#4a433b','#2c2926'], ashL:['#57524c','#5f5a53','#4f4b46'] };
 const c24=(a,R,k)=>{ const c=col3(a[(R()*a.length)|0]); if(k) c.multiplyScalar(k); return c.getHex(); };
 const U1=()=>cached('c24u',()=>new THREE.BoxGeometry(1,1,1));
 // 2100年の白い家(石積みの土台の上)。{t:'whouse',x,z,rot,w,d,h,kind:'glass'|'shutter'|'round'|'two'|'deck'|'barn'|'hut',base}  rot=0 で正面が南(+Z)
@@ -42,6 +42,15 @@ OB.swall=(o)=>{ const R=rng(((o.pts[0][0]*17+o.pts[0][1]*29)|0)+733), th=o.th||0
       const rows=Math.max(1,Math.round(H/0.55)); for(let r=0;r<rows;r++) P_(rbox(1,1,1,0.07,1),c24(C24.stone,R,0.9+R()*0.2),T(x+(r%2?0.12:-0.1),top-(r+0.5)*H/rows,z,ry,sl+0.06,H/rows+0.03,th*(0.92+R()*0.14)),{vary:0.1});
       if(o.ivy!==0&&R()<0.4){ const s=0.25+R()*0.25, sd=R()<0.5?1:-1; P_(blob(i,0.28,8,6),c24(C24.fern,R),T(x+sd*Math.sin(ry)*th*0.55,top-0.2-R()*0.5,z+sd*Math.cos(ry)*th*0.55,ry,s*1.5,s,s*0.5),{leaf:1,sway:0.2}); }
       addCol({t:'b',x,z,hw:sl/2+0.08,hd:th/2+0.12,rot:ry,top:top+0.5}); } } };
+// 丸太の門(13〜16話 関所のわき。皮をはいだ太い丸太を二本立てて上に一本わたす・霜・柱の内がわに青白い読み取りの光の線)。{t:'loggate',x,z,rot,w}  rot=0 で門は東西にまたがり、南北に通る
+OB.loggate=(o)=>{ const y=G(o.x,o.z), rot=(o.rot||0)*DEG, w=o.w||5, M=T(o.x,y,o.z,rot), R=rng(((o.x*5+o.z*3)|0)+907); for(const s of [-1,1]){ P_(cyl(0.3,0.34,4.2,10),0xb9a58a,local(M,s*w/2,2.1,0),{vary:0.06,ao:y}); P_(cyl(0.31,0.31,0.5,10),0xeef2f6,local(M,s*w/2,4.0,0)); CUR.B.add(U1(),MAT.glow,local(M,s*(w/2-0.33),1.4,0,0,0.04,2.2,0.04),{col:C24.blue,shadow:false}); addCol({t:'c',x:o.x+Math.cos(rot)*s*w/2,z:o.z-Math.sin(rot)*s*w/2,r:0.4}); }
+  P_(cyl(0.26,0.3,w+1.0,10),0xb3a084,local(M,0,4.05,0,0,1,1,1,0,Math.PI/2),{vary:0.06}); P_(U1(),0xf1f4f7,local(M,0,4.33,0,0,w+0.9,0.07,0.45)); };
+// 白い成形の柵(関所の横の虎の柵。白い柱・横の棒二本・上に光の線)。{t:'wfence',pts}
+OB.wfence=(o)=>{ for(let k=0;k<o.pts.length-1;k++){ const [ax,az]=o.pts[k],[bx,bz]=o.pts[k+1], L=Math.hypot(bx-ax,bz-az), n=Math.max(1,Math.ceil(L/1.8)), ry=Math.atan2(-(bz-az),bx-ax);
+  for(let i=0;i<=n;i++){ const t=i/n, x=lerp(ax,bx,t), z=lerp(az,bz,t), y=G(x,z); P_(rbox(0.16,1.7,0.16,0.04,1),0xeef0f2,T(x,y+0.85,z,ry),{ao:y});
+    if(i<n){ const t2=(i+0.5)/n, x2=lerp(ax,bx,t2), z2=lerp(az,bz,t2), y2=G(x2,z2); for(const hh of [0.6,1.25]) P_(rbox(L/n+0.05,0.08,0.06,0.02,1),0xdfe3e7,T(x2,y2+hh,z2,ry)); CUR.B.add(U1(),MAT.glow,T(x2,y2+1.66,z2,ry,L/n,0.03,0.03),{col:C24.blue,shadow:false}); addCol({t:'b',x:x2,z:z2,hw:L/n/2,hd:0.15,rot:ry,top:y2+1.8}); } } } };
+// 角の丸い成形の箱の山(白・灰・うすい緑・大きさばらばら・小さな白い札)。{t:'mboxes',x,z,n}
+OB.mboxes=(o)=>{ const R=rng(((o.x*11+o.z*13)|0)+911), y=G(o.x,o.z), n=o.n||6, cs=[0xf1f2f3,0xc9cdd2,0xcfe3d6,0xe4e7ea]; for(let i=0;i<n;i++){ const a=R()*6.28, r=R()*1.3, x=o.x+Math.cos(a)*r, z=o.z+Math.sin(a)*r, w=0.6+R()*0.5, h=0.45+R()*0.35, top=i>=n-2?0.55:0; P_(rbox(1,1,1,0.08,2),cs[(R()*cs.length)|0],T(x,y+top+h/2,z,R()*1.2,w,h,w*0.8),{ao:y}); P_(U1(),0xffffff,T(x,y+top+h*0.6,z,0,0.18,0.12,w*0.8+0.01)); } addCol({t:'c',x:o.x,z:o.z,r:1.5}); };
 // 古い石段。{t:'sstairs',x0,z0,x1,z1,w,rail}  (x0,z0)=下の はし・(x1,z1)=上の はし。地面の坂(terrain.pads の road)の上に段を重ねる。一段の高さは 0.3m まで。坂は 10m で 5m 上るくらいまで(急だと向き入れっぱなしで止まる)。段の箱は見た目だけで、歩く床は「地面の坂+0.13」のなめらかな面(floorBake の ramps)。箱の上面を床にすると、段と地面でのこぎりの歯の高さになり、向き入れっぱなしで止まった(2026-12-15)。rail=1/-1 で進む向きの右/左に白い手すりと光の線
 OB.sstairs=(o)=>{ const R=rng(((o.x0*13+o.z0*7)|0)+751), dx=o.x1-o.x0, dz=o.z1-o.z0, L=Math.hypot(dx,dz), ry=Math.atan2(dx,dz), w=o.w||4, h0=G(o.x0,o.z0), h1=G(o.x1,o.z1), n=Math.max(2,Math.round(L/0.62),Math.ceil(Math.abs(h1-h0)/0.3)), dep=L/n, ux=dx/L, uz=dz/L, px=Math.cos(ry), pz=-Math.sin(ry); (CUR.B.ramps=CUR.B.ramps||[]).push({x0:o.x0,z0:o.z0,ux,uz,L,hw:w/2+0.1,up:0.13});
   for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=o.x0+dx*t, z=o.z0+dz*t, top=G(x,z)+0.12, bot=Math.min(G(o.x0+dx*i/n,o.z0+dz*i/n),G(x+px*w/2,z+pz*w/2),G(x-px*w/2,z-pz*w/2))-0.5, H=top-bot;
@@ -106,11 +115,14 @@ OB.tracks=(o)=>{ const R=rng(((o.pts[0][0]*7+o.pts[0][1]*5)|0)+821), kind=o.kind
     if(kind==='foot3'){ const st=o.step||3.6, n=Math.max(1,Math.round(L/st)); for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=lerp(ax,bx,t)+px*side*sz*0.45, z=lerp(az,bz,t)+pz*side*sz*0.45, y=G(x,z)+0.035, M=T(x,y,z,ry+(R()-0.5)*0.15); side=-side;
         P_(cyl(1,1,0.05,12),dk,local(M,0,0,-sz*0.14,0,sz*0.26,1,sz*0.3),{shadow:false}); for(const q of [-1,0,1]) P_(cyl(1,1,0.05,10),q?dk:dk2,local(M,q*sz*0.2,0.004,sz*0.2+(q?0:sz*0.06),q*0.4,sz*0.085,1,sz*0.24),{shadow:false}); } }
     else if(kind==='wheel'){ const n=Math.max(1,Math.ceil(L/3)); for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=lerp(ax,bx,t), z=lerp(az,bz,t); for(const s of [-1,1]) P_(U1(),dk2,T(x+px*s*1.1,G(x+px*s*1.1,z+pz*s*1.1)+0.03,z+pz*s*1.1,ry,0.5,0.05,L/n+0.05),{shadow:false}); } }
-    else { const n=Math.max(1,Math.ceil(L/2)); for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=lerp(ax,bx,t), z=lerp(az,bz,t); P_(cyl(1,1,0.05,12),i%2?dk:dk2,T(x,G(x,z)+0.04,z,ry,sz*0.34,1,L/n*0.62),{shadow:false}); } P_(blob(5,0.3,9,6),0x6a4a3a,T(bx,G(bx,bz)+0.1,bz,ry,sz*0.7,0.32,sz*0.5),{vary:0.08}); } } };
+    else { const n=Math.max(1,Math.ceil(L/2)); for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=lerp(ax,bx,t), z=lerp(az,bz,t); P_(cyl(1,1,0.05,12),i%2?dk:dk2,T(x,G(x,z)+0.04,z,ry,sz*0.34,1,L/n*0.62),{shadow:false}); } P_(blob(5,0.3,9,6),0x6a5038,T(bx,G(bx,bz)+0.02,bz,ry,sz*0.75,0.12,sz*0.45),{vary:0.08}); }   /* すべった先の土の盛りあがり(低く・地面の色に近く。高いと岩に見えた) */ } };
 // 焼け跡の黒い帯(平らな黒い灰の地面・ふちは うす茶の草とまじる)。{t:'ashband',pts,w,smoke}
 OB.ashband=(o)=>{ const R=rng(((o.pts[0][0]*3+o.pts[0][1]*11)|0)+823), w=o.w||7;
   for(let k=0;k<o.pts.length-1;k++){ const [ax,az]=o.pts[k],[bx,bz]=o.pts[k+1], L=Math.hypot(bx-ax,bz-az), ry=Math.atan2(bx-ax,bz-az), px=Math.cos(ry), pz=-Math.sin(ry), n=Math.max(1,Math.ceil(L/1.5));
-    for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=lerp(ax,bx,t), z=lerp(az,bz,t); for(let q=0;q<4;q++){ const u=(q+0.5)/4-0.5, xx=x+px*u*w, zz=z+pz*u*w; P_(U1(),c24(C24.ash,R),T(xx,G(xx,zz)+0.045,zz,ry,w/4+0.06,0.05,L/n+0.08),{shadow:false}); }
+    for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=lerp(ax,bx,t), z=lerp(az,bz,t); for(let q=0;q<6;q++){ const u=(q+0.5)/6-0.5, xx=x+px*u*w, zz=z+pz*u*w; P_(U1(),c24(C24.ash,R),T(xx+(R()-0.5)*0.3,G(xx,zz)+0.04+R()*0.01,zz+(R()-0.5)*0.3,ry+(R()-0.5)*0.6,w/6*(1.0+R()*0.4),0.05,L/n*(0.9+R()*0.4)),{shadow:false}); }
+      /* 2026-12-15 黒い一色の四角の並びに見えた → 色をこげ茶の灰色に・ます目をずらし、白っぽい灰のまだらと、焼け残りの短い茎を散らす */
+      for(let q=0;q<2;q++){ if(R()<0.5) continue; const u=(R()-0.5)*0.8*w, xx=x+px*u, zz=z+pz*u, r=0.2+R()*0.3; P_(cyl(1,1,0.04,9),c24(C24.ashL,R),T(xx,G(xx,zz)+0.07,zz,R()*6,r,1,r*(0.5+R()*0.6)),{shadow:false}); }
+      for(let q=0;q<5;q++){ const u=(R()-0.5)*0.9*w, xx=x+px*u+(R()-0.5)*0.8, zz=z+pz*u+(R()-0.5)*0.8; P_(cyl(0.012,0.02,1,4),0x1a1816,T(xx,G(xx,zz)+0.08,zz,R()*6,1,0.1+R()*0.18,1),{shadow:false}); }
       for(const s of [-1,1]){ if(R()<0.75){ const e=w/2+R()*0.5, xx=x+px*s*e, zz=z+pz*s*e, r=0.5+R()*0.6; P_(cyl(1,1,0.05,10),c24(C24.ash,R),T(xx,G(xx,zz)+0.04,zz,R()*6,r,1,r*(0.6+R()*0.5)),{shadow:false}); }
         if(R()<0.3){ const e=w/2+0.5+R()*0.6, xx=x+px*s*e, zz=z+pz*s*e; for(let q=0;q<3;q++) P_(blob(q,0.3,6,5),0xb9a468,T(xx+(R()-0.5)*0.3,G(xx,zz)+0.25,zz+(R()-0.5)*0.3,R()*6,0.07,0.3+R()*0.15,0.07),{leaf:1,sway:0.5}); } } } }
   if(o.smoke){ const [sx,sz]=o.smoke, y=G(sx,sz); for(let i=0;i<5;i++) CUR.B.add(sph(1,8,6),MAT.holo,T(sx+i*0.25,y+0.6+i*0.7,sz,0,0.25+i*0.1,0.45,0.25+i*0.1),{col:0x9aa0a6,shadow:false}); } };
