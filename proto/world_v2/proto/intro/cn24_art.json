@@ -706,12 +706,12 @@
  },
  "anime_cn24_13_2a": {
   "has": "elly,hero,alek",
-  "v": "2"
+  "v": "3"
  },
  "anime_cn24_13_2b": {
   "at": "いらっしゃい",
   "has": "alek,hero,elly",
-  "v": "2"
+  "v": "3"
  },
  "anime_cn24_13_3a": {
   "has": "hero",
@@ -750,16 +750,16 @@
  },
  "anime_cn24_13_8a": {
   "has": "",
-  "v": "1"
+  "v": "2"
  },
  "anime_cn24_14_1a": {
   "has": "hero,alek",
-  "v": "1"
+  "v": "2"
  },
  "anime_cn24_14_1b": {
   "at": "ヤマトは坂の",
   "has": "hero,alek",
-  "v": "2"
+  "v": "3"
  },
  "anime_cn24_14_2a": {
   "has": "",
@@ -790,11 +790,11 @@
  "anime_cn24_14_4b": {
   "at": "岸ぞいの道を",
   "has": "hero,alek",
-  "v": "2"
+  "v": "3"
  },
  "anime_cn24_14_5a": {
   "has": "hero,alek,elly",
-  "v": "2"
+  "v": "3"
  },
  "anime_cn24_14_6a": {
   "has": "elly",
@@ -807,7 +807,7 @@
  },
  "anime_cn24_14_7a": {
   "has": "elly,alek,hero",
-  "v": "3"
+  "v": "4"
  },
  "anime_cn24_14_8a": {
   "has": "",
@@ -824,7 +824,7 @@
  },
  "anime_cn24_15_2a": {
   "has": "alek,elly,hero",
-  "v": "2"
+  "v": "3"
  },
  "anime_cn24_15_2b": {
   "at": "ヤマトが岸の",
@@ -868,7 +868,7 @@
  },
  "anime_cn24_16_1a": {
   "has": "hero,alek,elly",
-  "v": "1"
+  "v": "2"
  },
  "anime_cn24_16_1b": {
   "at": "……おい、レ",
@@ -904,7 +904,7 @@
  "anime_cn24_16_4b": {
   "at": "レオンは虎を",
   "has": "hero,elly,alek",
-  "v": "3"
+  "v": "4"
  },
  "anime_cn24_16_4w": {
   "has": "",
@@ -943,7 +943,7 @@
  "anime_cn24_17_2b": {
   "at": "船着き場のす",
   "has": "elly",
-  "v": "3"
+  "v": "4"
  },
  "anime_cn24_17_3a": {
   "has": "",
@@ -965,7 +965,7 @@
  },
  "anime_cn24_17_5a": {
   "has": "hero,alek,elly",
-  "v": "1"
+  "v": "2"
  },
  "anime_cn24_17_5b": {
   "at": "廊下の灯の下",
@@ -1018,7 +1018,7 @@
  },
  "anime_cn24_18_5a": {
   "has": "hero,alek,elly",
-  "v": "1"
+  "v": "2"
  },
  "anime_cn24_18_6a": {
   "has": "hero",
@@ -1058,7 +1058,7 @@
  },
  "anime_cn24_19_2a": {
   "has": "alek,hero,elly",
-  "v": "2"
+  "v": "3"
  },
  "anime_cn24_19_2b": {
   "at": "門のむこうの",
@@ -1071,7 +1071,7 @@
  },
  "anime_cn24_19_4a": {
   "has": "hero,elly,dimi",
-  "v": "2"
+  "v": "3"
  },
  "anime_cn24_19_4b": {
   "at": "川霧の中から",
@@ -1093,7 +1093,7 @@
  },
  "anime_cn24_19_6a": {
   "has": "alek,elly",
-  "v": "2"
+  "v": "3"
  },
  "anime_cn24_19_6b": {
   "at": "一そうの小舟",
@@ -1258,7 +1258,7 @@
  },
  "anime_cn24_22_3a": {
   "has": "elly,alek",
-  "v": "2"
+  "v": "4"
  },
  "anime_cn24_22_3b": {
   "at": "ヤマトは手首",
