@@ -2802,7 +2802,8 @@ function grHintLine(){ try{ if(typeof grOn!=='function'||!grOn()) return null; c
     let dir=''; if(s.kind==='go'){ dir='村の出口の方だよ。'; } else if(s.map===MAP&&s.at&&s.at!=='*'){ const at=Array.isArray(s.at)?s.at[0]:s.at; const p=grCastPt(at); if(p){ const fl=camFlip()?-1:1, dx=(p[0]-HERO.x)*fl, dz=(p[1]-HERO.z)*fl, L=Math.hypot(dx,dz);
         dir=L<8?'もう、すぐそこだよ。':(Math.abs(dz)>=Math.abs(dx)?(dz<0?'この道を、奥の方へ。':'この道を、手前の方へ。'):(dx>0?'右の方へ行ってごらん。':'左の方へ行ってごらん。')); } }
     else if(s.map!==MAP) dir='この先の、別の所だね。';
-    return '「'+ob.replace(/。$/,'')+'」だって？　'+dir; }catch(e){ return null; } }
+    const at0=(s.at&&s.at!=='*')?String(Array.isArray(s.at)?s.at[0]:s.at):'';   /* 2026-12-16 プレイ係「住人が画面の目的の文をかぎかっこのまま読み上げる」: 住人は行き先の場所の名前で、自分の言葉で言う */
+    if(s.kind==='go') return '次の所へ行くなら、'+dir; if(at0&&!/^[a-z_]+$/i.test(at0)) return at0+'なら、'+dir; return dir?('行きたい所があるなら、'+dir):null; }catch(e){ return null; } }
 document.getElementById('tod').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setTime(b.dataset.t); });
 const _pv=new THREE.Vector3();
 const talkEl=document.getElementById('talk'), bangEl=document.getElementById('bang'), flashEl=document.getElementById('flash'); let TALK=null;
@@ -2815,7 +2816,7 @@ talkEl.addEventListener('click',(ev)=>{ if(ev.target.closest('.tx')){ talkClose(
 // ---- 自然の中の出会い → 盤のバトル(world_v2/battle/battle.js の startBattle) ----
 let PARTY=[{mid:7,rank:5}], BOX={7:{rank:5}}; let ITEMS={};   // 2026-10-29 盤 v4: 回復の水筒・おやつはなくした(もちものはジェムだけ)
 let ENC=null, encCool=0, ENC_AT=null;   /* 2026-12-14 プレイ係「丘で2mの間に4回続けて出会う・場面のすぐあとに出る」: 勝負のあと12秒・前に出会った所から10m歩くまで・場面のあと8秒は野生に出会わない */
-function encFar(){ return !ENC_AT||ENC_AT.map!==MAP||Math.hypot(HERO.x-ENC_AT.x,HERO.z-ENC_AT.z)>10; }
+function encFar(){ return !ENC_AT||ENC_AT.map!==MAP||Math.hypot(HERO.x-ENC_AT.x,HERO.z-ENC_AT.z)>18; }   /* 2026-12-16 プレイ係「おばあさんの家から橋まで3回続けて出会う」: 10m→18m・勝負のあと12秒→20秒 */
 function loadScript(src){ return new Promise((res,rej)=>{ const e=document.createElement('script'); e.src=src; e.onload=res; e.onerror=rej; document.head.appendChild(e); }); }
 function placeAt(x,z){ if(TER.streamQ(x,z)[0]<8) return 'stream'; if(TER.coastD(x,z)<14) return 'seaside'; for(const e of D.grass.tall){ if(inEll(x,z,[e[0],e[1],e[2]+2,e[3]+2])<1) return 'meadow'; } if(x>-34&&x<46&&z>23&&z<50) return 'olive'; return 'meadow'; }
 function inTown(x,z){ if(!D) return true; if(D.quiet) return D.quiet.some(r=>x>r[0]&&x<r[2]&&z>r[1]&&z<r[3]); return !D.nature; }   // 街のマップは全部が静域。quiet(矩形の列)があればその中だけ静域(アテネ・クレタ 2026-10-25)
@@ -2830,7 +2831,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   if(e.n){ HERO.yaw=Math.atan2(e.n.x-HERO.x,e.n.z-HERO.z); e.n.yaw=Math.atan2(HERO.x-e.n.x,HERO.z-e.n.z); talkTo(e.n,e.n.o.n+'が勝負をしかけてきた！'); { const sc0=grTrainerScene(e.n); if(sc0&&SC[sc0]&&!(SAVE&&SAVE.flags['seen_'+sc0])){ await sleep(500); bangEl.style.display='none'; talkClose(); await grScene(sc0,e.n); if(SAVE) SAVE.flags['seen_'+sc0]=1; } } }
   if(e.m) toast(e.m.o.ancient?'古代テリオン・'+monName(e.m.o.id)+'が、こちらを見た！':(e.m.o.boss?monName(e.m.o.id)+'が、嵐の中から現れた！':'野生の'+monName(e.m.o.id)+'が飛び出してきた！'));
   if(e.m&&e.m.o.scene&&SC[e.m.o.scene]&&!(SAVE&&SAVE.flags['seen_'+e.m.o.scene])){ await sleep(500); bangEl.style.display='none'; await storyField(e.m.o.scene); if(SAVE) SAVE.flags['seen_'+e.m.o.scene]=1; }   // 古代テリオン(守り)・ボスに会う場面
-  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261215b');
+  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261216a');
   await new Promise(r=>setTimeout(r,e.n?1300:700)); bangEl.style.display='none'; talkClose();
   flashEl.style.opacity=1; await load; await new Promise(r=>setTimeout(r,350));
   PAUSED=true; flashEl.style.opacity=0; const place=placeAt(HERO.x,HERO.z); STATS.battles=(STATS.battles||0)+1;
@@ -2875,7 +2876,7 @@ function endEncounter(e,res){ BGM.res=false; if(res&&res.result==='quit'){ WORLD
     const dx=HERO.x-e.m.x, dz=HERO.z-e.m.z, L=Math.hypot(dx,dz)||1; moveHero(HERO.x+dx/L*1.2,HERO.z+dz/L*1.2); }
   if(e.n){ if(win&&!(gr&&gr.keep)&&!e.n.stub){ e.n.beaten=true; e.n.o.line=e.n.o.lineAfter||'……'; } if(!e.n.stub){ const dx=HERO.x-e.n.x, dz=HERO.z-e.n.z, L=Math.hypot(dx,dz)||1; moveHero(HERO.x+dx/L*1.5,HERO.z+dz/L*1.5); } }   // 仮の相手(地図が無い間の代わり)の時は押し戻さない(置き場所に残って次の段へ)
   if(HERO.hv&&win) HERO.hv.play('Cheer',0.15);
-  encCool=12; ENC_AT={map:MAP,x:HERO.x,z:HERO.z}; ENC=null; flashEl.style.opacity=0.9; setTimeout(()=>flashEl.style.opacity=0,60); objUpdate(); saveGame();
+  encCool=20; ENC_AT={map:MAP,x:HERO.x,z:HERO.z}; ENC=null; flashEl.style.opacity=0.9; setTimeout(()=>flashEl.style.opacity=0,60); objUpdate(); saveGame();
   { const nx=gr&&grNext(gr.next); if(after||nx) setTimeout(async()=>{ if(STORY||TRANS) return; if(after) await grScene(after,e.n); if(nx) await runRule(nx); },500); } }
 // ---- 進化を覚えた時の演出(2026-11-17 オーナー「フォルコンに進化できるきっかけのエフェクトも欲しい。フォルレオンのときも」) ----
 //  御三家の系統は Lv で進化を覚える(progress.js EVO_LV)。今 進化できる姿(Progress.evoAvail)が増えたら、町に戻った所で一度だけ見せる。見せた印=SAVE.evoFx
@@ -3147,7 +3148,7 @@ const BRIEF_NO={};   // 野生のいない土地(村)
 const briefRegion=id=>MAPC[id]?Promise.resolve(MAPC[id]):fetch('regions/'+id+'.json?v='+REG_VER).then(r=>r.json()).then(j=>(MAPC[id]=j));
 const briefHas=R=>!!(R&&(R.wild||[]).some(w=>!w.ancient&&!w.boss));
 const briefArc=id=>id.startsWith('cn_')?'china':id.startsWith('eg_')?'egypt':id.startsWith('nr_')?'norse':'greece';
-async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261215b'); await MONS_P; return window.MonBattle; }
+async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261216a'); await MONS_P; return window.MonBattle; }
 const BRIEF_TK=['plain','forest','wasteland','sea','water','ruins','lava','snow','gloom'];
 function briefBoards(R){ const B=R.battle, out=[]; const add=(tt,a)=>{ if(!tt||typeof tt!=='string') return; let o=out.find(x=>x.tt===tt); if(!o){ o={tt,areas:[]}; out.push(o); } if(a&&!o.areas.includes(a)) o.areas.push(a); };
   if(!B){ add('meadow'); add('olive'); if(R.terrain&&(R.terrain.streams||[]).length) add('stream','川ぞい'); if(R.terrain&&(R.terrain.coast||[]).length) add('seaside','海ぞい'); return out; }   // 盤の指定が無いマップ(オリーブの丘)は placeAt と同じ(草原・オリーブ畑・小川・海辺)
@@ -3585,7 +3586,7 @@ const IMG_HAS_1213S=/*BG1213S*/Object.assign(IMG_HAS,{"anime_ep20g_s3a":"alek,an
 const IMG_HAS_1213R=/*BG1213R*/Object.assign(IMG_HAS,{"anime_ep1n_fox":"hero","anime_ep2c_canal":"hero,elly,alek","anime_ep17g_gren":"hero,alek","anime_ep20g_house":"","anime_fix_g22_04":"","anime_ep11g_05":"alek,elly,hero,hao","anime_ep07g_03a":"hero,elly,alek","anime_ep07g_09b":"hero,elly,alek","anime_ep06g_02a":"hero,elly,alek","anime_ep1n_olive":"hero,nina,marco","anime_ep1n_olive2":"hero,elly"});
 Object.assign(IMG_HAS,{"anime_ep06g_09":"hero,elly,alek"});   // 2026-12-15 描き直した発掘場の夜の絵(三人が描かれている)には立ち絵を重ねない
 function bgDrawn(){ const m=String(ST.bg&&ST.bg.style.backgroundImage||'').match(/intro\/(anime_[A-Za-z0-9_]+)\.webp/); return m&&IMG_HAS[m[1]]||null; }
-async function runScene(lines,opt){ opt=opt||{}; if(Array.isArray(lines)&&!lines.length) return; { const lw=document.getElementById('pgLearn'); if(lw) lw.style.display='none'; }   /* 2026-12-14 プレイ係: 勝負で覚えた技の窓が、次の場面の絵の上に出たままだった */ lines=narDrop(grNoEpNo(lines)); if(Array.isArray(lines)) lines=lines.filter(L=>!(L&&((L.won&&SAVE.flags[L.won]!==2)||(L.lost&&SAVE.flags[L.lost]===2))));   /* 2026-12-16 プレイ係「勝っても負けた前提の台詞が出る」: 行に won/lost(勝負の段の名前 g07_b など)を付けると、勝った時/負けた時だけ出す */ if(Array.isArray(lines)) lines=lines.filter(L=>!(L&&L.w==null&&typeof L.t==='string'&&L.t.startsWith('【')));   /* 2026-11-20 オーナー「新しいテリオンの紹介、名前のあと●○○とか入ってて、それやったらいらん。なしでいい」: 台本の【プロフィール】(アニメのテロップ用)は出さない */ const field=!!opt.field; if(opt.prologue&&OPEN_SKIP){ for(const L of lines){ if(L.fn&&!VISUAL_FN.test(String(L.fn))&&(!L.if||L.if())) await L.fn(); } return; } STORY=true; objUpdate(); enterEl.classList.remove('on'); talkClose(); IN.active=false; IN.sx=IN.sy=0; stick.style.display='none'; AUTO=null;
+async function runScene(lines,opt){ opt=opt||{}; if(Array.isArray(lines)&&!lines.length) return; { const lw=document.getElementById('pgLearn'); if(lw) lw.style.display='none'; }   /* 2026-12-14 プレイ係: 勝負で覚えた技の窓が、次の場面の絵の上に出たままだった */ lines=narDrop(grNoEpNo(lines)); if(Array.isArray(lines)) lines=lines.filter(L=>!(L&&((L.won&&SAVE.flags[L.won+'_b']!==2)||(L.lost&&SAVE.flags[L.lost+'_b']===2))));   /* 2026-12-16 プレイ係「勝っても負けた前提の台詞が出る」: 行に won/lost(勝負の段の名前 g07_b など)を付けると、勝った時/負けた時だけ出す(結果は段の名前+'_b'に 2=勝ち 1=負け) */ if(Array.isArray(lines)) lines=lines.filter(L=>!(L&&L.w==null&&typeof L.t==='string'&&L.t.startsWith('【')));   /* 2026-11-20 オーナー「新しいテリオンの紹介、名前のあと●○○とか入ってて、それやったらいらん。なしでいい」: 台本の【プロフィール】(アニメのテロップ用)は出さない */ const field=!!opt.field; if(opt.prologue&&OPEN_SKIP){ for(const L of lines){ if(L.fn&&!VISUAL_FN.test(String(L.fn))&&(!L.if||L.if())) await L.fn(); } return; } STORY=true; objUpdate(); enterEl.classList.remove('on'); talkClose(); IN.active=false; IN.sx=IN.sy=0; stick.style.display='none'; AUTO=null;
   stShow(field?'field':'full',opt.bg); if(!field) PAUSED=true; SKIP_SCENE=!!(opt.prologue&&OPEN_SKIP)||performance.now()-SKIP_CHAIN_T<8000; ST_FF.style.display='block'; ST.skip.style.display='block'; ST.skip.textContent=opt.prologue?'冒頭をスキップ':'スキップ'; ST_FF.style.right=(14+ST.skip.offsetWidth+8)+'px'; VC.btn.style.display=vcHas()?'block':'none'; VC.btn.style.right=(14+ST.skip.offsetWidth+8+ST_FF.offsetWidth+8)+'px'; { const bb=$('stBgm'); bb.style.display='block'; bb.style.right=(14+ST.skip.offsetWidth+8+ST_FF.offsetWidth+8+(vcHas()?VC.btn.offsetWidth+8:0))+'px'; }
   ST.skip.onclick=e=>{ e.stopPropagation(); SKIP_SCENE=true; vcStop(); if(opt.prologue) OPEN_SKIP=true; advance(); };
   ST.el.classList.remove('cg'); ST.box.classList.remove('fc');   /* 2026-11-29 オーナー「顔が小さくなって会話ボックスの中に入ってる。外に出すで全部統一」: 枠の中の顔はやめ、立ち絵は枠の外(全場面) */
@@ -4056,7 +4057,7 @@ function grSpots(best,bd){ if(!storyOn()) return {best,bd};
   return {best,bd}; }
 // 勝負の調整(startEncounter の opt を作ったあと)
 function grBattleOpt(e,opt){ if(!storyOn()) return; if(e&&e.gr){ grFightOpt(opt,e.gr.F); return; }
-  if(!GF().g17_b){ opt.fusionUnlocked=false; opt.tripleUnlocked=false; }   /* 2026-12-14 プレイ係「迷宮の入口の野生のフクピィ戦(オート)で、フォルレオンとグリフォが勝手に融合(ブレイグリオ)」: 初めての融合は迷宮のミノタス戦(手首が光る演出の中)。それより前の野生・町の人との勝負では融合しない */
+  if(!GF().g17_b){ opt.fusionUnlocked=false; opt.tripleUnlocked=false; }   if(e&&e.m){ opt.fusionUnlocked=false; opt.tripleUnlocked=false; }   /* 2026-12-16 プレイ係「ミノタス戦のあとの丘の野生戦で、オートが勝手に融合して古代と同じ名前の『ミノタス』が生まれる」: 野生の勝負では融合しない */   /* 2026-12-14 プレイ係「迷宮の入口の野生のフクピィ戦(オート)で、フォルレオンとグリフォが勝手に融合(ブレイグリオ)」: 初めての融合は迷宮のミノタス戦(手首が光る演出の中)。それより前の野生・町の人との勝負では融合しない */
   { const f=GF(); if(f.g19_10&&!f.g21_b&&opt.player&&Array.isArray(opt.player.party)){ const FL=[1001,1002,1003], P=window.Progress; const keep=opt.player.party.filter(c=>!FL.includes(+((P&&P.baseOf)?P.baseOf(+c.mid):c.mid))&&!FL.includes(+c.mid)); if(keep.length) opt.player.party=keep; } }   /* 2026-12-14 プレイ係「『お前は、もう勝負に出なくていいからな』と置いていったのに、野生の勝負でフォルンがリーダー」: 22話の山場(g21_b)まではフォルンを勝負に出さない */
   const r=e.n?(e.n.rule||ruleOf(e.n.o)):null; if(e.n&&r) storyStage(opt); }
 function storyStage(opt){ if(!opt||opt.kind==='wild') return; opt.alignMinions=true; if(opt.player) opt.player.stageFree=true; }
@@ -4591,7 +4592,7 @@ async function grStep(s){ const f=GF();
       if(P.pre&&B&&B.midAll&&!f['seen_pre_'+s.id]){ const L=B.midAll.slice(0,P.pre).flat().filter(x=>x.w||x.keep);   /* 2026-12-14 プレイ係: 勝負の前の行は話し手の行だけだったので、だれに言うか・何をするかの語り(keep)が出なかった */ if(L.length) await runScene(L,B.preBg?{bg:B.preBg}:{field:true}); f['seen_pre_'+s.id]=1; saveGame(); }   // 2026-11-13 出会いの台詞→勝負
       await grFight(s); return false; }
     const win=b===2;
-    if(!win&&s.F.must){ delete f[s.id+'_b']; GR_RETRY=true; saveGame(); await runScene(grLoseLines(s.F),{field:true}); objUpdate(); return false; }
+    if(!win&&s.F.must){ delete f[s.id+'_b']; f[s.id+'_L']=(f[s.id+'_L']||0)+1; GR_RETRY=true; saveGame(); await runScene(grLoseLines(s.F),{field:true}); objUpdate(); return false; }
     const B=GR_BT[s.ep]; const PL=(B&&B.postLose&&SAVE.flags[s.id+'_b']===1)?B.postLose:(B&&B.post); /* 2026-12-14 プレイ係: 負けてよい勝負で負けた時は、負けた時の続き(postLose) */ if(B&&PL&&PL.length) await runScene(PL,B.postBg?{bg:B.postBg}:{field:true}); }   // 2026-11-21 場面絵がある勝負のあと(17話ミノタス)は全画面   // 2026-11-05 台本の勝負の場面の、決着から後の台詞
   if(s.kind==='battle'&&f[s.id+'_b']===2&&GR_LEARN_FUSE[s.ep]){ const id=grLearnId(GR_LEARN_FUSE[s.ep]); if(id&&!(SAVE.fuseFx&&SAVE.fuseFx[id])) await grFuseFx({fuse:[id],told:1}); }   // 勝ったあとに、融合を覚える(演出)
   flag(s.id); if(s.last){ if(GR_DONE[s.ep]) GR_DONE[s.ep](); flag('a'+pad2g(s.ep)); } saveGame(); return true; }
@@ -4710,7 +4711,7 @@ function grFightOpt(opt,F){ const lv=F.lv; if(!opt.player) opt.player={}; let pa
   const bd=grBoard(F.board,F.look); if(bd){ opt.terrainTheme=bd; opt.backdrop=undefined; }
   if(F.anc){ opt.kind='ancient'; opt.size=9; opt.enemy={party:[{mid:F.anc.mid, lv, fixed:true}], name:'古代テリオン '+monName(F.anc.mid), ancient:{tier:F.anc.tier, minions:(F.anc.minions||[]).slice(), tune:Object.assign({hp:F.anc.tune.hp*adj, atk:F.anc.tune.atk*adj}, F.anc.escortMids?{escort:Math.max(4,Math.min(5,L.length+EX.length-1)), escortMids:F.anc.escortMids.slice(), escortSt:2}:{})}, catchable:!!F.learn};   /* 2026-11-20 オーナー「ミノタスが弱すぎる。相手も5〜6体に」: escortMids がある古代は はじめから手下を こちらの数−1(4〜5体)そばに置く */
     opt.recruit=F.learn?(()=>grLearn(F.anc.mid)):(()=>null); }
-  else { opt.kind='trainer'; opt.size=9; const ai=Object.assign({},F.ai||{}); if(ai.evo==null&&(+F._ep||0)<GR_FOE4_EP) ai.evo=1; /* 2026-11-20 人の敵の進化は3回までにしたが、12話まで(序盤〜決勝)の物語の勝負は今までどおり1回 */ ai.hpX=(ai.hpX||1)*adj; ai.atkX=(ai.atkX||1)*adj; opt.enemy={name:F.foe.n, party:F.foe.party.map(x=>Object.assign({lv},x)).concat(grFoeHelpers(foeAdd,lv,F._ep)), ai}; if(F.foe.later) opt.enemy.later=F.foe.later.map(x=>Object.assign({lv},x)); if(F.foe.fuseAt) opt.enemy.fuseAt=Object.assign({},F.foe.fuseAt); if(F.foe.evoAt) opt.enemy.evoAt=Object.assign({},F.foe.evoAt);   /* 2026-11-24 18話: あとから加わる子・相手の融合 */ opt.recruit=()=>null; } }
+  else { opt.kind='trainer'; opt.size=9; const ai=Object.assign({},F.ai||{}); if(ai.evo==null&&(+F._ep||0)<GR_FOE4_EP) ai.evo=1; /* 2026-11-20 人の敵の進化は3回までにしたが、12話まで(序盤〜決勝)の物語の勝負は今までどおり1回 */ ai.hpX=(ai.hpX||1)*adj; ai.atkX=(ai.atkX||1)*adj; { const Ln=(SAVE&&SAVE.flags&&SAVE.flags['g'+pad2g(+F._ep||0)+'_b_L'])||0; if(Ln){ const k=Math.max(0.55,Math.pow(0.85,Ln)); ai.hpX*=k; ai.atkX*=k; } }   /* 2026-12-16 プレイ係「9話タリク戦はLv16でも勝てず、負けると同じ勝負が続き町から出られない」: 負けると戻される勝負は、負けた回数ごとに相手の体力と攻撃を15%ずつ下げる(元の55%まで) */ opt.enemy={name:F.foe.n, party:F.foe.party.map(x=>Object.assign({lv},x)).concat(grFoeHelpers(foeAdd,lv,F._ep)), ai}; if(F.foe.later) opt.enemy.later=F.foe.later.map(x=>Object.assign({lv},x)); if(F.foe.fuseAt) opt.enemy.fuseAt=Object.assign({},F.foe.fuseAt); if(F.foe.evoAt) opt.enemy.evoAt=Object.assign({},F.foe.evoAt);   /* 2026-11-24 18話: あとから加わる子・相手の融合 */ opt.recruit=()=>null; } }
 const GR_FOE4_EP=13;
 // 2026-11-21 オーナー「ダークレオンも追加したから、どっかで覚える感じに」: その話の勝負に勝ったら覚える融合(名前で引く・データが入るまでは何もしない)。16話=保管庫で闇のボロウルと戦ったあと(闇は後半)
 const GR_LEARN_FUSE={17:[1002,1063], 23:[1031,179]};   /* 23=新13話: ニーナとマルコのイーグリズ(ディーグル＋ベルクマ)を倒すと覚える */   /* 2026-12-03 融合は18話(迷宮)のあとから */    // 16話=ダークレオン(フォルコン＋ヨルフク・ヤマト)。ノクスボルト(ライメイ＋ヨルフク・エリー)・クロコアウル(クロベク＋ヨルフク・アレク)は「主人公をエリー/アレクに選べる版」用に取っておく(GR_LEARN_FUSE_ALT・今は使わない 2026-11-21 オーナー)

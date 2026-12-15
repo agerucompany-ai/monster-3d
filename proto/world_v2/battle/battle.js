@@ -1688,7 +1688,7 @@ function refreshEvoArea(){ if(!state||BT.evoOn||state.phase!=='battle') return; 
 // 2026-10-29 進化の2段構え(AI): 進化のマスに入れば闘気なしで進化できる子(zoneGo)は、この手番で届くなら闘気を使わずに入る
 function aiZoneGo(u){ const me=u.owner; if(mon(u).level>=2 && TACT.ai.zone2===false) return false; return !u.anc && mon(u).evolves_to!=null && mon(u).role!=='fusion' && aiCanEvo(u) && !!EVO_CELLS.length && !evoZoneOK(u,u.r,u.c) && !(u.leader && mon(u).level>=2 && alive(me).length>1) && !bossHoldOn(u); }   // 2026-10-30: 相手のリーダー・ボスは進化のマスへ向かわない
 function aiZoneReach(u){ if(!aiZoneGo(u) || u.moved || !canMove(u)) return false; return moveTargets(u).move.some(([r,c])=>evoZoneOK(u,r,c)); }
-function wildEvoEarly(u){ return !!(u&&u.owner===1&&BT.kind==='wild'&&state&&(state.turn||1)<3); }   /* 2026-12-14 プレイ係「野生の勝負の1行目が『フクピィ → ヨルフク に進化！』」(12/7 オーナー「1ターン目から進化はやめて」): 野生の子は3番目の番まで進化しない */
+function wildEvoEarly(u){ return !!(u&&BT.kind==='wild'&&state&&(state.turn||1)<3); }   /* 2026-12-16 プレイ係「野生の勝負で毎回1行目がこちらの『コグリフ → グリフォ に進化！』」: こちらの子も3番目の番まで進化しない */   /* 2026-12-14 プレイ係「野生の勝負の1行目が『フクピィ → ヨルフク に進化！』」(12/7 オーナー「1ターン目から進化はやめて」): 野生の子は3番目の番まで進化しない */
 function aiGaugeEvo(u){ if(wildEvoEarly(u)) return false; if(canEvolveHere(u) && aiCanEvo(u) && !aiZoneReach(u)){ evolveUnit(u,false); return true; } return false; }
 function aiSideStart(me){ for(const u of (state.spd?spdMine(me):alive(me)).slice()){ if(u.anc){ u._ancN=0; if(BT.anc&&BT.anc.cd>0) BT.anc.cd--; } if(!aiGaugeEvo(u) && canAwaken(u)) doAwaken(u); } }
 function aiOrder(me){ const fl=leaderOf(1-me); const us=(state.spd?spdMine(me):alive(me)).slice();
