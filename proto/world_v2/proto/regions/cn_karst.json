@@ -1064,70 +1064,76 @@
    "h": 12
   },
   {
-   "t": "chouse",
+   "t": "whouse",
    "x": -56,
    "z": 22,
    "rot": 0,
    "w": 6.4,
    "d": 4.8,
    "h": 3.1,
-   "tier": 2,
-   "lantern": 1
+   "kind": "two",
+   "c24": 1,
+   "was": "chouse"
   },
   {
-   "t": "chouse",
+   "t": "whouse",
    "x": -48,
    "z": 22,
    "rot": 0,
    "w": 6.4,
    "d": 4.8,
    "h": 3.1,
-   "tier": 1,
-   "lantern": 1
+   "kind": "glass",
+   "c24": 1,
+   "was": "chouse"
   },
   {
-   "t": "chouse",
+   "t": "whouse",
    "x": -38,
    "z": 22,
    "rot": 0,
    "w": 6.4,
    "d": 4.8,
    "h": 3.1,
-   "tier": 1,
-   "lantern": 1
+   "kind": "glass",
+   "c24": 1,
+   "was": "chouse"
   },
   {
-   "t": "chouse",
+   "t": "whouse",
    "x": -56,
    "z": 40,
    "rot": 180,
    "w": 6.4,
    "d": 4.8,
    "h": 3.1,
-   "tier": 2,
-   "lantern": 1
+   "kind": "two",
+   "c24": 1,
+   "was": "chouse"
   },
   {
-   "t": "chouse",
+   "t": "whouse",
    "x": -48,
    "z": 40,
    "rot": 180,
    "w": 6.4,
    "d": 4.8,
    "h": 3.1,
-   "tier": 1,
-   "lantern": 1
+   "kind": "shutter",
+   "c24": 1,
+   "was": "chouse"
   },
   {
-   "t": "chouse",
+   "t": "whouse",
    "x": -38,
    "z": 40,
    "rot": 180,
    "w": 6.4,
    "d": 4.8,
    "h": 3.1,
-   "tier": 1,
-   "lantern": 1
+   "kind": "glass",
+   "c24": 1,
+   "was": "chouse"
   },
   {
    "t": "m",
