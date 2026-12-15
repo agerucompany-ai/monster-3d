@@ -529,5 +529,869 @@
   "at": "戸をたたく音",
   "has": "hero",
   "v": "1"
+ },
+ "anime_cn24_10_3a": {
+  "has": "hero",
+  "v": "4"
+ },
+ "anime_cn24_10_3c": {
+  "at": "アーサーです",
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_10_4w": {
+  "has": "",
+  "v": "2"
+ },
+ "anime_cn24_10_5a": {
+  "has": "hero",
+  "v": "3"
+ },
+ "anime_cn24_10_5b": {
+  "at": "抜けたぜ。研",
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_10_6a": {
+  "has": "",
+  "v": "2"
+ },
+ "anime_cn24_10_6b": {
+  "at": "ノアは答えず",
+  "has": "",
+  "v": "2"
+ },
+ "anime_cn24_10_7a": {
+  "has": "hero,elly,hao",
+  "v": "1"
+ },
+ "anime_cn24_10_7b": {
+  "at": "ところで、あ",
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_11_1a": {
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_11_2a": {
+  "has": "hao,hero",
+  "v": "3"
+ },
+ "anime_cn24_11_2b": {
+  "at": "頭！　橋は、",
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_11_3a": {
+  "has": "",
+  "v": "3"
+ },
+ "anime_cn24_11_3b": {
+  "at": "パオドン、ゆ",
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_11_4a": {
+  "has": "elly",
+  "v": "1"
+ },
+ "anime_cn24_11_4c": {
+  "at": "山道の上の岩",
+  "has": "alek",
+  "v": "1"
+ },
+ "anime_cn24_11_5a": {
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_11_5b": {
+  "at": "ザック。晩飯",
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_11_6a": {
+  "has": "hero",
+  "v": "1"
+ },
+ "anime_cn24_11_6b": {
+  "at": "やっぱり、こ",
+  "has": "hero,elly",
+  "v": "2"
+ },
+ "anime_cn24_11_7a": {
+  "has": "hero",
+  "v": "1"
+ },
+ "anime_cn24_11_7b": {
+  "at": "ノアは乾いた",
+  "has": "hero",
+  "v": "1"
+ },
+ "anime_cn24_11_8a": {
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_11_8c": {
+  "at": "取られる前に",
+  "has": "hero",
+  "v": "1"
+ },
+ "anime_cn24_11_9a": {
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_11_9b": {
+  "at": "もやの上に、",
+  "has": "hero",
+  "v": "1"
+ },
+ "anime_cn24_12_1a": {
+  "has": "elly,alek",
+  "v": "1"
+ },
+ "anime_cn24_12_1b": {
+  "at": "先頭のノアは",
+  "has": "hao",
+  "v": "3"
+ },
+ "anime_cn24_12_2a": {
+  "has": "hero",
+  "v": "3"
+ },
+ "anime_cn24_12_2c": {
+  "at": "白い背中がゆ",
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_12_3w": {
+  "has": "",
+  "v": "3"
+ },
+ "anime_cn24_12_4a": {
+  "has": "",
+  "v": "2"
+ },
+ "anime_cn24_12_4b": {
+  "at": "白虎はヤマト",
+  "has": "hero",
+  "v": "1"
+ },
+ "anime_cn24_12_5a": {
+  "has": "hao",
+  "v": "2"
+ },
+ "anime_cn24_12_5b": {
+  "at": "ヤマトの頭の",
+  "has": "elly,hero",
+  "v": "3"
+ },
+ "anime_cn24_12_6a": {
+  "has": "hero,alek",
+  "v": "2"
+ },
+ "anime_cn24_12_6b": {
+  "at": "村の入口の門",
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_13_1a": {
+  "has": "hero,elly",
+  "v": "2"
+ },
+ "anime_cn24_13_1b": {
+  "at": "目の前が、急",
+  "has": "hero,hao",
+  "v": "3"
+ },
+ "anime_cn24_13_2a": {
+  "has": "elly,hero,alek",
+  "v": "2"
+ },
+ "anime_cn24_13_2b": {
+  "at": "いらっしゃい",
+  "has": "alek,hero,elly",
+  "v": "2"
+ },
+ "anime_cn24_13_3a": {
+  "has": "hero",
+  "v": "1"
+ },
+ "anime_cn24_13_3b": {
+  "at": "クロッコが、",
+  "has": "hero,elly",
+  "v": "2"
+ },
+ "anime_cn24_13_4a": {
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_13_4c": {
+  "at": "関所の横の柵",
+  "has": "hero",
+  "v": "3"
+ },
+ "anime_cn24_13_5a": {
+  "has": "hero",
+  "v": "3"
+ },
+ "anime_cn24_13_6a": {
+  "has": "hero,alek,elly",
+  "v": "2"
+ },
+ "anime_cn24_13_7a": {
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_13_7b": {
+  "at": "関所の戸が開",
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_13_8a": {
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_14_1a": {
+  "has": "hero,alek",
+  "v": "1"
+ },
+ "anime_cn24_14_1b": {
+  "at": "ヤマトは坂の",
+  "has": "hero,alek",
+  "v": "2"
+ },
+ "anime_cn24_14_2a": {
+  "has": "",
+  "v": "3"
+ },
+ "anime_cn24_14_2b": {
+  "at": "柵が開いて、",
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_14_2l": {
+  "has": "",
+  "v": "2"
+ },
+ "anime_cn24_14_3a": {
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_14_3b": {
+  "at": "レオンは柵の",
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_14_4a": {
+  "has": "hero",
+  "v": "1"
+ },
+ "anime_cn24_14_4b": {
+  "at": "岸ぞいの道を",
+  "has": "hero,alek",
+  "v": "2"
+ },
+ "anime_cn24_14_5a": {
+  "has": "hero,alek,elly",
+  "v": "2"
+ },
+ "anime_cn24_14_6a": {
+  "has": "elly",
+  "v": "2"
+ },
+ "anime_cn24_14_6b": {
+  "at": "レオンは自分",
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_14_7a": {
+  "has": "elly,alek,hero",
+  "v": "3"
+ },
+ "anime_cn24_14_8a": {
+  "has": "",
+  "v": "2"
+ },
+ "anime_cn24_15_1a": {
+  "has": "alek,elly,hero",
+  "v": "1"
+ },
+ "anime_cn24_15_1b": {
+  "at": "じゃあ、聞か",
+  "has": "alek,hero",
+  "v": "1"
+ },
+ "anime_cn24_15_2a": {
+  "has": "alek,elly,hero",
+  "v": "2"
+ },
+ "anime_cn24_15_2b": {
+  "at": "ヤマトが岸の",
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_15_3a": {
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_15_3b": {
+  "at": "青い光が四つ",
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_15_3w": {
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_15_4a": {
+  "has": "hero",
+  "v": "1"
+ },
+ "anime_cn24_15_4c": {
+  "at": "しばらくして",
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_15_5a": {
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_15_5c": {
+  "at": "戸の外の暗い",
+  "has": "",
+  "v": "2"
+ },
+ "anime_cn24_15_6a": {
+  "has": "",
+  "v": "2"
+ },
+ "anime_cn24_16_1a": {
+  "has": "hero,alek,elly",
+  "v": "1"
+ },
+ "anime_cn24_16_1b": {
+  "at": "……おい、レ",
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_16_2a": {
+  "has": "",
+  "v": "2"
+ },
+ "anime_cn24_16_2b": {
+  "at": "ティラノス、",
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_16_2w": {
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_16_3a": {
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_16_3b": {
+  "at": "レオンは岩か",
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_16_4a": {
+  "has": "",
+  "v": "2"
+ },
+ "anime_cn24_16_4b": {
+  "at": "レオンは虎を",
+  "has": "hero,elly,alek",
+  "v": "3"
+ },
+ "anime_cn24_16_4w": {
+  "has": "",
+  "v": "2"
+ },
+ "anime_cn24_16_5a": {
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_16_5b": {
+  "at": "一家の男たち",
+  "has": "",
+  "v": "2"
+ },
+ "anime_cn24_16_6a": {
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_16_6c": {
+  "at": "レオンは歩き",
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_16_7a": {
+  "has": "",
+  "v": "3"
+ },
+ "anime_cn24_17_1a": {
+  "has": "alek,hero,hao",
+  "v": "1"
+ },
+ "anime_cn24_17_2a": {
+  "has": "hero,hao",
+  "v": "2"
+ },
+ "anime_cn24_17_2b": {
+  "at": "船着き場のす",
+  "has": "elly",
+  "v": "3"
+ },
+ "anime_cn24_17_3a": {
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_17_3c": {
+  "at": "窓の外、塔の",
+  "has": "hero",
+  "v": "1"
+ },
+ "anime_cn24_17_4a": {
+  "has": "dimi,hero",
+  "v": "3"
+ },
+ "anime_cn24_17_4b": {
+  "at": "……何か、見",
+  "has": "dimi,hero",
+  "v": "3"
+ },
+ "anime_cn24_17_5a": {
+  "has": "hero,alek,elly",
+  "v": "1"
+ },
+ "anime_cn24_17_5b": {
+  "at": "廊下の灯の下",
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_17_6a": {
+  "has": "dimi",
+  "v": "1"
+ },
+ "anime_cn24_17_6b": {
+  "at": "やせた中年の",
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_18_1a": {
+  "has": "dimi,hero",
+  "v": "1"
+ },
+ "anime_cn24_18_1b": {
+  "at": "来てくださっ",
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_18_2a": {
+  "has": "hero,dimi",
+  "v": "2"
+ },
+ "anime_cn24_18_2c": {
+  "at": "ラクドリス。",
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_18_2l": {
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_18_3a": {
+  "has": "hero,dimi",
+  "v": "2"
+ },
+ "anime_cn24_18_4a": {
+  "has": "dimi,hero",
+  "v": "2"
+ },
+ "anime_cn24_18_4b": {
+  "at": "レンの手首の",
+  "has": "hero",
+  "v": "1"
+ },
+ "anime_cn24_18_5a": {
+  "has": "hero,alek,elly",
+  "v": "1"
+ },
+ "anime_cn24_18_6a": {
+  "has": "hero",
+  "v": "3"
+ },
+ "anime_cn24_18_6b": {
+  "at": "その笑い声の",
+  "has": "",
+  "v": "3"
+ },
+ "anime_cn24_18_7a": {
+  "has": "hero,alek",
+  "v": "2"
+ },
+ "anime_cn24_18_7b": {
+  "at": "ゲイリーは首",
+  "has": "",
+  "v": "2"
+ },
+ "anime_cn24_18_8a": {
+  "has": "alek,hero",
+  "v": "1"
+ },
+ "anime_cn24_18_8b": {
+  "at": "……ねえ。あ",
+  "has": "hero",
+  "v": "1"
+ },
+ "anime_cn24_19_1a": {
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_19_1b": {
+  "at": "先頭の背の筏",
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_19_2a": {
+  "has": "alek,hero,elly",
+  "v": "2"
+ },
+ "anime_cn24_19_2b": {
+  "at": "門のむこうの",
+  "has": "dimi,hero",
+  "v": "2"
+ },
+ "anime_cn24_19_3a": {
+  "has": "alek",
+  "v": "1"
+ },
+ "anime_cn24_19_4a": {
+  "has": "hero,elly,dimi",
+  "v": "2"
+ },
+ "anime_cn24_19_4b": {
+  "at": "川霧の中から",
+  "has": "hero",
+  "v": "1"
+ },
+ "anime_cn24_19_4w": {
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_19_5a": {
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_19_5c": {
+  "at": "小舟から、紙",
+  "has": "dimi,hero",
+  "v": "2"
+ },
+ "anime_cn24_19_6a": {
+  "has": "alek,elly",
+  "v": "2"
+ },
+ "anime_cn24_19_6b": {
+  "at": "一そうの小舟",
+  "has": "hero",
+  "v": "1"
+ },
+ "anime_cn24_19_7a": {
+  "has": "alek",
+  "v": "1"
+ },
+ "anime_cn24_19_7b": {
+  "at": "クロッコが戻",
+  "has": "",
+  "v": "2"
+ },
+ "anime_cn24_20_1a": {
+  "has": "hero,elly",
+  "v": "1"
+ },
+ "anime_cn24_20_2a": {
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_20_2b": {
+  "at": "塔のてっぺん",
+  "has": "",
+  "v": "3"
+ },
+ "anime_cn24_20_3a": {
+  "has": "dimi,hero",
+  "v": "2"
+ },
+ "anime_cn24_20_3b": {
+  "at": "軍師からです",
+  "has": "dimi,hero",
+  "v": "1"
+ },
+ "anime_cn24_20_4a": {
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_20_4c": {
+  "at": "霧の上から、",
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_20_4w": {
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_20_5a": {
+  "has": "hero",
+  "v": "1"
+ },
+ "anime_cn24_20_5b": {
+  "at": "フェニクはジ",
+  "has": "hero",
+  "v": "1"
+ },
+ "anime_cn24_20_6a": {
+  "has": "dimi,hero",
+  "v": "2"
+ },
+ "anime_cn24_20_6b": {
+  "at": "レンはコート",
+  "has": "dimi,hero",
+  "v": "1"
+ },
+ "anime_cn24_20_7a": {
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_20_7b": {
+  "at": "画面の男のう",
+  "has": "",
+  "v": "2"
+ },
+ "anime_cn24_21_1a": {
+  "has": "hao,hero,alek",
+  "v": "3"
+ },
+ "anime_cn24_21_1b": {
+  "at": "恐竜は町の外",
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_21_2a": {
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_21_2b": {
+  "at": "ヤマトは魚屋",
+  "has": "hero,elly",
+  "v": "1"
+ },
+ "anime_cn24_21_3a": {
+  "has": "alek,elly",
+  "v": "2"
+ },
+ "anime_cn24_21_3c": {
+  "at": "白い車が一台",
+  "has": "hero",
+  "v": "3"
+ },
+ "anime_cn24_21_4a": {
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_21_4b": {
+  "at": "……マンモガ",
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_21_4w": {
+  "has": "",
+  "v": "3"
+ },
+ "anime_cn24_21_5a": {
+  "has": "hero",
+  "v": "3"
+ },
+ "anime_cn24_21_5b": {
+  "at": "みんな、あの",
+  "has": "elly,hero,alek",
+  "v": "1"
+ },
+ "anime_cn24_21_6a": {
+  "has": "alek,elly,hero",
+  "v": "2"
+ },
+ "anime_cn24_21_6b": {
+  "at": "窓の外の暗い",
+  "has": "hero,elly",
+  "v": "3"
+ },
+ "anime_cn24_21_7a": {
+  "has": "",
+  "v": "2"
+ },
+ "anime_cn24_21_7b": {
+  "at": "船の下の暗い",
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_22_1a": {
+  "has": "alek,hero",
+  "v": "2"
+ },
+ "anime_cn24_22_1b": {
+  "at": "で、なんの用",
+  "has": "hero,elly,alek",
+  "v": "1"
+ },
+ "anime_cn24_22_2a": {
+  "has": "dimi",
+  "v": "1"
+ },
+ "anime_cn24_22_2b": {
+  "at": "床が割れて、",
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_22_3a": {
+  "has": "elly,alek",
+  "v": "2"
+ },
+ "anime_cn24_22_3b": {
+  "at": "ヤマトは手首",
+  "has": "hero",
+  "v": "1"
+ },
+ "anime_cn24_22_4a": {
+  "has": "hero,elly,alek",
+  "v": "1"
+ },
+ "anime_cn24_22_4b": {
+  "at": "エリーは、ひ",
+  "has": "",
+  "v": "2"
+ },
+ "anime_cn24_22_5a": {
+  "has": "",
+  "v": "2"
+ },
+ "anime_cn24_23_1a": {
+  "has": "hero,alek",
+  "v": "2"
+ },
+ "anime_cn24_23_1b": {
+  "at": "提灯の列の向",
+  "has": "dimi,elly",
+  "v": "1"
+ },
+ "anime_cn24_23_2a": {
+  "has": "dimi,hero,alek",
+  "v": "1"
+ },
+ "anime_cn24_23_2b": {
+  "at": "レンは立ち上",
+  "has": "dimi,hero",
+  "v": "1"
+ },
+ "anime_cn24_23_3a": {
+  "has": "elly,hero,alek",
+  "v": "1"
+ },
+ "anime_cn24_23_3b": {
+  "at": "岸壁の無人の",
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_23_4a": {
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_23_4w": {
+  "has": "hero,elly",
+  "v": "1"
+ },
+ "anime_cn24_23_4wb": {
+  "at": "通りの画面の",
+  "has": "hao",
+  "v": "2"
+ },
+ "anime_cn24_23_5a": {
+  "has": "alek,elly",
+  "v": "2"
+ },
+ "anime_cn24_23_5c": {
+  "at": "歩道橋の下で",
+  "has": "hero,elly",
+  "v": "3"
+ },
+ "anime_cn24_23_6a": {
+  "has": "",
+  "v": "2"
+ },
+ "anime_cn24_23_6b": {
+  "at": "海の色のうろ",
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_24_1a": {
+  "has": "elly,hero,alek",
+  "v": "2"
+ },
+ "anime_cn24_24_1c": {
+  "at": "沖の海が、大",
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_24_2a": {
+  "has": "hero,alek",
+  "v": "1"
+ },
+ "anime_cn24_24_2b": {
+  "at": "白い雷の虎、",
+  "has": "hero",
+  "v": "1"
+ },
+ "anime_cn24_24_2w": {
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_24_3a": {
+  "has": "",
+  "v": "1"
+ },
+ "anime_cn24_24_3b": {
+  "at": "ヤマトは左の",
+  "has": "hero,elly",
+  "v": "2"
+ },
+ "anime_cn24_24_4a": {
+  "has": "",
+  "v": "2"
+ },
+ "anime_cn24_24_4b": {
+  "at": "警察の船が、防",
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_24_5a": {
+  "has": "hero",
+  "v": "1"
+ },
+ "anime_cn24_24_5b": {
+  "at": "ジョナサンが",
+  "has": "dimi",
+  "v": "1"
+ },
+ "anime_cn24_24_6a": {
+  "has": "hero",
+  "v": "2"
+ },
+ "anime_cn24_24_6c": {
+  "at": "ヤマトの手首",
+  "has": "hero,elly,alek",
+  "v": "2"
  }
 }
