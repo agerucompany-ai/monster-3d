@@ -72,7 +72,7 @@ DX.FUSE_ARC={2039:'norse', 2054:'greece'};   /* 2026-12-03 バジリクはギリ
 DX.fuseArc=id=>{ if(DX.FUSE_ARC[id]) return DX.FUSE_ARC[id];
   /* 2026-12-15 オーナー「融合もこの話ででてこんやつは全部ギリシャよりあとにまわして。ゴルドレクスとか北欧やし。アヌビドとかエジプトやし」:
      ギリシャで出る融合だけギリシャ。出ない融合は、ゲームで最初に出る編→無ければ親がそろう編(ギリシャ・最初の相棒の親だけなら北欧) */
-  const ap=DX.APP[id]||{}; if(ap.greece) return 'greece'; for(const k of ['china','egypt','norse']) if(ap[k]) return k;
+  const ap=DX.APP[id]||{}; if(ap.greece) return 'greece'; { const m0=DX.M[id]; const ps0=(m0&&(m0.recipe||m0.recipe3))||[]; if(ps0.some(p=>[198,199,290].includes(+p))) return 'norse'; }   /* 11/29 オーナー「リュバーン使う系は全部北欧」 */ { const mdA=DX.md.arc[id]; if(mdA&&mdA!=='greece'&&mdA!=='starter') return mdA; }   /* オーナー「モスノシシとかも中国やろ」: 出ない融合は編ごとの表.md の編 */ for(const k of ['china','egypt','norse']) if(ap[k]) return k;
   { const m=DX.M[id]; const ps=(m&&(m.recipe||m.recipe3))||[]; let best=0; for(const p of ps){ const i=DX.AK.indexOf(DX.arcOf(p)); if(i>best) best=i; } return best>0?DX.AK[best]:'norse'; } const m=DX.M[id]; const ps=(m&&(m.recipe||m.recipe3))||[]; let best=-1; for(const p of ps){ let a=DX.arcOf(p); if(a==='starter') a='greece'; const i=DX.AK.indexOf(a); if(i>best) best=i; } return best>=0?DX.AK[best]:(DX.md.arc[id]||null); };
 DX.HOME_GR=new Set([1014,1030,1039,1053]);   // 2026-12-03 オーナー: ギリシャの子(スコルン・ホエマル・ピーグル・アルマド・コクワッコ・パオッコ・コグリフの系統)。融合の編もこれで決まる
 DX.arcOf=id=>{ const fm=DX.M[id]; if(fm&&(fm.recipe||fm.recipe3)) return DX.fuseArc(id); if(DX.isStarter(id)) return 'starter'; if(DX.HOME_GR.has(+(DX.root[id]??id))) return 'greece'; const w=DX.wildArcs(id); if(w.length) return w[0]; return DX.md.arc[DX.root[id]??id]||DX.md.arc[id]||null; };
