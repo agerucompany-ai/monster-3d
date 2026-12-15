@@ -4057,7 +4057,9 @@ function grSpots(best,bd){ if(!storyOn()) return {best,bd};
     if(d<bd+1){ best={n:'調べる',spot:s}; bd=d; } }
   return {best,bd}; }
 // 勝負の調整(startEncounter の opt を作ったあと)
+function grGrifAway(){ const f=GF(); return !!(f.g20_05&&!f.g21_12); }   /* 2026-12-16 プレイ係「『コグリフは、ここにいてね。ホテルをお願い』と置いていったのに、野生戦とトールガ戦に出る」: 21話のホテルの裏(g20_05)から22話でかけ上がってくる(g21_12)までは勝負に出さない */
 function grBattleOpt(e,opt){ if(!storyOn()) return; if(e&&e.gr){ grFightOpt(opt,e.gr.F); return; }
+  if(grGrifAway()&&opt.player&&Array.isArray(opt.player.party)){ const k=opt.player.party.filter(c=>!GR_GRIF_LINE.includes(+c.mid)); if(k.length) opt.player.party=k; }
   if(!GF().g17_b){ opt.fusionUnlocked=false; opt.tripleUnlocked=false; }   if(e&&e.m){ opt.fusionUnlocked=false; opt.tripleUnlocked=false; }   /* 2026-12-16 プレイ係「ミノタス戦のあとの丘の野生戦で、オートが勝手に融合して古代と同じ名前の『ミノタス』が生まれる」: 野生の勝負では融合しない */   /* 2026-12-14 プレイ係「迷宮の入口の野生のフクピィ戦(オート)で、フォルレオンとグリフォが勝手に融合(ブレイグリオ)」: 初めての融合は迷宮のミノタス戦(手首が光る演出の中)。それより前の野生・町の人との勝負では融合しない */
   { const f=GF(); if(f.g19_10&&!f.g21_b&&opt.player&&Array.isArray(opt.player.party)){ const FL=[1001,1002,1003], P=window.Progress; const keep=opt.player.party.filter(c=>!FL.includes(+((P&&P.baseOf)?P.baseOf(+c.mid):c.mid))&&!FL.includes(+c.mid)); if(keep.length) opt.player.party=keep; } }   /* 2026-12-14 プレイ係「『お前は、もう勝負に出なくていいからな』と置いていったのに、野生の勝負でフォルンがリーダー」: 22話の山場(g21_b)まではフォルンを勝負に出さない */
   const r=e.n?(e.n.rule||ruleOf(e.n.o)):null; if(e.n&&r) storyStage(opt); }
@@ -4695,7 +4697,7 @@ function grFightOpt(opt,F){ const lv=F.lv; if(!opt.player) opt.player={}; let pa
   const heroLv=Math.max(lv, enju&&enju.uid?(+enju.lv||1):lv);   // 2026-11-20 オーナー「ライメイのステータスと攻撃力が低すぎる」: 借りる子(エリー・アレクの子)は話のLvのままでヤマトの子よりずっと弱かった → ヤマトの子のLvにそろえる
   const L=F.me.map(m=>{ if(typeof m==='string'){ const mid=GR_PMID[m]; return enju&&enju.uid?{uid:enju.uid, mid, lv:Math.max(+enju.lv||1, lv)}:{mid, lv, guest:1}; } const o=own(+m); return o?{uid:o.uid, mid:+m, lv:Math.max(+o.lv||1, heroLv)}:{mid:+m, lv:heroLv, guest:1}; });
   // 2026-11-06 自分の仲間から足した子(grPickTeam で選んだ・GR_TEAM)。1段目・Lv はその話の Lv まで・覚えた進化の仕方まで
-  const EX=(GR_TEAM&&GR_TEAM.F===F?GR_TEAM.cards:[]).map(c=>({uid:c.uid, mid:+c.mid, lv:Math.max(+c.lv||1, 1)}));   // 2026-11-17: 話のLvで頭打ちにしない(育てた分がそのまま効く)
+  const EX=(GR_TEAM&&GR_TEAM.F===F?GR_TEAM.cards:[]).filter(c=>!(grGrifAway()&&GR_GRIF_LINE.includes(+c.mid))).map(c=>({uid:c.uid, mid:+c.mid, lv:Math.max(+c.lv||1, 1)}));   // 2026-11-17: 話のLvで頭打ちにしない(育てた分がそのまま効く)
   const exOwn=[]; { const MN=id=>(window.Progress&&Progress.mon&&Progress.mon(+id))||null; const ow=new Set(((window.Progress&&Progress.ownedList&&Progress.ownedList())||[]).map(Number));
     for(const e of EX){ let q=MN(e.mid), g=0; while(q&&q.evolves_to!=null&&g++<4){ if(!ow.has(+q.evolves_to)) break; exOwn.push(+q.evolves_to); q=MN(q.evolves_to); } } }
   party.length=0; L.forEach(p=>party.push(p)); EX.forEach(p=>party.push(p));
