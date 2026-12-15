@@ -457,7 +457,7 @@ function evoHintOf(u){ const m=mon(u); try{ const P=(typeof window!=='undefined'
 function zoneEvoWhyNot(u, fr, fc){ return;   /* 2026-11-29 オーナー「ビーグルはまだ進化できないとか全然ださんくていい」: 出さない */ if(!u||u.owner!==0||ONLINE||BT.headless||u.anc||BT.noEvoWhy) return; const m=mon(u); if(m.evolves_to==null||m.role==='fusion') return;
   if(!evoZoneOK(u,u.r,u.c) || evoZoneOK(u,fr,fc) || aiCanEvo(u)) return; if(u._whyEvo) return; u._whyEvo=1;
   toast(`${m.name}はまだ進化できない：${evoHintOf(u)}`); }
-function zoneEvolve(u, fr, fc){ if(!zoneEvoOK(u,fr,fc)){ zoneEvoWhyNot(u,fr,fc); return false; } if(state.stats){ const s=state.stats.zoneEvo||(state.stats.zoneEvo=[0,0]); s[u.owner]++; } return evolveUnit(u,true,'zone'); }
+function zoneEvolve(u, fr, fc){ if(wildEvoEarly(u)) return false; if(!zoneEvoOK(u,fr,fc)){ zoneEvoWhyNot(u,fr,fc); return false; } if(state.stats){ const s=state.stats.zoneEvo||(state.stats.zoneEvo=[0,0]); s[u.owner]++; } return evolveUnit(u,true,'zone'); }
 // 2026-10-27 技 v2: 古代テリオン・人(9×9 以上)の戦いも 最後の left ターンは「決戦」(ダメージ +step ずつ)。時間切れを減らすつまみ(人の3段目は STAGE_HUMAN.final のまま)
 const FINAL_V2={left:6, step:0.35}; try{ if(IS_NODE && process.env.FINV2) Object.assign(FINAL_V2, JSON.parse(process.env.FINV2)); }catch(e){}
 function finCfg(){ if(state&&state.sp) return null; if(noTL()) return null; if(BT.sh&&BT.sh.final) return BT.sh.final; if(V2ON() && FINAL_V2 && BT.size!==7 && (BT.kind==='ancient'||BT.kind==='trainer'||BT.kind==='master')) return (T3()&&TACT.final)||FINAL_V2; return null; }   // 戦術v3: かげ・陣地で長引くので 決戦を2ターン早く(TACT.final)
@@ -1688,7 +1688,8 @@ function refreshEvoArea(){ if(!state||BT.evoOn||state.phase!=='battle') return; 
 // 2026-10-29 進化の2段構え(AI): 進化のマスに入れば闘気なしで進化できる子(zoneGo)は、この手番で届くなら闘気を使わずに入る
 function aiZoneGo(u){ const me=u.owner; if(mon(u).level>=2 && TACT.ai.zone2===false) return false; return !u.anc && mon(u).evolves_to!=null && mon(u).role!=='fusion' && aiCanEvo(u) && !!EVO_CELLS.length && !evoZoneOK(u,u.r,u.c) && !(u.leader && mon(u).level>=2 && alive(me).length>1) && !bossHoldOn(u); }   // 2026-10-30: 相手のリーダー・ボスは進化のマスへ向かわない
 function aiZoneReach(u){ if(!aiZoneGo(u) || u.moved || !canMove(u)) return false; return moveTargets(u).move.some(([r,c])=>evoZoneOK(u,r,c)); }
-function aiGaugeEvo(u){ if(canEvolveHere(u) && aiCanEvo(u) && !aiZoneReach(u)){ evolveUnit(u,false); return true; } return false; }
+function wildEvoEarly(u){ return !!(u&&u.owner===1&&BT.kind==='wild'&&state&&(state.turn||1)<3); }   /* 2026-12-14 プレイ係「野生の勝負の1行目が『フクピィ → ヨルフク に進化！』」(12/7 オーナー「1ターン目から進化はやめて」): 野生の子は3番目の番まで進化しない */
+function aiGaugeEvo(u){ if(wildEvoEarly(u)) return false; if(canEvolveHere(u) && aiCanEvo(u) && !aiZoneReach(u)){ evolveUnit(u,false); return true; } return false; }
 function aiSideStart(me){ for(const u of (state.spd?spdMine(me):alive(me)).slice()){ if(u.anc){ u._ancN=0; if(BT.anc&&BT.anc.cd>0) BT.anc.cd--; } if(!aiGaugeEvo(u) && canAwaken(u)) doAwaken(u); } }
 function aiOrder(me){ const fl=leaderOf(1-me); const us=(state.spd?spdMine(me):alive(me)).slice();
   const d=u=>fl?Math.abs(u.r-fl.r)+Math.abs(u.c-fl.c):0;
@@ -6465,7 +6466,7 @@ const DOM=`<div id="mb-wrap"><canvas id="mb-cv"></canvas><div id="mb-hud"><div i
 <div id="mb-ovPlace"><div id="mb-placeBar">
   <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="font-size:14px;color:#ffd86b;white-space:nowrap">配置</b><span id="mb-placeHint" style="font-size:12px;color:#cfe0ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span><span id="mb-placeCount" style="margin-left:auto;font-size:12px;color:#8ee0ff;white-space:nowrap"></span></div>
   <div id="mb-placeRow"></div>
-  <div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="bt" id="mb-btAutoPlace">おまかせ配置</button><button class="bt" id="mb-btSwap" style="display:none">入れかえ</button><button class="bt" id="mb-btResetPlace">やり直す</button><button class="bt go" id="mb-btBegin" disabled style="flex:1 1 100%;min-height:50px;font-size:16px;padding:10px 18px">バトル開始</button></div>
+  <div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="bt" id="mb-btAutoPlace">おまかせ配置</button><button class="bt" id="mb-btSwap" style="display:none">入れかえ</button><button class="bt" id="mb-btResetPlace">やり直す</button><button class="bt go" id="mb-btBegin" disabled style="flex:1 1 100%;margin-top:10px;min-height:50px;font-size:16px;padding:10px 18px">バトル開始</button></div>
 </div></div>
 <div id="mb-ovDetail"><div class="box" id="mb-detailBox"></div></div>
 <div id="mb-ovEnd"><h1 id="mb-endTitle"></h1><div id="mb-endCard"></div><div id="mb-endList"></div><button class="bt go" id="mb-btEnd" style="font-size:16px;padding:12px 30px;margin-top:6px">もどる</button></div>
@@ -6478,7 +6479,7 @@ function buildDom(){
   ROOT=document.createElement('div'); ROOT.id='mbRoot'; ROOT.innerHTML=DOM; document.body.appendChild(ROOT);
   $id('cutin').addEventListener('pointerdown',(e)=>{ e.preventDefault(); _ci.q.length=0; _cutinEnd(); });
   $id('menu').addEventListener('click',(e)=>{ const b=e.target.closest('[data-m]'); if(b){ menuClick(b.dataset.m); return; } if(Date.now()-(BT._menuAt||0)<600) return;   /* 2026-12-09 オーナー「メニューでバツとかタイトルに戻るが押せない」: スマホでは ≡ を指で押した瞬間(pointerdown)に開き、同じタップの click がメニューの背景に当たって すぐ閉じていた(開いて0.6秒は背景の click を無視) */ if(!e.target.closest('#mb-menuBox')) closeMenu(); });
-  $id('btAutoPlace').onclick=autoPlace; $id('btSwap').onclick=benchOpen; $id('btResetPlace').onclick=resetPlace; $id('btBegin').onclick=beginBattle;
+  $id('btAutoPlace').onclick=autoPlace; $id('btSwap').onclick=benchOpen; $id('btResetPlace').onclick=resetPlace; { const bb=$id('btBegin'); let pd=0; bb.addEventListener('pointerdown',()=>{ pd=Date.now(); }); bb.onclick=()=>{ if(Date.now()-pd>1200) return; pd=0; beginBattle(); }; }   /* 2026-12-15 オーナー「バトルの始まりでやり直しって押したらバトルスタートするバグ」: iPhone は ボタンの少し外の押しを近いボタンへ回すので、すぐ下の幅いっぱいのバトル開始に入っていた → 指がバトル開始の上で下りた時だけ始める */
   { const b=$id('camAll'); b.querySelector('img').src=icSrc('terrain'); b.addEventListener('click',e=>{ e.stopPropagation(); camAll(); }); }
   initThree();
 }
