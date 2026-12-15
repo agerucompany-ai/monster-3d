@@ -76,7 +76,7 @@ DX.fuseArc=id=>{ if(DX.FUSE_ARC[id]) return DX.FUSE_ARC[id];
   { const m=DX.M[id]; const ps=(m&&(m.recipe||m.recipe3))||[]; let best=0; for(const p of ps){ const i=DX.AK.indexOf(DX.arcOf(p)); if(i>best) best=i; } return best>0?DX.AK[best]:'norse'; } const m=DX.M[id]; const ps=(m&&(m.recipe||m.recipe3))||[]; let best=-1; for(const p of ps){ let a=DX.arcOf(p); if(a==='starter') a='greece'; const i=DX.AK.indexOf(a); if(i>best) best=i; } return best>=0?DX.AK[best]:(DX.md.arc[id]||null); };
 DX.HOME_GR=new Set([1014,1030,1039,1053]);   // 2026-12-03 オーナー: ギリシャの子(スコルン・ホエマル・ピーグル・アルマド・コクワッコ・パオッコ・コグリフの系統)。融合の編もこれで決まる
 DX.arcOf=id=>{ const fm=DX.M[id]; if(fm&&(fm.recipe||fm.recipe3)) return DX.fuseArc(id); if(DX.isStarter(id)) return 'starter'; if(DX.HOME_GR.has(+(DX.root[id]??id))) return 'greece'; const w=DX.wildArcs(id); if(w.length) return w[0]; return DX.md.arc[DX.root[id]??id]||DX.md.arc[id]||null; };
-DX.inArc=(id,a)=>{ const p=DX.arcOf(id); if(a==='starter'||p==='starter') return p===a; return p===a||DX.wildArcs(id).includes(a); };
+DX.inArc=(id,a)=>DX.arcOf(id)===a;   // 2026-12-15 オーナー「北欧はクマッパとかプカッコ出んの」: 1体は1つの編にだけ載せる(よその編で野生に出ても重ねて載せない)
 DX.whereTxt=id=>{ if(DX.isStarter(id)) return '最初の相棒'; const o=DX.appOf(DX.idsOf(id)); const J=t=>DX.AK.filter(k=>o[k]&&o[k].has(t)).map(k=>DX.ARC_JP[k]).join('・');
   const w=J('野生'), an=J('古代'); return w?'野生 '+w:an?'古代 '+an:'野生では出ない'; };
 DX.WHERE_JP={'野生':'野生','古代':'古代テリオン(1体だけ)','人':'人との勝負','物語':'物語の勝負'};
