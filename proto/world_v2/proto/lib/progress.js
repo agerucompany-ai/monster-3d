@@ -67,7 +67,7 @@ function lvFormOk(id){ const need=evoNeed(id); return !need || (P.hasLine(id) &&
 //   ボスの姿(セイリュウ・ボルケン・トールガ)は野生・群れ・生み出すに出ない。倒す → bossLearn の確率でその進化の仕方を覚える
 const RETIRED=[2068,2010,2012,2016,2011];   // 2026-12-16 オーナー「エジプト編なし」で廃止: アヌビド・オシラント・オベリオン・スフィンガ・ラーガ(monsters.json の "retired":true と battle.js の RETIRED に合わせる。融合の一覧・データ商人・ずかんに出さない)
 const isFus=m=>!!m&&m.role==='fusion'&&!RETIRED.includes(+m.id);
-const ANCIENT_FUSIONS=[2042,2037,2036,2066,2017,2045,2067,2061,2028,2004,2053,2046,2048,2022,2058,2032,2030,2059,2018,2027,2008,2035,2070,2069,2065,2044,2064,2062,2056,2013,2033,2071, 2041,2051,2038,2063];   // 2026-12-16 廃止の5体(2016,2010,2068,2012,2011)を外し、中国の地図に古代として出した4体(タイガーベア2041・ヤタクロウ2051・モスノシシ2038・デスカマキリ2063)を足す(スルヴァ2070・オーロフ2044は前から入っている)   // proto/regions の wild[].ancient の融合体(2071 ラグナディオ=3体融合)
+const ANCIENT_FUSIONS=[2042,2037,2036,2066,2017,2045,2067,2061,2028,2004,2053,2046,2048,2022,2058,2032,2030,2059,2018,2027,2008,2035,2070,2069,2065,2044,2064,2062,2056,2013,2033,2071, 2041,2051,2038,2063, 2005,1018];   /* 2026-12-16 追加: ラドーグ2005(中国の古代)・ユグドラン1018(アロエン＋リュバーンの融合に作り直し・世界樹の森の古代) */   // 2026-12-16 廃止の5体(2016,2010,2068,2012,2011)を外し、中国の地図に古代として出した4体(タイガーベア2041・ヤタクロウ2051・モスノシシ2038・デスカマキリ2063)を足す(スルヴァ2070・オーロフ2044は前から入っている)   // proto/regions の wild[].ancient の融合体(2071 ラグナディオ=3体融合)
 const BOSS_FORMS=[291,1024,1028];
 const TRUMP_FORMS=[1061];   // 2026-10-28 オーナー: 物語の人の切り札(ボス)の姿。ディアボーグ=エジプト編第17話ランサムの切り札。野生・群れ・生み出すに出ない(野生は手前の姿で止まる)・倒すと bossLearn で覚える(greece_town の endEncounter)
 // 地方(編)ごとの野生のレベル帯と開始の段(オーナー 10/26: 後半は2段目/3段目から)。マップごとの上書きは P.config.areas[キー]={lv:[a,b], startStage:n}
@@ -138,7 +138,7 @@ P.init=function(o){ o=o||{}; BASE=o.base||scriptBase(); if(o.arc) CFG.arc=o.arc;
     .then(list=>{ MON={}; MORD={}; list.forEach((m,i)=>{ MON[m.id]=m; MORD[m.id]=i; });   /* 2026-11-13 ずかんの並び=monsters.json の順 */
       SAVE=o.save||readLS()||{v:1,flags:{},unlock:{evo:false,fusion:false},owned:[],stage:'field'};
       migrateRetiredLine(SAVE); if(!SAVE[CFG.sub]) SAVE[CFG.sub]=migrate(SAVE);
-      const pg=SAVE[CFG.sub]; if(!pg.lines) pg.lines={}; if(!pg.quests) pg.quests={}; if(!pg.log) pg.log=[]; if(!pg.partyMax) pg.partyMax=CFG.partyMax; if(!pg.arc) pg.arc=CFG.arc; if(pg.arc==='egypt') pg.arc='china';   /* 2026-12-16 エジプト編なし: 前のセーブの編を中国へ */
+      const pg=SAVE[CFG.sub]; if(!pg.lines) pg.lines={}; if(!pg.quests) pg.quests={}; if(!pg.log) pg.log=[]; if(!pg.partyMax) pg.partyMax=CFG.partyMax; if(!pg.arc) pg.arc=CFG.arc; if(pg.arc==='egypt') pg.arc='china'; if(pg.forms&&pg.forms[1018]) delete pg.forms[1018];   /* 2026-12-16 ユグドランは進化の姿でなく融合の子になった(前に覚えた「進化の仕方」は消す) */   /* 2026-12-16 エジプト編なし: 前のセーブの編を中国へ */
       pg.roster=pg.roster.filter(c=>mon(c.mid)); pg.party=pg.party.filter(u=>pg.roster.some(c=>c.uid===u));
       if(!pg.party.length&&pg.roster.length) pg.party.push(pg.roster[0].uid);
       normalizeLearn(pg); ancientSync(pg); legacySync(); emit('change',pg); return loadMoves().then(()=>P); });
@@ -226,7 +226,7 @@ function ancientAlly(pg,mid,lv){ if(!pg||!ANCIENT_FUSIONS.includes(+mid)) return
   if(pg.party.length<(pg.partyMax||CFG.partyMax)) pg.party.push(c.uid); return c; }
 // 2026-12-11 オーナー「最初からイーグリズとか選択できるバグ」: 物語の勝負で融合の仕方だけ覚えた古代(14話でニーナとマルコに勝つ→イーグリズ)が、次に読みこんだ時に その姿の子として仲間に入っていた(「覚えた古代＝倒した古代」と見ていた)
 //   → その姿の子が入るのは、地図の古代テリオンに本当に勝った時(その古代の印 SAVE.flags)だけ。印が無いのに入っている子(src:'ancient')は読みこんだ時に外す(融合の仕方は覚えたまま)。表に無い古代は今まで通り
-const ANCIENT_WIN_FLAG={2037:'gr_eagriz', 2042:'gr_raijin', 2045:'gr_pega', 2036:'gr_ikazuchi', 2041:'cn_tigerbear', 2051:'cn_yata', 2038:'cn_mosu', 2063:'cn_deskama'};   /* 2026-12-16 中国の地図に古代として足した4体: 前にデータで融合の仕方だけ覚えていた人に、勝っていないのにその姿の子が入らないように */   // ギリシャ編の地図のぬし(regions の wild[].flag)
+const ANCIENT_WIN_FLAG={2037:'gr_eagriz', 2042:'gr_raijin', 2045:'gr_pega', 2036:'gr_ikazuchi', 2041:'cn_tigerbear', 2051:'cn_yata', 2038:'cn_mosu', 2063:'cn_deskama', 2005:'cn_ladon', 1018:'nr_yggdran'};   /* 2026-12-16 中国の地図に古代として足した4体: 前にデータで融合の仕方だけ覚えていた人に、勝っていないのにその姿の子が入らないように */   // ギリシャ編の地図のぬし(regions の wild[].flag)
 function ancientWon(mid){ const fl=ANCIENT_WIN_FLAG[+mid]; if(!fl) return null; return !!(SAVE&&SAVE.flags&&SAVE.flags[fl]); }
 function ancientPrune(pg){ const drop=pg.roster.filter(c=>c.src==='ancient'&&ANCIENT_FUSIONS.includes(+c.mid)&&ancientWon(c.mid)===false).map(c=>c.uid); if(!drop.length) return;
   pg.roster=pg.roster.filter(c=>!drop.includes(c.uid)); pg.party=pg.party.filter(u=>!drop.includes(u)); if(!pg.party.length&&pg.roster.length) pg.party.push(pg.roster[0].uid);

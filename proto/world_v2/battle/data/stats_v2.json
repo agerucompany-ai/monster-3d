@@ -1051,8 +1051,8 @@
     }
    ]
   },
-  "185": {
-   "name": "アロガルド",
+  "1072": {
+   "name": "アロエン",
    "type": "森",
    "type2": null,
    "stage": 2,
@@ -1099,8 +1099,8 @@
     }
    ]
   },
-  "1018": {
-   "name": "ユグドラン",
+  "185": {
+   "name": "アロガルド",
    "type": "森",
    "type2": null,
    "stage": 3,
@@ -1124,7 +1124,7 @@
     {
      "move": "forest_toss",
      "lv": 1,
-     "from": 185
+     "from": 1072
     },
     {
      "move": "forest_ring",
@@ -1154,7 +1154,7 @@
     {
      "move": "forest_ladder4",
      "lv": 34,
-     "from": 185
+     "from": 1072
     },
     {
      "move": "forest_sun",
@@ -1162,6 +1162,38 @@
      "evo": true
     }
    ]
+  },
+  "1018": {
+   "name": "ユグドラン",
+   "type": "森",
+   "type2": "竜",
+   "stage": 3,
+   "line": null,
+   "archetype": "神格型",
+   "hp": 1565,
+   "atk": 150,
+   "def": 59,
+   "mob": 2,
+   "spd": 37,
+   "red": 0.371,
+   "src_hp": 1560,
+   "src_atk": 150,
+   "src_move": 2,
+   "learnset": [
+    {
+     "move": "forest_ladder4",
+     "lv": 1
+    },
+    {
+     "move": "dragon_ring",
+     "lv": 1
+    },
+    {
+     "move": "sig_aloe",
+     "lv": 1
+    }
+   ],
+   "fixed": true
   },
   "1019": {
    "name": "カマコロ",

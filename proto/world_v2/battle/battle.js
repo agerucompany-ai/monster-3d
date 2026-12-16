@@ -547,7 +547,7 @@ function fuseS3Bonus(list){ return 1+FUSE_S3X*list.filter(m=>m&&m.level===3).len
 const FUSE3 = [];   // 3体融合 {mats:[a,b,c], id}(monsters.json の recipe3)。startBattle の tripleUnlocked:true で解禁
 function buildFuseTables(){   // world_v2: モンスターの表を読んだ後に作る
 for(const k in FUSE_TYPE) delete FUSE_TYPE[k]; for(const k in FUSE_IDX) delete FUSE_IDX[k]; for(const k in FUSE_RECIPE) delete FUSE_RECIPE[k]; FUSE3.length=0;
-MONSTERS.forEach(m=>{ if(m.role==='fusion' && !RETIRED.has(m.id) && Array.isArray(m.recipe) && m.recipe.length===2){ const [a,b]=m.recipe.map(Number); const rk=Math.min(a,b)+','+Math.max(a,b); if(!(rk in FUSE_RECIPE)) FUSE_RECIPE[rk]=m.id; } });
+MONSTERS.forEach(m=>{ if(m.role==='fusion' && !RETIRED.has(m.id) && Array.isArray(m.recipe) && m.recipe.length===2){ const [a,b]=m.recipe.map(Number).map(stage2Of);   /* 2026-12-16 アロガルドが3段目になった(アロピコ→アロエン→アロガルド): レシピの材料は系統の2段目に直してから表に入れる(ラドーグ・トリケラス・モスノシシの材料の書き方はアロガルドのまま) */ const rk=Math.min(a,b)+','+Math.max(a,b); if(!(rk in FUSE_RECIPE)) FUSE_RECIPE[rk]=m.id; } });
 MONSTERS.forEach(m=>{ if(m.role==='fusion' && !RETIRED.has(m.id) && Array.isArray(m.recipe3) && m.recipe3.length===3) FUSE3.push({mats:m.recipe3.map(Number), id:m.id}); });
 FUSE_MATS = MONSTERS.filter(m=>m.role!=='fusion' && m.level===2 && !RETIRED.has(m.id)).map(m=>m.id).sort((a,b)=>a-b);   // 融合素材=Lv2(進化系・単体)
 // 融合インデックス: "id1,id2"(昇順) -> 融合体id(レシピのある組だけ)
