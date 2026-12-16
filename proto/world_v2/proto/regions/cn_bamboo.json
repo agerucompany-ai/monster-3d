@@ -65,8 +65,8 @@
  ],
  "nature": true,
  "lv": [
-  18,
-  20
+  37,
+  39
  ],
  "startStage": 2,
  "grass": {
@@ -267,7 +267,7 @@
    "scene": null,
    "after": null,
    "flag": "cn_bolken",
-   "lv": 22,
+   "lv": 41,
    "tier": 3,
    "tune": {
     "hp": 7.892,
@@ -288,7 +288,7 @@
    "scene": null,
    "after": null,
    "flag": "cn_deskama",
-   "lv": 24,
+   "lv": 43,
    "tier": 3,
    "tune": {
     "hp": 2.5,

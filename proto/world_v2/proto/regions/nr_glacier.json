@@ -63,8 +63,8 @@
  ],
  "nature": true,
  "lv": [
-  63,
-  65
+  86,
+  88
  ],
  "startStage": 3,
  "grass": {
@@ -106,33 +106,33 @@
    "party": [
     {
      "mid": 1013,
-     "lv": 72,
+     "lv": 95,
      "fixed": true,
      "leader": true
     },
     {
      "mid": 1006,
-     "lv": 70,
+     "lv": 93,
      "fixed": true
     },
     {
      "mid": 2035,
-     "lv": 70,
+     "lv": 93,
      "fixed": true
     },
     {
      "mid": 2033,
-     "lv": 70,
+     "lv": 93,
      "fixed": true
     },
     {
      "mid": 1050,
-     "lv": 70,
+     "lv": 93,
      "fixed": true
     },
     {
      "mid": 1052,
-     "lv": 70,
+     "lv": 93,
      "fixed": true
     }
    ],
@@ -165,33 +165,33 @@
    "party": [
     {
      "mid": 1050,
-     "lv": 72,
+     "lv": 95,
      "fixed": true,
      "leader": true
     },
     {
      "mid": 290,
-     "lv": 70,
+     "lv": 93,
      "fixed": true
     },
     {
      "mid": 2049,
-     "lv": 70,
+     "lv": 93,
      "fixed": true
     },
     {
      "mid": 2044,
-     "lv": 70,
+     "lv": 93,
      "fixed": true
     },
     {
      "mid": 2039,
-     "lv": 70,
+     "lv": 93,
      "fixed": true
     },
     {
      "mid": 1052,
-     "lv": 70,
+     "lv": 93,
      "fixed": true
     }
    ],

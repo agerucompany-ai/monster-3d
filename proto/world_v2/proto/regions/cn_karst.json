@@ -65,8 +65,8 @@
  ],
  "nature": true,
  "lv": [
-  20,
-  22
+  43,
+  46
  ],
  "startStage": 2,
  "grass": {
@@ -298,7 +298,7 @@
    "scene": null,
    "after": null,
    "flag": "cn_phenix",
-   "lv": 24,
+   "lv": 48,
    "tier": 3,
    "tune": {
     "hp": 4.79,

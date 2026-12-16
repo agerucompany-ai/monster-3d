@@ -270,7 +270,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 <script src="lib/v83char.js"></script>
 <script src="../chars/viewer/hero_v2.js"></script>
 <script src="../v3/chars/char_v3.js"></script>
-<script src="lib/progress.js?v=20261216b"></script>
+<script src="lib/progress.js?v=20261216c"></script>
 <script src="lib/pay.js"></script>
 <script>
 (function(){
@@ -3110,7 +3110,7 @@ function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false
 addEventListener('resize',resize);
 
 // ---------------------------------------------------------------- マップ(街と自然を分けて、そのマップの分だけ読む。出入口で暗転して切り替え)
-const REG_VER='20261216cn2';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
+const REG_VER='20261216cn3';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fadeEl=document.getElementById('fade'), objEl=document.getElementById('obj');
 function clearMap(){
@@ -6688,6 +6688,7 @@ const AMAKA_ID=2073, NARUMI_ID=2074, LOKI_ID=2075;   // 新2グレンダイル�
 for(const id of [AMAKA_ID,NARUMI_ID,LOKI_ID]) NO_ART.add(id);   // 場面では絵を出さない(生まれた場では名前も出さない決まり)
 const OWN3=[195,196,291];   // ヤマトの3体目(セイリュ系)
 const X_ARCS=[];
+const xFuseOpen=f=>!!(f&&(f.e11_3||f.cn_bund));   // 2026-12-16 オーナー「中国編の頭で全部解禁」: 融合の全面解禁(ほかの融合・敵の融合・融合工房・データ商人・レベルで覚える)は、中国に着いた時(旗 cn_bund=中国1話の空の港)。前はエジプト11話(e11_3)
 const EG_OFF=true;   // 2026-12-16 オーナー「エジプト編をなしにする(ゲームも物語も)」: エジプト編の段は流さない。段の表・台詞・地図のファイルは残す(false に戻せば元どおり流れる)
 function xArc(k,pfx,on,mapj,build){ const A={k,pfx,on,mapj,steps:[],by:{}}; const S=o=>{ A.steps.push(o); A.by[o.id]=o; return o; };
   build({ sc:(ep,key,map,at,o)=>S(Object.assign({id:key,ep,kind:'scene',key,map,at:at||'*'},o||{})),
@@ -6810,7 +6811,7 @@ function xHud(){ let h=document.getElementById('xDay'); const t=(!TESTMODE&&SAVE
   if(ob&&h.style.display==='block'){ const r=ob.getBoundingClientRect(); h.style.top=(r.bottom+6)+'px'; } }
 
 // ---- 融合の解禁を二つに分ける(受け渡し: ギリシャの守り④のあとはブレイグリオ・エルレオンだけ。エジプト11のあとで、ほかの組み合わせ・敵の融合・融合工房) ----
-function xFuse1(){ if(!SAVE||!SAVE.unlock) return; const f=GF(); if(f.e11_3) return; SAVE.unlock.fusion=false; SAVE.unlock.fusion1=true;
+function xFuse1(){ if(!SAVE||!SAVE.unlock) return; const f=GF(); if(xFuseOpen(f)) return; SAVE.unlock.fusion=false; SAVE.unlock.fusion1=true;
   const pg=window.Progress&&Progress.state(); if(pg){ pg.fusions=pg.fusions||{}; pg.fusions[2014]=1; pg.fusions[NARU_ID]=1; } }
 function xFuseAll(){ if(!SAVE||!SAVE.unlock) return; SAVE.unlock.fusion=true; SAVE.unlock.workshop=true; delete SAVE.unlock.fusion1;
   setTimeout(()=>{ try{ toast('融合ができるようになった。材料の2体をどちらもLv'+Progress.FUSE_LV+'まで育てると、その融合の仕方を覚える'); }catch(_){} },400); }
@@ -6975,7 +6976,7 @@ function egInit(){ Object.assign(SC,EG_SC,NR_SC,END_SC); xInsert();
   // 勝負の盤・借りる子・融合(分けた解禁)・止まっている間はフォルン一体
   const _bo=grBattleOpt; grBattleOpt=function(e,opt){ _bo(e,opt); if(!storyOn()) return; const f=GF();
     if(SAVE.unlock&&SAVE.unlock.fusion1) opt.fusionUnlocked=true;
-    if(!f.e11_3) opt.enemyNoFuse=true;
+    if(!xFuseOpen(f)) opt.enemyNoFuse=true;
     const s=xStepOf(e); if(s&&s.R) xBattleOpt(e,opt,s.R);
     if(nrEnleo(f)){ const own=new Set(opt.player.owned||[]); own.delete(1003); opt.player.owned=[...own]; opt.player.holdForms=(opt.player.holdForms||[]).concat([1003]); }   // 2026-10-31 開始の段まで上げる時も フォルレオンには上げない
     if(!s&&nrStop(f)){ const party=opt.player&&opt.player.party; if(Array.isArray(party)&&party.length){ const keep=party.filter(p=>ENJU_LINE.includes(+p.mid)||(nrStop(f)===2&&CN_GRIF.includes(+p.mid))); if(keep.length){ party.length=0; keep.forEach(p=>party.push(p)); } } } };
@@ -6987,11 +6988,12 @@ function egInit(){ Object.assign(SC,EG_SC,NR_SC,END_SC); xInsert();
   // 融合の解禁を二つに・北欧に着いたら北欧編
   const _of=onFlag; onFlag=function(k){ _of(k); if(!storyOn()||!(window.Progress&&Progress.state())) return;
     if(k==='guard4') xFuse1();
+    if(k==='cn_bund'&&SAVE.unlock&&!SAVE.unlock.fusion) xFuseAll();   // 2026-12-16 中国編の頭で融合を全部解禁
     if(k==='c30') egSkip(SAVE,true);   // 2026-12-16 エジプト編なし: 中国編の終わりから北欧編へ
     if(k==='nr_lofoten'&&Progress.arc()!=='norse') Progress.setArc('norse'); };
   const _ot=objText; objText=function(){ const f=SAVE?SAVE.flags:{}; if(!f.arrived||TESTMODE||!storyOn()||!f.c30) return _ot(); const c=xCur(); if(c) return xObjText(c); if(f.z04) return ''; return _ot(); };
   const _ou=objUpdate; objUpdate=function(){ _ou(); try{ xHud(); }catch(_){} };
-  const _cg=contGame; contGame=async function(sv){ if(sv&&sv.flags){ const k=SAVE; SAVE=sv; try{ egSkip(sv,false); xMigrate(); const f=sv.flags; if(sv.unlock&&sv.unlock.fusion&&f.guard4&&!f.e11_3&&!f.xFuse){ f.xFuse=1; sv.unlock.fusion=false; sv.unlock.fusion1=true; } } finally{ SAVE=k; } }
+  const _cg=contGame; contGame=async function(sv){ if(sv&&sv.flags){ const k=SAVE; SAVE=sv; try{ egSkip(sv,false); xMigrate(); const f=sv.flags; if(sv.unlock&&f.cn_bund&&!sv.unlock.fusion){ sv.unlock.fusion=true; sv.unlock.workshop=true; delete sv.unlock.fusion1; }   /* 2026-12-16 もう中国にいるセーブも全部解禁 */ if(sv.unlock&&sv.unlock.fusion&&f.guard4&&!xFuseOpen(f)&&!f.xFuse){ f.xFuse=1; sv.unlock.fusion=false; sv.unlock.fusion1=true; } } finally{ SAVE=k; } }
     await _cg(sv); if(SAVE&&SAVE.unlock&&SAVE.unlock.fusion1){ const pg=window.Progress&&Progress.state(); if(pg){ pg.fusions=pg.fusions||{}; pg.fusions[2014]=1; pg.fusions[NARU_ID]=1; } } };
   window.X_DBG={ cur:()=>{ const c=xCur(); return c&&{arc:c.A.k,id:c.s.id,map:c.s.map,at:c.s.at,kind:c.s.kind}; }, arcs:X_ARCS, run:()=>xRun(), here:()=>{ const c=xCur(); return !!(c&&xHere(c.s)); }, obj:()=>{ const c=xCur(); return c&&xObjText(c); }, hud:()=>xHudText(), stop:()=>nrStop() }; }
 
@@ -7005,8 +7007,8 @@ const NR_MAPJ={nr_oslo:'オスロ',nr_fjord:'フィヨルドの町',nr_lofoten:'
 const NR_Q07=[['図面',['一階の、入口の部屋','屋上の、機械の部屋','地下の、いちばん下の部屋'],2]];
 const NR_Q10=[['教会の線',['七番の穴','十二番の穴','二十一番の穴'],1]];
 const NR_LINES=['眠る者よ','地の下で鳴れ','おまえの音のある所で','子らは生きる'];
-const NR_BOT=()=>P({mid:1050,lv:62,fixed:true,leader:true},{mid:290,lv:60,fixed:true},{mid:2049,lv:60,fixed:true},{mid:1052,lv:60,fixed:true});
-const NR_RAGNA=o=>Object.assign({id:2071,tier:6,lv:73,size:13,flag:'nr_ragna_s',tune:{hp:2.6,atk:2.8,escort:5}},o||{});
+const NR_BOT=()=>P({mid:1050,lv:85,fixed:true,leader:true},{mid:290,lv:83,fixed:true},{mid:2049,lv:83,fixed:true},{mid:1052,lv:83,fixed:true});
+const NR_RAGNA=o=>Object.assign({id:2071,tier:6,lv:96,size:13,flag:'nr_ragna_s',tune:{hp:2.6,atk:2.8,escort:5}},o||{});
 // 新4(三体融合・ゴルドレクス)が生まれた: 旗 nr_trio・融合の仕方を覚える
 function nrTrio(){ flag('nr_trio'); const pg=window.Progress&&Progress.state(); if(pg){ pg.fusions=pg.fusions||{}; pg.fusions[LOKI_ID]=1; } }
 xArc('nr','n',f=>!!f.e21,NR_MAPJ,({sc,bt,go,fn})=>{
@@ -7083,7 +7085,7 @@ xArc('nr','n',f=>!!f.e21,NR_MAPJ,({sc,bt,go,fn})=>{
   // 第15〜16話 研究所の下の神殿(全画面。王オーディガル=キマドラ(リュバーン＋フォルコン)・首輪の機械=ガイアドラ(リュバーン＋アルマガネ))
   const TE='anime_nr_temple';
   sc(15,'n15_1',GL,'*',{bg:TE,tod:'night'}); sc(15,'n15_2',GL,'*',{bg:TE}); sc(15,'n15_3',GL,'*',{bg:TE});
-  bt(15,'n15_b','n15_4',GL,{bg:TE,anc:{id:2069,tier:5,lv:59,flag:'nr_odin_s',tune:{hp:1.77,atk:2.3}},R:{terrain:'ruins',guests:['partner',199,'own2','own3'],fuse:[2020],tune:{hp:1.006,atk:1.308}}});
+  bt(15,'n15_b','n15_4',GL,{bg:TE,anc:{id:2069,tier:5,lv:82,flag:'nr_odin_s',tune:{hp:1.77,atk:2.3}},R:{terrain:'ruins',guests:['partner',199,'own2','own3'],fuse:[2020],tune:{hp:1.006,atk:1.308}}});
   sc(15,'n15_5',GL,'*',{bg:TE}); sc(15,'n15_6',GL,'*',{bg:TE});
   sc(16,'n16_1',GL,'*',{bg:TE}); sc(16,'n16_2a',GL,'*',{bg:TE});
   bt(16,'n16_b','n16_2',GL,{bg:TE,foe:()=>cnFoe({n:'ヴィクターの大人たち',zeroday:1,party:P(1064,1067,1064,1050)}),R:{terrain:'ruins',guests:['partner',199,1037,'own2'],fuse:[2055],ai:{hpX:0.385,atkX:0.385}}});

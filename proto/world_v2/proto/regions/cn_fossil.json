@@ -65,8 +65,8 @@
  ],
  "nature": true,
  "lv": [
-  19,
-  21
+  35,
+  37
  ],
  "startStage": 2,
  "grass": {
@@ -238,7 +238,7 @@
    "scene": null,
    "after": null,
    "flag": "cn_kagu",
-   "lv": 23,
+   "lv": 39,
    "tier": 3,
    "tune": {
     "hp": 2.515,
@@ -276,7 +276,7 @@
    "scene": null,
    "after": null,
    "flag": "cn_surtr",
-   "lv": 25,
+   "lv": 41,
    "tier": 3,
    "tune": {
     "hp": 2.5,

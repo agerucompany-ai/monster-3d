@@ -63,8 +63,8 @@
  ],
  "nature": true,
  "lv": [
-  60,
-  62
+  83,
+  85
  ],
  "startStage": 3,
  "grass": {
@@ -126,29 +126,29 @@
    "party": [
     {
      "mid": 1049,
-     "lv": 48,
+     "lv": 71,
      "stage": 2,
      "evo": true,
      "leader": true
     },
     {
      "mid": 1050,
-     "lv": 70,
+     "lv": 93,
      "fixed": true
     },
     {
      "mid": 1052,
-     "lv": 69,
+     "lv": 92,
      "fixed": true
     },
     {
      "mid": 290,
-     "lv": 69,
+     "lv": 92,
      "fixed": true
     },
     {
      "mid": 1047,
-     "lv": 67,
+     "lv": 90,
      "fixed": true
     }
    ],
@@ -405,7 +405,7 @@
    "scene": "mammoth",
    "after": "mammoth_win",
    "flag": "nr_mammoth",
-   "lv": 65,
+   "lv": 88,
    "tier": 5,
    "tune": {
     "hp": 0.987,
@@ -422,7 +422,7 @@
    "scene": "narwhal",
    "after": "narwhal_win",
    "flag": "nr_narwhal",
-   "lv": 65,
+   "lv": 88,
    "tier": 6,
    "tune": {
     "hp": 0.882,

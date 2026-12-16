@@ -61,8 +61,8 @@
  ],
  "nature": true,
  "lv": [
-  22,
-  24
+  40,
+  43
  ],
  "startStage": 2,
  "grass": {
@@ -167,6 +167,49 @@
    "rot": -120,
    "line": "",
    "c24": 1
+  },
+  {
+   "n": "ドミニク・ヤン",
+   "m": "v3:stavros",
+   "h": 1.55,
+   "x": -18,
+   "z": 8,
+   "rot": 90,
+   "line": "",
+   "trainer": 1,
+   "lineAfter": "",
+   "party": [
+    {
+     "mid": 1061,
+     "lv": 46,
+     "fixed": true,
+     "leader": true,
+     "boss": true,
+     "circle": true
+    },
+    {
+     "mid": 1046,
+     "lv": 44,
+     "fixed": true
+    },
+    {
+     "mid": 1049,
+     "lv": 44,
+     "fixed": true
+    },
+    {
+     "mid": 1051,
+     "lv": 44,
+     "fixed": true
+    }
+   ],
+   "master": 1,
+   "need": "c24_24",
+   "todo": "ドミニクの3Dは未作成(スタヴロスの体を仮に使用)・台詞は空",
+   "ai": {
+    "hpX": 0.9,
+    "atkX": 0.9
+   }
   }
  ],
  "entrances": [
@@ -280,7 +323,7 @@
    "scene": null,
    "after": null,
    "flag": "cn_setsu",
-   "lv": 26,
+   "lv": 45,
    "tier": 5,
    "tune": {
     "hp": 3.765,
@@ -297,7 +340,7 @@
    "scene": null,
    "after": null,
    "flag": "cn_hyogaia",
-   "lv": 25,
+   "lv": 44,
    "tier": 4,
    "tune": {
     "hp": 3.69,
@@ -330,7 +373,7 @@
    "scene": null,
    "after": null,
    "flag": "cn_aurora",
-   "lv": 26,
+   "lv": 45,
    "tier": 3,
    "tune": {
     "hp": 2.5,

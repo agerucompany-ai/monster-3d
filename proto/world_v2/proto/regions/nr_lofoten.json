@@ -68,8 +68,8 @@
  ],
  "nature": true,
  "lv": [
-  50,
-  52
+  73,
+  75
  ],
  "startStage": 3,
  "grass": {
@@ -342,7 +342,7 @@
    "scene": "kraken",
    "after": "kraken_win",
    "flag": "nr_kraken",
-   "lv": 55,
+   "lv": 78,
    "tier": 5,
    "tune": {
     "hp": 1.041,

@@ -63,8 +63,8 @@
  ],
  "nature": true,
  "lv": [
-  54,
-  56
+  77,
+  79
  ],
  "startStage": 3,
  "grass": {
@@ -164,40 +164,40 @@
    "party": [
     {
      "mid": 185,
-     "lv": 48,
+     "lv": 71,
      "stage": 2,
      "evo": true,
      "leader": true
     },
     {
      "mid": 290,
-     "lv": 58,
+     "lv": 81,
      "fixed": true
     },
     {
      "mid": 1010,
-     "lv": 57,
+     "lv": 80,
      "fixed": true
     },
     {
      "mid": 1050,
-     "lv": 57,
+     "lv": 80,
      "fixed": true
     },
     {
      "mid": 1047,
-     "lv": 56,
+     "lv": 79,
      "fixed": true
     },
     {
      "mid": 1008,
-     "lv": 56,
+     "lv": 79,
      "stage": 2,
      "evo": true
     },
     {
      "mid": 1051,
-     "lv": 56,
+     "lv": 79,
      "stage": 2,
      "evo": true
     }
@@ -426,7 +426,7 @@
    "scene": null,
    "after": null,
    "flag": "nr_odin",
-   "lv": 59,
+   "lv": 82,
    "tier": 5,
    "tune": {
     "hp": 1.676,
@@ -445,7 +445,7 @@
    "scene": "sleip",
    "after": "sleip_win",
    "flag": "nr_sleip",
-   "lv": 59,
+   "lv": 82,
    "tier": 5,
    "tune": {
     "hp": 1.383,

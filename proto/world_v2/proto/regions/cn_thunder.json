@@ -72,8 +72,8 @@
  ],
  "nature": true,
  "lv": [
-  21,
-  23
+  49,
+  51
  ],
  "startStage": 2,
  "grass": {
@@ -277,7 +277,7 @@
    "scene": null,
    "after": null,
    "flag": "cn_nue",
-   "lv": 24,
+   "lv": 52,
    "tier": 3,
    "tune": {
     "hp": 1.825,
@@ -295,7 +295,7 @@
    "scene": null,
    "after": null,
    "flag": "cn_sajin",
-   "lv": 26,
+   "lv": 54,
    "tier": 5,
    "tune": {
     "hp": 3.668,

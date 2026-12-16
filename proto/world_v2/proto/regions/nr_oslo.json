@@ -95,8 +95,8 @@
  ],
  "nature": true,
  "lv": [
-  47,
-  48
+  70,
+  71
  ],
  "startStage": 3,
  "grass": {
@@ -196,35 +196,35 @@
    "party": [
     {
      "mid": 199,
-     "lv": 40,
+     "lv": 63,
      "stage": 2,
      "evo": true,
      "leader": true
     },
     {
      "mid": 1018,
-     "lv": 51,
+     "lv": 74,
      "fixed": true
     },
     {
      "mid": 1052,
-     "lv": 50,
+     "lv": 73,
      "fixed": true
     },
     {
      "mid": 1050,
-     "lv": 50,
+     "lv": 73,
      "fixed": true
     },
     {
      "mid": 1051,
-     "lv": 49,
+     "lv": 72,
      "stage": 2,
      "evo": true
     },
     {
      "mid": 1047,
-     "lv": 49,
+     "lv": 72,
      "fixed": true
     }
    ],

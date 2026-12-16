@@ -63,8 +63,8 @@
  ],
  "nature": true,
  "lv": [
-  56,
-  58
+  79,
+  81
  ],
  "startStage": 3,
  "grass": {
@@ -332,7 +332,7 @@
    "scene": "aurora",
    "after": "aurora_win",
    "flag": "nr_aurora",
-   "lv": 61,
+   "lv": 84,
    "tier": 5,
    "tune": {
     "hp": 0.98,
@@ -349,7 +349,7 @@
    "scene": null,
    "after": null,
    "flag": "nr_fenrir",
-   "lv": 61,
+   "lv": 84,
    "tier": 6,
    "tune": {
     "hp": 0.662,

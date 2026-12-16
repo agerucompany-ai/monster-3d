@@ -65,8 +65,8 @@
  ],
  "nature": true,
  "lv": [
-  19,
-  21
+  34,
+  36
  ],
  "startStage": 2,
  "grass": {
@@ -307,7 +307,7 @@
    "scene": null,
    "after": null,
    "flag": "cn_mosu",
-   "lv": 24,
+   "lv": 39,
    "tier": 3,
    "tune": {
     "hp": 2.5,

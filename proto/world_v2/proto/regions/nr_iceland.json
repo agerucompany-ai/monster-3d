@@ -63,8 +63,8 @@
  ],
  "nature": true,
  "lv": [
-  52,
-  54
+  75,
+  77
  ],
  "startStage": 3,
  "grass": {
@@ -347,7 +347,7 @@
    "scene": "surtr",
    "after": "surtr_win",
    "flag": "nr_surtr",
-   "lv": 57,
+   "lv": 80,
    "tier": 5,
    "tune": {
     "hp": 0.79,

@@ -15,6 +15,7 @@ const AMAKA_ID=2073, NARUMI_ID=2074, LOKI_ID=2075;   // 新2グレンダイル�
 for(const id of [AMAKA_ID,NARUMI_ID,LOKI_ID]) NO_ART.add(id);   // 場面では絵を出さない(生まれた場では名前も出さない決まり)
 const OWN3=[195,196,291];   // ヤマトの3体目(セイリュ系)
 const X_ARCS=[];
+const xFuseOpen=f=>!!(f&&(f.e11_3||f.cn_bund));   // 2026-12-16 オーナー「中国編の頭で全部解禁」: 融合の全面解禁(ほかの融合・敵の融合・融合工房・データ商人・レベルで覚える)は、中国に着いた時(旗 cn_bund=中国1話の空の港)。前はエジプト11話(e11_3)
 const EG_OFF=true;   // 2026-12-16 オーナー「エジプト編をなしにする(ゲームも物語も)」: エジプト編の段は流さない。段の表・台詞・地図のファイルは残す(false に戻せば元どおり流れる)
 function xArc(k,pfx,on,mapj,build){ const A={k,pfx,on,mapj,steps:[],by:{}}; const S=o=>{ A.steps.push(o); A.by[o.id]=o; return o; };
   build({ sc:(ep,key,map,at,o)=>S(Object.assign({id:key,ep,kind:'scene',key,map,at:at||'*'},o||{})),
@@ -137,7 +138,7 @@ function xHud(){ let h=document.getElementById('xDay'); const t=(!TESTMODE&&SAVE
   if(ob&&h.style.display==='block'){ const r=ob.getBoundingClientRect(); h.style.top=(r.bottom+6)+'px'; } }
 
 // ---- 融合の解禁を二つに分ける(受け渡し: ギリシャの守り④のあとはブレイグリオ・エルレオンだけ。エジプト11のあとで、ほかの組み合わせ・敵の融合・融合工房) ----
-function xFuse1(){ if(!SAVE||!SAVE.unlock) return; const f=GF(); if(f.e11_3) return; SAVE.unlock.fusion=false; SAVE.unlock.fusion1=true;
+function xFuse1(){ if(!SAVE||!SAVE.unlock) return; const f=GF(); if(xFuseOpen(f)) return; SAVE.unlock.fusion=false; SAVE.unlock.fusion1=true;
   const pg=window.Progress&&Progress.state(); if(pg){ pg.fusions=pg.fusions||{}; pg.fusions[2014]=1; pg.fusions[NARU_ID]=1; } }
 function xFuseAll(){ if(!SAVE||!SAVE.unlock) return; SAVE.unlock.fusion=true; SAVE.unlock.workshop=true; delete SAVE.unlock.fusion1;
   setTimeout(()=>{ try{ toast('融合の仕方を覚えた：'+Progress.fusionKnownList().filter(f=>!Progress.isAncientFusion(f)).length+'しゅるい'); }catch(_){} },400); }
@@ -302,7 +303,7 @@ function egInit(){ Object.assign(SC,EG_SC,NR_SC,END_SC); xInsert();
   // 勝負の盤・借りる子・融合(分けた解禁)・止まっている間はフォルン一体
   const _bo=grBattleOpt; grBattleOpt=function(e,opt){ _bo(e,opt); if(!storyOn()) return; const f=GF();
     if(SAVE.unlock&&SAVE.unlock.fusion1) opt.fusionUnlocked=true;
-    if(!f.e11_3) opt.enemyNoFuse=true;
+    if(!xFuseOpen(f)) opt.enemyNoFuse=true;
     const s=xStepOf(e); if(s&&s.R) xBattleOpt(e,opt,s.R);
     if(nrEnleo(f)){ const own=new Set(opt.player.owned||[]); own.delete(1003); opt.player.owned=[...own]; opt.player.holdForms=(opt.player.holdForms||[]).concat([1003]); }   // 2026-10-31 開始の段まで上げる時も フォルレオンには上げない
     if(!s&&nrStop(f)){ const party=opt.player&&opt.player.party; if(Array.isArray(party)&&party.length){ const keep=party.filter(p=>ENJU_LINE.includes(+p.mid)||(nrStop(f)===2&&CN_GRIF.includes(+p.mid))); if(keep.length){ party.length=0; keep.forEach(p=>party.push(p)); } } } };
@@ -314,10 +315,11 @@ function egInit(){ Object.assign(SC,EG_SC,NR_SC,END_SC); xInsert();
   // 融合の解禁を二つに・北欧に着いたら北欧編
   const _of=onFlag; onFlag=function(k){ _of(k); if(!storyOn()||!(window.Progress&&Progress.state())) return;
     if(k==='guard4') xFuse1();
+    if(k==='cn_bund'&&SAVE.unlock&&!SAVE.unlock.fusion) xFuseAll();   // 2026-12-16 中国編の頭で融合を全部解禁
     if(k==='c30') egSkip(SAVE,true);   // 2026-12-16 エジプト編なし: 中国編の終わりから北欧編へ
     if(k==='nr_lofoten'&&Progress.arc()!=='norse') Progress.setArc('norse'); };
   const _ot=objText; objText=function(){ const f=SAVE?SAVE.flags:{}; if(!f.arrived||TESTMODE||!storyOn()||!f.c30) return _ot(); const c=xCur(); if(c) return xObjText(c); if(f.z04) return ''; return _ot(); };
   const _ou=objUpdate; objUpdate=function(){ _ou(); try{ xHud(); }catch(_){} };
-  const _cg=contGame; contGame=async function(sv){ if(sv&&sv.flags){ const k=SAVE; SAVE=sv; try{ egSkip(sv,false); xMigrate(); const f=sv.flags; if(sv.unlock&&sv.unlock.fusion&&f.guard4&&!f.e11_3&&!f.xFuse){ f.xFuse=1; sv.unlock.fusion=false; sv.unlock.fusion1=true; } } finally{ SAVE=k; } }
+  const _cg=contGame; contGame=async function(sv){ if(sv&&sv.flags){ const k=SAVE; SAVE=sv; try{ egSkip(sv,false); xMigrate(); const f=sv.flags; if(sv.unlock&&f.cn_bund&&!sv.unlock.fusion){ sv.unlock.fusion=true; sv.unlock.workshop=true; delete sv.unlock.fusion1; }   /* 2026-12-16 もう中国にいるセーブも全部解禁 */ if(sv.unlock&&sv.unlock.fusion&&f.guard4&&!xFuseOpen(f)&&!f.xFuse){ f.xFuse=1; sv.unlock.fusion=false; sv.unlock.fusion1=true; } } finally{ SAVE=k; } }
     await _cg(sv); if(SAVE&&SAVE.unlock&&SAVE.unlock.fusion1){ const pg=window.Progress&&Progress.state(); if(pg){ pg.fusions=pg.fusions||{}; pg.fusions[2014]=1; pg.fusions[NARU_ID]=1; } } };
   window.X_DBG={ cur:()=>{ const c=xCur(); return c&&{arc:c.A.k,id:c.s.id,map:c.s.map,at:c.s.at,kind:c.s.kind}; }, arcs:X_ARCS, run:()=>xRun(), here:()=>{ const c=xCur(); return !!(c&&xHere(c.s)); }, obj:()=>{ const c=xCur(); return c&&xObjText(c); }, hud:()=>xHudText(), stop:()=>nrStop() }; }

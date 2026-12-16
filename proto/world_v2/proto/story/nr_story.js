@@ -8,8 +8,8 @@ const NR_MAPJ={nr_oslo:'オスロ',nr_fjord:'フィヨルドの町',nr_lofoten:'
 const NR_Q07=[['図面',['一階の、入口の部屋','屋上の、機械の部屋','地下の、いちばん下の部屋'],2]];
 const NR_Q10=[['教会の線',['七番の穴','十二番の穴','二十一番の穴'],1]];
 const NR_LINES=['眠る者よ','地の下で鳴れ','おまえの音のある所で','子らは生きる'];
-const NR_BOT=()=>P({mid:1050,lv:62,fixed:true,leader:true},{mid:290,lv:60,fixed:true},{mid:2049,lv:60,fixed:true},{mid:1052,lv:60,fixed:true});
-const NR_RAGNA=o=>Object.assign({id:2071,tier:6,lv:73,size:13,flag:'nr_ragna_s',tune:{hp:2.6,atk:2.8,escort:5}},o||{});
+const NR_BOT=()=>P({mid:1050,lv:85,fixed:true,leader:true},{mid:290,lv:83,fixed:true},{mid:2049,lv:83,fixed:true},{mid:1052,lv:83,fixed:true});
+const NR_RAGNA=o=>Object.assign({id:2071,tier:6,lv:96,size:13,flag:'nr_ragna_s',tune:{hp:2.6,atk:2.8,escort:5}},o||{});
 // 新4(三体融合・ゴルドレクス)が生まれた: 旗 nr_trio・融合の仕方を覚える
 function nrTrio(){ flag('nr_trio'); const pg=window.Progress&&Progress.state(); if(pg){ pg.fusions=pg.fusions||{}; pg.fusions[LOKI_ID]=1; } }
 xArc('nr','n',f=>!!f.e21,NR_MAPJ,({sc,bt,go,fn})=>{
@@ -86,7 +86,7 @@ xArc('nr','n',f=>!!f.e21,NR_MAPJ,({sc,bt,go,fn})=>{
   // 第15〜16話 研究所の下の神殿(全画面。王オーディガル=キマドラ(リュバーン＋フォルコン)・首輪の機械=ガイアドラ(リュバーン＋アルマガネ))
   const TE='anime_nr_temple';
   sc(15,'n15_1',GL,'*',{bg:TE,tod:'night'}); sc(15,'n15_2',GL,'*',{bg:TE}); sc(15,'n15_3',GL,'*',{bg:TE});
-  bt(15,'n15_b','n15_4',GL,{bg:TE,anc:{id:2069,tier:5,lv:59,flag:'nr_odin_s',tune:{hp:1.77,atk:2.3}},R:{terrain:'ruins',guests:['partner',199,'own2','own3'],fuse:[2020],tune:{hp:1.006,atk:1.308}}});
+  bt(15,'n15_b','n15_4',GL,{bg:TE,anc:{id:2069,tier:5,lv:82,flag:'nr_odin_s',tune:{hp:1.77,atk:2.3}},R:{terrain:'ruins',guests:['partner',199,'own2','own3'],fuse:[2020],tune:{hp:1.006,atk:1.308}}});
   sc(15,'n15_5',GL,'*',{bg:TE}); sc(15,'n15_6',GL,'*',{bg:TE});
   sc(16,'n16_1',GL,'*',{bg:TE}); sc(16,'n16_2a',GL,'*',{bg:TE});
   bt(16,'n16_b','n16_2',GL,{bg:TE,foe:()=>cnFoe({n:'ヴィクターの大人たち',zeroday:1,party:P(1064,1067,1064,1050)}),R:{terrain:'ruins',guests:['partner',199,1037,'own2'],fuse:[2055],ai:{hpX:0.385,atkX:0.385}}});

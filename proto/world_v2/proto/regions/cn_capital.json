@@ -71,8 +71,8 @@
  ],
  "nature": true,
  "lv": [
-  22,
-  24
+  50,
+  52
  ],
  "startStage": 2,
  "grass": {
@@ -284,7 +284,7 @@
    "scene": null,
    "after": null,
    "flag": "cn_kirin",
-   "lv": 25,
+   "lv": 53,
    "tier": 5,
    "tune": {
     "hp": 4.373,

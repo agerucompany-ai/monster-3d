@@ -69,10 +69,10 @@ const RETIRED=[2068,2010,2012,2016,2011];   // 2026-12-16 オーナー「エジ�
 const isFus=m=>!!m&&m.role==='fusion'&&!RETIRED.includes(+m.id);
 const ANCIENT_FUSIONS=[2042,2037,2036,2066,2017,2045,2067,2061,2028,2004,2053,2046,2048,2022,2058,2032,2030,2059,2018,2027,2008,2035,2070,2069,2065,2044,2064,2062,2056,2013,2033,2071, 2041,2051,2038,2063, 2005,1018];   /* 2026-12-16 追加: ラドーグ2005(中国の古代)・ユグドラン1018(アロエン＋リュバーンの融合に作り直し・世界樹の森の古代) */   // 2026-12-16 廃止の5体(2016,2010,2068,2012,2011)を外し、中国の地図に古代として出した4体(タイガーベア2041・ヤタクロウ2051・モスノシシ2038・デスカマキリ2063)を足す(スルヴァ2070・オーロフ2044は前から入っている)   // proto/regions の wild[].ancient の融合体(2071 ラグナディオ=3体融合)
 const BOSS_FORMS=[291,1024,1028];
-const TRUMP_FORMS=[1061];   // 2026-10-28 オーナー: 物語の人の切り札(ボス)の姿。ディアボーグ=エジプト編第17話ランサムの切り札。野生・群れ・生み出すに出ない(野生は手前の姿で止まる)・倒すと bossLearn で覚える(greece_town の endEncounter)
+const TRUMP_FORMS=[1061];   // 2026-12-16 オーナー: 切り札のまま、中国編のドミニク・ヤン(雪の高原=国境の湖の町の使い手・24話のあと)の切り札に(前はエジプト編第17話ランサムの切り札)。2026-10-28 オーナー: 物語の人の切り札(ボス)の姿。野生・群れ・生み出すに出ない(野生は手前の姿で止まる)・倒すと bossLearn で覚える(greece_town の endEncounter)
 // 地方(編)ごとの野生のレベル帯と開始の段(オーナー 10/26: 後半は2段目/3段目から)。マップごとの上書きは P.config.areas[キー]={lv:[a,b], startStage:n}
 // pack = 野生の群れの数(リーダー含む・2026-10-27 オーナー「敵が1体はおかしい」→「野生戦は絞る」: 2〜3体)。自分が盤に出せる数も同じ(battle.js が群れの数に合わせる)
-const ARC_RULE={ greece:{lv:[2,4],startStage:1,pack:2}, china:{lv:[18,24],startStage:2,pack:2}, egypt:{lv:[30,38],startStage:2,pack:2}, norse:{lv:[47,68],startStage:3,pack:3} };   // 北欧の帯は 2026-10-27 に後ろほど上げた(マップの D.lv が優先・コア 66〜68)
+const ARC_RULE={ greece:{lv:[2,4],startStage:1,pack:2}, china:{lv:[30,52],startStage:2,pack:2}, egypt:{lv:[30,38],startStage:2,pack:2}, norse:{lv:[70,91],startStage:3,pack:3} };   /* 2026-12-16 オーナー「中国編のスタートが30近辺、北欧スタートは70くらい」: 中国 18〜24→30〜52(地図ごとの lv は24話版の話の順)・北欧 47〜68→70〜91(全部+23)。ギリシャはそのまま */   // 北欧の帯は 2026-10-27 に後ろほど上げた(マップの D.lv が優先・コア 66〜68)
 const AREA_RULE={ oliva_hill:{lv:[2,4]}, oliva_maze:{lv:[4,6]}, arcadia:{lv:[5,8]}, athens:{lv:[7,10]}, crete:{lv:[9,12]}, egypt_late:{lv:[38,44],startStage:3} };
 P.config={cfg:CFG, areas:AREA_RULE, arcs:ARC_RULE, pools:ARC_POOL, starters:STARTERS, ancientFusions:ANCIENT_FUSIONS, bossForms:BOSS_FORMS, trumpForms:TRUMP_FORMS};
 
