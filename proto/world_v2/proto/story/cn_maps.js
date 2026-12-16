@@ -249,15 +249,34 @@ OB.banyan=(o)=>{ const R=rng(((o.x*23+o.z*41)|0)+1009), H=(o.h||36)*(o.s||1)*(0.
   for(const [ky,kr,n] of TIER) for(let i=0;i<n;i++){ const a=i/n*6.28+R()*0.7, rr=n>1?H*kr*(0.55+R()*0.4):0, r=H*(0.13+R()*0.06); P_(blob((bi++)+((x*3)|0),0.3,10,7),c24(R()<0.5?C24.leaf:C24.leafD,R,0.9+R()*0.22),T(x+Math.cos(a)*rr,y+H*ky+(R()-0.5)*H*0.04,z+Math.sin(a)*rr,R()*6,r,r*0.34,r),{leaf:1,sway:0.25,nc}); }
   for(let i=0;i<6;i++){ const b=B[i], r=H*0.09; P_(blob(i+3,0.3,8,6),c24(C24.leafD,R),T(b[0],b[1]-H*0.03,b[2],R()*6,r,r*0.4,r),{leaf:1,sway:0.25,nc}); }
   addCol({t:'c',x,z,r:rt*1.25,top:y+H,tree:1,cr:H*0.42}); };
-// 何段にも落ちる太い滝(北の崖の斜面にそって)。{t:'falls',x,z0,z1,w,tiers}  z0=上(崖の上)・z1=下。段ごとに棚と岩・白いしぶき、下に滝つぼ
+// 何段にも落ちる太い滝(北の崖の斜面にそって)。{t:'falls',x,z,z0,z1,w,tiers}  z0=上(崖の上)・z1=下。段ごとに棚と岩、下に滝つぼ。
+//  水は流れて見える: 半透明の面を2枚重ね、模様を時間で下へ流す(MAT.fall)。縁に白い泡。滝つぼは輪が広がる水面(MAT.fount)と、わき上がる半透明のしぶき(MAT.spray)。粒は使わない(粒の上限 800/1500 に数えない)
+const FALL_F=`uniform float uT; uniform sampler2D uNoi; uniform vec3 uFoam,uSky; varying vec3 vW; varying vec2 vUv;
+#include <fog_pars_fragment>
+void main(){ float e=abs(vUv.x-0.5)*2.0; float n1=texture2D(uNoi,vec2(vUv.x*1.7,vUv.y*0.55+uT*0.62)).r, n2=texture2D(uNoi,vec2(vUv.x*4.3+0.37,vUv.y*1.3+uT*1.05)).g, n3=texture2D(uNoi,vec2(vUv.x*0.6+0.11,vUv.y*0.22+uT*0.3)).r;
+  float st=smoothstep(0.38,0.78,n1*0.6+n2*0.4); vec3 col=mix(vec3(0.60,0.80,0.88),vec3(0.97,0.99,1.0),st); col=mix(col,vec3(0.48,0.70,0.80),smoothstep(0.62,0.3,n3)*0.35);
+  float foam=smoothstep(0.72,1.0,e+(n2-0.5)*0.35)+smoothstep(0.12,0.0,vUv.y)*0.8+smoothstep(0.9,1.0,vUv.y)*0.5; col=mix(col,vec3(1.0),clamp(foam,0.0,1.0));
+  float a=(0.62+st*0.3)*(1.0-smoothstep(0.9,1.0,e+(n1-0.5)*0.12)); a=max(a,clamp(foam,0.0,1.0)*0.85*(1.0-smoothstep(0.96,1.0,e))); gl_FragColor=vec4(col,a);
+#include <fog_fragment>
+}`;
+const SPRAY_F=`uniform float uT; uniform sampler2D uNoi; varying vec3 vW; varying vec2 vUv;
+#include <fog_pars_fragment>
+void main(){ vec2 c=vUv-vec2(0.5,0.0); float n=texture2D(uNoi,vec2(vUv.x*0.9,vUv.y*0.7-uT*0.22)).r, n2=texture2D(uNoi,vec2(vUv.x*2.1+0.5,vUv.y*1.6-uT*0.4)).g;
+  float sh=(1.0-smoothstep(0.15,0.5,abs(c.x)))*(1.0-smoothstep(0.25,1.0,vUv.y))*smoothstep(0.0,0.08,vUv.y); float a=sh*smoothstep(0.3,0.75,n*0.6+n2*0.5)*0.75; gl_FragColor=vec4(vec3(0.97,0.99,1.0),a);
+#include <fog_fragment>
+}`;
+MAT.fall=liqMat(FALL_F); MAT.fall.side=THREE.DoubleSide; MAT.spray=liqMat(SPRAY_F); MAT.spray.side=THREE.DoubleSide;
 OB.falls=(o)=>{ const R=rng(((o.x*7+o.z0*3)|0)+1013), x=o.x, w=o.w||8, n=o.tiers||3, rk=['#8f9498','#7f8589','#9da2a6','#73797d'];
+  const sheet=(mat,ww,L,px,py,pz,rx,ry)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(ww,L,1,1),mat); m.position.set(px,py,pz); m.rotation.set(rx,ry||0,0,'YXZ'); m.renderOrder=3; CUR.extra.push(m); };
   for(let i=0;i<n;i++){ const za=lerp(o.z0,o.z1,i/n), zb=lerp(o.z0,o.z1,(i+0.82)/n), zc=lerp(o.z0,o.z1,(i+1)/n), ya=G(x,za)+1.0, yb=Math.max(0.3,G(x,zb))+0.5, ww=w*(0.75+0.25*i/Math.max(1,n-1)), L=Math.hypot(zb-za,ya-yb), a=Math.atan2(ya-yb,zb-za);
-    P_(rbox(ww,0.5,L,0.2,1),0xdcecf4,T(x,(ya+yb)/2+0.5,(za+zb)/2,0,1,1,1,a),{shadow:false,vary:0.04});
-    for(const s of [-0.3,0,0.31]) CUR.B.add(rbox(ww*0.2,0.56,L,0.1,1),MAT.glow,T(x+s*ww,(ya+yb)/2+0.56,(za+zb)/2,0,1,1,1,a),{col:0xffffff,shadow:false});
-    const yl=Math.max(0.3,G(x,zc))+0.5; P_(cyl(1,1.1,0.5,14),0xbfe3ee,T(x,yb+0.05,(zb+zc)/2,0,ww*0.62,1,(zc-zb)*0.7+1.2),{shadow:false}); CUR.B.add(sph(1,10,6),MAT.holo,T(x,yb+1.2,zb,0,ww*0.8,1.6,2.4),{col:0xf2fbff,shadow:false});
+    P_(rbox(ww*0.92,0.4,L,0.15,1),0x6f9fb0,T(x,(ya+yb)/2+0.3,(za+zb)/2,0,1,1,1,a),{shadow:false,vary:0.04});   // 水の下の暗い岩はだ
+    sheet(MAT.fall,ww,L+0.6,x,(ya+yb)/2+0.62,(za+zb)/2,a-Math.PI/2); sheet(MAT.fall,ww*0.7,L+0.2,x+ww*0.06,(ya+yb)/2+0.86,(za+zb)/2,a-Math.PI/2);
+    { const m=new THREE.Mesh(new THREE.CircleGeometry(1,24),MAT.fount); m.rotation.x=-Math.PI/2; m.scale.set(ww*0.6,(zc-zb)*0.7+1.2,1); m.position.set(x,yb+0.34,(zb+zc)/2); m.renderOrder=2; CUR.extra.push(m); }
+    P_(cyl(1,1.1,0.5,14),0x8fb8c6,T(x,yb+0.05,(zb+zc)/2,0,ww*0.62,1,(zc-zb)*0.7+1.2),{shadow:false}); sheet(MAT.spray,ww*1.5,5.5,x,yb+2.9,zb+0.4,0); sheet(MAT.spray,ww*1.2,4.5,x,yb+2.4,zb+1.2,0,0.5);
     for(const s of [-1,1]) for(let k=0;k<3;k++){ const zz=lerp(za,zc,(k+0.5)/3), xx=x+s*(ww/2+0.8+R()*1.6), r=1.6+R()*2.2; P_(blob(k+i*3,0.3,8,6),c24(rk,R),T(xx,G(xx,zz)+r*0.3,zz,R()*6,r,r*(0.8+R()*0.5),r),{ao:G(xx,zz),vary:0.08}); if(R()<0.5) P_(blob(k+2,0.3,8,6),c24(C24.moss,R),T(xx,G(xx,zz)+r*0.95,zz,R()*6,r*0.7,r*0.2,r*0.7),{shadow:false}); } }
-  const yp=Math.max(0.3,G(x,o.z1+w*0.9))+0.12, zp=o.z1+w*0.9; P_(cyl(1,1,0.1,24),0x8fcfe0,T(x,yp,zp,0,w*1.5,1,w*1.15),{shadow:false}); P_(cyl(1,1,0.1,20),0xc9ecf4,T(x,yp+0.04,zp-w*0.4,0,w*0.8,1,w*0.5),{shadow:false});
-  CUR.B.add(sph(1,12,8),MAT.holo,T(x,yp+2.2,o.z1+1,0,w*1.1,3.2,w*0.7),{col:0xf2fbff,shadow:false});
+  const yp=Math.max(0.3,G(x,o.z1+w*0.9))+0.12, zp=o.z1+w*0.9; P_(cyl(1,1,0.1,24),0x6fb4c8,T(x,yp,zp,0,w*1.5,1,w*1.15),{shadow:false});
+  { const m=new THREE.Mesh(new THREE.CircleGeometry(1,32),MAT.fount); m.rotation.x=-Math.PI/2; m.scale.set(w*1.46,w*1.11,1); m.position.set(x,yp+0.1,zp); m.renderOrder=2; CUR.extra.push(m); }
+  sheet(MAT.spray,w*2.2,9,x,yp+4.6,o.z1+1.0,0); sheet(MAT.spray,w*1.7,7,x,yp+3.6,o.z1+2.6,0,0.6); sheet(MAT.spray,w*1.7,7,x,yp+3.6,o.z1+2.6,0,-0.6);
   for(let k=0;k<9;k++){ const a=k/9*6.28, xx=x+Math.cos(a)*w*1.6, zz=zp+Math.sin(a)*w*1.25; if(zz<o.z1) continue; const r=0.9+R()*1.3; P_(blob(k,0.3,8,6),c24(rk,R),T(xx,G(xx,zz)+r*0.3,zz,R()*6,r,r*0.7,r),{vary:0.08}); }
   for(let k=0;k<4;k++){ const a=k*1.57+0.4; addCol({t:'c',x:x+Math.cos(a)*w*0.55,z:zp+Math.sin(a)*w*0.4,r:w*0.5}); } };
 // 石灰岩のカルストの大岩(縦に溝の入った灰色の岩の束・上に苔・すそにシダ)。{t:'karstrock',x,z,s,r,h}
