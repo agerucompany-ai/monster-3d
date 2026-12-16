@@ -62,7 +62,8 @@ const CN_PIL=[".........", ".........", ".........", ".#.#.#.#.", ".........", "
 const CN_BAMBOO=["rrr...rrr", "rr.....rr", "fff...fff", "fffffffff", "fffffffff", "fffffffff", "fffffffff", "fffffffff", "fffffffff", "fffffffff", "fffffffff", "fffffffff", "fffffffff"];   // 12話の外の竹の森
 // ---- 勝負の表(gr_fights.js と同じ形。foe=相手 / anc=古代(一つの番に二回動く) / me=こちらの隊(台本どおり・その姿で出る) / must=勝つまで / noPick=自分の仲間から足さない)。強さ(ai・tune)は【仮】: 人の手で合わせる前 ----
 //  lv=相手とこちらの Lv の下限(ギリシャ編の終わり=29 の続き)。自分の子は育てた Lv
-const cnLv=ep=>30+Math.floor(ep/4);
+const CN_EP_LV=[0, 30,31,31,32,33,34,35,36, 37,38,38,39, 40,41,42,43, 43,44,45,46, 46,47,47,48];   // 2026-12-16 オーナー「中国編のスタートが30近辺」: 話ごとの Lv を、その話で使う地図の野生の帯に合わせる(1話=国境の村30／2〜8話=秘境31〜36／9〜12話=竹海・石の柱37〜39／13〜16話=雪の高原40〜43／17〜20話=南の山43〜46／21〜24話=港と防波堤46〜48)。前は 30+話÷4(30〜36)
+const cnLv=ep=>CN_EP_LV[ep]||30;
 const cnFx=(mid,o)=>Object.assign({mid,fixed:true},o||{});
 const CN_F={
   c24_02_4:{ep:2,  foe:{n:'野生のティラノス', party:[cnFx(1070)]}, me:[1003], noPick:1, must:1, board:'cn02', look:'desert', ai:{hpX:0.4,atkX:0.35}},   // ティラノス1回目(一体どうし)

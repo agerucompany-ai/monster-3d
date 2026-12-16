@@ -51,7 +51,7 @@ const GR_FIGHTS={
       hint:'地の子は荒地で強い。目を合わせると、石にされる。'},
   8: {tadj:2.0, foe:{n:'野良のベルクマ', party:[{mid:179,fixed:true}]}, me:['P1'], lv:8, board:'ep08', look:'olive', must:1, own:[1002], ai:{hpX:1.148,atkX:1.219},
       hint:'炎は森によく効く。ぶどう棚(森)の中では撃たず、石の踏み場に出た所をねらえ。'},   // 11/08 新: エリーのぶどう小屋(台本 第8話 S4・バトル_第08話)
-  9: {tadj:1.5, foe:{n:'ゼノ', party:[{mid:185,fixed:true},{mid:1031,fixed:true},{mid:111,fixed:true}]}, me:['P2',71,1011], lv:9, board:'ep09', look:'aegean', must:1, own:[1012], ai:{hpX:0.777,atkX:0.777},
+  9: {tadj:1.5, foe:{n:'ゼノ', party:[{mid:1072,fixed:true},   /* 2026-12-16 アロガルド(185)が3段目になったので、2段目のアロエン(1072)に(強さは前と同じ) */{mid:1031,fixed:true},{mid:111,fixed:true}]}, me:['P2',71,1011], lv:9, board:'ep09', look:'aegean', must:1, own:[1012], ai:{hpX:0.777,atkX:0.777},
       hint:'ぬれた甲板では炎が細る。クロッコは、まん中の三列でクロベクに進化できる。'},   // 11/08: ライガ→アロガルド(系統の重なりをなくした)・クロッコの初進化はこの回
   10:{tadj:1.5, foe:{n:'タリク', party:[{mid:1043,fixed:true},{mid:1036,fixed:true},{mid:1005,fixed:true}]}, me:['P2',71,1012], lv:10, board:'ep10', look:'agora', must:1, ai:{hpX:0.967,atkX:0.967},
       hint:'地の子は石の床で強い。穴から出た所をねらえ。'},

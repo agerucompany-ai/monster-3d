@@ -73,7 +73,7 @@ const TRUMP_FORMS=[1061];   // 2026-12-16 オーナー: 切り札のまま、中
 // 地方(編)ごとの野生のレベル帯と開始の段(オーナー 10/26: 後半は2段目/3段目から)。マップごとの上書きは P.config.areas[キー]={lv:[a,b], startStage:n}
 // pack = 野生の群れの数(リーダー含む・2026-10-27 オーナー「敵が1体はおかしい」→「野生戦は絞る」: 2〜3体)。自分が盤に出せる数も同じ(battle.js が群れの数に合わせる)
 const ARC_RULE={ greece:{lv:[2,4],startStage:1,pack:2}, china:{lv:[30,52],startStage:2,pack:2}, egypt:{lv:[30,38],startStage:2,pack:2}, norse:{lv:[70,91],startStage:3,pack:3} };   /* 2026-12-16 オーナー「中国編のスタートが30近辺、北欧スタートは70くらい」: 中国 18〜24→30〜52(地図ごとの lv は24話版の話の順)・北欧 47〜68→70〜91(全部+23)。ギリシャはそのまま */   // 北欧の帯は 2026-10-27 に後ろほど上げた(マップの D.lv が優先・コア 66〜68)
-const AREA_RULE={ oliva_hill:{lv:[2,4]}, oliva_maze:{lv:[4,6]}, arcadia:{lv:[5,8]}, athens:{lv:[7,10]}, crete:{lv:[9,12]}, egypt_late:{lv:[38,44],startStage:3} };
+const AREA_RULE={ oliva_hill:{lv:[2,4]}, oliva_maze:{lv:[4,6]}, arcadia:{lv:[5,8]}, athens:{lv:[7,10]}, crete:{lv:[9,12]}, egypt_late:{lv:[38,44],startStage:3} };   // 2026-12-16 オーナー: 中国も帯が Lv40 以上の地図(cn_kunlun・cn_karst・cn_sea・cn_gorges・cn_thunder・cn_capital)は 3段目から(地図の startStage:3。エジプト後半と同じ考え)
 P.config={cfg:CFG, areas:AREA_RULE, arcs:ARC_RULE, pools:ARC_POOL, starters:STARTERS, ancientFusions:ANCIENT_FUSIONS, bossForms:BOSS_FORMS, trumpForms:TRUMP_FORMS};
 
 // ---------------------------------------------------------------- モンスターの表(名前・段・進化先)
