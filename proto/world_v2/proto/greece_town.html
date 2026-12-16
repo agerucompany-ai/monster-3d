@@ -2832,7 +2832,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   if(e.n){ HERO.yaw=Math.atan2(e.n.x-HERO.x,e.n.z-HERO.z); e.n.yaw=Math.atan2(HERO.x-e.n.x,HERO.z-e.n.z); talkTo(e.n,e.n.o.n+'が勝負をしかけてきた！'); { const sc0=grTrainerScene(e.n); if(sc0&&SC[sc0]&&!(SAVE&&SAVE.flags['seen_'+sc0])){ await sleep(500); bangEl.style.display='none'; talkClose(); await grScene(sc0,e.n); if(SAVE) SAVE.flags['seen_'+sc0]=1; } } }
   if(e.m) toast(e.m.o.ancient?'古代テリオン・'+monName(e.m.o.id)+'が、こちらを見た！':(e.m.o.boss?monName(e.m.o.id)+'が、嵐の中から現れた！':'野生の'+monName(e.m.o.id)+'が飛び出してきた！'));
   if(e.m&&e.m.o.scene&&SC[e.m.o.scene]&&!(SAVE&&SAVE.flags['seen_'+e.m.o.scene])){ await sleep(500); bangEl.style.display='none'; await storyField(e.m.o.scene); if(SAVE) SAVE.flags['seen_'+e.m.o.scene]=1; }   // 古代テリオン(守り)・ボスに会う場面
-  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261216a');
+  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261216z');
   await new Promise(r=>setTimeout(r,e.n?1300:700)); bangEl.style.display='none'; talkClose();
   flashEl.style.opacity=1; await load; await new Promise(r=>setTimeout(r,350));
   PAUSED=true; flashEl.style.opacity=0; const place=placeAt(HERO.x,HERO.z); STATS.battles=(STATS.battles||0)+1;
@@ -2854,6 +2854,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   if(D.battle){ const bt=(D.battle.byArea&&D.battle.byArea[zoneAt(HERO.x,HERO.z)])||D.battle[place]||D.battle.default; if(bt) Object.assign(opt,bt); }   // マップごとの盤の見た目(遺跡・海辺など)。バランスは触らない
   grBattleOpt(e,opt);   // ---- 物語(gr_story.js): 盤・強さ・相棒一体(one)・借りる子(guests)
   Object.assign(opt,WORLD.battleOpt||{});
+  if(TODN==='evening') opt.evening=true;   /* 2026-12-16 プレイ係「7話 台詞は夕方なのに勝負の盤が昼の色」: 夕方の場面の勝負は夕方の盤(battle.js eveningLook) */
   if(TODN==='night'||TODN==='dawn') opt.night=true;   /* 2026-12-14 プレイ係「夜明け前の場面の勝負の盤も昼の明るさ」: 夜明け前も夜の盤 */   // 2026-12-14 本番の点検「7話 発掘場の月夜の場面のすぐ後の野生の勝負で、盤が昼の明るさ」: 夜の場所の勝負は夜の盤(battle.js nightLook)
   if(SAVE&&SAVE.unlock&&!SAVE.unlock.evo) opt.noEvoWhy=true;   /* 2026-11-29 オーナー「最初ではフォルンが進化できないとか表示させなくていい」: 進化を覚える4話までは進化の知らせを出さない */
   let res=null; try{ res=await startBattle(opt); }catch(err){ console.error('battle',err); }
@@ -2988,6 +2989,24 @@ function formShow(kind,froms,to){ return new Promise(async res=>{ formCss(); con
   W.classList.add('s4'); try{ if(typeof seBeep==='function') seBeep('lvup'); }catch(e){} await sleep(900);
   T.innerHTML=kind==='fuse'?`<b>${monName(to)}</b>融合で、新しいすがたが生まれた！`:`${nm[0]}は<b>${monName(to)}</b>に進化した！`;
   let ok=false; const fin=()=>{ if(ok) return; ok=true; W.classList.add('off'); setTimeout(()=>{ W.remove(); res(); },400); }; await sleep(700); W.addEventListener('click',fin); setTimeout(fin,2600); }); }
+// 2026-12-16 プレイ係「15話 谷の入口で、融合の失敗が語りだけ」: 融合の演出(formShow)を途中まで出して、ひとつになる手前ではじけて消える。字は出さない・タップで早く閉じる・2.5秒ほどで自分で閉じる
+function fuseFailFx(froms){ return new Promise(async res=>{ formCss(); if(!document.getElementById('fuseNgCss')){ const st=document.createElement('style'); st.id='fuseNgCss'; st.textContent=`
+#formFx.ng .fr{transition:transform .45s cubic-bezier(.2,.8,.3,1),opacity .55s ease-in,filter .2s;filter:brightness(1.3) drop-shadow(0 0 18px #9fd0ff);opacity:0}
+#formFx.fu.ng .f0{transform:translateX(-78%) rotate(-14deg) scale(.66)}#formFx.fu.ng .f1{transform:translateX(78%) rotate(14deg) scale(.66)}
+#formFx.ng .ray{opacity:0;transition:opacity .3s}#formFx.ng .rg{animation:ffO .7s ease-out}
+#formFx.ng .wh{animation:ffW .45s ease-out}
+#formFx i.ng{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:#dff0ff;box-shadow:0 0 10px #9fd0ff;opacity:0}
+#formFx.ng i.ng{animation:fuNg .7s ease-out forwards}
+@keyframes fuNg{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}`; document.head.appendChild(st); }
+  const img=id=>'../battle/img/'+id+'.webp';
+  await Promise.race([Promise.all(froms.map(id=>new Promise(r=>{ const im=new Image(); im.onload=im.onerror=r; im.src=img(id); }))),sleep(2000)]);
+  const W=document.createElement('div'); W.id='formFx'; W.className='fu';
+  W.innerHTML=`<div class="stg"><div class="ray"></div>${froms.slice(0,2).map((id,i)=>`<img class="fr f${i}" src="${img(id)}" alt="">`).join('')}<div class="rg"></div></div><div class="wh"></div>`;
+  const stg=W.querySelector('.stg'); for(let k=0;k<18;k++){ const d=document.createElement('i'); d.className='ng'; const a=Math.random()*Math.PI*2, r=110+Math.random()*120; d.style.setProperty('--dx',Math.cos(a)*r+'px'); d.style.setProperty('--dy',Math.sin(a)*r+'px'); stg.appendChild(d); }
+  (document.fullscreenElement||document.body).appendChild(W); for(const ev of ['pointerdown','pointerup','touchstart','touchend','mousedown']) W.addEventListener(ev,e=>e.stopPropagation());
+  let ok=false; const fin=e=>{ if(e) e.stopPropagation(); if(ok) return; ok=true; W.classList.add('off'); setTimeout(()=>{ W.remove(); res(); },400); }; W.addEventListener('click',fin);
+  await sleep(30); W.classList.add('s1'); await sleep(250); if(ok) return; W.classList.add('s2'); await sleep(1000); if(ok) return; W.classList.add('s3'); await sleep(550); if(ok) return;
+  W.classList.remove('s2','s3'); W.classList.add('ng'); try{ if(typeof seBeep==='function') seBeep('miss'); }catch(e){} await sleep(800); fin(); }); }
 function evoFxShow(to){ const P=window.Progress; const ln=P.lineOf(to); const from=ln[Math.max(0,ln.indexOf(+to)-1)]; EVOFX=true; const wasP=PAUSED; PAUSED=true; IN.active=false;
   evoFxCss();
   const W=document.createElement('div'); W.id='evoFx'; const img=id=>P.img(id);
@@ -3150,7 +3169,7 @@ const BRIEF_NO={};   // 野生のいない土地(村)
 const briefRegion=id=>MAPC[id]?Promise.resolve(MAPC[id]):fetch('regions/'+id+'.json?v='+REG_VER).then(r=>r.json()).then(j=>(MAPC[id]=j));
 const briefHas=R=>!!(R&&(R.wild||[]).some(w=>!w.ancient&&!w.boss));
 const briefArc=id=>id.startsWith('cn_')?'china':id.startsWith('eg_')?'egypt':id.startsWith('nr_')?'norse':'greece';
-async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261216a'); await MONS_P; return window.MonBattle; }
+async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261216z'); await MONS_P; return window.MonBattle; }
 const BRIEF_TK=['plain','forest','wasteland','sea','water','ruins','lava','snow','gloom'];
 function briefBoards(R){ const B=R.battle, out=[]; const add=(tt,a)=>{ if(!tt||typeof tt!=='string') return; let o=out.find(x=>x.tt===tt); if(!o){ o={tt,areas:[]}; out.push(o); } if(a&&!o.areas.includes(a)) o.areas.push(a); };
   if(!B){ add('meadow'); add('olive'); if(R.terrain&&(R.terrain.streams||[]).length) add('stream','川ぞい'); if(R.terrain&&(R.terrain.coast||[]).length) add('seaside','海ぞい'); return out; }   // 盤の指定が無いマップ(オリーブの丘)は placeAt と同じ(草原・オリーブ畑・小川・海辺)
@@ -3563,7 +3582,7 @@ function splitT(t,max){ max=max||TXT_MAX; t=String(t||''); if(t.length<=max) ret
   const out=[]; let cur=''; for(const x of pcs){ if(cur&&(cur+x).length>max){ out.push(cur); cur=x; } else cur+=x; } if(cur) out.push(cur);
   for(let i=out.length-1;i>0;i--) if(out[i].replace(/[」』）)。！？!?、]/g,'').length===0){ out[i-1]+=out[i]; out.splice(i,1); }   // 閉じかっこだけの箱は前へ
   return out.map(x=>x.replace(/^[　 ]+/,'')); }
-const VISUAL_FN=/monShow|monHide|waitExamine|stDark|sleep\(|shake|flash|pan\(/;
+const VISUAL_FN=/monShow|monHide|waitExamine|stDark|sleep\(|shake|flash|pan\(|fuseFailFx/;
 function waitAdvFF(n){ return new Promise(r=>{ ADV=r; if(FF) setTimeout(()=>{ if(ADV===r){ ADV=null; r(); } },550+Math.min(900,(n||0)*18)); }); }
 async function typeOut(el,t){ el.textContent=''; if(FF||SKIP_SCENE){ el.textContent=t; return; } let skip=false; const prev=ADV; ADV=()=>{ skip=true; };
   for(let i=1;i<=t.length;i++){ if(skip){ el.textContent=t; break; } el.textContent=t.slice(0,i); await sleep(22); } ADV=null; }
@@ -5031,7 +5050,7 @@ GR_SC.g15_10=[{w:null,t:"山あいの暗い道。"},{w:null,t:"車の中。ヤ�
 GR_BT[15]={mid:[[{w:null,t:"ヤマト、左の手首の画面を、フォルンへかざす。"},{w:null,t:"ヤマト、しぶきのかかる運河のへりを見て、フォルコンの印に指をかける。"},{w:"hero",t:"フォルン、進化！"},{w:"alek",t:"クロッコ、進化！"},{w:null,t:"ヤマト、横のアレクをにらむ。"},{w:null,t:"アレク、頭のゴーグルを下ろしてかける。"},{w:"hero",t:"フォルコン、撃て！"},{w:"nomos",t:"荷の番を、出します。"}],[{w:"hero",t:"きのうの二人みたいにやるぞ。アレク、合わせろ！"},{w:"hero",t:"せーの……融合！"},{w:null,t:"……二体は、光らない。"},{w:"hero",f:"angry",t:"おい、なんでだよ！"}]],post:[{w:"hero",t:"さっきの融合、わざと合わせなかっただろ。",f:"angry"},{w:"alek",t:"別に、合わせなくても勝てたじゃないか。"},{w:"hero",t:"……フォルンとクロッコは、やる気だったぞ。"}]};
 GR_EP[15]={"t": "運河の町コリンタ", "sc": [["g15_01", "海ぞいの道〜運河の橋の前（朝）", 0], ["g15_02", "橋のたもと・ノモスの机", 0], ["g15_03", "橋のたもと（昼前）", 0], ["g15_04", "運河ぞいの広場・黒い荷の船", 0], ["g15_05", "勝負（2Dアニメ）", 1], ["g15_06", "運河ぞいの広場（端末の声）", 0], ["g15_07", "運河の岸・アナの電話（夕方）", 0], ["g15_08", "運河の岸〜地図（夕方）", 0], ["g15_09", "屋敷・檻の部屋（夜）", 0], ["g15_10", "夜の道", 0]]};
 GR_SC.g16_01=[{w:null,t:"獅子門の丘の屋敷。",v:"16_0233"},{w:null,t:"エリー、寝台のはしに座っている。"},{w:null,t:"ひざの上に、白い肩かけカバン。エリーの指が、ひもに巻きついている。"},{w:null,t:"戸が軽く二回鳴って、開く。"},{w:"kasia",t:"おはよう。その古いカバン、預かるわ。"},{w:"elly",t:"え……なんで？"},{w:"kasia",t:"ここでは、それはいらないでしょ。"},{w:null,t:"カシア、手のひらを上にして、待っている。"},{w:null,t:"エリー、ひもから、指を一本ずつはなす。"},{w:"elly",f:"serious",t:"……ちゃんと、返してね。"},{w:"kasia",t:"いい子にしてたらね。"},{w:"kasia",t:"お友だち、谷まで来てるそうよ。……しつこい子たち。"}];
-GR_SC.g16_02=[{w:null,t:"大理石の谷。山がまるごと、白い石でできている。",v:"16_0040"},{w:null,t:"谷の入口の道。"},{w:null,t:"谷の両側の山はだが、白い。"},{w:null,t:"ヤマト、谷の奥へ歩きだす。"},{w:null,t:"アレク、少しおくれて歩く。"},{w:"alek",t:"で、谷に来て、どうするつもりなんだ。"},{w:"hero",t:"あいつらの荷が来てるんだ。何かあるに決まってるだろ。"},{w:"alek",t:"その何かって、何なんだよ。"},{w:"hero",t:"そんなの、行きゃ分かるって。谷の奥だよ、奥。"},{w:"hero",t:"……アレク。融合、もう一回ためすぞ。"},{w:"alek",t:"……分かった。今度は、おれも言う。"},{w:"hero",t:"せーの……融合！"},{w:"alek",t:"……だめだ。二体が光っただけで、ほどけた。息が合ってないんだ。"},{w:"hero",t:"声は合ってただろ。なんでだよ。"},{w:"alek",t:"声だけじゃ、だめなんだろ。……おれたちが、けんかしたままだからだ。"},{w:null,t:"ヤマト、足を止めない。"},{w:null,t:"第15話　大理石の谷"}];
+GR_SC.g16_02=[{w:null,t:"大理石の谷。山がまるごと、白い石でできている。",v:"16_0040"},{w:null,t:"谷の入口の道。"},{w:null,t:"谷の両側の山はだが、白い。"},{w:null,t:"ヤマト、谷の奥へ歩きだす。"},{w:null,t:"アレク、少しおくれて歩く。"},{w:"alek",t:"で、谷に来て、どうするつもりなんだ。"},{w:"hero",t:"あいつらの荷が来てるんだ。何かあるに決まってるだろ。"},{w:"alek",t:"その何かって、何なんだよ。"},{w:"hero",t:"そんなの、行きゃ分かるって。谷の奥だよ、奥。"},{w:"hero",t:"……アレク。融合、もう一回ためすぞ。"},{w:"alek",t:"……分かった。今度は、おれも言う。"},{w:"hero",t:"せーの……融合！"},{fn:()=>fuseFailFx([1003,1012])},{w:"alek",t:"……だめだ。二体が光っただけで、ほどけた。息が合ってないんだ。"},{w:"hero",t:"声は合ってただろ。なんでだよ。"},{w:"alek",t:"声だけじゃ、だめなんだろ。……おれたちが、けんかしたままだからだ。"},{w:null,t:"ヤマト、足を止めない。"},{w:null,t:"第15話　大理石の谷"}];
 GR_SC.g16_03=[{w:null,t:"谷のいちばん奥。"},{w:null,t:"粉が、ヤマトの髪に積もる。"},{w:"hero",t:"（くしゃみ）うわっ、アレク、お前も石の粉でまっ白だぞ。"},{w:null,t:"保管庫の入口の前に、新しい黒い柵。"},{w:null,t:"柵の上に、黒いドローンが一機。"},{w:null,t:"ヤマト、柵の前に立つ。"},{w:null,t:"黒い柵が、音もなく、ひとりでに横へ開く。"},{w:"alek",t:"待て待て待て。柵が勝手に開くの、気味悪いって。"},{w:"hero",t:"中に羽のあるテリオンがいる！　目がオレンジだ。チップで動かされてんのか。……左の羽、ずっと閉じたままだぞ。"},{w:null,t:"ヤマト、聞かずに、もう中へ入っていく。"}];
 GR_SC.g16_05=[{w:null,t:"コグリフ、起き上がる。"},{w:null,t:"ヤマト、コグリフの羽のつけ根の帯を見る。"},{w:null,t:"羽のあるテリオン、コグリフが、くちばしをかちっと鳴らす。"},{w:null,t:"ヤマトの手が、宙で止まる。"},{w:null,t:"ヤマト、自分の右手を見る。"},{w:null,t:"ヤマト、手を下ろす。"},{w:null,t:"ヤマト、手袋をぬいで床に置く。うしろへ下がって、座る。",keep:1},{w:null,t:"フォルンが、ヤマトのとなりに来て座る。しっぽを体に巻く。"},{w:"alek",t:"おいヤマト、なんでそこに座りこむんだよ。"},{w:null,t:"アレク、ヤマトの目の先を追う。"},{w:null,t:"入口から入る光が、床の上に長くのびている。"},{w:null,t:"奥で、アレクがケースのふたの空中の札を、指で一つずつ出している。"},{w:null,t:"アレクの指が、一枚の札で止まる。"},{w:null,t:"アレク、その札を、自分の手首の画面に写す。"},{w:null,t:"ヤマトは、コグリフから目を離さない。"},{w:null,t:"光の筋が、手袋のところまで来る。"},{w:null,t:"コグリフ、首をのばす。"},{w:null,t:"コグリフ、一歩、出る。",keep:1},{w:null,t:"コグリフ、手袋の前まで来る。"},{w:null,t:"コグリフ、顔を上げる。"},{w:null,t:"ヤマト、動かない。"},{w:null,t:"コグリフ、手袋をくわえる。",keep:1},{w:null,t:"コグリフ、ヤマトのひざに手袋を落とす。",keep:1},{w:null,t:"ヤマトの左の手首の画面が、ぽうっと一度だけ光る。",keep:1},{w:null,t:"ヤマト、ゆっくり息をはく。"},{w:"alek",t:"（ケースの方から、ちらっとふり向いて）おい、コグリフにひざの上へ頭なんかのせさせるなよ。毛がつくだろ。"},{w:"hero",f:"angry",t:"うっせーな。毛なんか、あとではたけばいいだろ。"},{w:null,t:"コグリフ、ひざの横に頭をのせたまま、目だけでヤマトを見ている。"},{w:null,t:"左の羽は、体に寄せたまま。"},{w:null,t:"フォルン、ヤマトの肩に跳び上がり、そこから頭の上に乗る。コグリフを見下ろして、しっぽを立てる。"},{w:null,t:"コグリフ、すっと立つ。"},{w:null,t:"アレク、荷物を見る。"},{w:null,t:"コグリフ、頭を上げて出口へ。"},{w:null,t:"ヤマトを見る。"},{w:null,t:"ヤマト、手袋をはめ直す。"}];
 GR_SC.g16_06=[{w:null,t:"保管庫の前。ヤマト、谷の入口の道の方を指さす。"},{w:"hero",t:"ほらコグリフ、こっちだ。みんな、車で行こうぜ。"},{w:"alek",t:"待て。奥のケースに、この札があった。"},{w:"alek",t:"「白い都の娘　一人　届け先　獅子門の丘」。"},{w:null,t:"アレク、だまってヤマトの前に来る。"},{w:null,t:"ヤマト、字を読む。アレクの顔を見る。"},{w:"hero",f:"serious",t:"……エリー、獅子門にいるのか。"},{w:null,t:"コグリフ、動かない。首を、谷の奥の山の方へ向けている。"},{w:null,t:"コグリフ、山の方へ歩きだす。"},{w:null,t:"ヤマト、コグリフの背中を見る。"},{w:"hero",t:"エリーは獅子門だ。コグリフについてくぞ。"},{w:null,t:"ヤマト、コグリフの方へ歩きだす。"},{w:null,t:"フォルンはヤマトの頭の上。"},{w:null,t:"アレク、頭のゴーグルを下ろしてかける。"},{w:"alek",t:"……コグリフの歩く道じゃ、山を越えるってことか。"},{w:null,t:"アレク、ゴーグルを上げる。"},{w:"alek",t:"……まあ、仲間が一体増えたしな。"},{w:null,t:"ヤマト、ふり向かない。"},{w:null,t:"獅子門の屋敷。指が、肩のひもをさがす。……白いカバンは、ない。"}];
