@@ -31,6 +31,29 @@ for i in OLDIDS:
         if w_.get('ancient'): ANC[w_['id']]=w_
         else: WH[w_['id']]=w_['h']
 OUT={}
+# ---- ギリシャの1段目を中国にも(オーナー 12/17「トールキッド、コグリフ以外のギリシャの1段目は中国でも出して良いよ」)
+#   足す子: スミヤモ1007(炎)・クマッパ178(森・山)・カブッコ1033(風)・ニジッコ166(光)・フクピィ1062(闇・夜の森)・コモリン1065(闇・洞くつや坑道)。ホエマル1014・コクワッコ1039・ピーグル1030・アルマド・パオッコ・スコルンは前からいる。
+#   コグリフ1053(とその進化グリフォ1054)は中国に出さない → GSWAP の子に置きかえる。禁区は密林の子(森・闇・竜・風)を中心に、町(村・壁の内)は町らしい子に。
+#   GADD の子は、今いる野生のそば(東へ7m・南へ5m)に置き、立てない所は check_china40.js --moves が動かす。
+for f_ in sorted(os.listdir(HERE)):
+    if f_.endswith('.json') and not f_.startswith(('cn_','china40')):
+        try:
+            for w_ in json.load(open(os.path.join(HERE,f_),encoding='utf-8')).get('wild',[]):
+                if not w_.get('ancient') and w_['id'] not in WH: WH[w_['id']]=w_['h']
+        except Exception: pass
+GSWAP={'cn_bamboo':{1053:166},'cn_plateau':{1053:1030},'cn_thunder':{1053:1065,1054:1060},'cn_fossil':{1053:1007},'cn_pillars':{1053:166},'cn_gorges':{1053:166},'cn_outer':{1053:166},'cn_bund':{1053:166},
+       'cn_factory':{1053:166,1054:1060},'cn_karst':{1053:166},'cn_fleet':{1054:1031},'cn_wall':{1054:1031}}
+GADD={'cn_bamboo':[1033,178],'cn_border':[178,1062],'cn_oasis':[1062,1033],'cn_plateau':[1033,178],'cn_deepwood':[178,1062,1033],'cn_thunder':[1007,1065],'cn_lake':[1062,1065],'cn_fossil':[1007,1065],
+      'cn_front':[178,1033],'cn_kunlun':[178],'cn_pillars':[1065],'cn_pass':[1065,1007],'cn_gorges':[178],'cn_outer':[1065],'cn_bund':[1033],'cn_sea':[166],'cn_factory':[1007],'cn_karst':[1033,178],
+      'cn_north':[1007],'cn_baiyun':[1065,1007],'cn_fleet':[166],'cn_wall':[166]}
+def greek(d):
+    sw=GSWAP.get(d['id'],{}); nw=[w_ for w_ in d['wild'] if not w_.get('ancient')]
+    for w_ in nw:
+        if w_['id'] in (1053,1054):
+            w_['id']=sw.get(w_['id'],1030 if w_['id']==1053 else 1031); w_['h']=WH.get(w_['id'],0.72)
+    for i,id_ in enumerate(GADD.get(d['id'],[])):
+        b=nw[(i*2+1)%len(nw)]
+        d['wild'].append({'id':id_,'x':round(b['x']+7,2),'z':round(b['z']+5,2),'r':b['r'],'h':WH.get(id_,0.72),'g40':1})
 def dump(d,name,indent=1):
     w=d['walk']
     for e in d['exits']:
@@ -39,6 +62,7 @@ def dump(d,name,indent=1):
         if r[2]<=w[0]+1: r[2]=w[0]+2.5
         if r[1]>=w[3]-1: r[1]=w[3]-2.5
         if r[3]<=w[1]+1: r[3]=w[1]+2.5
+    greek(d)
     mv=MOVES.get(d['id'],{})
     for o in d['wild']:
         k='%s@%s,%s'%(o['id'],repr(float(o['x'])).rstrip('0').rstrip('.'),repr(float(o['z'])).rstrip('0').rstrip('.'))
