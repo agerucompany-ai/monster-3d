@@ -1,0 +1,88 @@
+/* 3Dの勝負(中国編から・2026-12-17 オーナー「中国編からバトルのシステムも3Dのやつを実装して欲しい」)
+ * ここは「どの勝負を3Dにするか」と「どの地図でどの場を使うか」の表だけ。
+ *  ・場(盤の大きさ 縦13×横9・マスの地形の配り方・ルール)は今の勝負(battle.js)のまま。場が決めるのは 見た目と高さだけ。
+ *  ・高さの決まり(オーナー12/13): 高い所→低い所は射程+1 / 低い所→高い所の となりの攻撃 ×0.85 / 1段のぼる移動 +1(風タイプは除く)。battle.js の HR。
+ *  ・切りかえはここ1か所(B3D.REGIONS)。北欧も3Dにする時は REGIONS に足して、NR の地図の表を足す。
+ */
+(function(){
+'use strict';
+// shape=立体の形(arena.js の SHAPES) / time=光と空(day・evening・night・mist・storm・dawn) / deco=まわりの飾り(arena.js の DECO) / ground=まわりの大地の色(無ければ盤の見た目の地面の色) / fogK=霧の近さ(小さいほど濃い)
+const ARENAS={
+  // --- 試作からの5つ(ギリシャの場。今は試し用の画面だけで使う)
+  pond:    { jp:'夜のため池',         shape:'pond',    time:'night' },
+  arena:   { jp:'白い都の闘技場',     shape:'ruins',   time:'day' },
+  hill:    { jp:'オリーヴァ村の丘',   shape:'hill',    time:'evening' },
+  sea:     { jp:'海辺の岩場',         shape:'pond',    time:'day' },
+  volcano: { jp:'火山',               shape:'crater',  time:'evening', deco:'crater' },
+  // --- 中国の場
+  jungle:  { jp:'禁区の密林',         shape:'roots',   time:'mist',    deco:'jungle',  ground:'#2f4a2c', fogK:0.62 },
+  marsh:   { jp:'霧の湿地',           shape:'marsh',   time:'mist',    deco:'marsh',   ground:'#3d5a4a', fogK:0.5 },
+  karst:   { jp:'カルストの岩山',     shape:'karst',   time:'day',     deco:'karst' },
+  bamboo:  { jp:'竹林',               shape:'bamboo',  time:'day',     deco:'bamboo' },
+  mine:    { jp:'鉱山の穴',           shape:'pit',     time:'evening', deco:'mine' },
+  seawall: { jp:'防潮堤の上',         shape:'wall',    time:'day',     deco:'seawall', ground:'#8d9198' },
+  deck:    { jp:'船の上',             shape:'deck',    time:'day',     deco:'ship',    ground:'#2c5f86' },
+  factory: { jp:'無人の工場',         shape:'blocks',  time:'evening', deco:'factory', ground:'#6a6c70' },
+  canyon:  { jp:'谷の底',             shape:'canyon',  time:'day',     deco:'canyon' },
+  dunes:   { jp:'北の荒野',           shape:'dunes',   time:'evening', deco:'dunes' },
+  icepass: { jp:'凍った山道',         shape:'saddle',  time:'day',     deco:'ice' },
+  thunder: { jp:'雷の岩場',           shape:'karst',   time:'storm',   deco:'karst' },
+  capital: { jp:'古い都の広場',       shape:'ruins',   time:'day',     deco:'capital' },
+  crater:  { jp:'火の山の火口',       shape:'crater',  time:'evening', deco:'crater' },
+  dam:     { jp:'ダムの上',           shape:'wall',    time:'day',     deco:'dam',     ground:'#8d9198' },
+};
+// 地図 id → 場。byArea=地図の中の場所の名前(regions/*.json の areas[].n)ごとの上書き
+const MAPS={
+  cn_bamboo:   { a:'bamboo',  byArea:{'かまきり拳の道場':'capital'} },   // 四川の村
+  cn_border:   { a:'bamboo' },                                            // 四川の村はずれ
+  cn_oasis:    { a:'marsh' },                                             // 霧の湿地(禁区)
+  cn_plateau:  { a:'canyon',  byArea:{'群れの頭の岩':'karst'} },          // 空の群れの谷(禁区)
+  cn_deepwood: { a:'jungle' },                                            // 角の森(禁区)
+  cn_thunder:  { a:'thunder' },                                           // 雷の岩場(禁区)
+  cn_lake:     { a:'jungle' },                                            // 研究所の跡(禁区)
+  cn_fossil:   { a:'canyon',  byArea:{'火の山の火口':'crater','火の山の坂':'crater'} },   // グリザウルスの谷(禁区)
+  cn_front:    { a:'karst',   byArea:{'村への道':'bamboo'} },             // 前線の谷
+  cn_kunlun:   { a:'icepass' },                                           // 凍った山道
+  cn_pillars:  { a:'karst' },                                             // 吊り橋と封印の岩
+  cn_pass:     { a:'mine' },                                              // 四川の鉱山
+  cn_gorges:   { a:'canyon',  byArea:{'ダム':'dam','川の中の岩':'karst'} },   // 四川のダム
+  cn_bund:     { a:'seawall' },                                           // 海門・壁の内の町
+  cn_outer:    { a:'seawall', byArea:{'浜':'deck','貨物の線路':'factory'} },  // 海門・壁の外の町
+  cn_sea:      { a:'deck' },                                              // 海門の港と防波堤
+  cn_factory:  { a:'factory' },                                           // 南嶺・無人の工場の森
+  cn_karst:    { a:'karst',   byArea:{'冷たい水の池':'marsh'} },          // 南嶺・冷たい水の池
+  cn_north:    { a:'dunes',   byArea:{'北の門':'seawall'} },              // 北の荒野と北の門
+  cn_baiyun:   { a:'mine' },                                              // 白雲の鉱山(巨大な穴)
+  cn_fleet:    { a:'deck' },                                              // 広東の港・艦隊の海
+  cn_capital:  { a:'capital', byArea:{'城壁の外':'canyon'} },             // 古い都
+  cn_wall:     { a:'seawall' },                                           // 海門・防潮堤の上
+};
+// 表に無い中国の地図は、盤の種類(terrainTheme)から場を選ぶ
+const BY_THEME={ forest:'jungle', stream:'marsh', seaside:'deck', coast:'deck', desert:'dunes', rocky:'karst', mountain:'karst', castle:'seawall', ruins:'capital', volcanic:'crater', snowfield:'icepass', snow:'icepass', pasture:'canyon', meadow:'bamboo' };
+// 体を大きく見せる子(3Dの場だけ。battle.js の unitSizeK に掛ける)。古代・ボスは全部 BIG_ANC 倍、下の表はそれより優先
+const BIG={ 3291:1.7, 291:1.5, 2030:1.7, 2058:1.5, 3024:1.6 };   // セイリュウ(古代)・セイリュウ・テンリュウ・セツリュウ・ボルケン
+const BIG_ANC=1.45;
+// 試し用の画面(battle3d_lab/battle.html)で使う盤の種類と遠景 [terrainTheme, backdrop]。本体では地図の battle の設定を使う
+const TEST={ pond:['stream','olive'], arena:['stadium','agora'], hill:['olive','olive'], sea:['seaside','aegean'], volcano:['volcanic','olive'], jungle:['forest','grove'], marsh:['stream','grove'], karst:['rocky','mountain'], bamboo:['forest','grove'], mine:['desert','desert'],
+  seawall:['castle','coast'], deck:['seaside','coast'], factory:['castle','castle'], canyon:['desert','desert'], dunes:['desert','desert'], icepass:['snowfield','snow'], thunder:['rocky','mountain'], capital:['ruins','agora'], crater:['volcanic','volcano'], dam:['castle','castle'] };
+
+const Q=(function(){ try{ return new URLSearchParams(location.search); }catch(e){ return {get(){ return null; }}; } })();
+const B3D=window.B3D={ ARENAS, MAPS, BY_THEME, BIG, BIG_ANC, TEST,
+  // 3Dにする編(地図 id の頭)。ギリシャ(gr_ ほか)・北欧(nr_)はまだ2D。北欧を3Dにする時はここに /^nr_/ を足す
+  REGIONS:[/^cn_/],
+  // 設定: localStorage b3d = '0' で3Dを切る(全部2Dに戻す)。URL の ?b3d=0 / ?b3d=1(どの地図でも3D・確かめ用)が先
+  enabled(){ const u=Q.get('b3d'); if(u==='0') return false; if(u==='1') return true; try{ if(localStorage.getItem('b3d')==='0') return false; }catch(e){} return null; },
+  // 重さの設定: 'low'=軽く(影なし・飾りを半分・粒を少なく・霧の板なし・解像度1倍) / 'mid'=スマホの既定(粒を少なく) / 'high'=PC の既定。localStorage b3d_q か URL ?b3dq=
+  quality(){ let q=Q.get('b3dq'); if(!q){ try{ q=localStorage.getItem('b3d_q'); }catch(e){} } if(q==='low'||q==='mid'||q==='high') return q; return /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent)?'mid':'high'; },
+  setQuality(q){ try{ if(q) localStorage.setItem('b3d_q',q); else localStorage.removeItem('b3d_q'); }catch(e){} return B3D.quality(); },
+  // この勝負を3Dにするか。する時は battle.js の startBattle に渡す view3d を返す(しない時は null)
+  //   mapId=今の地図 / area=地図の中の場所の名前 / o={theme:盤の種類, time:本体の時刻(evening・night・dawn・storm), region:編}
+  pick(mapId, area, o){ o=o||{}; const en=B3D.enabled(); if(en===false) return null;
+    const hit=en===true || B3D.REGIONS.some(re=>re.test(mapId||'')) || o.region==='china'; if(!hit) return null;
+    const M=MAPS[mapId]; let key=o.arena || (M&&M.byArea&&area&&M.byArea[area]) || (M&&M.a) || BY_THEME[o.theme] || 'karst'; if(!ARENAS[key]) key='karst';
+    if(o.theme==='volcanic'&&!o.arena) key='crater';   // 溶岩の盤は火口の形(溶岩のマスが低いまま合う)
+    const A=ARENAS[key]; const base=(A.time==='mist'||A.time==='storm')?A.time:'day';   // 本体では時刻はフィールドに合わせる(昼の場面のすぐあとの勝負が夕方にならないように)。霧・嵐は天気なので場のまま
+    const time=o.rawTime || ({evening:'evening', night:'night', dawn:'dawn', storm:'storm'})[o.time] || base;
+    return { arena:key, time, hr:true, quality:B3D.quality() }; },
+};
+})();

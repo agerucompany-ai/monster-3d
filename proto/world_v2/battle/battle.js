@@ -322,7 +322,9 @@ function areaTyOf(u, mv){ for(const t of mvTypes(mv)){ const k=SPREAD_T[t]; if(k
 function areaTerrOf(u, mv){ const t=areaTyOf(u, mv); return t?SPREAD_T[t]:null; }
 function isAreaTerrainMv(u, mv){ if(!mv || mv.category!=='attack' || mv.target==='map') return false; return !!areaTerrOf(u, mv); }
 function terrAreaSet(u, mv){ return connectedTerr(u, areaTerrOf(u, mv)||'gloom'); }
-function attackTargetsV2(u, mv){
+function attackTargetsV2(u, mv){ const res=attackTargetsV2b(u,mv); if(!mv||!hrOn()) return res; const m2=mvNow(u,mv); if(!isOffense(m2)||m2.target==='map'||!moveUsable(u,m2)) return res; const b=moveRange(u,m2)[1];
+  for(const e of alive(1-u.owner)){ if(res.includes(e)) continue; if(cheby(e,u)!==b+HR.range) continue; if(!hrHi(u,e)) continue; if(hidFrom(e,u,m2)) continue; if(m2.target==='single'&&isHidden(e)) continue; res.push(e); } return res; }
+function attackTargetsV2b(u, mv){
   if(!mv){ const all=new Set(); for(const m2 of movesV2(u)) if(isOffense(m2) && m2.target!=='map') for(const e of attackTargetsV2(u,m2)) all.add(e); return [...all]; }
   mv=mvNow(u,mv); if(!isOffense(mv) || mv.target==='map' || !moveUsable(u,mv)) return [];
   const [a,b]=moveRange(u,mv), res=[]; const thunderSea=(mvHas(mv,'雷') && mv.category==='attack' && nearTerrain(u,'sea')); const sea=thunderSea?connectedSea(u):null;
@@ -359,7 +361,8 @@ function critChance(att, def, mv){ if(!mv) return 0; return Math.max(0, ((mv.cri
 const KO_CAP=0.55;   // 1回の技で与えるダメージの上限(相手の最大体力の割合)。0=なし
 const STAGE_GAP={up:0.5, down:1};
 // ダメージ(STATS_MOVES_SPEC.md 2章)。mv が {p:x}(古代の大技など・威力のない物)なら 威力=100×x・相性は攻撃する子のタイプ
-function calcDamageV2(att, def, mv, o){
+function calcDamageV2(att, def, mv, o){ let v=calcDamageV2b(att,def,mv,o); if(hrOn()&&att&&def&&att.r!=null&&def.r!=null&&cheby(att,def)<=1&&hrHi(def,att)) v=Math.max(1,Math.round(v*HR.upX)); return v; }
+function calcDamageV2b(att, def, mv, o){
   const ma=mon(att), md=mon(def); mv=mv||{p:1}; const legacy=(mv.power==null);
   const power = legacy ? (mv.p||1)*100 : mv.power;
   const tyD = legacy ? null : bestTypeT(mv, md, ma.type);   // 2つのタイプの技は 相手によく効く方
@@ -711,7 +714,16 @@ function genTerrain(){
 // 地形の高さ（一体化した起伏に）
 const TERR_H = {ice:0.0, plain:0, forest:0.22, wasteland:0.13, sea:-0.22, water:-0.12, ruins:0.06, lava:-0.05, snow:0.1};
 function terrAt(r,c){ const rr=Math.min(NR-1,Math.max(0,r)), cc=Math.min(NC-1,Math.max(0,c)); return state.terrain[rr][cc]; }
-function cellH(r,c){ return TERR_H[terrAt(r,c)]||0; }
+// ---- 3Dの見せ方の口(2026-12-17 オーナー「中国編からバトルのシステムも3Dのやつを実装して欲しい」) ----
+//   startBattle の opts.view3d がある勝負だけ、見せ方(高さ・カメラ・触った所・演出)を外の部品(battle3d/arena.js = window.MonBattleView)に任せる。無い勝負は今までの2Dのまま(VIEW=null)。
+//   VIEW が持つ口: cellH(r,c) 高さ / camTick(w,h)・focus・show・all カメラ / pickAt(px,py) 触った所 / walkPre・walkPost 毎コマ / before・timeGrade・rebuilt 盤を作る前後 / attack・evolve・fusion 演出 / sizeK 体の大きさ / hr 高さの決まり / end 片づけ
+//   高さの決まり(VIEW.hr の時だけ・オーナー12/13): 1段=高さの差 HR.STEP 以上。高い所→低い所は射程+1 / 低い所→高い所の となりの攻撃 ×0.85 / 1段のぼる移動 +1(風タイプは除く)
+var VIEW=null;
+const HR={STEP:0.25, range:1, upX:0.85, climb:1, n:{range:[0,0],up:[0,0]}};
+function hrOn(){ return !!(VIEW&&VIEW.hr); }
+function hrHi(a,b){ return hrOn() && a && b && a.r!=null && b.r!=null && a.r>=0 && b.r>=0 && (cellH(a.r,a.c)-cellH(b.r,b.c))>=HR.STEP; }
+function hrClimb(u,r,c,rr,cc){ if(!hrOn()) return 0; if(cellH(rr,cc)-cellH(r,c)<HR.STEP) return 0; if(hasType(mon(u),'風')) return 0; return HR.climb; }
+function cellH(r,c){ if(VIEW) return VIEW.cellH(r,c); return TERR_H[terrAt(r,c)]||0; }
 
 // ======================= ユニット操作 =======================
 function addUnit(owner, mid, r, c){
@@ -827,7 +839,7 @@ function moveTargets(u){
       const rr=r+dr, cc=c+dc; if(rr<0||cc<0||rr>=NR||cc>=NC)continue;
       const k=rr+','+cc; if(k===start) continue;
       if(u.dug>0 && !u.hideK && (state.terrain[rr][cc]==='sea'||state.terrain[rr][cc]==='lava')) continue;   // 潜行中は海・溶岩を潜って越えられない
-      const nd=d+moveCost(u,rr,cc); if(nd>maxd) continue;
+      const nd=d+moveCost(u,rr,cc)+hrClimb(u,r,c,rr,cc); if(nd>maxd) continue;
       if(spBlk(rr,cc)) continue;   // 2026-10-31 専用の盤: 守る相手・壁のマス
       const occ=unitAt(rr,cc);
       if(occ){
@@ -998,7 +1010,8 @@ function hitOne(att, t, mv, area, sure){   // 1体に当てる。戻り値 {dmg,
   else { if(dmg>0) addGauge(t,(t.hp<=t.maxhp/2)?GAUGE_TAKEN_LOW:GAUGE_TAKEN);
     if(isFoe){ inflictStatusV2(att,t,mv); const ef=mv.effect||{}; if(ef.debuff){ setBuf(t,'dbf',ef.debuff,true); if(ef.debuff2) setBuf(t,'dbf',ef.debuff2,true); floatText(t.r,t.c,'弱体','#c8b0ff','tag'); } if(ef.knock) knockBack(att,t,ef.knock); } }
   return {dmg, crit, kill, adv, res, isFoe}; }
-function doAttackV2(att, def, mv){
+function doAttackV2(att, def, mv){ if(hrOn()){ try{ if(att&&def&&def.r!=null){ const m2=mv?mvNow(att,mv):null; if(m2&&cheby(att,def)>moveRange(att,m2)[1]&&hrHi(att,def)){ floatText(att.r,att.c,'高所 射程+1','#ffe680','tag'); HR.n.range[att.owner]++; } else if(cheby(att,def)<=1&&hrHi(def,att)){ floatText(def.r,def.c,'高所 ダメージ×0.85','#9fd0ff','tag'); HR.n.up[att.owner]++; } } }catch(e){} } return doAttackV2b(att,def,mv); }
+function doAttackV2b(att, def, mv){
   if(!mv) mv=defaultMoveV2(att); mv=mvNow(att,mv);   // 2026-11-01 水の近くか で 技の当たり方を今の場所に
   if(!mv || !moveUsable(att,mv)){ if(att.owner===0) toast('その技は使えない'); return; }
   if(mv.target==='map') return doMapAttack(att, mv, null);
@@ -1927,8 +1940,15 @@ function camPlace(dist, tz, polar){ camera.position.set(0, Math.sin(polar)*dist,
 function camBounds(){ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; for(const p of camFitPoints()){ _cfV.set(p[0],p[1],p[2]).project(camera); x0=Math.min(x0,_cfV.x); x1=Math.max(x1,_cfV.x); y0=Math.min(y0,_cfV.y); y1=Math.max(y1,_cfV.y); } return {x0,x1,y0,y1}; }
 const _sideMQ=(typeof window!=='undefined'&&window.matchMedia)?window.matchMedia('(orientation:landscape) and (max-height:540px)'):null;
 function sideLayout(){ return !!(_sideMQ&&_sideMQ.matches); }   // 横向きのスマホ(CSS の @media と同じ条件)
+function fitView(){   // 3Dの場: カメラは VIEW.camTick が決める(回せる・寄る・横から映す)
+  const cv=renderer.domElement; const cw=cv.clientWidth, ch=cv.clientHeight; darkSync(); if(cw===0||ch===0) return; if(cw!==_cw||ch!==_ch){ renderer.setSize(cw,ch,false); _cw=cw;_ch=ch; }
+  const pb=(state&&state.phase==='place')?$id('placeBar'):null; const side=sideLayout(); if(ROOT){ const sp=!!(side&&pb); if(ROOT._sp!==sp){ ROOT._sp=sp; ROOT.classList.toggle('mb-sidePlace',sp); } }
+  const tb=$id('topbar'); const topPx=(tb&&tb.offsetParent&&tb.innerHTML)?tb.offsetHeight:0; camBtnPlace(topPx);
+  camera.clearViewOffset(); camera.fov=36; camera.aspect=cw/ch; camera.updateProjectionMatrix(); _camDist=VIEW.camTick(cw,ch);
+  if(scene.fog){ const fk=VIEW.fogK||1; scene.fog.near=Math.max(16,_camDist*1.5)*fk; scene.fog.far=Math.max(70,_camDist*4.5)*fk; } }
 function fit(){
   { const hud=$id('hud'), on=!!(state&&(state.phase==='battle'||state.phase==='end')); if(hud && hud._on!==on){ hud._on=on; hud.style.display=on?'':'none'; } }
+  if(VIEW&&VIEW.camTick){ fitView(); return; }
   const cv=renderer.domElement; const cw=cv.clientWidth, ch=cv.clientHeight;
   darkSync();
   if(cw===0||ch===0) return;
@@ -1995,13 +2015,13 @@ function camRun(dFull, polar, yLo, yHi, xLim, topPx, ch){
   return d; }
 function camHomeOf(){ if(!state) return [0,0]; if(state.phase==='place'){ const w=cell2world(NR-2,(NC-1)/2); return [w.x,w.z]; }   // 配置: 自陣(手前の3列)
   const me=Object.values(state.units||{}).filter(u=>u.owner===0&&u.hp>0&&u.r>=0); if(!me.length) return [0,0]; let x=0,z=0; for(const u of me){ const w=cell2world(u.r,u.c); x+=w.x; z+=w.z; } return [x/me.length, z/me.length]; }
-function camOn(){ return !BT.headless && !IS_NODE && !!camera && !window._camZoom; }
+function camOn(){ if(VIEW) return false; return !BT.headless && !IS_NODE && !!camera && !window._camZoom; }
 function camZoomed(){ return CAMV.uz>1.05; }   // 全体の時は自動で動かさない
 // 1マスへ寄る(選んだ子)。lock の間は 動く子を追わない
-function camFocus(r,c,lock){ if(!camOn()||!camZoomed()) return; const w=cell2world(r,c); CAMV.tx=w.x; CAMV.tz=w.z; CAMV.showZ=null; CAMV.lockFx=false; CAMV.lockUntil=lock?performance.now()+lock:0; }
+function camFocus(r,c,lock){ if(VIEW){ VIEW.focus(r,c); return; } if(!camOn()||!camZoomed()) return; const w=cell2world(r,c); CAMV.tx=w.x; CAMV.tz=w.z; CAMV.showZ=null; CAMV.lockFx=false; CAMV.lockUntil=lock?performance.now()+lock:0; }
 // 見せ場: cells(とその上の高さ)が全部入るように 真ん中へ寄り、要れば引く。o.fx=true の間(BT.fxUntil まで)と o.hold ミリ秒は動かさない
 const CAM_FXIN=1.55;   // 2026-11-01 オーナー「演出が小さい」: 全体の時も 攻撃の間だけ この倍率まで寄って 終わったら戻す
-function camShow(cells, o){ o=o||{}; const fxIn=!!o.fx && !camZoomed(); if(!camOn()||(!camZoomed()&&!fxIn)||!CAMV.dFull||!cells||!cells.length) return;
+function camShow(cells, o){ o=o||{}; if(VIEW){ VIEW.show(cells||[],o); return; } const fxIn=!!o.fx && !camZoomed(); if(!camOn()||(!camZoomed()&&!fxIn)||!CAMV.dFull||!cells||!cells.length) return;
   let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9; for(const p of cells){ if(!p) continue; const r=p.r!=null?p.r:p[0], c=p.c!=null?p.c:p[1]; if(r==null||r<0) continue; const w=cell2world(r,c); x0=Math.min(x0,w.x); x1=Math.max(x1,w.x); z0=Math.min(z0,w.z); z1=Math.max(z1,w.z); }
   if(x0>x1) return; const m=o.pad!=null?o.pad:0.9; x0-=m; x1+=m; z0-=m; z1+=m; const fx=(x0+x1)/2, fz=(z0+z1)/2;
   const {yLo,yHi,xLim,dFull,polar}=CAMV; let z=fxIn?CAM_FXIN:CAMV.uz; const keepOff=CAMV.off;
@@ -2031,12 +2051,12 @@ function camWire(cv){
   cv.addEventListener('wheel', e=>{ if(!camOn()) return; e.preventDefault(); CAMV.uz=Math.max(1,Math.min(CAM_ZMAX,CAMV.uz*Math.exp(-e.deltaY*0.0015))); CAMV.showZ=null; camBtnSync(); }, {passive:false});
 }
 // 「全体」ボタン(アイコンだけ): 全体 ⇔ 寄り
-function camAll(){ if(CAMV.uz>1.05){ CAMV.prevUz=CAMV.uz; CAMV.uz=1; } else { CAMV.uz=Math.max(1.3,CAMV.prevUz||CAM_Z0); } CAMV.showZ=null; camBtnSync(); }
+function camAll(){ if(VIEW){ VIEW.all(); return; } if(CAMV.uz>1.05){ CAMV.prevUz=CAMV.uz; CAMV.uz=1; } else { CAMV.uz=Math.max(1.3,CAMV.prevUz||CAM_Z0); } CAMV.showZ=null; camBtnSync(); }
 function camBtnSync(){ const b=$id('camAll'); if(b) b.classList.toggle('on', CAMV.uz<=1.05); }
 function camBtnPlace(topPx){ const b=$id('camAll'); if(!b) return; const on=!!(state&&(state.phase==='place'||state.phase==='battle')); const tp=Math.round(topPx+8)+'px';
   if(b._on!==on){ b._on=on; b.style.display=on?'flex':'none'; } if(b._tp!==tp){ b._tp=tp; b.style.top=tp; } }
 let _frameNo=0;
-function animate(){ if(!BT.loop) return; requestAnimationFrame(animate); _frameNo++; BT.frames=(BT.frames||0)+1; if(renderer){ fit(); applyShake(); applyCamPunch(); if(!fx2Frozen()){ PART.begin(); updateEffects(); tfxUpdate(); PART.flush(); updateAmbient(); updateSpriteIdle(); } const t=performance.now()*0.001; updateLiquids(t); updateSky(t); updateHL(t); monUniforms(camera,sunLight,monLightLevel([hemiLight,ambLight,sunLight,fillLight])); renderer.render(scene,camera); if(CI3.on) ci3Render(); } }
+function animate(){ if(!BT.loop) return; requestAnimationFrame(animate); _frameNo++; BT.frames=(BT.frames||0)+1; if(renderer){ fit(); applyShake(); applyCamPunch(); if(!fx2Frozen()){ PART.begin(); updateEffects(); tfxUpdate(); PART.flush(); updateAmbient(); if(VIEW){ VIEW.walkPre(); updateSpriteIdle(); VIEW.walkPost(); } else updateSpriteIdle(); } const t=performance.now()*0.001; updateLiquids(t); updateSky(t); updateHL(t); monUniforms(camera,sunLight,monLightLevel([hemiLight,ambLight,sunLight,fillLight])); renderer.render(scene,camera); if(CI3.on) ci3Render(); } }
 
 // ---- ハイライト(地形に沿う柔らかなマス) ----
 let hlMeshes=[];
@@ -2635,7 +2655,7 @@ const THEME_TERR={
 };
 function terrPal(terr,theme){ return (THEME_TERR[theme]&&THEME_TERR[theme][terr])||TERR_PAL[terr]||TERR_PAL.plain; }
 function heightAt(x,z){   // ワールド座標→なめらかな地形高さ(セル中心ではTERR_Hに一致)
-  const cx=x+(NC-1)/2, cz=z+(NR-1)/2; const c0=Math.floor(cx), r0=Math.floor(cz); let u=cx-c0, v=cz-r0; u=u*u*(3-2*u); v=v*v*(3-2*v);
+  const cx=x+(NC-1)/2, cz=z+(NR-1)/2; const c0=Math.floor(cx), r0=Math.floor(cz); let u=cx-c0, v=cz-r0; u=u*u*(3-2*u); v=v*v*(3-2*v); if(VIEW){ u=u*u*(3-2*u); v=v*v*(3-2*v); }   /* 3Dの場: マスのまん中は平ら・マスの間の坂は急に(段がはっきり見える) */
   const h00=cellH(r0,c0), h01=cellH(r0,c0+1), h10=cellH(r0+1,c0), h11=cellH(r0+1,c0+1);
   let h=(h00*(1-u)+h01*u)*(1-v)+(h10*(1-u)+h11*u)*v;
   const d=boardOut(x,z)-(BOARD_M-1.6); if(d>0){ const k=Math.min(1,d/1.6); h=h*(1-k)+_baseH*k; }
@@ -2703,7 +2723,8 @@ function buildLiquid(kind, theme){
   if(kind==='lava'){ const gl=new THREE.PointLight(theme==='gloom'?0x60ff90:0xff6a20, 0.9, 9, 2); const w=cell2world(cells[(cells.length/2)|0][0],cells[(cells.length/2)|0][1]); gl.position.set(w.x,0.8,w.z); decoGroup.add(gl);
     const ph=Math.random()*9; ambient.push(t=>{ gl.intensity=0.7+0.3*Math.sin(t*3+ph); }); }
 }
-function buildTerrain(){
+function buildTerrain(){ if(VIEW) VIEW.before(); buildTerrain2D(); if(VIEW){ VIEW.timeGrade(); VIEW.rebuilt(); } }
+function buildTerrain2D(){
   if(window.mainLight){ const sc2=mainLight.shadow.camera; sc2.left=-9;sc2.right=9;sc2.top=9;sc2.bottom=-9; sc2.updateProjectionMatrix(); mainLight.position.set(7,15,9); mainLight.target.position.set(0,0,0); mainLight.target.updateMatrixWorld(); }
   setBoardVisible(true);
   tileGroup.children.forEach(o=>{ if(o.material&&o.material.map) o.material.map.dispose(); });
@@ -3142,7 +3163,8 @@ function m3dPlay(inst,name,fade){ const to=inst.act[name]; if(!to) return; const
 // 体の大きさの段(2026-10-28): 1段目0.9・2段目1.0(今の大きさ)・3段目/融合1.35・古代テリオン/ボス/3体融合1.75
 // 2026-11-20 オーナー「アトラードとかめちゃくちゃデカくせなあかん」: 神話の大物は段の大きさより大きく(マスをこえて立つ)
 const MYTH_BIG={2067:3.2, 2066:2.4, 2061:2.4, 2045:2.0, 1028:2.0};   /* 2026-12-13 オーナー「トールガ…ジーニーのようなデザインで大きくして欲しい」(体長260cm・浮いて頭の上は人の2倍) */
-function unitSizeK(u){ const m=mon(u); if(MYTH_BIG[+u.mid]) return MYTH_BIG[+u.mid]; if(u.anc||u.isBoss||(m.recipe3&&m.recipe3.length)) return 1.75; if(m.role==='fusion'||m.level===3) return 1.35; return m.level===2?1.0:0.9; }
+function unitSizeK(u){ const k=unitSizeK2D(u); return (VIEW&&VIEW.sizeK)?VIEW.sizeK(u,k):k; }
+function unitSizeK2D(u){ const m=mon(u); if(MYTH_BIG[+u.mid]) return MYTH_BIG[+u.mid]; if(u.anc||u.isBoss||(m.recipe3&&m.recipe3.length)) return 1.75; if(m.role==='fusion'||m.level===3) return 1.35; return m.level===2?1.0:0.9; }
 function m3dHeight(u){ const m=mon(u); const k=unitSizeK(u); let h=1.25*k;
   const e=ci3Ext(u.mid); if(e){ const foot=Math.max(e.w,e.d)/Math.max(0.01,e.h); const lim=0.8*k/Math.max(0.01,foot); if(h>lim) h=Math.max(lim, 0.8*k); }   // 体の幅・奥行き = マスの 0.8×段(大きい子はマスをこえてよい・中心はマス)   // 2026-10-28: 体の幅・奥行きがマスの 80%(大きい子 95%)に収まる高さに
   // 2026-10-30 オーナー「レベル1なのにデカすぎる」(スミヤモ): 長い体は上の下限(0.8×段)で 体の長さがマス1.8個分になっていた。
@@ -4014,7 +4036,7 @@ function tfxSkyBolt(B,a,wait){ const R=0.85+0.15*Math.min(2,a), G={x:B.x,y:B.y-0
     ring3(G.x,G.y,G.z,0xfff2b0,1.7*R,360,{thin:true}); ring3(G.x,G.y,G.z,0xbfdcff,2.5*R,480,{thin:true,delay:60,op:0.6});
     for(let i=0,n=tfxN(16);i<n;i++){ const an=Math.random()*6.28, sp=_rn(2,4.6); tp({x:G.x,y:G.y+0.12,z:G.z,vx:Math.cos(an)*sp,vy:_rn(0.8,3.4),vz:Math.sin(an)*sp,g:9,life:_rn(180,360),s0:0.09,s1:0.02,k:TFXK.spark,c:[0xffffff,0xfff0a0,0x9fc8ff],st:2}); } });   // 落ちた瞬間: 白い光・地面の輪・火花・小さなゆれ
   return wait+40; }
-function tfxAttack(mode, ty, a, ar,ac, cells, mapAim, mapCells, onHit, lungeMs){ const T=tfxT(ty)||TFX_T['光']; const cap=TFX.shotCap*TFX.q; const sky=_tfxSky; _tfxSky=0;
+function tfxAttack(mode, ty, a, ar,ac, cells, mapAim, mapCells, onHit, lungeMs){ if(VIEW&&VIEW.attack){ try{ const r=VIEW.attack({mode,ty,a,ar,ac,cells,mapAim,mapCells,onHit,lungeMs,att:unitAt(ar,ac)}); if(r!=null) return r; }catch(e){ console.error('view3d fx',e); } } const T=tfxT(ty)||TFX_T['光']; const cap=TFX.shotCap*TFX.q; const sky=_tfxSky; _tfxSky=0;
   const at=(r,c,h)=>{ const w=cell2world(r,c); return {x:w.x, y:cellH(r,c)+h, z:w.z}; };
   const A=at(ar,ac,0.7); const S0={left:cap*0.25};
   T.muzzle(A,a,S0);
@@ -4341,7 +4363,8 @@ function koStamp(r,c,lead,owner){ if(BT.headless||!renderer||!camera) return; fx
 // ---- 進化(FX2版): 光の繭に包まれ → 繭が割れて新しい姿が現れる ----
 // ---- 進化(2026-10-29 3D): 光の柱に包まれ、白く光りながら大きくなって 新しい3Dに入れかわる・新しい名前の帯 ----
 // o={from,to,clutch,awake}。前の姿の3Dはその場に残して(盤の子の絵は新しい姿を読みこむ)、光って消える。2Dの子(3Dなし)は前の演出(evolveFx2D)。
-function evolveFx(r,c,o){ if(BT.headless) return; o=o||{}; try{ if(!o.awake&&window.W2BGM){ const uu=unitAt(r,c); const lv=(MID[o.to||(uu&&uu.mid)]||{}).level||2; W2BGM.cue(lv>=3?'evo3':'evo2', {owner:uu?uu.owner:-1, clutch:!!o.clutch}); } }catch(e){}   /* 2026-11-05 曲: 進化の短い曲(greece_town.html の bgmCue。部品だけの時は鳴らない)。11-06: だれの進化か・土壇場か(劣勢→逆転の曲) */ camShow([{r,c}],{pad:1.4, hold:2600/SPD()}); const u=unitAt(r,c); const s=u&&sprites[u.uid];
+function evolveFx(r,c,o){ evolveFxB(r,c,o); if(VIEW&&VIEW.evolve&&!BT.headless){ try{ VIEW.evolve(r,c,o||{}); }catch(e){ console.error('view3d fx',e); } } }
+function evolveFxB(r,c,o){ if(BT.headless) return; o=o||{}; try{ if(!o.awake&&window.W2BGM){ const uu=unitAt(r,c); const lv=(MID[o.to||(uu&&uu.mid)]||{}).level||2; W2BGM.cue(lv>=3?'evo3':'evo2', {owner:uu?uu.owner:-1, clutch:!!o.clutch}); } }catch(e){}   /* 2026-11-05 曲: 進化の短い曲(greece_town.html の bgmCue。部品だけの時は鳴らない)。11-06: だれの進化か・土壇場か(劣勢→逆転の曲) */ camShow([{r,c}],{pad:1.4, hold:2600/SPD()}); const u=unitAt(r,c); const s=u&&sprites[u.uid];
   if(!s || !s.m3d) return evolveFx2D(r,c,o);
   const w=cell2world(r,c), h=cellH(r,c); const sp=SPD(); const lv=(MID[u.mid]||{}).level||2; const big=o.awake?1:(lv>=3||(MID[u.mid]||{}).role==='fusion'?1.3:1.0);
   const tc=o.clutch?0xff8a40:(TYPE_HEX[(MID[u.mid]||{}).type]||0xffe070); const gold=o.clutch?0xffb070:0xfff0a0; const T=(o.awake?720:1050);
@@ -4407,7 +4430,8 @@ function evolveFx2D(r,c){ if(BT.headless) return; const u=unitAt(r,c); const s=u
   }, T);
 }
 // ---- 融合(FX2版): 素材の子が渦を巻いて中央へ吸い込まれ → 光が弾けて新しい子が現れる(3体はもっと大きく) ----
-function fusionFx(r,c,ca,cb){ if(BT.headless) return; camShow([{r,c}],{pad:1.8, hold:2600/SPD()}); const w=cell2world(r,c), h=cellH(r,c); const sp=SPD();
+function fusionFx(r,c,ca,cb){ fusionFxB(r,c,ca,cb); if(VIEW&&VIEW.fusion&&!BT.headless){ try{ VIEW.fusion(r,c,ca,cb); }catch(e){ console.error('view3d fx',e); } } }
+function fusionFxB(r,c,ca,cb){ if(BT.headless) return; camShow([{r,c}],{pad:1.8, hold:2600/SPD()}); const w=cell2world(r,c), h=cellH(r,c); const sp=SPD();
   const src=Object.keys(sprites).filter(uid=>!state.units[uid] && !_hold[uid]);   // いま消えた素材の子(tryFusion が units から外した直後)
   const n3=src.length>=3; try{ if(window.W2BGM){ const fu=unitAt(r,c); W2BGM.cue(n3?'fuse3':'fuse2', {owner:fu?fu.owner:-1}); } }catch(e){}   // 2026-11-05 曲: 融合の短い曲。11-06: だれの融合か(劣勢→逆転の曲)
   const T=(n3?820:640)/sp; const cols=[ca||0xffffff, cb||0xc080ff, 0xff80c0];
@@ -4742,6 +4766,7 @@ function impactFeedback(ty,tier){ if(BT.headless) return;  screenFlash(TYPE_COL[
 let _lpTimer=0, _lpX=0, _lpY=0, _lpFired=false;
 function unitAtScreen(px,py){   // 画面座標のユニット(長押し説明用)
   if(!renderer||!camera||!state) return null;
+  if(VIEW&&VIEW.pickAt){ const k=VIEW.pickAt(px,py); if(k.us.length) return state.units[k.us[0]]||null; return k.cell?unitAt(k.cell[0],k.cell[1]):null; }
   const rc=renderer.domElement.getBoundingClientRect();
   ndc.x=((px-rc.left)/rc.width)*2-1; ndc.y=-((py-rc.top)/rc.height)*2+1;
   raycaster.setFromCamera(ndc,camera);
@@ -4757,6 +4782,8 @@ function unitAtScreen(px,py){   // 画面座標のユニット(長押し説明�
 }
 function onPick(ev){
   if(!pickEnabled) return;
+  if(VIEW&&VIEW.pickAt){ window._lastPickPx=[ev.clientX,ev.clientY]; const k=VIEW.pickAt(ev.clientX,ev.clientY);   // 3Dの場: 光線を地面までたどる
+    const hitU=k.us.map(id=>state.units[id]).filter(u=>u&&!(sel&&u.uid===sel.uid)); let spriteCell=null; if(hitU.length){ const isDone=u=>u.owner===0&&u.moved&&u.acted; const ch=hitU.find(u=>!isDone(u))||hitU[0]; spriteCell=[ch.r,ch.c]; } handlePick(spriteCell,k.cell); return; }
   const rc=renderer.domElement.getBoundingClientRect();
   ndc.x=((ev.clientX-rc.left)/rc.width)*2-1;
   ndc.y=-((ev.clientY-rc.top)/rc.height)*2+1;
@@ -6529,6 +6556,7 @@ function spawnEnemy(){
 function startBattle(opts){ windFx(false);
   opts=opts||{};
   return init(opts.init||{}).then(()=>new Promise((resolve)=>{
+    viewSet(opts);
     const kind=KIND_DEFAULTS[opts.kind]?opts.kind:'trainer'; const KD=KIND_DEFAULTS[kind];
     BT.kind=kind; BT.opts=opts; BT.noEvoWhy=!!(opts&&opts.noEvoWhy); BT.order=(opts.turnOrder==='alt'||ONLINE)?null:'spd';   /* 2026-11-15 オーナー「素早さ順に行動してターン終了をなくす」: 素早さ順を既定に(turnOrder:'alt' で今までの交互) */ BT.v2=(opts.moveSystem?opts.moveSystem!=="v1":!(IS_NODE&&process.env.MOVESYS==="v1")); setStatMode(V2ON()); BT.onEnd=opts.onEnd||null; BT.resolve=resolve; BT.fusedNew=[]; BT.auto=false; BT._autoRun=false; BT.fxUntil=0; CAMV.ptrs.clear(); CAMV.pinch=null; CAMV.drag=null; CAMV.dragged=false;   /* 2026-11-20 前の勝負で残った指の数を持ち越さない */
     try{ BT.fastPref=localStorage.getItem('mb_auto_fast')==='1'; BT.tac=localStorage.getItem('mb_auto_tac')||'nor'; }catch(e){ BT.fastPref=false; BT.tac='nor'; } BT.fast=false;
@@ -6539,7 +6567,7 @@ function startBattle(opts){ windFx(false);
     BT.items=Object.assign({heal:0}, pl.items||{}); STORY.items=BT.items; BT.fed={}; BT.guide={}; BT.guideLog=[];   // 2026-10-30 店の肉: BT.fed[enemyParty の idx]=足す確率
     BT.fusionOn=!!opts.fusionUnlocked; BT.tripleOn=!!opts.tripleUnlocked; BT.tune=Object.assign({}, TUNE, opts.tune||{});
     BT.diff=Object.assign({}, KD.ai, wildStageDiff(kind)||{}, en.ai||{}); BT.aiSkill=[ (pl.ai&&pl.ai.skill!=null)?pl.ai.skill:1, BT.diff.skill!=null?BT.diff.skill:1 ];
-    BT.place=resolvePlace(opts.terrainTheme, opts.backdrop); BT.place.sp=!!opts.special; if(opts.night) BT.place.look=nightLook(BT.place.look); else if(opts.evening) BT.place.look=eveningLook(BT.place.look);
+    BT.place=resolvePlace(opts.terrainTheme, opts.backdrop); BT.place.sp=!!opts.special; if(VIEW){ /* 3Dの場: 時刻の光は場(VIEW.timeGrade)が決める */ } else if(opts.night) BT.place.look=nightLook(BT.place.look); else if(opts.evening) BT.place.look=eveningLook(BT.place.look);
     BT.budget=+opts.budget||(BT.anc?ancientBudget():baseBudget());   // 2段目/3段目から出す地方は出せる段の合計も×段(=出せる体の数は変えない)。古代テリオン戦は全パーティ
     BT.keepTL=+opts.maxTurn>0;
     if(+opts.maxTurn>0){ MAX_TURN=Math.round(+opts.maxTurn); BT.rules=Object.assign({}, BT.rules, {maxTurn:MAX_TURN}); }   // 2026-10-27 CPU対戦(vs.html)のターン数。省略=今まで通り
@@ -6628,9 +6656,10 @@ function renderMenu(){ const box=$id('menuBox'); if(!box||!state) return;
     + `<div class="mrow"><button class="bt mbig" data-m="tbl-type" style="flex:1">相性</button><button class="bt mbig" data-m="tbl-terr" style="flex:1">地形</button></div>`
     + `<div class="mrow"><span class="mlab">大技の演出</span><span class="seg"><button class="bt ${ci?'on':''}" data-m="ci-1">ON</button><button class="bt ${ci?'':'on'}" data-m="ci-0">OFF</button></span></div>`
     + `<div class="mrow"><span class="mlab">揺れ</span><span class="seg"><button class="bt ${FX2.motion?'on':''}" data-m="mo-1">ON</button><button class="bt ${FX2.motion?'':'on'}" data-m="mo-0">OFF</button></span></div>`
-    + `<div class="mrow"><span class="mlab">音</span><span class="seg"><button class="bt ${FX2.sfx?'on':''}" data-m="sf-1">ON</button><button class="bt ${FX2.sfx?'':'on'}" data-m="sf-0">OFF</button></span></div>`;
+    + `<div class="mrow"><span class="mlab">音</span><span class="seg"><button class="bt ${FX2.sfx?'on':''}" data-m="sf-1">ON</button><button class="bt ${FX2.sfx?'':'on'}" data-m="sf-0">OFF</button></span></div>`
+    + ((VIEW&&VIEW.quality) ? `<div class="mrow"><span class="mlab">画質</span><span class="seg">${[['low','軽い'],['mid','ふつう'],['high','きれい']].map(t=>`<button class="bt ${VIEW.quality()===t[0]?'on':''}" data-m="vq-${t[0]}">${t[1]}</button>`).join('')}</span></div>` : '');   /* 2026-12-17 3Dの場だけ: 重い時の切り札(軽い=影なし・飾りを減らす・粒を少なく・解像度1倍) */
 }
-function menuClick(k){
+function menuClick(k){ if(k.indexOf('vq-')===0){ if(VIEW&&VIEW.setQuality){ VIEW.setQuality(k.slice(3)); try{ buildTerrain(); syncUnits(); }catch(e){} } renderMenu(); return; }
   if(k==='flee'||k==='title'){ BT._menuAsk=k; renderMenu(); return; }
   if(k==='no'){ BT._menuAsk=null; renderMenu(); return; }
   if(k==='yes-flee'){ closeMenu(); resignNow(); return; }
@@ -6669,7 +6698,7 @@ function endGame(winner,msg){ windFx(false);
   if(state.endHow!=='quit' && animBusy() && !endGame._go){ state.phase='end'; pickEnabled=false; clearHL(); const wait=()=>{ if(animBusy()){ setTimeout(wait,90); return; } endGame._go=true; try{ endGame(winner,msg); } finally{ endGame._go=false; } }; setTimeout(wait,90); return; }
   state.phase='end'; state.winner=winner; pickEnabled=false; clearHL(); BT.auto=false; closeMenu(); updateUI();
   const res=buildResult(winner,msg);
-  const done=()=>{ ROOT.style.display='none'; BT.running=false; BT.loop=false; for(const k of ['ovEnd','ovPlace','ovDetail']) $id(k).style.display='none';
+  const done=()=>{ ROOT.style.display='none'; BT.running=false; BT.loop=false; viewEnd(); for(const k of ['ovEnd','ovPlace','ovDetail']) $id(k).style.display='none';
     try{ BT.onEnd&&BT.onEnd(res); }catch(e){ console.error(e); } const r=BT.resolve; BT.resolve=null; r&&r(res); };
   if(state.endHow==='quit'){ done(); return; }
   if(!BT.showResult){ setTimeout(done,600); return; }
@@ -7051,7 +7080,16 @@ function gimBuild3D(){ _gim3=null; const G=state&&state.gim; if(!G||!G.pil||BT.h
 function gimPilSync(now){ const G=state&&state.gim; if(!_gim3||!G) return; for(const q of _gim3.L){ const c=(q.k+G.off)%NC, w=cell2world(q.r,c), y=heightAt(w.x,w.z)-(unitAt(q.r,c)?1.45:0); if(now||q.x==null||Math.abs(q.x-w.x)>1.5) q.p.position.x=w.x; if(now) q.p.position.y=y; q.x=w.x; q.y=y; q.p.position.z=w.z; } }
 
 // ---- 外に出すもの ----
-const API={ init, startBattle, simulate, _fxFalcon:(a,b)=>fxFalcon(a,b), TACT, PVE_STAGE, PVE_EVO, get guideLog(){ return (BT.guideLog||[]).slice(); }, get minionStage(){ return BT.minionSt; }, get SERIES(){ return SERIES; }, seriesOf:(mid)=>seriesOf(+mid).map(s=>s.id),   /* 2026-10-28 戦術v3 */ V2, FINAL_V2, TYPE_TERR, TERR_FX, TERR_BONUS, TERR_WEAK, dropDominated:(ids)=>dropDominated(ids.map(id=>MV2[id]).filter(Boolean),null).map(m=>m.id), get MOVES2(){ return MV2; }, get v2Ready(){ return V2DATA; }, learnedIds:(mid,lv)=>learnedIds(mid,lv,false), estSeconds, TIME_MODEL, SIZE_RULES, KIND_DEFAULTS, ANCIENT, STAGE_HUMAN, TUNE, STAGE_DMGX, WILD_STAGE, packCount, PLACES, THEME_LOOK, BRIEF:{TERR_JP, TERR_HEX, TERR_X, CAMP_THEMES, THEME_JP, STRONG, WEAK, TYPES, TYPE_COL},   /* 2026-10-27 地図の案内(greece_town.html の briefing)が読むだけの表。ルールは変えない */ rankX, STACK_RANK, STACK_GEM, LV_MAX, lvRank, stageForm:(mid,stage,owned)=>stageForm(mid,stage,owned),
+// 3Dの見せ方の部品へ見せる中身(読むだけ)。部品は window.MonBattleView.begin(opts.view3d, VIEW_IN) で口(VIEW)を返す
+const VIEW_IN={ get NR(){ return NR; }, get NC(){ return NC; }, get state(){ return state; }, get sprites(){ return sprites; }, get scene(){ return scene; }, get camera(){ return camera; }, get renderer(){ return renderer; }, get sel(){ return sel; }, get BT(){ return BT; }, get root(){ return ROOT; },
+  get CAMV(){ return CAMV; }, get TERR_H(){ return TERR_H; }, get baseH(){ return _baseH; }, get lights(){ return {hemi:hemiLight, amb:ambLight, sun:sunLight, fill:fillLight}; }, get skyDome(){ return skyDome; }, get cloudLayer(){ return cloudLayer; },
+  get tileGroup(){ return tileGroup; }, get gridGroup(){ return gridGroup; }, get structGroup(){ return structGroup; }, get HR(){ return HR; }, get IS_MOBILE(){ return IS_MOBILE; },
+  heightAt:(x,z)=>heightAt(x,z), terrH:(r,c)=>TERR_H[terrAt(r,c)]||0, unitAt:(r,c)=>unitAt(r,c), lookOf:(k)=>lookOf(k), boardThemeNow:()=>boardThemeNow(), treeMesh:(t,s,k)=>treeMesh(t,s,k), rockMesh:(z,c,s)=>rockMesh(z,c,s), mergeStatic:(g,k)=>mergeStatic(g,k),
+  m3dPlay:(I,n,f)=>m3dPlay(I,n,f), addShake:(a)=>addShake(a), hitStop:(ms)=>hitStop(ms), noLongPress(){ clearTimeout(_lpTimer); _lpTimer=0; }, mon:(u)=>mon(u), hasType:(m,t)=>hasType(m,t), rebuild(){ buildTerrain(); syncUnits(); } };
+function viewEnd(){ if(VIEW){ try{ VIEW.end&&VIEW.end(); }catch(e){} } VIEW=null; }
+function viewSet(opts){ viewEnd(); HR.n={range:[0,0],up:[0,0]}; if(IS_NODE||!opts||!opts.view3d||opts.headless||opts.special) return;   // 専用の盤(かくれんぼ等)は確かめていないので2Dのまま
+  const MV=root.MonBattleView; if(!MV||!MV.begin) return; try{ VIEW=MV.begin(opts.view3d, VIEW_IN)||null; }catch(e){ console.error('view3d',e); VIEW=null; } }
+const API={ init, startBattle, get view3dOn(){ return !!VIEW; }, get viewIn(){ return VIEW_IN; }, simulate, _fxFalcon:(a,b)=>fxFalcon(a,b), TACT, PVE_STAGE, PVE_EVO, get guideLog(){ return (BT.guideLog||[]).slice(); }, get minionStage(){ return BT.minionSt; }, get SERIES(){ return SERIES; }, seriesOf:(mid)=>seriesOf(+mid).map(s=>s.id),   /* 2026-10-28 戦術v3 */ V2, FINAL_V2, TYPE_TERR, TERR_FX, TERR_BONUS, TERR_WEAK, dropDominated:(ids)=>dropDominated(ids.map(id=>MV2[id]).filter(Boolean),null).map(m=>m.id), get MOVES2(){ return MV2; }, get v2Ready(){ return V2DATA; }, learnedIds:(mid,lv)=>learnedIds(mid,lv,false), estSeconds, TIME_MODEL, SIZE_RULES, KIND_DEFAULTS, ANCIENT, STAGE_HUMAN, TUNE, STAGE_DMGX, WILD_STAGE, packCount, PLACES, THEME_LOOK, BRIEF:{TERR_JP, TERR_HEX, TERR_X, CAMP_THEMES, THEME_JP, STRONG, WEAK, TYPES, TYPE_COL},   /* 2026-10-27 地図の案内(greece_town.html の briefing)が読むだけの表。ルールは変えない */ rankX, STACK_RANK, STACK_GEM, LV_MAX, lvRank, stageForm:(mid,stage,owned)=>stageForm(mid,stage,owned),
   get MID(){ return MID; }, get MONSTERS(){ return MONSTERS; }, baseFormId:(m)=>baseFormId(m), lineOf:(m)=>lineUpIds(m),
   setTac(t){ setTac(t); return BT.tac; },
   setAuto(v){ if(v===2||v==='fast'){ BT.fastPref=true; setAutoMode(2); } else if(!!v!==BT.auto) toggleAuto(); return BT.auto; },

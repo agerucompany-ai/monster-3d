@@ -3,11 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>3Dバトル 試作</title>
+<title>3Dバトル 試し</title>
 <link rel="icon" href="data:,">
-<style>html,body{margin:0;height:100%;background:#0b0f1c;color:#dfe6ff;font-family:'Hiragino Sans','Yu Gothic UI','Noto Sans JP',sans-serif}</style>
+<style>html,body{margin:0;height:100%;background:#0b0f1c;color:#dfe6ff;font-family:'Hiragino Sans','Yu Gothic UI','Noto Sans JP',sans-serif}
+#labFps{position:fixed;left:6px;bottom:6px;z-index:9600;font:11px ui-monospace,Consolas,monospace;color:#cfe;background:rgba(0,0,0,.45);padding:2px 6px;border-radius:4px;display:none;pointer-events:none}
+#labBack{position:fixed;right:8px;bottom:46%;z-index:9400;min-width:52px;min-height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(14,20,44,.72);color:#eef2ff;font:700 12px 'Hiragino Sans','Yu Gothic UI',sans-serif}</style>
 </head>
 <body>
+<div id="labFps"></div><button id="labBack" onclick="location.href='index.html'">もどる</button>
 <script>
 /* 本体と同じ住所で動くので、遊んでいる人の記録(localStorage)に一切さわらないよう、最初に書きこみを止める */
 (function(){ const noop=function(){}; try{ Storage.prototype.setItem=noop; Storage.prototype.removeItem=noop; Storage.prototype.clear=noop; Storage.prototype.getItem=function(){ return null; }; }catch(e){} })();
@@ -15,8 +18,23 @@
 <script src="../../three.min.js"></script>
 <script src="../../gltfloader.128.js"></script>
 <script src="../../meshopt_decoder.js"></script>
-<script src="places.js?v=20261213d"></script>
-<script src="fx.js?v=20261213d"></script>
-<script src="arena.js?v=20261213d"></script>
+<script src="../battle/battle.js?v=20261217b"></script>
+<script src="../battle3d/places.js?v=20261217b"></script>
+<script src="../battle3d/fx.js?v=20261217b"></script>
+<script src="../battle3d/arena.js?v=20261217b"></script>
+<script>
+/* 3Dの勝負の試し用の画面(2026-12-17)。本体と同じ道(battle.js の startBattle に view3d を渡すだけ)で、場と出す子を選んで1勝負。物語は通さない。
+ *  ?place=場(B3D.ARENAS) &me=1022,1001 &foe=1028,1003 &kind=trainer|wild|ancient &time= &cam=all &auto=1(おまかせで置いて始める) &fps=1 &b3dq=low|mid|high &v=2d(2Dで同じ勝負) &h=0(高さの決まりを切る) */
+(async function(){ const Q=new URLSearchParams(location.search); const ids=(k,d)=>{ const a=(Q.get(k)||'').split(',').map(Number).filter(n=>n>0); return a.length?a:d; };
+  const PK=B3D.ARENAS[Q.get('place')]?Q.get('place'):'jungle', T=B3D.TEST[PK]||['forest','grove'], ME=ids('me',[1022,1001]), FOE=ids('foe',[1028,1003]), kind=Q.get('kind')||'trainer';
+  await MonBattle.init({}); const party=ME.map(mid=>({mid,rank:5})); const box={}; for(const p of party) box[MonBattle.baseFormId(p.mid)]={rank:5};
+  const enemy=kind==='ancient'?{ name:'古代テリオン', party:[{mid:FOE[0],lv:30,fixed:true}], ancient:{tier:+Q.get('tier')||3, minions:FOE.slice(1)} }:{ name:'あいて', party:FOE.map((mid,i)=>Object.assign({evo:true},{mid,rank:5,leader:i===0})) };
+  const view3d=Q.get('v')==='2d'?null:{ arena:PK, time:Q.get('time')||B3D.ARENAS[PK].time, hr:Q.get('h')!=='0', quality:B3D.quality(), cam:Q.get('cam') };
+  const done=MonBattle.startBattle({ kind, size:9, terrainTheme:T[0], backdrop:T[1], intro:false, showResult:true, fusionUnlocked:true, autoButton:true, view3d,
+    player:{ party, items:{heal:2}, box, rankCap:10, owned:MonBattle.MONSTERS.map(m=>m.id) }, enemy, onEnd:res=>{ window.LAB_RESULT=res; } });
+  if(Q.get('fps')){ const el=document.getElementById('labFps'); el.style.display='block'; setInterval(()=>{ const f=MonBattleView.X.fps; el.textContent=(f.v||0).toFixed(0)+'fps '+(f.calls||0)+'dc '+((f.tris||0)/1000).toFixed(0)+'k'; },500); }
+  if(Q.get('auto')){ for(let i=0;i<300&&!(MonBattle._dbg.state&&MonBattle._dbg.state.phase==='place'&&(view3d?MonBattleView.X.ready:true));i++) await new Promise(r=>setTimeout(r,30)); await new Promise(r=>setTimeout(r,300)); try{ document.getElementById('mb-btAutoPlace').click(); await new Promise(r=>setTimeout(r,250)); const g=document.getElementById('mb-btBegin'); g.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); g.click(); }catch(e){ console.warn(e); } }
+  done.then(()=>{ window.LAB_ENDED=true; }); })().catch(e=>{ console.error('lab',e); document.body.insertAdjacentHTML('beforeend','<p style="padding:20px">うまく始められなかった: '+(e&&e.message||e)+'</p>'); });
+</script>
 </body>
 </html>
