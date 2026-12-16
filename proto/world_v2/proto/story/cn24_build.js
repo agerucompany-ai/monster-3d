@@ -5,7 +5,8 @@
 // セリフの文は一字も変えない。形 {場面キー:[{n,t,keep?}]} → {w,n,t,keep}。ヤマト=hero エリー=elly アレク=alek リュウ=hao レン=dimi ほかは w:'x'＋名前。語り(n なし)は w:null。
 const fs=require('fs'), path=require('path');
 const HERE=__dirname, SRC=path.join(HERE,'cn24_src'), HTML=path.join(HERE,'..','greece_town.html'), INTRO=path.join(HERE,'..','intro');
-const WHO={'ヤマト':'hero','エリー':'elly','アレク':'alek','リュウ':'hao','レン':'dimi'};
+const WHO={'ヤマト':'hero','エリー':'elly','アレク':'alek','リュウ':'hao','レン':'dimi',
+  'ルーカス':'lucas','ノア':'noa','ワン':'wang','ドミニク':'dominic','ジュリア':'julian','ゲイリー':'gary','ショーン':'shawn','レオン':'leon','ケイン':'kane','ジョナサン':'jonathan','ザック':'zack','アーサー':'arthur','トマ':'toma','ケイレブ':'caleb'};   // 2026-12-17 中国編の14人に顔の絵(v3/portraits)。名前がぴったり同じ行だけ(「リュウ（声）」や町の人は w:'x' のまま)
 // --from <フォルダ>: 直したセリフ(ep01_02_final.json・final_*.json)を cn24_src へ写してから組み立てる
 { const i=process.argv.indexOf('--from'); if(i>0){ const D=process.argv[i+1]; const fl=fs.readdirSync(D).filter(f=>/^(ep01_02_final|final_[\d-]+)\.json$/.test(f)); if(!fl.length) throw new Error('セリフの JSON が無い '+D); for(const f of fs.readdirSync(SRC)) if(f.endsWith('.json')) fs.unlinkSync(path.join(SRC,f)); for(const f of fl) fs.copyFileSync(path.join(D,f),path.join(SRC,f)); console.log('写した',fl.length,'本'); } }
 const files=fs.readdirSync(SRC).filter(f=>f.endsWith('.json')).sort((a,b)=>(+a.match(/(\d\d)/)[1])-(+b.match(/(\d\d)/)[1]));
