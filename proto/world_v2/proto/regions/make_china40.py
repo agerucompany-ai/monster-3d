@@ -176,16 +176,20 @@ def scale_map(d):
     for s_ in d['scatter']:
         s_['rect']=[_r(v) for v in s_['rect']]
         if 'avoid' in s_: s_['avoid']=[[_r(v) for v in q] for q in s_['avoid']]
-        if 'n' in s_: s_['n']=int(round(s_['n']*K*K))
+        if 'n' in s_ and s_.get('t')!='jtree': s_['n']=int(round(s_['n']*K*K))   # 木は本数を増やさない(引いたカメラで、葉が主人公をかくさないように。広くなった分まばらになる)
         if s_.get('t') in ('jtree','treefern') and 's' in s_: s_['s']=[round(v*1.3,2) for v in s_['s']]
-def grand(d,seed,trees=0,cliff=34,north=44,fall=None,bones=(),vines=(),shadow=True,avoid=()):
+def grand(d,seed,trees=0,cliff=34,north=44,fall=None,bones=(),vines=(),shadow=True,avoid=(),intro=None):
     t=d['terrain']; d['farRing']=2; w=d['walk']
+    # カメラを引く(ふつうは 縦27m・横32m・45度。禁区は 1.75倍に引いて、22度まで低く構え、画角も広げて、遠くの崖・山・巨木・滝を画面に入れる)。勝負は別の画面なので今のまま
+    d['cam']={'pitch':22,'dist':48,'distW':56,'fov':46,'fovW':38,'dof':0.1,'hint':'2026-12-17 オーナー「恐竜のいるエリアは圧巻なスケールに」: 禁区だけカメラを引く'}
+    d['loadR']=240; d['unloadR']=270   # 見せ場と引いたカメラで地図のはしまで見えるように、区画を全部組んでおく(禁区は実の区画 20)
+    if intro: d['intro']={'from':intro[0],'look':intro[1],'hold':0.8,'t':2.4}   # 初めて入った時の見せ場(本体 mapIntro): 南の空の高い所から地図全体を見下ろし、主人公へ寄る
     d['objects']=[o for o in d['objects'] if o['t'] not in ('ringcart','campfire','metalsign','holoboard','landsign','wbench')]   # 人の物は置かない(研究所の跡だけ例外)
     t['hills']=t.get('hills',[])+[[-158,-60,52,48],[160,-30,56,54],[10,-205,76,62],[-70,-196,50,44],[-128,134,52,30],[138,140,52,34]]   # 遠くの山なみ
     t['edges']=t.get('edges',[])+[{'axis':'x','from':w[2]+2,'to':w[2]+30,'h':cliff},{'axis':'x','from':w[0]-2,'to':w[0]-30,'h':cliff},{'axis':'z','from':w[1]-2,'to':w[1]-30,'h':north}]   # 歩ける所のすぐ外に、見上げる崖
-    av=[list(a) for a in avoid]+[[v[0],v[1],9] for v in d['arrive'].values()]+[[o['x'],o['z'],8] for o in d['wild'] if o.get('ancient')]
-    if trees: d['scatter']+=[{'t':'jtree','rect':[w[0]+4,w[1]+4,w[2]-4,w[3]-4],'seed':seed,'s':[4.2,6.2],'n':trees,'lane':9.0,'avoid':av,'c40':1},   # 何十mの巨木
-                              {'t':'jtree','rect':[w[0]-26,w[1]-26,w[2]+26,w[3]+20],'seed':seed+1,'s':[3.4,5.4],'n':int(trees*1.5),'lane':40.0,'avoid':[[0,-16,104]],'c40':1}]   # 崖の上と外の巨木(遠景)
+    av=[list(a) for a in avoid]+[[10,w[3],60]]+[[v[0],v[1],9] for v in d['arrive'].values()]+[[o['x'],o['z'],8] for o in d['wild'] if o.get('ancient')]
+    if trees: d['scatter']+=[{'t':'jtree','rect':[w[0]+4,w[1]+4,w[2]-4,w[3]-4],'seed':seed,'s':[4.2,6.2],'n':trees,'lane':14.0,'avoid':av,'c40':1},   # 何十mの巨木
+                              {'t':'jtree','rect':[w[0]-26,w[1]-26,w[2]+26,w[3]-16],'seed':seed+1,'s':[3.4,5.4],'n':int(trees*1.5),'lane':40.0,'avoid':[[0,-16,104]],'c40':1}]   # 南は空ける(見せ場のカメラが南の空から見下ろす)   # 崖の上と外の巨木(遠景)
     O_=d['objects']
     for x,z0,z1 in vines:   # つるの幕(東西の崖ぞい)
         zz=z0
@@ -230,7 +234,7 @@ reuse('cn_oasis','霧の湿地','禁区・霧の湿地(40話版 2話 湿地の�
   wild_=oldwild('cn_oasis',{(2,-40):1011,(36,8):1011,(-52,-10):1017}),anc=[(2005,44,-70,37)],
   exits=[ex([-3,64.5,3,68],'cn_border','in_oasis'),ex([31,-90,37,-87],'cn_plateau','in_oasis')],
   arrive={'in_border':[0,62,PI],'in_plateau':[34,-83,0]},spawn='in_border',
-  big=lambda d: grand(d,4601,trees=16,cliff=26,fall=(-52,-146,-124,7),bones=[(52,40,30,20)],vines=[(-90,-100,-20),(90,-60,40)],avoid=[[0,-24,60]]))
+  big=lambda d: grand(d,4601,trees=10,cliff=26,intro=([0,72,128],[-10,4,-70]),fall=(-52,-146,-124,7),bones=[(52,40,30,20)],vines=[(-90,-100,-20),(90,-60,40)],avoid=[[0,-24,60]]))
 # ---- 空の群れの谷(3話 プラテノ): 前の西の高原。人の作った物(観測所・白い柱・灯り・道しるべ)は外す。群れの頭の岩に巣
 reuse('cn_plateau','空の群れの谷','禁区・空の群れの谷(40話版 3話 空の群れ)。空の広い高い谷。東の入口(霧の湿地から)→谷の道→谷の湖(西・白い岸)→群れの頭の岩(北東の高み・巣)。北の出口(角の森へ)。人が入らない場所なので、人の作った物は無い。海は無い(水は湖まで)。',[32,34],
   areas={'白虎の岩':'群れの頭の岩','鏡の湖':'谷の湖','塩の岸':'白い岸','観測所':None,'高原の道':'谷の道','西の高原':'空の群れの谷'},
@@ -241,7 +245,7 @@ reuse('cn_plateau','空の群れの谷','禁区・空の群れの谷(40話版 3�
   exits=[ex([63.5,-3,70,3],'cn_oasis','in_plateau'),ex([-3,-92,3,-88],'cn_deepwood','in_plateau')],
   arrive={'in_oasis':[62,0,-HPI],'in_deepwood':[0,-84,0]},spawn='in_oasis',indent=1,
   post=lambda d: d.__setitem__('quiet',[]),
-  big=lambda d: grand(d,4611,trees=0,cliff=46,north=56,fall=(-40,-146,-124,8),bones=[(40,50,-20,22),(-20,70,60,18)],vines=[(90,-110,-40),(-90,60,84)]))
+  big=lambda d: grand(d,4611,intro=([20,80,120],[-10,8,-70]),trees=0,cliff=46,north=56,fall=(-40,-146,-124,8),bones=[(40,50,-20,22),(-20,70,60,18)],vines=[(90,-110,-40),(-90,60,84)]))
 # ---- 角の森(4話 トリケラス): 前の深い森と原。24話版の密猟の箱・網・焼けあとは外す。木の爪あとはそのまま
 reuse('cn_deepwood','角の森','禁区・角の森(40話版 4話 森の角)。南から境の細い道(右の木に巨大な爪あと)→森の中(西のはしは崖・東は谷の口)→低い草と岩ばかりの原→原のまん中の小さな流れ。西の出口(雷の岩場へ)。人が入らない場所。海は無い。',[33,35],
   areas={'境の道':'爪あとの道','深い森':'角の森'},
@@ -249,7 +253,7 @@ reuse('cn_deepwood','角の森','禁区・角の森(40話版 4話 森の角)。�
   wild_=oldwild('cn_deepwood')+[(185,26,0,5)],anc=[(2041,52,-14,39)],
   exits=[ex([7,64.5,13,68],'cn_plateau','in_deepwood'),ex([-68,-47,-64.5,-41],'cn_thunder','in_deepwood')],
   arrive={'in_plateau':[10,62,PI],'in_thunder':[-60,-44,-HPI]},spawn='in_plateau',
-  big=lambda d: grand(d,4621,trees=26,cliff=30,fall=(40,-146,-124,6),bones=[(30,-40,40,18)],vines=[(-90,-80,60),(90,-100,-10)]))
+  big=lambda d: grand(d,4621,intro=([10,88,134],[10,4,-60]),trees=10,cliff=30,fall=(40,-146,-124,6),bones=[(30,-40,40,18)],vines=[(-90,-80,60),(90,-100,-10)]))
 # ---- 雷の岩場(5話 リノケロス): 前の東の島。海をなくして(coast なし)岩場にする。村・社・船着き場は外す。雷の嵐はそのまま
 def th_post(d):
     t=d['terrain']; t['coast']=[]; t['bridges']=[]; t['tint']=[0.9,0.9,0.96]; t['rockAll']=0.85
@@ -270,7 +274,7 @@ reuse('cn_thunder','雷の岩場','禁区・雷の岩場(40話版 5話 雷の岩
   wild_=oldwild('cn_thunder',{(-28,10):1036,(-56,-44):1039,(-30,-60):1037},drop={(30,30)}),anc=[(2048,0,-52,39)],
   exits=[ex([-3,64,3,68],'cn_deepwood','in_thunder'),ex([-3,-90,3,-86],'cn_lake','in_thunder')],
   arrive={'in_deepwood':[0,56,PI],'in_lake':[0,-80,0]},spawn='in_deepwood',indent=1,post=th_post,
-  big=lambda d: grand(d,4631,trees=0,cliff=50,north=60,bones=[(-50,50,20,24),(46,-90,-60,20)],vines=[]))
+  big=lambda d: grand(d,4631,intro=([0,70,126],[0,10,-70]),trees=0,cliff=50,north=60,bones=[(-50,50,20,24),(46,-90,-60,20)],vines=[]))
 # ---- 研究所の跡(6話): 前の霧の湖。霧の向こうの崩れた研究所・禁区の泉
 reuse('cn_lake','研究所の跡','禁区・研究所の跡(40話版 6話)。恐竜テリオンを作った研究所が、恐竜に壊されて残った所。南東から草の中の道→湖の入口→湖のほとり(霧)→南の草の中に崩れた研究所(割れた空のカプセル・設計図)→西の岸の泉(禁区の泉の水)→北西の出口(グリザウルスの谷へ)。海は無い(水は湖と泉まで)。',[35,37],
   areas={'西の岸':'泉のほとり','湖への道':'研究所の跡'},add_areas=[{'n':'崩れた研究所','c':[4,44,13]}],
@@ -279,7 +283,7 @@ reuse('cn_lake','研究所の跡','禁区・研究所の跡(40話版 6話)。恐
   wild_=[(1011,10,6,4),(1059,26,30,4),(1063,-60,-44,4),(1059,-28,44,4),(1017,-30,30,4),(1060,40,44,4),(1068,56,20,4)],
   exits=[ex([45,64.5,51,68],'cn_thunder','in_lake'),ex([-61,-90,-55,-87],'cn_fossil','in_lake')],
   arrive={'in_thunder':[48,62,PI],'in_fossil':[-58,-83,0]},spawn='in_thunder',
-  big=lambda d: grand(d,4641,trees=14,cliff=30,fall=None,bones=[(60,60,10,18)],vines=[(90,-40,60)],avoid=[[5,61,24]]))
+  big=lambda d: grand(d,4641,intro=([20,86,134],[-10,2,-60]),trees=8,cliff=30,fall=None,bones=[(60,60,10,18)],vines=[(90,-40,60)],avoid=[[5,61,24]]))
 def fossil_view(d):
     t=d['terrain']; t['rockAll']=0.6   # 荒野(草の色を出さない)
     t['pads']+= [{'t':'circle','x':0,'z':86,'r':13,'soft':6,'h':19.0},{'t':'road','pts':[[0,96,19.0],[0,82,19.0],[10,70,15.0],[14,58,10.5],[6,48,6.5],[0,40,3.4]],'w':4.2,'soft':5}]
@@ -293,7 +297,7 @@ reuse('cn_fossil','グリザウルスの谷','禁区・グリザウルスの谷(
   wild_=oldwild('cn_fossil'),anc=[(2028,0,-54,40),(2070,53,-33.5,42)],
   exits=[ex([-3,63.5,3,70],'cn_lake','in_fossil'),ex([63.5,17,70,23],'cn_front','in_fossil')],
   arrive={'in_lake':[0,62,PI],'in_front':[60,20,-HPI]},spawn='in_lake',indent=1,
-  big=lambda d: (grand(d,4651,trees=0,cliff=30,north=40,bones=[(-30,20,70,30),(36,-6,-40,26),(-44,60,10,22)],vines=[(-66,-30,60),(66,-30,10)]),fossil_view(d)))
+  big=lambda d: (grand(d,4651,intro=([0,46,122],[0,6,-60]),trees=0,cliff=30,north=40,bones=[(-30,20,70,30),(36,-6,-40,26),(-44,60,10,22)],vines=[(-66,-30,60),(66,-30,10)]),fossil_view(d)))
 # ---- 凍った山道(11話 止められた配給): 前の雪の高原。観測所=北辰便の倉(四川の分の薬が山積み)
 def ku_post(d):
     for o in d['objects']:
