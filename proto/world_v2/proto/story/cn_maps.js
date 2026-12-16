@@ -179,3 +179,59 @@ OB.ropebridge=(o)=>{ const R=rng(919), w=o.x1-o.x0, L=o.z1-o.z0, cx=(o.x0+o.x1)/
     for(const z of [o.z0-0.2,o.z1+0.2]){ const y=G(x+s*0.25,z); P_(cyl(0.17,0.21,2.5,9),0x6f665b,T(x+s*0.25,y+1.1,z),{vary:0.08,ao:y}); addCol({t:'c',x:x+s*0.25,z,r:0.25,top:y+2.3}); } addCol({t:'b',x:x+s*0.12,z:o.z0+L/2,hw:0.1,hd:L/2,rot:0,top:o.h+1}); } };
 // 2100年の白い船(海に浮く・ガラスの操縦室)。{t:'wboat',x,z,rot,s}
 OB.wboat=(o)=>{ const s=o.s||1, M=T(o.x,0,o.z,(o.rot||0)*DEG,s); P_(rbox(2.6,1.2,7.6,0.5,2),0xf4f5f6,local(M,0,0.45,0)); P_(rbox(2.7,0.18,7.7,0.08,1),0x39424e,local(M,0,0.2,0)); P_(rbox(2.0,1.1,2.8,0.3,1),0xf4f5f6,local(M,0,1.5,0.5)); CUR.B.add(rbox(2.04,0.5,2.6,0.16,1),MAT.win,local(M,0,1.66,0.45),{col:0x5f7f98}); P_(cyl(0.04,0.04,1.5,6),0xdfe2e5,local(M,0,2.7,1.2)); addCol({t:'b',x:o.x,z:o.z,hw:1.4*s,hd:3.9*s,rot:(o.rot||0)*DEG,top:2}); };
+// ============================================================================
+// 中国編40話版の地図の置き物(2026-12-17)。regions/make_china40.py が作る地図で使う(送電線・貨物の線路と列車・毒の泥の池・鎖とケーブルの山・つないだ船)。
+//  2100年の中国: 国じゅうを、人の乗らない貨物列車と送電線がつないでいる。読める字は書かない。
+// ============================================================================
+const C40={ steel:0xb9c0c8, steelD:0x7d858f, wire:0x3a3f46, hull:0x8e969e, hullD:0x5c646d, deck:0xb7bcc2, cont:[0xc9cdd2,0xa9b4bd,0x8fa3ad,0xd7d3c8,0x9aa0a6,0xb3a58c], tox:['#b9b36a','#a7a85e','#c7bd7a','#9c9a58'], toxD:['#6f6a3e','#7a7446','#646038'], crust:['#d9d4bc','#cfc9ae','#e2ddc8'] };
+// 送電線(1スパン)。{t:'powerline',pts:[[ax,az],[bx,bz]],h,end}  a に鉄塔を立て、b へ線を6本たるませて張る。end:1 の時は b にも鉄塔
+OB.powerline=(o)=>{ const [ax,az]=o.pts[0], [bx,bz]=o.pts[1], h=o.h||16, L=Math.hypot(bx-ax,bz-az)||1, px=-(bz-az)/L, pz=(bx-ax)/L, ry=Math.atan2(-pz,px), ARM=[[0.6,3.6],[0.79,2.9],[0.97,2.1]];
+  const tower=(x,z)=>{ const y=G(x,z); for(const s of [-1,1]) for(const q of [-1,1]){ P_(cyl(1,1,1,5),C40.steel,segMat(x+s*1.7,y-0.2,z+q*1.7,x+s*0.35,y+h,z+q*0.35,0.1),{ao:y,aoH:2}); P_(cyl(1,1,1,4),C40.steelD,segMat(x+s*1.7,y+0.2,z+q*1.7,x-s*1.0,y+h*0.45,z+q*1.0,0.05)); }
+    for(const k of [0.22,0.45,0.7]){ const r=1.7-(1.7-0.35)*k; for(const s of [-1,1]){ P_(U1(),C40.steelD,T(x,y+h*k,z+s*r,0,r*2,0.1,0.1)); P_(U1(),C40.steelD,T(x+s*r,y+h*k,z,0,0.1,0.1,r*2)); } }
+    for(const [k,w] of ARM){ P_(U1(),C40.steel,T(x,y+h*k,z,ry,w*2,0.16,0.2)); for(const s of [-1,1]) P_(cyl(0.07,0.07,0.5,6),0xeef2f6,T(x+px*s*w,y+h*k-0.3,z+pz*s*w)); }
+    addCol({t:'c',x,z,r:2.0}); return y; };
+  const ya=tower(ax,az), yb=o.end?tower(bx,bz):G(bx,bz);
+  for(const [k,w] of ARM) for(const s of [-1,1]){ const x0=ax+px*s*w, z0=az+pz*s*w, x1=bx+px*s*w, z1=bz+pz*s*w, y0=ya+h*k-0.55, y1=yb+h*k-0.55, n=6, sag=Math.min(2.2,L*0.045);
+      for(let i=0;i<n;i++){ const a=i/n, b=(i+1)/n, f=t=>-Math.sin(t*Math.PI)*sag; P_(cyl(1,1,1,4),C40.wire,segMat(lerp(x0,x1,a),lerp(y0,y1,a)+f(a),lerp(z0,z1,a),lerp(x0,x1,b),lerp(y0,y1,b)+f(b),lerp(z0,z1,b),0.035),{shadow:false}); } } };
+// 貨物の線路(地面の上・まくら木と2本のレール)。{t:'rail',pts:[[ax,az],[bx,bz]],old}  old:1=使われていない古い線路(さび色・草むす)
+OB.rail=(o)=>{ const [ax,az]=o.pts[0], [bx,bz]=o.pts[1], L=Math.hypot(bx-ax,bz-az)||1, ux=(bx-ax)/L, uz=(bz-az)/L, px=-uz, pz=ux, ry=Math.atan2(-uz,ux), n=Math.max(1,Math.round(L/4)), rc=o.old?0x8a5a3c:0xaeb4ba, bc=o.old?0x8d8676:0x9a9c9e;
+  for(let i=0;i<n;i++){ const a=i/n, b=(i+1)/n, x0=lerp(ax,bx,a), z0=lerp(az,bz,a), x1=lerp(ax,bx,b), z1=lerp(az,bz,b), y0=Math.max(0.1,G(x0,z0)), y1=Math.max(0.1,G(x1,z1)), sl=L/n;
+    P_(U1(),bc,T((x0+x1)/2,(y0+y1)/2+0.04,(z0+z1)/2,ry,sl+0.05,0.12,3.0),{vary:0.05,shadow:false});
+    for(const s of [-1,1]) P_(cyl(1,1,1,4),rc,segMat(x0+px*s*0.75,y0+0.2,z0+pz*s*0.75,x1+px*s*0.75,y1+0.2,z1+pz*s*0.75,0.07));
+    for(let j=0;j<4;j++){ const t=(j+0.5)/4, x=lerp(x0,x1,t), z=lerp(z0,z1,t); P_(U1(),o.old?0x6f6659:0x6b6f74,T(x,lerp(y0,y1,t)+0.12,z,ry,0.26,0.1,2.3)); } } };
+// 人の乗らない貨物列車(運転席なし・箱の車両)。{t:'ftrain',x,z,rot,n,old}  線路は x 軸(rot で回す)
+OB.ftrain=(o)=>{ const R=rng(((o.x*23+o.z*31)|0)+941), rot=(o.rot||0)*DEG, n=o.n||3, CL=11, y=Math.max(0.1,G(o.x,o.z))+0.26, M=T(o.x,y,o.z,rot), tot=n*CL+(n-1)*1.0;
+  for(let i=0;i<n;i++){ const cx=-tot/2+CL/2+i*(CL+1.0), cc=C40.cont[(R()*C40.cont.length)|0];
+    P_(rbox(CL,0.45,2.5,0.1,1),0x4b5058,local(M,cx,0.72,0)); for(const sx of [-1,1]) for(const sz of [-1,1]) P_(cyl(0.38,0.38,0.24,12),0x2f3338,local(M,cx+sx*(CL/2-1.6),0.4,sz*0.95,0,1,1,1,Math.PI/2));
+    if(o.flat&&i%2){ for(const q of [-1,1]) P_(rbox(4.2,1.3,2.2,0.08,1),C40.cont[(R()*C40.cont.length)|0],local(M,cx+q*2.4,1.6,0),{vary:0.04}); }
+    else { P_(rbox(CL-0.5,2.5,2.4,0.14,1),o.old?0x9b8f7d:cc,local(M,cx,2.2,0),{vary:0.04}); for(const sz of [-1,1]) P_(U1(),0xffffff,local(M,cx,2.6,sz*1.21,0,CL-1.4,0.14,0.02)); }
+    if(i<n-1) P_(U1(),0x3a3f46,local(M,cx+CL/2+0.5,0.8,0,0,1.0,0.2,0.3)); }
+  if(!o.old){ CUR.B.add(rbox(0.06,0.5,2.0,0.02,1),MAT.glow,local(M,-tot/2-0.02,2.1,0),{col:0x8fe4ff,shadow:false}); CUR.B.add(rbox(0.06,0.5,2.0,0.02,1),MAT.glow,local(M,tot/2+0.02,2.1,0),{col:0xff7a60,shadow:false}); }
+  addCol({t:'b',x:o.x,z:o.z,hw:tot/2+0.2,hd:1.5,rot,top:y+4}); };
+// 毒の泥の池(レアアースの精錬の残りかす。白っぽいふちと、黄みどりの泥)。{t:'toxicpond',x,z,rx,rz}  平らな所に置く。中へは入れない
+OB.toxicpond=(o)=>{ const R=rng(((o.x*13+o.z*19)|0)+953), rx=o.rx||8, rz=o.rz||6, y=G(o.x,o.z)+0.04;
+  P_(cyl(1,1,0.05,28),c24(C40.crust,R),T(o.x,y,o.z,0,rx*1.1,1,rz*1.1),{shadow:false,vary:0.05}); P_(cyl(1,1,0.05,28),c24(C40.toxD,R),T(o.x,y+0.02,o.z,0,rx*1.0,1,rz*1.0),{shadow:false,vary:0.04});
+  for(let i=0;i<10;i++){ const a=R()*6.28, d=i?Math.sqrt(R())*0.55:0, s=i?0.3+R()*0.3:0.8; P_(cyl(1,1,0.05,18),c24(C40.tox,R),T(o.x+Math.cos(a)*d*rx,y+0.04+i*0.004,o.z+Math.sin(a)*d*rz,R()*6,rx*s,1,rz*s),{shadow:false,vary:0.05}); }
+  for(let i=0;i<7;i++){ const a=R()*6.28, x=o.x+Math.cos(a)*rx*1.02, z=o.z+Math.sin(a)*rz*1.02; P_(rbox(1,1,1,0.2,1),c24(C40.crust,R,0.9),T(x,G(x,z)+0.15,z,R()*6,0.8+R()*0.9,0.35+R()*0.3,0.7+R()*0.7),{vary:0.06}); }
+  const m=Math.max(1,Math.ceil(Math.max(rx,rz)/Math.min(rx,rz))), rr=Math.min(rx,rz)*0.92; for(let i=0;i<m*2-1;i++){ const t=m>1?(i/(m*2-2))*2-1:0, dl=Math.max(rx,rz)-rr; addCol({t:'c',x:o.x+(rx>=rz?t*dl:0),z:o.z+(rx>=rz?0:t*dl),r:rr}); } };
+// 太い鎖とケーブルの山(港の倉の前)。{t:'cablepile',x,z,n}
+OB.cablepile=(o)=>{ const R=rng(((o.x*7+o.z*11)|0)+967), y=G(o.x,o.z), n=o.n||5, tor=cached('c40tor',()=>new THREE.TorusGeometry(1,0.2,6,16));
+  for(let i=0;i<n;i++){ const k=i%3, lv=(i/3)|0, a=k*2.1+lv, r=lv?0.5:1.25, s=1.0-lv*0.12+R()*0.1; P_(tor,i%2?0x2f3338:0x4a4f58,T(o.x+Math.cos(a)*r,y+0.22+lv*0.42,o.z+Math.sin(a)*r,R()*6,s,s,1.1,Math.PI/2),{ao:y}); }
+  for(let i=0;i<8;i++){ const a=R()*6.28, r=1.6+R()*0.9; P_(rbox(0.5,0.22,0.3,0.1,1),0x3a3f46,T(o.x+Math.cos(a)*r,y+0.12,o.z+Math.sin(a)*r,R()*6)); }
+  addCol({t:'c',x:o.x,z:o.z,r:2.3}); };
+// 灰色の大きな船(甲板は歩く床 terrain.bridges と同じ高さ h)。{t:'warship',x,z,w,L,h,flag,tw}  向きは北(-z)がへさき。flag:1=旗艦(高い塔)。tw=塔の左右(-1/1)
+OB.warship=(o)=>{ const w=o.w||22, L=o.L||26, h=o.h||2.6, tw=o.tw||1, M=T(o.x,0,o.z,0), th=o.flag?9:5;
+  P_(rbox(w,h+1.6,L,0.5,2),C40.hull,local(M,0,(h-1.6)/2-0.08,0),{vary:0.03}); P_(rbox(w+0.1,0.5,L+0.1,0.1,1),C40.hullD,local(M,0,0.15,0));
+  P_(rbox(w*0.7,h+1.4,5,0.5,2),C40.hull,local(M,0,(h-1.4)/2-0.1,-L/2-1.6)); P_(rbox(w*0.38,h+1.2,4,0.5,2),C40.hull,local(M,0,(h-1.2)/2-0.12,-L/2-4.4));
+  P_(rbox(w-0.5,0.1,L-0.5,0.04,1),C40.deck,local(M,0,h-0.05,0),{vary:0.03,shadow:false});
+  for(const s of [-1,1]) CUR.B.add(rbox(0.06,0.05,L-1.2,0.02,1),MAT.glow,local(M,s*(w/2-0.35),h+0.03,0),{col:o.flag?0xff9a60:0x8fe4ff,shadow:false});
+  const tx=tw*(w/2-2.6), tz=L/2-4.6; P_(rbox(3.6,th,6.4,0.3,1),0xa3abb3,local(M,tx,h+th/2,tz),{vary:0.03}); P_(rbox(3.9,0.9,6.7,0.2,1),0x39424e,local(M,tx,h+th-1.2,tz)); P_(cyl(0.09,0.12,4.5,6),0xdfe2e5,local(M,tx,h+th+2.2,tz)); P_(rbox(2.4,0.12,0.12,0.03,1),0xdfe2e5,local(M,tx,h+th+3.2,tz));
+  if(o.flag){ P_(rbox(5.2,2.2,4.2,0.3,1),0xb3bac1,local(M,tx-tw*0.6,h+th+0.9,tz)); CUR.B.add(rbox(5.3,0.14,4.3,0.04,1),MAT.glow,local(M,tx-tw*0.6,h+th+0.4,tz),{col:0xffd36b,shadow:false}); }
+  addCol({t:'b',x:o.x+tx,z:o.z+tz,hw:2.0,hd:3.4,rot:0,top:h+th}); };
+// 船と船をつなぐ太い鎖(たるむ)。{t:'chain',pts:[[ax,az],[bx,bz]],y}
+OB.chain=(o)=>{ const [ax,az]=o.pts[0], [bx,bz]=o.pts[1], y=o.y!=null?o.y:2.6, n=5, sag=o.sag!=null?o.sag:0.6; for(let i=0;i<n;i++){ const a=i/n, b=(i+1)/n, f=t=>y-Math.sin(t*Math.PI)*sag; P_(cyl(1,1,1,6),0x30343a,segMat(lerp(ax,bx,a),f(a),lerp(az,bz,a),lerp(ax,bx,b),f(b),lerp(az,bz,b),0.13)); } };
+// 崖から垂れるつるの幕(禁区)。{t:'vines',pts:[[ax,az],[bx,bz]],h,n}  線にそって、高さ h から地面近くまで細い緑の帯を垂らす
+OB.vines=(o)=>{ const [ax,az]=o.pts[0], [bx,bz]=o.pts[1], L=Math.hypot(bx-ax,bz-az)||1, n=o.n||Math.max(4,Math.round(L/1.1)), h=o.h||14, R=rng(((ax*17+az*29)|0)+983), ry=Math.atan2(-(bz-az),bx-ax);
+  for(let i=0;i<n;i++){ const t=(i+R()*0.8)/n, x=lerp(ax,bx,t)+(R()-0.5)*1.2, z=lerp(az,bz,t)+(R()-0.5)*1.2, y=G(x,z), len=h*(0.45+R()*0.55), top=y+h*(0.8+R()*0.25), w=0.12+R()*0.22;
+    P_(U1(),c24(R()<0.6?C24.leafD:C24.leaf,R,0.85+R()*0.2),T(x,top-len/2,z,ry+(R()-0.5)*0.6,w,len,0.06,(R()-0.5)*0.08,(R()-0.5)*0.08),{shadow:false,vary:0.08});
+    if(R()<0.35) P_(blob(i%5,0.3,8,6),c24(C24.leaf,R),T(x,top-len+0.2,z,R()*6,0.7+R()*0.5,0.5,0.7+R()*0.5),{shadow:false}); } };
