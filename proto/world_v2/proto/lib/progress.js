@@ -226,7 +226,7 @@ function ancientAlly(pg,mid,lv){ if(!pg||!ANCIENT_FUSIONS.includes(+mid)) return
   if(pg.party.length<(pg.partyMax||CFG.partyMax)) pg.party.push(c.uid); return c; }
 // 2026-12-11 オーナー「最初からイーグリズとか選択できるバグ」: 物語の勝負で融合の仕方だけ覚えた古代(14話でニーナとマルコに勝つ→イーグリズ)が、次に読みこんだ時に その姿の子として仲間に入っていた(「覚えた古代＝倒した古代」と見ていた)
 //   → その姿の子が入るのは、地図の古代テリオンに本当に勝った時(その古代の印 SAVE.flags)だけ。印が無いのに入っている子(src:'ancient')は読みこんだ時に外す(融合の仕方は覚えたまま)。表に無い古代は今まで通り
-const ANCIENT_WIN_FLAG={2037:'gr_eagriz', 2042:'gr_raijin', 2045:'gr_pega', 2036:'gr_ikazuchi', 2041:'cn_tigerbear', 2051:'cn_yata', 2038:'cn_mosu', 2063:'cn_deskama', 2005:'cn_ladon', 1018:'nr_yggdran'};   /* 2026-12-16 中国の地図に古代として足した4体: 前にデータで融合の仕方だけ覚えていた人に、勝っていないのにその姿の子が入らないように */   // ギリシャ編の地図のぬし(regions の wild[].flag)
+const ANCIENT_WIN_FLAG={2037:'gr_eagriz', 2042:'gr_raijin', 2045:'gr_pega', 2036:'gr_ikazuchi', 2041:'cn_tigerbear', 2051:'cn_yata', 2038:'cn_mosu', 2063:'cn_deskama', 2005:'cn_ladon', 1018:'nr_yggdran', 2059:'gr_ekuri'};   /* 2026-12-16 中国の地図に古代として足した4体: 前にデータで融合の仕方だけ覚えていた人に、勝っていないのにその姿の子が入らないように */   // ギリシャ編の地図のぬし(regions の wild[].flag)
 function ancientWon(mid){ const fl=ANCIENT_WIN_FLAG[+mid]; if(!fl) return null; return !!(SAVE&&SAVE.flags&&SAVE.flags[fl]); }
 function ancientPrune(pg){ const drop=pg.roster.filter(c=>c.src==='ancient'&&ANCIENT_FUSIONS.includes(+c.mid)&&ancientWon(c.mid)===false).map(c=>c.uid); if(!drop.length) return;
   pg.roster=pg.roster.filter(c=>!drop.includes(c.uid)); pg.party=pg.party.filter(u=>!drop.includes(u)); if(!pg.party.length&&pg.roster.length) pg.party.push(pg.roster[0].uid);

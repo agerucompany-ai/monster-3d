@@ -270,7 +270,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 <script src="lib/v83char.js"></script>
 <script src="../chars/viewer/hero_v2.js"></script>
 <script src="../v3/chars/char_v3.js"></script>
-<script src="lib/progress.js?v=20261217a"></script>
+<script src="lib/progress.js?v=20261217b"></script>
 <script src="lib/pay.js"></script>
 <script>
 (function(){
@@ -2833,7 +2833,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   if(e.n){ HERO.yaw=Math.atan2(e.n.x-HERO.x,e.n.z-HERO.z); e.n.yaw=Math.atan2(HERO.x-e.n.x,HERO.z-e.n.z); talkTo(e.n,e.n.o.n+'が勝負をしかけてきた！'); { const sc0=grTrainerScene(e.n); if(sc0&&SC[sc0]&&!(SAVE&&SAVE.flags['seen_'+sc0])){ await sleep(500); bangEl.style.display='none'; talkClose(); await grScene(sc0,e.n); if(SAVE) SAVE.flags['seen_'+sc0]=1; } } }
   if(e.m) toast(e.m.o.ancient?'古代テリオン・'+monName(e.m.o.id)+'が、こちらを見た！':(e.m.o.boss?monName(e.m.o.id)+'が、嵐の中から現れた！':'野生の'+monName(e.m.o.id)+'が飛び出してきた！'));
   if(e.m&&e.m.o.scene&&SC[e.m.o.scene]&&!(SAVE&&SAVE.flags['seen_'+e.m.o.scene])){ await sleep(500); bangEl.style.display='none'; await storyField(e.m.o.scene); if(SAVE) SAVE.flags['seen_'+e.m.o.scene]=1; }   // 古代テリオン(守り)・ボスに会う場面
-  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261216cn2');
+  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261217a');
   await new Promise(r=>setTimeout(r,e.n?1300:700)); bangEl.style.display='none'; talkClose();
   flashEl.style.opacity=1; await load; await new Promise(r=>setTimeout(r,350));
   PAUSED=true; flashEl.style.opacity=0; const place=placeAt(HERO.x,HERO.z); STATS.battles=(STATS.battles||0)+1;
@@ -3110,7 +3110,7 @@ function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false
 addEventListener('resize',resize);
 
 // ---------------------------------------------------------------- マップ(街と自然を分けて、そのマップの分だけ読む。出入口で暗転して切り替え)
-const REG_VER='20261217cn1';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
+const REG_VER='20261217cn2';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fadeEl=document.getElementById('fade'), objEl=document.getElementById('obj');
 function clearMap(){
@@ -3170,7 +3170,7 @@ const BRIEF_NO={};   // 野生のいない土地(村)
 const briefRegion=id=>MAPC[id]?Promise.resolve(MAPC[id]):fetch('regions/'+id+'.json?v='+REG_VER).then(r=>r.json()).then(j=>(MAPC[id]=j));
 const briefHas=R=>!!(R&&(R.wild||[]).some(w=>!w.ancient&&!w.boss));
 const briefArc=id=>id.startsWith('cn_')?'china':id.startsWith('eg_')?'egypt':id.startsWith('nr_')?'norse':'greece';
-async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261216cn2'); await MONS_P; return window.MonBattle; }
+async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261217a'); await MONS_P; return window.MonBattle; }
 const BRIEF_TK=['plain','forest','wasteland','sea','water','ruins','lava','snow','gloom'];
 function briefBoards(R){ const B=R.battle, out=[]; const add=(tt,a)=>{ if(!tt||typeof tt!=='string') return; let o=out.find(x=>x.tt===tt); if(!o){ o={tt,areas:[]}; out.push(o); } if(a&&!o.areas.includes(a)) o.areas.push(a); };
   if(!B){ add('meadow'); add('olive'); if(R.terrain&&(R.terrain.streams||[]).length) add('stream','川ぞい'); if(R.terrain&&(R.terrain.coast||[]).length) add('seaside','海ぞい'); return out; }   // 盤の指定が無いマップ(オリーブの丘)は placeAt と同じ(草原・オリーブ畑・小川・海辺)
@@ -3379,7 +3379,7 @@ function objText(){ const f=SAVE?SAVE.flags:{}; if(!f.arrived||TESTMODE) return 
   if(!f.cn_karst) return '谷の東の道から、南の山(漓江)へ'; if(!f.guard_s) return '月の峰で、南の守り・フェニクに会う'; if(!f.cn_pillars) return 'リニアの駅から、雲海の石柱へ'; if(!f.cn_gorges) return 'ガラスの橋をわたり、北の大河へ';
   if(!f.guard_n) return '大河の岩の上で、北の守り・ヒョウガイアに会う'; if(!f.cn_thunder) return '大河の東の船着き場から、東の島へ'; if(!f.cn_nue) return '夜の竹の森で、ノクトライガをしずめる'; if(!f.cn_sajin) return '雷の社で、八つ首の竜サジンノオロチを止める';
   if(!f.cn_capital) return '島の北の船着き場から、古い都へ'; if(!f.cn_champ) return '鐘楼の前のメイリンと勝負して、古印をもらう'; if(!f.cn_kunlun) return '都の北門から、雪の高原へ';
-  if(!f.cn_setsu) return '氷河の奥で、雪の竜セツリュウをしずめる'; if(!f.cn_sea) return '空の船で都市へ戻り、外灘の船着き場から東の海へ'; if(!f.cn_ransom) return '海の上の台で、ランサムを止める'; if(!f.cn_dragon) return '青龍の眠る岩で、セイリュと青龍の前に立つ';
+  if(!f.cn_setsu) return '氷河の奥で、雪の竜セツリュウをしずめる'; if(!f.cn_sea) return '空の船で都市へ戻り、外灘の船着き場から東の海へ'; if(!f.cn_ransom) return '防波堤の先で、青龍セイリュウに会う';   /* 2026-12-17 前は「海の上の台で、ランサムを止める」(30話版。今の防波堤にランサムはいない) */ if(!f.cn_dragon) return '青龍の眠る岩で、セイリュと青龍の前に立つ';
   // 第3期 エジプト編(2026-10-26 regions/make_egypt_arc.py)
   if(false){   /* 2026-12-16 オーナー「エジプト編をなしにする」: エジプトの目的は出さない(文は残す) */
   if(!f.eg_cairo) return '港町の防波堤の先の船で、エジプトのナディアのところへ'; if(!f.eg_giza) return 'ナイルの橋を西へ渡り、ギザの台地へ'; if(!f.eg_sphinga) return 'スフィンクスの前で、スフィンガに会う';
@@ -3394,7 +3394,7 @@ function objText(){ const f=SAVE?SAVE.flags:{}; if(!f.arrived||TESTMODE) return 
   if(!f.nr_uppsala) return '空の船でオスロへ戻り、リニアでウプサラへ'; if(!f.nr_odin) return '王の塚の上で、オーディガルに会う'; if(!f.nr_sleip) return '木の教会の前で、スレイプニアに会う';
   if(!f.nr_lapland) return '北のリニアで、ラップランドへ'; if(!f.nr_aurora) return 'オーロラの見はらし台で、オーロフに会う'; if(!f.nr_fenrir) return '凍った湖の島で、フェンガロをしずめる';
   if(!f.nr_ygg) return 'ラップランドの門を北へぬけ、世界樹の森へ'; if(!f.nr_nidhogg) return '世界樹の根もとで、ニドグラをしずめる'; if(!f.nr_svalbard) return '森の空の船乗り場から、スヴァールバルへ';
-  if(!f.nr_narwhal) return '海の氷の先で、モノケロスに会う'; if(!f.nr_glacier) return '海の氷をわたり、氷の研究所へ'; if(!f.nr_ransom3) return '研究所の前の広場で、ランサムを止める'; if(!f.nr_bot) return '研究所の入口で、ボットを止める';
+  if(!f.nr_narwhal) return '海の氷の先で、モノケロスに会う'; if(!f.nr_glacier) return '海の氷をわたり、氷の研究所へ'; if(!f.nr_ransom3) return '研究所の前の広場で、研究所の番人を止める';   /* 2026-12-17 前は「ランサムを止める」 */ if(!f.nr_bot) return '研究所の入口で、ボットを止める';
   if(!f.nr_core) return '研究所の門から、アークの中心へ'; if(!f.nr_bella3) return 'サーバーの部屋で、ベラドンナを止める'; if(!f.nr_adrian) return 'アークの中心の前で、スペクターと向き合う'; if(!f.nr_ragna) return 'アークの中心で、ラグナディオの前に立つ';
   return 'ゲームクリア。空の船で東京へ(エンディングは未作成)'; }
 function objUpdate(){ const t=(typeof grOn==='function'&&grOn())?'':objText();   /* 2026-11-20 オーナー「画面にどこいくか出さず、会話でわかるように」: ギリシャ編は行き先の文字を出さない */ objEl.textContent=t; objEl.style.display=t&&!STORY&&!TRANS?'block':'none'; }

@@ -5668,7 +5668,7 @@ function firstSetup(){ if(!T3()) return; const F=TACT.first, md=String(F.mode||'
 function behindOf(o){ return T3() && !!state && state.phase==='battle' && hpShare(o)<TACT.behind.share; }
 // ---- シリーズと合体攻撃(data/series.json) ----
 let SERIES=[]; const SERIES_OF={};
-function applySeries(data){ SERIES=((data&&data.series)||[]).slice(); for(const k in SERIES_OF) delete SERIES_OF[k];
+function applySeries(data){ SERIES=((data&&data.series)||[]).filter(s=>!s.off);   /* 2026-12-17 オーナー「エジプトはなくす」: series.json で "off":true のシリーズ(エジプトの神と合体攻撃4つ)は読まない(データは残す) */ for(const k in SERIES_OF) delete SERIES_OF[k];
   for(const s of SERIES){ const ids=new Set(); for(const b of (s.lines||[])) for(const id of lineUpIds(+b)) ids.add(id); for(const f of (s.fusions||[])) if(MID[+f]) ids.add(+f);
     if(Array.isArray(s.types)) for(const m of MONSTERS) if(s.types.some(ty=>hasType(m,ty))) ids.add(m.id);
     s._ids=ids; for(const id of ids) (SERIES_OF[id]||(SERIES_OF[id]=[])).push(s); for(const c of (s.combos||[])) c._s=s; } }

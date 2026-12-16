@@ -21,7 +21,7 @@
     {"id":"heraklescharge", "name":"ヘラクレスホーン", "n":2, "need":[1033], "range":2, "area":0, "mult":1.3, "fx":{"knock":1}, "tx":"英雄の角で つき飛ばす"},
     {"id":"olympusflare", "name":"オリンポスフレア", "n":3, "range":3, "area":1, "mult":1.35, "fx":{"ail":"burn","chance":0.4}, "tx":"神々の山の炎"}
    ]},
-  {"id":"egypt", "name":"エジプトの神", "icon":"s_egypt", "color":"#f0b040",
+  {"id":"egypt", "off":true, "name":"エジプトの神", "icon":"s_egypt", "color":"#f0b040",
    "lines":[1004,1011], "fusions":[2010,2011,2016,2032,2059,2068,2012],
    "combos":[
     {"id":"serketsting", "name":"セルケトスティング", "n":2, "need":[1004,1011], "range":2, "area":0, "mult":1.25, "fx":{"ail":"poison","chance":0.8,"pierce":0.3}, "tx":"サソリとワニの女神と神の ひと刺し"},
