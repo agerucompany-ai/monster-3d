@@ -38,8 +38,7 @@ const X_BG={ anime_eg_port:['anime_tokyo_skyport','sand'], anime_eg_hospital:['a
   anime_nr_mount:['anime_olive_hill','snow'], anime_nr_cave:['anime_oliva_lab','ice'], anime_nr_ridge:['anime_olive_hill','snow'], anime_nr_pass:['anime_olive_hill','snow'], anime_nr_fog:['anime_olive_hill','fog'],
   anime_nr_exchange:['anime_oliva_lab','snow'], anime_nr_square_dawn:['anime_temple_ruins','dawn'], anime_nr_stairs:['anime_oliva_lab','ice'], anime_nr_temple:['anime_temple_ruins','ice'],
   anime_nr_core:['anime_oliva_lab','ice'], anime_nr_hut:['anime_oliva_lab','snow'], anime_nr_greece_window:['anime_oliva_plaza','dusk'],
-  anime_end_sea:['anime_aegean_dawn',''], anime_end_sea_dusk:['anime_aegean_dawn','dusk'], anime_end_beach:['anime_greek_port','dawn'], anime_end_beach_day:['anime_greek_port',''], anime_end_beach_dusk:['anime_greek_port','dusk'],
-  anime_end_skyport:['anime_tokyo_skyport',''], anime_end_bus:['anime_aegean_dawn',''], anime_end_shrine:['anime_olive_hill','green'] };
+  /* 2026-12-16 終章の8枚(anime_end_*)は本物の絵を intro/ に置いたので、仮の置きかえを外した(空中港に東京の空港の絵が出ていた) */ };
 const X_FILT={ sand:'sepia(.45) saturate(1.3) brightness(1.02)', ice:'saturate(.45) hue-rotate(165deg) brightness(1.06)', fog:'brightness(1.18) saturate(.25) contrast(.75) blur(1px)', green:'saturate(1.25) hue-rotate(-18deg) brightness(.92)' };
 
 // ---- 段を進める(3つの編で同じ) ----
