@@ -3374,12 +3374,12 @@ function objText(){ const f=SAVE?SAVE.flags:{}; if(!f.arrived||TESTMODE) return 
   if(!f.delphi) return '山道の先、山の村デルフィナへ'; if(!f.sophia) return '神殿のソフィアと勝負して、古印をもらう'; if(!f.guard4) return '山の天文台で、守り④に会う';
   if(!f.stadium_under) return '空の船でオリーヴァ村へ帰り、競技場の跡の下へ'; if(!f.king) return '競技場の下で、王に会う'; }
   // 第2期 中国編(2026-10-26 正本: 中国編.md 5章)
-  if(!f.cn_bund) return '丘の空の船乗り場から、東の果ての巨大都市へ'; if(!f.cn_bamboo) return '都市の西の門から、竹海の村へ'; if(!f.cn_dojo) return 'かまきり拳の道場で、師範と勝負して古印をもらう';
-  if(!f.cn_plateau) return '村の西の道から、西の高原へ'; if(!f.guard_w) return '白虎の岩で、西の守り・ボルケンに会う'; if(!f.cn_fossil) return '高原の北の道から、化石の谷へ'; if(!f.cn_kagu) return '火の山の火口で、イグニドラをしずめる';
-  if(!f.cn_karst) return '谷の東の道から、南の山(漓江)へ'; if(!f.guard_s) return '月の峰で、南の守り・フェニクに会う'; if(!f.cn_pillars) return 'リニアの駅から、雲海の石柱へ'; if(!f.cn_gorges) return 'ガラスの橋をわたり、北の大河へ';
-  if(!f.guard_n) return '大河の岩の上で、北の守り・ヒョウガイアに会う'; if(!f.cn_thunder) return '大河の東の船着き場から、東の島へ'; if(!f.cn_nue) return '夜の竹の森で、ノクトライガをしずめる'; if(!f.cn_sajin) return '雷の社で、八つ首の竜サジンノオロチを止める';
-  if(!f.cn_capital) return '島の北の船着き場から、古い都へ'; if(!f.cn_champ) return '鐘楼の前のメイリンと勝負して、古印をもらう'; if(!f.cn_kunlun) return '都の北門から、雪の高原へ';
-  if(!f.cn_setsu) return '氷河の奥で、雪の竜セツリュウをしずめる'; if(!f.cn_sea) return '空の船で都市へ戻り、外灘の船着き場から東の海へ'; if(!f.cn_ransom) return '防波堤の先で、青龍セイリュウに会う';   /* 2026-12-17 前は「海の上の台で、ランサムを止める」(30話版。今の防波堤にランサムはいない) */ if(!f.cn_dragon) return '青龍の眠る岩で、セイリュと青龍の前に立つ';
+  if(!f.cn_bund) return '丘の空の船乗り場から、東の果ての巨大都市へ'; if(!f.cn_bamboo) return '都市の西の門から、竹海の村へ';   /* 2026-12-17 30話版の旗で、今の地図に立てる相手がいない物は外すか今の旗に: 道場の師範 cn_dojo・メイリン cn_champ=外す／守り guard_w→cn_bolken・guard_s→cn_phenix・guard_n→cn_hyogaia */
+  if(!f.cn_plateau) return '村の西の道から、西の高原へ'; if(!f.guard_w&&!f.cn_bolken) return '竹海の村の丘の塔で、白虎ボルケンに会う'; if(!f.cn_fossil) return '高原の北の道から、化石の谷へ'; if(!f.cn_kagu) return '火の山の火口で、イグニドラをしずめる';
+  if(!f.cn_karst) return '谷の東の道から、南の山(漓江)へ'; if(!f.guard_s&&!f.cn_phenix) return '月の峰で、南の守り・フェニクに会う'; if(!f.cn_pillars) return 'リニアの駅から、雲海の石柱へ'; if(!f.cn_gorges) return 'ガラスの橋をわたり、北の大河へ';
+  if(!f.guard_n&&!f.cn_hyogaia) return '雪の高原の氷の湖で、北の守り・ヒョウガイアに会う'; if(!f.cn_thunder) return '大河の東の船着き場から、東の島へ'; if(!f.cn_nue) return '夜の竹の森で、ノクトライガをしずめる'; if(!f.cn_sajin) return '雷の社で、八つ首の竜サジンノオロチを止める';
+  if(!f.cn_capital) return '島の北の船着き場から、古い都へ'; if(!f.cn_kunlun) return '都の北門から、雪の高原へ';
+  if(!f.cn_setsu) return '氷河の奥で、雪の竜セツリュウをしずめる'; if(!f.cn_sea) return '空の船で都市へ戻り、外灘の船着き場から東の海へ'; if(!f.cn_dragon_t&&!f.cn_dragon) return '防波堤の先で、青龍セイリュウに会う';   /* 2026-12-17 前は旗 cn_ransom「海の上の台で、ランサムを止める」と cn_dragon「青龍の眠る岩で…」(30話版)。今の防波堤にいるのは古のセイリュウ(旗 cn_dragon_t)だけなので、それに勝てば先へ */
   // 第3期 エジプト編(2026-10-26 regions/make_egypt_arc.py)
   if(false){   /* 2026-12-16 オーナー「エジプト編をなしにする」: エジプトの目的は出さない(文は残す) */
   if(!f.eg_cairo) return '港町の防波堤の先の船で、エジプトのナディアのところへ'; if(!f.eg_giza) return 'ナイルの橋を西へ渡り、ギザの台地へ'; if(!f.eg_sphinga) return 'スフィンクスの前で、スフィンガに会う';
