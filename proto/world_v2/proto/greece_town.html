@@ -3227,7 +3227,8 @@ objEl.addEventListener('click',()=>{ if(BRIEF||STORY||TRANS||ENC||!D) return; ma
 function objTarget(){ try{ if(typeof grOn!=='function'||!grOn()) return null; const s=grCur(); if(!s) return null;
   if(s.kind==='go'||s.map!==MAP){ const to=s.kind==='go'?s.to:s.map, e=grExitTo(to); if(!e) return null; const r=e.r; return {x:(r[0]+r[2])/2,z:(r[1]+r[3])/2,t:(GR_MAPJ[e.to]||e.to)+'へ'}; }   // 2026-11-17 遠い地図へは、道すじの次の地図への出口
   if(GR_GUIDE&&GR_GUIDE.walk&&GR_GUIDE.id===s.id){ const m=GR_GUIDE.mem[Object.keys(GR_GUIDE.mem)[0]]; const at=Array.isArray(s.at)?s.at[0]:s.at; return {x:m?m.x:GR_GUIDE.x,z:m?m.z:GR_GUIDE.z,t:(m?GR_GUIDE_ART[m.who].n:at)||'ここ'}; }
-  if(s.at&&s.at!=='*'){ const at=Array.isArray(s.at)?s.at[0]:s.at; const p=grCastPt(at); if(p) return {x:p[0],z:p[1],t:at}; }
+  if(s.at&&s.at!=='*'){ const at=Array.isArray(s.at)?s.at[0]:s.at; const p=grCastPt(at); if(p) return {x:p[0],z:p[1],t:at};
+    const a=(D.areas||[]).find(a=>a.n===at), q=a&&(a.pt||a.c||(a.r&&[(a.r[0]+a.r[2])/2,(a.r[1]+a.r[3])/2])); if(q) return {x:q[0],z:q[1],t:at}; }   /* 2026-12-16 行き先が遠くて区画がまだ無い間(8話の朝、森の外れから古いぶどう畑)は grCastPt が null で地図の赤い印が出なかった → 地図の json の代表の点でおおよその印を出す(近づけば正確な点になる) */
   return null; }catch(e){ return null; } }
 function briefFix(){ for(const n of NPCS){ const o=n.o; if(!o.cands) continue; const c=chunkAt(o.cands[0][0],o.cands[0][1]); if(!c||c.state!==2) continue;   // 区画(壁・建物の当たり)ができてから、ぶつからない所に立ち直す
     const q=o.cands.find(q=>{ const cc=chunkAt(q[0],q[1]); return cc&&cc.state===2&&walkOK(q[0],q[1])&&colFree(q[0],q[1],0.6); })||o.cands[0]; delete o.cands;
