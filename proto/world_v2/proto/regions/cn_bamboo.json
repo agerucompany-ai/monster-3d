@@ -277,6 +277,24 @@
    "was": 1024,
    "need": "c24_12",
    "trial": "c24_12"
+  },
+  {
+   "id": 2063,
+   "x": 30,
+   "z": -50,
+   "r": 0,
+   "h": 1.5,
+   "ancient": 1,
+   "scene": null,
+   "after": null,
+   "flag": "cn_deskama",
+   "lv": 24,
+   "tier": 3,
+   "tune": {
+    "hp": 2.5,
+    "atk": 2
+   },
+   "need": "c24_24"
   }
  ],
  "drones": [],

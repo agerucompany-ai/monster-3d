@@ -14,7 +14,7 @@ const CFG={
   key:'w2_save_v1', sub:'prog',
   startLv:5,                                  // 相棒のはじめのレベル
   recruit:{1:0.50, 2:0.30, 3:0.15},           // 倒した時に仲間になる確率(段ごと)。その種類(系統)で初回のみ
-  recruitArc:{greece:1.0, china:0.75, egypt:0.6, norse:0.45},   // 2026-10-28 オーナー: 5〜50%。後の編ほど下がる
+  recruitArc:{greece:1.0, china:0.75, egypt:0.6, norse:0.45},   /* 2026-12-16 エジプト編はなし(egypt の数は使わないが残す) */   // 2026-10-28 オーナー: 5〜50%。後の編ほど下がる
   cradleW:{1:60, 2:30, 3:10},   // 生み出すで出る段の重み(1体あたり)
   recruitDragon:0.05, recruitMin:0.05, recruitMax:0.50,           // 竜タイプは5%
   // 2026-10-30 店(オーナー承認の数): 肉=戦いの中で野生の子にあげると 倒した時に仲間になる確率に足す(同じ子は足し算)。上限80%・竜30%。闘気の水晶=戦いの中で選んだ子の闘気+50
@@ -35,12 +35,12 @@ const CFG={
   arc:'greece',
 };
 // 編ごとの野生の系統(1段目のid)。テリオン_編ごとの表.md より。相棒3系統(1001/178/1022)は「生み出す」に入れない・融合といにしえは入れない
-const ARC_ORDER=['greece','china','egypt','norse'];
+const ARC_ORDER=['greece','china','norse'];   // 2026-12-16 オーナー「エジプト編をなしにする」: ギリシャ→中国→北欧(前は ['greece','china','egypt','norse']。ARC_POOL.egypt・ARC_RULE.egypt は使わないが残す)
 const ARC_POOL={
   greece:[1007,1014,1039,178,1026,1030,1033,166,1053,1062,1065,1036,1042,1004],   // 2026-12-03 アルマド・パオッコ・スコルンはギリシャの子(エジプトから移す)   // 2026-11-21 オーナー「ほえまるもギリシャ」「こくわっこもギリシャ」
-  china:[1019,1022,1045,1059,1068,195,26],   // 2026-12-04 オーナー「プカッコも中国で野生で出てくる設定に図鑑も変えて」(北欧から移す)   // 2026-12-03 オーナー: ピーグル系(1030)はギリシャの子なので中国の図鑑から外す   // 2026-10-28 決定54: ピリポン系(70)→ビリトラ系(1022)に入れかえ(御三家の変更・新テリオン_御三家融合.md)
+  china:[1019,1022,1045,1059,1068,195],   // 2026-12-16 オーナー: プカッコ系(26)は中国から外して北欧で初めて出す(前は末尾に 26)。サソリ・アルマジロ・ゾウの系統は中国の野生に全部の段が出るが、図鑑の数はギリシャの一覧のまま(1段目がギリシャにいるので重ねない)   // 2026-12-04 オーナー「プカッコも中国で野生で出てくる設定に図鑑も変えて」(北欧から移す)   // 2026-12-03 オーナー: ピーグル系(1030)はギリシャの子なので中国の図鑑から外す   // 2026-10-28 決定54: ピリポン系(70)→ビリトラ系(1022)に入れかえ(御三家の変更・新テリオン_御三家融合.md)
   egypt:[],   // 2026-12-03 オーナー: アルマド・パオッコ・スコルン(とコグリフ)はギリシャの子なのでエジプトの図鑑から外す(前は [1004,1036,1042])                                  // 2026-10-28 決定54: クロッコ系(1011)を外した(アレクの相棒)
-  norse:[1017,1048,16,198],                         // 2026-10-28 決定54: クマ系(178)は御三家から外れて北欧の野生に
+  norse:[1017,1048,16,198,26],   /* 2026-12-16 プカッコ系(26)を北欧へ戻す */                         // 2026-10-28 決定54: クマ系(178)は御三家から外れて北欧の野生に
 };
 const STARTERS=[1001,70,1011];
 // 2026-11-17 オーナー「フォルレオンに進化できるのが早すぎる…レベルいくらで進化を覚えるで良い」: 御三家の系統は 進化の仕方をレベルで覚える(2段目=Lv6・3段目=Lv12。物語で初めて進化する話の Lv)。その系統でいちばん高い子の Lv で見る
@@ -65,7 +65,9 @@ function lvFormOk(id){ const need=evoNeed(id); return !need || (P.hasLine(id) &&
 //   古代テリオン(マップの ancient の融合体)を倒す → bossLearn の確率でその融合の仕方を覚える(仲間の記録には入るが盤のはじめには出せない・融合でだけ出る)
 //   古代テリオン以外の融合の仕方 = 物語で融合が解禁(守り④のあと unlock.fusion)された時にまとめて覚える
 //   ボスの姿(セイリュウ・ボルケン・トールガ)は野生・群れ・生み出すに出ない。倒す → bossLearn の確率でその進化の仕方を覚える
-const ANCIENT_FUSIONS=[2042,2037,2036,2066,2017,2045,2067,2061,2028,2004,2053,2046,2048,2022,2058,2016,2032,2010,2068,2030,2012,2011,2059,2018,2027,2008,2035,2070,2069,2065,2044,2064,2062,2056,2013,2033,2071];   // proto/regions の wild[].ancient の融合体(2071 ラグナディオ=3体融合)
+const RETIRED=[2068,2010,2012,2016,2011];   // 2026-12-16 オーナー「エジプト編なし」で廃止: アヌビド・オシラント・オベリオン・スフィンガ・ラーガ(monsters.json の "retired":true と battle.js の RETIRED に合わせる。融合の一覧・データ商人・ずかんに出さない)
+const isFus=m=>!!m&&m.role==='fusion'&&!RETIRED.includes(+m.id);
+const ANCIENT_FUSIONS=[2042,2037,2036,2066,2017,2045,2067,2061,2028,2004,2053,2046,2048,2022,2058,2032,2030,2059,2018,2027,2008,2035,2070,2069,2065,2044,2064,2062,2056,2013,2033,2071, 2041,2051,2038,2063];   // 2026-12-16 廃止の5体(2016,2010,2068,2012,2011)を外し、中国の地図に古代として出した4体(タイガーベア2041・ヤタクロウ2051・モスノシシ2038・デスカマキリ2063)を足す(スルヴァ2070・オーロフ2044は前から入っている)   // proto/regions の wild[].ancient の融合体(2071 ラグナディオ=3体融合)
 const BOSS_FORMS=[291,1024,1028];
 const TRUMP_FORMS=[1061];   // 2026-10-28 オーナー: 物語の人の切り札(ボス)の姿。ディアボーグ=エジプト編第17話ランサムの切り札。野生・群れ・生み出すに出ない(野生は手前の姿で止まる)・倒すと bossLearn で覚える(greece_town の endEncounter)
 // 地方(編)ごとの野生のレベル帯と開始の段(オーナー 10/26: 後半は2段目/3段目から)。マップごとの上書きは P.config.areas[キー]={lv:[a,b], startStage:n}
@@ -136,7 +138,7 @@ P.init=function(o){ o=o||{}; BASE=o.base||scriptBase(); if(o.arc) CFG.arc=o.arc;
     .then(list=>{ MON={}; MORD={}; list.forEach((m,i)=>{ MON[m.id]=m; MORD[m.id]=i; });   /* 2026-11-13 ずかんの並び=monsters.json の順 */
       SAVE=o.save||readLS()||{v:1,flags:{},unlock:{evo:false,fusion:false},owned:[],stage:'field'};
       migrateRetiredLine(SAVE); if(!SAVE[CFG.sub]) SAVE[CFG.sub]=migrate(SAVE);
-      const pg=SAVE[CFG.sub]; if(!pg.lines) pg.lines={}; if(!pg.quests) pg.quests={}; if(!pg.log) pg.log=[]; if(!pg.partyMax) pg.partyMax=CFG.partyMax; if(!pg.arc) pg.arc=CFG.arc;
+      const pg=SAVE[CFG.sub]; if(!pg.lines) pg.lines={}; if(!pg.quests) pg.quests={}; if(!pg.log) pg.log=[]; if(!pg.partyMax) pg.partyMax=CFG.partyMax; if(!pg.arc) pg.arc=CFG.arc; if(pg.arc==='egypt') pg.arc='china';   /* 2026-12-16 エジプト編なし: 前のセーブの編を中国へ */
       pg.roster=pg.roster.filter(c=>mon(c.mid)); pg.party=pg.party.filter(u=>pg.roster.some(c=>c.uid===u));
       if(!pg.party.length&&pg.roster.length) pg.party.push(pg.roster[0].uid);
       normalizeLearn(pg); ancientSync(pg); legacySync(); emit('change',pg); return loadMoves().then(()=>P); });
@@ -192,11 +194,11 @@ P.FUSE_LV=FUSE_LV;
 P.knowsFusion=(fid)=>{ const pg=prog(); const m=mon(fid); if(!pg||!m||m.role!=='fusion') return false; return !!(pg.fusions&&pg.fusions[+fid]); };
 function fuseLvOk(fid){ const m=mon(fid); if(!m||m.role!=='fusion'||ANCIENT_FUSIONS.includes(+fid)||!Array.isArray(m.recipe)||m.recipe.length!==2) return false; return m.recipe.every(r=>P.hasLine(r)&&lineLv(baseOf(r))>=FUSE_LV); }
 P.learnFusion=(fid)=>{ const pg=prog(); if(!pg||!mon(fid)) return false; pg.fusions=pg.fusions||{}; if(pg.fusions[+fid]) return false; pg.fusions[+fid]=1; return true; };
-P.fusionLearnCheck=()=>{ return [];   /* 2026-12-06 オーナー「合体攻撃は基本的にジェムでデータを買えるように」: Lvで勝手に覚えるのはやめた(データ商人で買う・落ちているデータを拾う) */ const pg=prog(); if(!pg||!(SAVE&&SAVE.unlock&&SAVE.unlock.fusion)) return []; const out=[]; for(const m of Object.values(MON)) if(m.role==='fusion'&&!(pg.fusions&&pg.fusions[m.id])&&fuseLvOk(m.id)){ P.learnFusion(m.id); out.push(m.id); } return out.sort(byOrd); };   // 今 条件を満たした融合を覚える(覚えた分を返す)
+P.fusionLearnCheck=()=>{ return [];   /* 2026-12-06 オーナー「合体攻撃は基本的にジェムでデータを買えるように」: Lvで勝手に覚えるのはやめた(データ商人で買う・落ちているデータを拾う) */ const pg=prog(); if(!pg||!(SAVE&&SAVE.unlock&&SAVE.unlock.fusion)) return []; const out=[]; for(const m of Object.values(MON)) if(isFus(m)&&!(pg.fusions&&pg.fusions[m.id])&&fuseLvOk(m.id)){ P.learnFusion(m.id); out.push(m.id); } return out.sort(byOrd); };   // 今 条件を満たした融合を覚える(覚えた分を返す)
 P.fuseHint=(fid)=>{ const m=mon(fid); if(!m) return ''; if(P.knowsFusion(fid)) return ''; if(ANCIENT_FUSIONS.includes(+fid)) return 'この古代テリオンに勝つと覚えることがある'; if(!(SAVE&&SAVE.unlock&&SAVE.unlock.fusion)) return '物語で融合を知るまで、まだできない';
   return `町のデータ商人から、ジェム${CFG.dataPrice}で買える(落ちているデータを拾うこともある)`; };
 P.hasForm=(mid)=>{ const m=mon(mid); if(!m) return false; return m.role==='fusion'?P.knowsFusion(mid):P.knowsForm(mid); };
-P.fusionKnownList=()=>Object.values(MON).filter(m=>m.role==='fusion'&&P.knowsFusion(m.id)).map(m=>m.id).sort(byOrd);   // 2026-11-13 monsters.json の順(Object.values は id の小さい順になる)
+P.fusionKnownList=()=>Object.values(MON).filter(m=>isFus(m)&&P.knowsFusion(m.id)).map(m=>m.id).sort(byOrd);   // 2026-11-13 monsters.json の順(Object.values は id の小さい順になる)
 P.formsList=()=>{ const pg=prog(); const o=new Set(pg&&pg.forms?Object.keys(pg.forms).map(Number).filter(id=>mon(id)&&!(lvForm(id)&&starterLine(id))):[]); for(const id of lvLineForms()) if(lvFormOk(id)) o.add(id); return [...o]; };
 function lvLineForms(){ const pg=prog(); const bs=new Set(pg?pg.roster.map(c=>baseOf(c.mid)):[]); const o=[]; for(const b of bs) for(const id of lineOf(b)) if(lvForm(id)) o.push(id); return o; }
 P.evoLv=(mid)=>lvForm(mid)?evoNeed(mid):null;   // レベルで覚える姿なら その Lv
@@ -224,7 +226,7 @@ function ancientAlly(pg,mid,lv){ if(!pg||!ANCIENT_FUSIONS.includes(+mid)) return
   if(pg.party.length<(pg.partyMax||CFG.partyMax)) pg.party.push(c.uid); return c; }
 // 2026-12-11 オーナー「最初からイーグリズとか選択できるバグ」: 物語の勝負で融合の仕方だけ覚えた古代(14話でニーナとマルコに勝つ→イーグリズ)が、次に読みこんだ時に その姿の子として仲間に入っていた(「覚えた古代＝倒した古代」と見ていた)
 //   → その姿の子が入るのは、地図の古代テリオンに本当に勝った時(その古代の印 SAVE.flags)だけ。印が無いのに入っている子(src:'ancient')は読みこんだ時に外す(融合の仕方は覚えたまま)。表に無い古代は今まで通り
-const ANCIENT_WIN_FLAG={2037:'gr_eagriz', 2042:'gr_raijin', 2045:'gr_pega', 2036:'gr_ikazuchi'};   // ギリシャ編の地図のぬし(regions の wild[].flag)
+const ANCIENT_WIN_FLAG={2037:'gr_eagriz', 2042:'gr_raijin', 2045:'gr_pega', 2036:'gr_ikazuchi', 2041:'cn_tigerbear', 2051:'cn_yata', 2038:'cn_mosu', 2063:'cn_deskama'};   /* 2026-12-16 中国の地図に古代として足した4体: 前にデータで融合の仕方だけ覚えていた人に、勝っていないのにその姿の子が入らないように */   // ギリシャ編の地図のぬし(regions の wild[].flag)
 function ancientWon(mid){ const fl=ANCIENT_WIN_FLAG[+mid]; if(!fl) return null; return !!(SAVE&&SAVE.flags&&SAVE.flags[fl]); }
 function ancientPrune(pg){ const drop=pg.roster.filter(c=>c.src==='ancient'&&ANCIENT_FUSIONS.includes(+c.mid)&&ancientWon(c.mid)===false).map(c=>c.uid); if(!drop.length) return;
   pg.roster=pg.roster.filter(c=>!drop.includes(c.uid)); pg.party=pg.party.filter(u=>!drop.includes(u)); if(!pg.party.length&&pg.roster.length) pg.party.push(pg.roster[0].uid);
@@ -257,7 +259,7 @@ P.battleParty=()=>P.party().map(c=>({mid:c.mid, lv:c.lv, uid:c.uid}));
 
 // ---------------------------------------------------------------- ずかん(2026-10-27): 見た=バトルで出会った姿(その段まで)・もっている=仲間にいる姿。編ごとの数は ARC_POOL の系統の全部の姿
 P.markSeen=function(mids, st){ const pg=prog(); if(!pg) return; pg.seen=pg.seen||{}; st=+st||1; for(const mid of mids||[]){ if(!mon(mid)) continue; pg.seen[+mid]=1; const ln=lineOf(mid), i=ln.indexOf(+mid); ln.forEach((id,j)=>{ if(j>i&&stageOf(id)<=st) pg.seen[id]=1; }); } };   // 野生は開始の段まで進化して出るので、その姿も「見た」
-P.dex=function(){ const pg=prog(); const seen=(pg&&pg.seen)||{}; const own=new Set(P.roster().map(c=>baseOf(c.mid)).concat(P.formsList())); /* もっている=持っている子(1段目)＋覚えた進化の仕方 */ const ARCJ={greece:'ギリシャ',china:'中国',egypt:'エジプト',norse:'北欧'};
+P.dex=function(){ const pg=prog(); const seen=(pg&&pg.seen)||{}; const own=new Set(P.roster().map(c=>baseOf(c.mid)).concat(P.formsList())); /* もっている=持っている子(1段目)＋覚えた進化の仕方 */ const ARCJ={greece:'ギリシャ',china:'中国',norse:'北欧'};   /* 2026-12-16 エジプト編なし */
   const rows=ARC_ORDER.map(a=>{ const ids=[]; for(const b of ARC_POOL[a]) for(const id of lineOf(b)) if(!ids.includes(id)) ids.push(id); return {arc:a, name:ARCJ[a], total:ids.length, seen:ids.filter(id=>seen[id]||own.has(id)).length, owned:ids.filter(id=>own.has(id)).length}; });
   const lines=[...new Set(P.roster().map(c=>baseOf(c.mid)))].sort(byOrd);   // 2026-11-13 オーナー「図鑑の並びもふるいまま」: id の順 → monsters.json の順
   return {rows, owned:[...own], lines, fusions:P.fusionKnownList()}; };
@@ -293,7 +295,7 @@ P.buyItemAsync=async function(k){ const pg=prog(); const x=CFG.shop.find(s=>s.k=
 // ---------------------------------------------------------------- 2026-12-06 融合のデータ(データ商人で買う・道で拾う)
 //  オーナー「合体攻撃は基本的にジェムコインでデータを買えるように。ジェムを集めるインセンティブ」「各街でデータ商人が合体攻撃のデータを販売」「たまに合体攻撃のデータを拾う」
 //  売る物 = まだ覚えていない融合(古代は除く・材料2体)のうち、材料の系統を1つでも持っている物
-P.dataList=()=>{ const pg=prog(); if(!pg) return []; return Object.values(MON).filter(m=>m.role==='fusion'&&!ANCIENT_FUSIONS.includes(+m.id)&&Array.isArray(m.recipe)&&m.recipe.length===2&&m.recipe.every(r=>mon(r))&&!P.knowsFusion(m.id)&&m.recipe.some(r=>P.hasLine(r)))
+P.dataList=()=>{ const pg=prog(); if(!pg) return []; return Object.values(MON).filter(m=>isFus(m)&&!ANCIENT_FUSIONS.includes(+m.id)&&Array.isArray(m.recipe)&&m.recipe.length===2&&m.recipe.every(r=>mon(r))&&!P.knowsFusion(m.id)&&m.recipe.some(r=>P.hasLine(r)))
   .map(m=>m.id).sort(byOrd).map(fid=>{ const m=mon(fid); return {fid, name:m.name, recipe:m.recipe.map(nameOf), both:m.recipe.every(r=>P.hasLine(r)), price:CFG.dataPrice, canBuy:pg.gems>=CFG.dataPrice&&!!(SAVE&&SAVE.unlock&&SAVE.unlock.fusion)}; }).sort((a,b)=>(+b.both)-(+a.both)); };   // 材料を両方持っている物を上に
 P.buyFusion=function(fid){ const pg=prog(); if(!pg) return {ok:false, why:'nosave'}; if(!(SAVE&&SAVE.unlock&&SAVE.unlock.fusion)) return {ok:false, why:'lock'}; if(P.knowsFusion(fid)) return {ok:false, why:'have'};
   if(pg.gems<CFG.dataPrice) return {ok:false, why:'gems'}; pg.gems-=CFG.dataPrice; pg.log.unshift({t:Date.now(), n:-CFG.dataPrice, r:'data'}); pg.log=pg.log.slice(0,30); P.learnFusion(fid); P.save(); emit('gems',{n:-CFG.dataPrice,reason:'data',total:pg.gems}); return {ok:true, fid}; };
@@ -303,7 +305,7 @@ P.useItem=function(k){ const it=itemsObj(); if(!it||!(+it[k]>0)) return false; i
 
 // ---------------------------------------------------------------- 野生・地方の決まり
 P.arc=()=>prog()&&prog().arc||CFG.arc;
-P.setArc=(a)=>{ if(prog()&&ARC_POOL[a]){ prog().arc=a; if(a==='norse' && prog().partyMax<CFG.partyMaxFinal) P.setPartyMax(CFG.partyMaxFinal); P.save(); } };   // 北欧編に入ったら6体まで(2026-10-27)
+P.setArc=(a)=>{ if(a==='egypt') a='china';   /* 2026-12-16 エジプト編なし: エジプトの地図(試作)に入っても編は中国のまま */ if(prog()&&ARC_POOL[a]){ prog().arc=a; if(a==='norse' && prog().partyMax<CFG.partyMaxFinal) P.setPartyMax(CFG.partyMaxFinal); P.save(); } };   // 北欧編に入ったら6体まで(2026-10-27)
 P.unlockFinal=()=>P.setPartyMax(CFG.partyMaxFinal);
 P.rule=function(area){ const arc=P.arc(); const r=Object.assign({}, ARC_RULE[arc]||ARC_RULE.greece); const a=area&&P.config.areas[area]; if(a){ if(a.lv) r.lv=a.lv; if(a.startStage) r.startStage=a.startStage; if(a.pack) r.pack=a.pack; } return r; };
 P.wildLv=function(area){ const [a,b]=P.rule(area).lv; return a+Math.floor(Math.random()*(b-a+1)); };
@@ -677,11 +679,11 @@ UI.render=function(){ const B=R.querySelector('#pgBody'); B.innerHTML=''; const 
       for(const b of D.lines){ const d=el('div','pgDet',pathHtml(b, null)); d.style.padding='2px 8px'; B.appendChild(d); }
       const fk=D.fusions.filter(f=>prog().fusions&&prog().fusions[f]); B.appendChild(el('div','pgSec',`<span>古代テリオン</span><span>${fk.length} / ${ANCIENT_FUSIONS.filter(f=>mon(f)).length}</span>`)); const g=el('div','pgGrid sm');
       fk.forEach(mid=>{ g.appendChild(el('div','pgCard',`<img src="${IMG(mid)}" alt=""><div class="nm">${nameOf(mid)}</div><div class="lv">${tyb(mon(mid).type)}${mon(mid).type2?tyb(mon(mid).type2):''}</div>`)); }); B.appendChild(g); if(!fk.length) B.appendChild(el('div','pgSec','<span>—</span>')); }
-    else if(tab==='fuse'){ const all=Object.values(MON).filter(m=>m.role==='fusion').length; const fk=P.fusionKnownList(); const anc=fk.filter(f=>ANCIENT_FUSIONS.includes(f)), nor=fk.filter(f=>!ANCIENT_FUSIONS.includes(f));
+    else if(tab==='fuse'){ const all=Object.values(MON).filter(m=>isFus(m)).length; const fk=P.fusionKnownList(); const anc=fk.filter(f=>ANCIENT_FUSIONS.includes(f)), nor=fk.filter(f=>!ANCIENT_FUSIONS.includes(f));
       B.appendChild(el('div','pgSec',`<span>融合の仕方</span><span>${fk.length} / ${all}</span>`)); if(!fk.length) B.appendChild(el('div','pgItem','<span>—</span>'));
       if(anc.length){ B.appendChild(el('div','pgSec',`<span>古代テリオン</span><span>${anc.length}</span>`)); for(const f of anc) B.appendChild(el('div','',fuseRow(f))); }
       if(nor.length){ B.appendChild(el('div','pgSec',`<span>融合</span><span>${nor.length}</span>`)); for(const f of nor) B.appendChild(el('div','',fuseRow(f))); }
-      if(SAVE&&SAVE.unlock&&SAVE.unlock.fusion){ const nx=Object.values(MON).filter(m=>m.role==='fusion'&&!P.knowsFusion(m.id)&&!ANCIENT_FUSIONS.includes(m.id)&&Array.isArray(m.recipe)&&m.recipe.length===2&&m.recipe.some(r=>P.hasLine(r))&&!!(prog().seen&&prog().seen[m.id])).map(m=>m.id).sort(byOrd);   /* 2026-11-21 オーナー「出てない融合が図鑑に出てる」: 見たことがある融合だけ */   // 2026-11-19 まだ覚えていない融合と覚え方
+      if(SAVE&&SAVE.unlock&&SAVE.unlock.fusion){ const nx=Object.values(MON).filter(m=>isFus(m)&&!P.knowsFusion(m.id)&&!ANCIENT_FUSIONS.includes(m.id)&&Array.isArray(m.recipe)&&m.recipe.length===2&&m.recipe.some(r=>P.hasLine(r))&&!!(prog().seen&&prog().seen[m.id])).map(m=>m.id).sort(byOrd);   /* 2026-11-21 オーナー「出てない融合が図鑑に出てる」: 見たことがある融合だけ */   // 2026-11-19 まだ覚えていない融合と覚え方
         if(nx.length){ B.appendChild(el('div','pgSec',`<span>まだ覚えていない融合</span><span>${nx.length}</span>`)); for(const f of nx) B.appendChild(el('div','pgItem',`<span>${nameOf(f)}</span><small style="opacity:.8">${P.fuseHint(f)}</small>`)); } } }
     else if(tab==='items'){ const it=(SAVE&&SAVE.items)||{}; B.appendChild(el('div','pgSec','<span>もちもの</span>'));
       const ks=Object.keys(ITEMJ).filter(k=>+it[k]>0); for(const k of ks){ const j=ITEMJ[k]||[k,'potion']; B.appendChild(el('div','pgItem',`${ICON(j[1])}<span>${j[0]}</span><b>×${it[k]}</b>`)); } if(!ks.length) B.appendChild(el('div','pgItem','<span>なし</span>'));

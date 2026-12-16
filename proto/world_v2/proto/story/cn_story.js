@@ -81,7 +81,7 @@ const CN_F={
   c24_16_4:{ep:16, anc:{mid:2053, tier:3, tune:{hp:2.1,atk:0.72}, minions:[]}, me:[1003,1025,1013], noPick:1, must:1, board:'cn16b', look:'snow', gim:{ice:1}},   // ドミニクのヒョウガイア(勝つと仲間に)
   c24_18_2:{ep:18, foe:{n:'ゲイリー', party:[cnFx(1010),cnFx(1015),cnFx(1015)]}, me:[1003,1024,2054,2031], noPick:1, must:0, board:'cn18', look:'aegean', gim:{ally:[2054,2031]}, ai:{hpX:10.0,atkX:1.6}, maxTurn:7},   // ためしの共闘(負けて進む・レンの子は、レンが動かす。勝てない形: 7番で打ち切り=負け・相手は倒しきれない体力)
   c24_19_4:{ep:19, foe:{n:'ワンの会社の船団', party:[cnFx(2008,{leader:true}),cnFx(2008),cnFx(2008),cnFx(2007),cnFx(2007)]}, me:[1003,1024,1025,2054,2031], noPick:1, must:1, board:'cn19', look:'aegean', wind:{dir:1}, gim:{ally:[2054,2031],chain:1}, ai:{hpX:0.3,atkX:0.4,winAll:true}},   // 船団(二人で一つの陣=レンの子はレンが動かす・風は山の方から・先頭を倒すと全部が1回止まる)
-  c24_20_4:{ep:20, foe:{n:'ジュリアン', party:[cnFx(2004,{leader:true}),cnFx(1032),cnFx(2042)]}, me:[1003,1024,2053], must:1, board:'cn20', look:'aegean', wind:{dir:-1,len:[3,3]}, gim:{limit:{turns:12,msg:'舟が 渦に流された…'}}, ai:{hpX:0.32,atkX:0.32}},   // 朱雀(風は向こう岸から=19話と逆・12番までに勝つ・勝つと仲間に)
+  c24_20_4:{ep:20, foe:{n:'ジュリア', party:[cnFx(2004,{leader:true}),cnFx(1032),cnFx(2042)]}, me:[1003,1024,2053], must:1, board:'cn20', look:'aegean', wind:{dir:-1,len:[3,3]}, gim:{limit:{turns:12,msg:'舟が 渦に流された…'}}, ai:{hpX:0.32,atkX:0.32}},   // 朱雀(風は向こう岸から=19話と逆・12番までに勝つ・勝つと仲間に)
   c24_21_4:{ep:21, foe:{n:'マックス', party:[cnFx(1044),cnFx(1071)]}, me:[1003,1070], must:1, board:'cn21', look:'agora', wind:{axis:'v',dir:1}, ai:{hpX:0.8,atkX:0.8}},
   c24_23_4:{ep:23, foe:{n:'放たれた群れ', party:[cnFx(1069),cnFx(1069),cnFx(2009),cnFx(2007),cnFx(1069)]}, me:[1003,1024,2053,2004,1070], noPick:1, must:1, board:'cn23', look:'agora', gim:{wave:{keep:5}}, special:{mode:'guard',turns:6,look:'people',wardHp:2.5}, ai:{hpX:0.6,atkX:0.6}},   // 持ちこたえる(倒しても次が来る・決めた番数を守りきる)
   c24_24_2:{ep:24, anc:{mid:3291, tier:4, tune:{hp:2.6,atk:0.85}, minions:[]}, me:[1024,2053,2004,1003], noPick:1, must:1, board:'cn24', look:'aegean', wind:{axis:'v',dir:-1}, gim:{ice:1,float:[3291]}} };   // 青龍(勝つと仲間に・風は台本どおり陸から=こちら→向こう)
@@ -260,7 +260,7 @@ sc(19,4,KA);
 bt(19,4,KA);
 sc(19,5,KA,'*',{tod:'morning'});
 sc(19,6,KA); sc(19,7,KA,'*',{tod:'noon'});
-// 第20話 朱雀(ジュリアン)
+// 第20話 朱雀(ジュリア・2026-12-16 オーナー: ジュリアン→ジュリア・シャオに改名・女性)
 sc(20,1,KA,'*',{bg:'cn_village_night',tod:'night'}); sc(20,2,KA,'*',{bg:'cn_village_night'}); sc(20,3,KA,'*',{bg:'cn_river_night'});
 sc(20,4,KA,'*',{tod:'dawn'});
 bt(20,4,KA,{post:()=>cnJoin(2004)});

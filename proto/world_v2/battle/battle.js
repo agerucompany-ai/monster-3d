@@ -530,7 +530,7 @@ function checkWin(){
 }
 
 // 廃止モンスター(IDは既存セーブ維持のため残すが、図鑑/ガチャ/出撃/徘徊/融合生成から除外)。※assemble.pyのRETIREDと一致させること
-const RETIRED=new Set();   // world_v2: data/monsters.json は遊べる80体だけ(廃止の子は入っていない)
+const RETIRED=new Set([2068,2010,2012,2016,2011]);   // 2026-12-16 オーナー「エジプト編なし」: アヌビド・オシラント・オベリオン・スフィンガ・ラーガは廃止(monsters.json の行は "retired":true を付けて残す=前のセーブと使わなくなったエジプトの地図のため。融合の表・図鑑には出さない)   // world_v2: data/monsters.json は遊べる80体だけ(前に廃止した子は入っていない)
 // 融合(2026-10-25 v3): 「決まった2体(2段目どうし)」のレシピ(monsters.json の recipe)だけ。タイプ対で決まる融合は廃止
 const FUSE_TYPE = {};   // (廃止・いつも空) 旧: "炎|光" -> 融合体id
 let FUSE_MATS = [];

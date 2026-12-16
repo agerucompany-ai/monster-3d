@@ -15,8 +15,8 @@ function nrTrio(){ flag('nr_trio'); const pg=window.Progress&&Progress.state(); 
 xArc('nr','n',f=>!!f.e21,NR_MAPJ,({sc,bt,go,fn})=>{
   const CA='eg_cairo', LO='nr_lofoten', FJ='nr_fjord', GL='nr_glacier', CO='nr_core';
   const CH='anime_nr_church', CN='anime_nr_church_night';
-  // 第1話 北の海の風車(カイロの空の港から北へ。父と会う)
-  go(1,'n01_g',CA,LO,'from_egypt',{tod:'morning'});
+  // 第1話 北の海の風車(2026-12-16 エジプト編なし: 中国の港の防波堤の先の船から北へ。前はカイロの空の港 CA から。父と会う)
+  go(1,'n01_g','cn_sea',LO,'from_egypt',{tod:'morning',at:'防波堤の先',obj:'防波堤の先の船へ',objAway:'港の防波堤の先の船で、北欧へ'});
   sc(1,'n01_1',LO,'*',{bg:'anime_nr_sky'});
   sc(1,'n01_2',LO); sc(1,'n01_3',LO);
   bt(1,'n01_b','n01_4',LO,{foe:()=>cnFoe({n:'首の赤い海の子たち',party:P(1010,1052,1010)}),R:{terrain:'snowcoast',ai:{hpX:0.755,atkX:0.755}}});

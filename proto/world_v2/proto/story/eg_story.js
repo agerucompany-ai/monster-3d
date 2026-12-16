@@ -15,6 +15,7 @@ const AMAKA_ID=2073, NARUMI_ID=2074, LOKI_ID=2075;   // 新2グレンダイル�
 for(const id of [AMAKA_ID,NARUMI_ID,LOKI_ID]) NO_ART.add(id);   // 場面では絵を出さない(生まれた場では名前も出さない決まり)
 const OWN3=[195,196,291];   // ヤマトの3体目(セイリュ系)
 const X_ARCS=[];
+const EG_OFF=true;   // 2026-12-16 オーナー「エジプト編をなしにする(ゲームも物語も)」: エジプト編の段は流さない。段の表・台詞・地図のファイルは残す(false に戻せば元どおり流れる)
 function xArc(k,pfx,on,mapj,build){ const A={k,pfx,on,mapj,steps:[],by:{}}; const S=o=>{ A.steps.push(o); A.by[o.id]=o; return o; };
   build({ sc:(ep,key,map,at,o)=>S(Object.assign({id:key,ep,kind:'scene',key,map,at:at||'*'},o||{})),
     bt:(ep,id,key,map,o)=>S(Object.assign({id,ep,kind:'battle',key,map,at:'*'},o||{})),
@@ -140,6 +141,13 @@ function xFuse1(){ if(!SAVE||!SAVE.unlock) return; const f=GF(); if(f.e11_3) ret
   const pg=window.Progress&&Progress.state(); if(pg){ pg.fusions=pg.fusions||{}; pg.fusions[2014]=1; pg.fusions[NARU_ID]=1; } }
 function xFuseAll(){ if(!SAVE||!SAVE.unlock) return; SAVE.unlock.fusion=true; SAVE.unlock.workshop=true; delete SAVE.unlock.fusion1;
   setTimeout(()=>{ try{ toast('融合の仕方を覚えた：'+Progress.fusionKnownList().filter(f=>!Progress.isAncientFusion(f)).length+'しゅるい'); }catch(_){} },400); }
+// 2026-12-16 エジプト編なし: 中国編が終わったら(c30)、エジプト編の段を全部「済み」にして、そのまま北欧編(f.e21)へつなぐ。一度だけ(f.egSkip)
+//  エジプト11話でしていた「ほかの融合・敵の融合・融合工房」の解禁は、ここ(中国編の終わり)でする。live=今の遊びの中(お知らせを出す)／読みこみの時は出さない
+//  エジプトの地図の上で記録していた人は、港の防波堤(北欧へ行く船の所)から続ける
+function egSkip(sv,live){ const f=sv&&sv.flags; if(!EG_OFF||!f||!f.c30||f.egSkip) return false; f.egSkip=1; const A=X_ARCS.find(a=>a.k==='eg');
+  if(A) for(const s of A.steps){ f[s.id]=1; if(s.kind==='battle'&&!f[s.id+'_b']) f[s.id+'_b']=2; if(s.last) f[A.pfx+pad2(s.ep)]=1; }
+  if(!live&&typeof sv.map==='string'&&sv.map.startsWith('eg_')){ sv.map='cn_sea'; sv.x=sv.z=null; }
+  if(sv.unlock){ if(live&&sv===SAVE) xFuseAll(); else { sv.unlock.fusion=true; sv.unlock.workshop=true; delete sv.unlock.fusion1; } } return true; }
 
 // ============================================================================
 // エジプト編の段の表(背骨の順: カイロ→ギザ→(ナイルの船)→王家の谷・王の墓→ルクソール→(夜のナイル)→アスワン→アブ・シンベル→ルクソール(下流の町)→アスワン(古い水路・ダム・湖の底)→カイロ→北欧へ)
@@ -147,7 +155,7 @@ function xFuseAll(){ if(!SAVE||!SAVE.unlock) return; SAVE.unlock.fusion=true; SA
 const EG_MAPJ={eg_cairo:'カイロ',eg_giza:'ギザの台地',eg_delta:'ナイルデルタ',eg_luxor:'ルクソール',eg_valley:'王家の谷',eg_tomb:'王の墓',eg_aswan:'アスワン',eg_abusimbel:'アブ・シンベル',eg_white:'白砂漠',eg_redsea:'紅海の岸'};
 const EG_Q18=[['手がかり①',['古い図面のまま。だれも直さない','会議ばかり','黒い船が、南へ消えた'],0],['手がかり②',['湖の底の、沈んだ村','歯車の部屋の、四角い穴','石切り場の、切りかけの柱'],1],
               ['止め方',['画面の赤を、消す','水門を、全部開ける','下の歯車に、手で止め棒を差しこむ'],2]];
-xArc('eg','e',f=>!!f.c30,EG_MAPJ,({sc,bt,go,fn})=>{
+xArc('eg','e',f=>!EG_OFF&&!!f.c30,EG_MAPJ,({sc,bt,go,fn})=>{
   const CA='eg_cairo', GZ='eg_giza', LU='eg_luxor', VA='eg_valley', TB='eg_tomb', AS='eg_aswan', AB='eg_abusimbel';
   // 第1話 止まった街(空の港→タハリール通り→病院)
   sc(1,'e01_1',CA,'*',{tod:'noon',objAway:'港町の防波堤の先の船で、エジプトのナディアのところへ'});
@@ -306,9 +314,10 @@ function egInit(){ Object.assign(SC,EG_SC,NR_SC,END_SC); xInsert();
   // 融合の解禁を二つに・北欧に着いたら北欧編
   const _of=onFlag; onFlag=function(k){ _of(k); if(!storyOn()||!(window.Progress&&Progress.state())) return;
     if(k==='guard4') xFuse1();
+    if(k==='c30') egSkip(SAVE,true);   // 2026-12-16 エジプト編なし: 中国編の終わりから北欧編へ
     if(k==='nr_lofoten'&&Progress.arc()!=='norse') Progress.setArc('norse'); };
   const _ot=objText; objText=function(){ const f=SAVE?SAVE.flags:{}; if(!f.arrived||TESTMODE||!storyOn()||!f.c30) return _ot(); const c=xCur(); if(c) return xObjText(c); if(f.z04) return ''; return _ot(); };
   const _ou=objUpdate; objUpdate=function(){ _ou(); try{ xHud(); }catch(_){} };
-  const _cg=contGame; contGame=async function(sv){ if(sv&&sv.flags){ const k=SAVE; SAVE=sv; try{ xMigrate(); const f=sv.flags; if(sv.unlock&&sv.unlock.fusion&&f.guard4&&!f.e11_3&&!f.xFuse){ f.xFuse=1; sv.unlock.fusion=false; sv.unlock.fusion1=true; } } finally{ SAVE=k; } }
+  const _cg=contGame; contGame=async function(sv){ if(sv&&sv.flags){ const k=SAVE; SAVE=sv; try{ egSkip(sv,false); xMigrate(); const f=sv.flags; if(sv.unlock&&sv.unlock.fusion&&f.guard4&&!f.e11_3&&!f.xFuse){ f.xFuse=1; sv.unlock.fusion=false; sv.unlock.fusion1=true; } } finally{ SAVE=k; } }
     await _cg(sv); if(SAVE&&SAVE.unlock&&SAVE.unlock.fusion1){ const pg=window.Progress&&Progress.state(); if(pg){ pg.fusions=pg.fusions||{}; pg.fusions[2014]=1; pg.fusions[NARU_ID]=1; } } };
   window.X_DBG={ cur:()=>{ const c=xCur(); return c&&{arc:c.A.k,id:c.s.id,map:c.s.map,at:c.s.at,kind:c.s.kind}; }, arcs:X_ARCS, run:()=>xRun(), here:()=>{ const c=xCur(); return !!(c&&xHere(c.s)); }, obj:()=>{ const c=xCur(); return c&&xObjText(c); }, hud:()=>xHudText(), stop:()=>nrStop() }; }
