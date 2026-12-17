@@ -568,7 +568,7 @@ function patchLit(m,key,o){ o=o||{};
   m.customProgramCacheKey=()=>'lit_'+key; return m; }
 const MAT={};
 MAT.v=patchLit(new THREE.MeshLambertMaterial({vertexColors:true}),'v',{canopy:true,bld:true});
-MAT.stone=patchLit(new THREE.MeshLambertMaterial({vertexColors:true,map:TEX.cobble}),'stone',{noDither:true});   // 石積みの壁(迷宮・遺跡の門): 石畳の模様を灰色に染めて使う。壁の上端が透けないよう主人公の隠れ抜きは無し(2026-10-25)
+MAT.stone=patchLit(new THREE.MeshLambertMaterial({vertexColors:true,map:TEX.cobble}),'stone');   // 石積みの壁(迷宮・遺跡の門): 石畳の模様を灰色に染めて使う。2026-12-18 点検: 抜きを無し(10/25)にしていたので、壁の帯とふちの石だけ丸く抜け、中の石が残って壁の向こうの主人公が見えなかった(競技場の下・クレタの迷宮・エジプトの墓・北欧のアーク) → ほかの壁と同じに抜く(今は主人公のまわりだけが抜ける)
 MAT.win=patchLit(new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x000000}),'win',{bld:true});
 MAT.solar=patchLit(new THREE.MeshLambertMaterial({map:TEX.solar}),'solar');
 MAT.glow=new THREE.MeshBasicMaterial({vertexColors:true,color:0xeae2cc});
