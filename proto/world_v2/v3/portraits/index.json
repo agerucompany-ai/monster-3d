@@ -210,10 +210,20 @@
   "hao": {
    "name": "リュウ",
    "faces": {
-    "normal": "hao_normal.webp"
+    "normal": "hao_normal.webp",
+    "smile": "hao_smile.webp",
+    "surprised": "hao_surprised.webp",
+    "serious": "hao_serious.webp",
+    "sad": "hao_sad.webp",
+    "angry": "hao_angry.webp"
    },
    "facing": {
-    "normal": "front"
+    "normal": "front",
+    "smile": "front",
+    "surprised": "front",
+    "serious": "front",
+    "sad": "front",
+    "angry": "front"
    }
   },
   "tarik": {
@@ -286,6 +296,286 @@
    },
    "facing": {
     "normal": "front"
+   }
+  },
+  "lucas": {
+   "name": "ルーカス",
+   "note": "中国編_人物とテリオン設定画_20261216/lucas.png と 中国編_会話の顔_20261217 から(白背景を抜いて640角・2026-12-17)。元の絵は左向きなので左右を返して右向きに",
+   "faces": {
+    "normal": "lucas_normal.webp",
+    "smile": "lucas_smile.webp",
+    "surprised": "lucas_surprised.webp",
+    "serious": "lucas_serious.webp",
+    "sad": "lucas_sad.webp",
+    "angry": "lucas_angry.webp"
+   },
+   "facing": {
+    "normal": "right",
+    "smile": "right",
+    "surprised": "right",
+    "serious": "right",
+    "sad": "right",
+    "angry": "right"
+   }
+  },
+  "noa": {
+   "name": "ノア",
+   "note": "中国編_人物とテリオン設定画_20261216/noa.png と 中国編_会話の顔_20261217 から(白背景を抜いて640角・2026-12-17)。元の絵は左向きなので左右を返して右向きに",
+   "faces": {
+    "normal": "noa_normal.webp",
+    "smile": "noa_smile.webp",
+    "surprised": "noa_surprised.webp",
+    "serious": "noa_serious.webp",
+    "sad": "noa_sad.webp",
+    "angry": "noa_angry.webp"
+   },
+   "facing": {
+    "normal": "right",
+    "smile": "right",
+    "surprised": "right",
+    "serious": "right",
+    "sad": "right",
+    "angry": "right"
+   }
+  },
+  "wang": {
+   "name": "ワン",
+   "note": "中国編_人物とテリオン設定画_20261216/wang.png と 中国編_会話の顔_20261217 から(白背景を抜いて640角・2026-12-17)",
+   "faces": {
+    "normal": "wang_normal.webp",
+    "smile": "wang_smile.webp",
+    "surprised": "wang_surprised.webp",
+    "serious": "wang_serious.webp",
+    "sad": "wang_sad.webp",
+    "angry": "wang_angry.webp"
+   },
+   "facing": {
+    "normal": "front",
+    "smile": "front",
+    "surprised": "front",
+    "serious": "front",
+    "sad": "front",
+    "angry": "front"
+   }
+  },
+  "dominic": {
+   "name": "ドミニク",
+   "note": "中国編_人物とテリオン設定画_20261216/dominic.png と 中国編_会話の顔_20261217 から(白背景を抜いて640角・2026-12-17)",
+   "faces": {
+    "normal": "dominic_normal.webp",
+    "smile": "dominic_smile.webp",
+    "surprised": "dominic_surprised.webp",
+    "serious": "dominic_serious.webp",
+    "sad": "dominic_sad.webp",
+    "angry": "dominic_angry.webp"
+   },
+   "facing": {
+    "normal": "front",
+    "smile": "front",
+    "surprised": "front",
+    "serious": "front",
+    "sad": "front",
+    "angry": "front"
+   }
+  },
+  "julian": {
+   "name": "ジュリア",
+   "note": "中国編_人物とテリオン設定画_20261216/julian.png と 中国編_会話の顔_20261217 から(白背景を抜いて640角・2026-12-17)。元の絵は左向きなので左右を返して右向きに",
+   "faces": {
+    "normal": "julian_normal.webp",
+    "smile": "julian_smile.webp",
+    "surprised": "julian_surprised.webp",
+    "serious": "julian_serious.webp",
+    "sad": "julian_sad.webp",
+    "angry": "julian_angry.webp"
+   },
+   "facing": {
+    "normal": "right",
+    "smile": "right",
+    "surprised": "right",
+    "serious": "right",
+    "sad": "right",
+    "angry": "right"
+   }
+  },
+  "gary": {
+   "name": "ゲイリー",
+   "note": "中国編_人物とテリオン設定画_20261216/gary.png と 中国編_会話の顔_20261217 から(白背景を抜いて640角・2026-12-17)。元の絵は左向きなので左右を返して右向きに",
+   "faces": {
+    "normal": "gary_normal.webp",
+    "smile": "gary_smile.webp",
+    "surprised": "gary_surprised.webp",
+    "serious": "gary_serious.webp",
+    "sad": "gary_sad.webp",
+    "angry": "gary_angry.webp"
+   },
+   "facing": {
+    "normal": "right",
+    "smile": "right",
+    "surprised": "right",
+    "serious": "right",
+    "sad": "right",
+    "angry": "right"
+   }
+  },
+  "shawn": {
+   "name": "ショーン",
+   "note": "中国編_人物とテリオン設定画_20261216/shawn.png と 中国編_会話の顔_20261217 から(白背景を抜いて640角・2026-12-17)。元の絵は左向きなので左右を返して右向きに",
+   "faces": {
+    "normal": "shawn_normal.webp",
+    "smile": "shawn_smile.webp",
+    "surprised": "shawn_surprised.webp",
+    "serious": "shawn_serious.webp",
+    "sad": "shawn_sad.webp",
+    "angry": "shawn_angry.webp"
+   },
+   "facing": {
+    "normal": "right",
+    "smile": "right",
+    "surprised": "right",
+    "serious": "right",
+    "sad": "right",
+    "angry": "right"
+   }
+  },
+  "leon": {
+   "name": "レオン",
+   "note": "中国編_人物とテリオン設定画_20261216/leon.png と 中国編_会話の顔_20261217 から(白背景を抜いて640角・2026-12-17)。元の絵は左向きなので左右を返して右向きに",
+   "faces": {
+    "normal": "leon_normal.webp",
+    "smile": "leon_smile.webp",
+    "surprised": "leon_surprised.webp",
+    "serious": "leon_serious.webp",
+    "sad": "leon_sad.webp",
+    "angry": "leon_angry.webp"
+   },
+   "facing": {
+    "normal": "right",
+    "smile": "right",
+    "surprised": "right",
+    "serious": "right",
+    "sad": "right",
+    "angry": "right"
+   }
+  },
+  "kane": {
+   "name": "ケイン",
+   "note": "中国編_人物とテリオン設定画_20261216/kane.png と 中国編_会話の顔_20261217 から(白背景を抜いて640角・2026-12-17)",
+   "faces": {
+    "normal": "kane_normal.webp",
+    "smile": "kane_smile.webp",
+    "surprised": "kane_surprised.webp",
+    "serious": "kane_serious.webp",
+    "sad": "kane_sad.webp",
+    "angry": "kane_angry.webp"
+   },
+   "facing": {
+    "normal": "right",
+    "smile": "right",
+    "surprised": "right",
+    "serious": "right",
+    "sad": "right",
+    "angry": "right"
+   }
+  },
+  "jonathan": {
+   "name": "ジョナサン",
+   "note": "中国編_人物とテリオン設定画_20261216/jonathan.png と 中国編_会話の顔_20261217 から(白背景を抜いて640角・2026-12-17)。元の絵は左向きなので左右を返して右向きに",
+   "faces": {
+    "normal": "jonathan_normal.webp",
+    "smile": "jonathan_smile.webp",
+    "surprised": "jonathan_surprised.webp",
+    "serious": "jonathan_serious.webp",
+    "sad": "jonathan_sad.webp",
+    "angry": "jonathan_angry.webp"
+   },
+   "facing": {
+    "normal": "right",
+    "smile": "right",
+    "surprised": "right",
+    "serious": "right",
+    "sad": "right",
+    "angry": "right"
+   }
+  },
+  "zack": {
+   "name": "ザック",
+   "note": "中国編_人物とテリオン設定画_20261216/zack.png と 中国編_会話の顔_20261217 から(白背景を抜いて640角・2026-12-17)。元の絵は左向きなので左右を返して右向きに",
+   "faces": {
+    "normal": "zack_normal.webp",
+    "smile": "zack_smile.webp",
+    "surprised": "zack_surprised.webp",
+    "serious": "zack_serious.webp",
+    "sad": "zack_sad.webp",
+    "angry": "zack_angry.webp"
+   },
+   "facing": {
+    "normal": "right",
+    "smile": "right",
+    "surprised": "right",
+    "serious": "right",
+    "sad": "right",
+    "angry": "right"
+   }
+  },
+  "arthur": {
+   "name": "アーサー",
+   "note": "中国編_人物とテリオン設定画_20261216/arthur.png と 中国編_会話の顔_20261217 から(白背景を抜いて640角・2026-12-17)。元の絵は左向きなので左右を返して右向きに",
+   "faces": {
+    "normal": "arthur_normal.webp",
+    "smile": "arthur_smile.webp",
+    "surprised": "arthur_surprised.webp",
+    "serious": "arthur_serious.webp",
+    "sad": "arthur_sad.webp",
+    "angry": "arthur_angry.webp"
+   },
+   "facing": {
+    "normal": "right",
+    "smile": "right",
+    "surprised": "right",
+    "serious": "right",
+    "sad": "right",
+    "angry": "right"
+   }
+  },
+  "toma": {
+   "name": "トマ",
+   "note": "中国編_人物とテリオン設定画_20261216/toma.png と 中国編_会話の顔_20261217 から(白背景を抜いて640角・2026-12-17)",
+   "faces": {
+    "normal": "toma_normal.webp",
+    "smile": "toma_smile.webp",
+    "surprised": "toma_surprised.webp",
+    "serious": "toma_serious.webp",
+    "sad": "toma_sad.webp",
+    "angry": "toma_angry.webp"
+   },
+   "facing": {
+    "normal": "front",
+    "smile": "front",
+    "surprised": "front",
+    "serious": "front",
+    "sad": "front",
+    "angry": "front"
+   }
+  },
+  "caleb": {
+   "name": "ケイレブ",
+   "note": "中国編_人物とテリオン設定画_20261216/caleb.png と 中国編_会話の顔_20261217 から(白背景を抜いて640角・2026-12-17)",
+   "faces": {
+    "normal": "caleb_normal.webp",
+    "smile": "caleb_smile.webp",
+    "surprised": "caleb_surprised.webp",
+    "serious": "caleb_serious.webp",
+    "sad": "caleb_sad.webp",
+    "angry": "caleb_angry.webp"
+   },
+   "facing": {
+    "normal": "right",
+    "smile": "right",
+    "surprised": "right",
+    "serious": "right",
+    "sad": "right",
+    "angry": "right"
    }
   }
  }
