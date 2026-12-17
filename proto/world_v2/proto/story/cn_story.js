@@ -367,9 +367,9 @@ async function cnJump(ep){ ep=Math.max(1,Math.min(40,+ep||1)); const sv=await te
   for(const s of CN_STEPS){ if(s.ep>=ep){ first=first||s; continue; } f[s.id]=1; if(s.kind==='battle') f[s.id+'_b']=2; if(s.last) f['c40_'+pad2(s.ep)]=1; }
   sv.prog.arc='china'; sv.prog.partyMax=5; sv.map=first.map; sv.x=sv.z=sv.yaw=null; sv.tod=first.todE||'noon';
   if(ep>7) sv.prog.fusions=Object.assign(sv.prog.fusions||{},{[FREX]:1});
-  $('warp').classList.remove('on'); PAUSED=false; TESTMODE=false; SKEY=CN_JUMP_KEY; NOSAVE=false; testHud(); CN_RETRY=false;
+  $('warp').classList.remove('on'); PAUSED=true; TESTMODE=false; SKEY=CN_JUMP_KEY; NOSAVE=true; testHud(); CN_RETRY=false;   // 読みこみが終わるまで記録しない(今の地図の場所で上書きされないように)
   try{ localStorage.setItem(CN_JUMP_KEY,JSON.stringify(sv)); }catch(e){}
-  await contGame(sv); }
+  try{ await contGame(sv); } finally{ NOSAVE=false; } }
 
 // ---- 本体とギリシャのしかけにつなぐ(ここで包む。本体の html は直さない) ----
 function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==null) L.keep=1;   // 語りは全部出す(名前の入る語りを消す仕組み narDrop は、まとめた文にはかけない)
