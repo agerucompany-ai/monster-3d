@@ -6593,7 +6593,7 @@ function startBattle(opts){ windFx(false);
   }));
 }
 function applyPlace(){
-  const P=BT.place; campTheme=null; mapType='normal'; BT.mix=null; BT.look=P.look; BT.base='plain';
+  const P=BT.place; campTheme=null; mapType='normal'; BT.mix=null; BT.grid=null; BT.look=P.look; BT.base='plain';   // 2026-12-17 grid も消す: 物語の勝負(決まった盤)のあとの野生の勝負が、前の物語の盤のままだった(1話の盤・37話の港の盤がオリーブの丘の野生戦に出た)
   if(P.theme){ campTheme=P.theme; }
   else if(P.grid){ BT.grid=P.grid; }
   else { BT.mix=P.mix; }
