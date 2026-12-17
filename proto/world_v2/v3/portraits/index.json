@@ -187,7 +187,14 @@
    "faces": {
     "normal": "alek_normal.webp"
    },
-   "facing": {"normal": "left", "smile": "left", "serious": "left", "surprised": "left", "angry": "left", "sad": "left"}
+   "facing": {
+    "normal": "left",
+    "smile": "left",
+    "serious": "left",
+    "surprised": "left",
+    "angry": "left",
+    "sad": "left"
+   }
   },
   "kasia": {
    "name": "カシア",
@@ -568,6 +575,46 @@
     "serious": "caleb_serious.webp",
     "sad": "caleb_sad.webp",
     "angry": "caleb_angry.webp"
+   },
+   "facing": {
+    "normal": "right",
+    "smile": "right",
+    "surprised": "right",
+    "serious": "right",
+    "sad": "right",
+    "angry": "right"
+   }
+  },
+  "mei": {
+   "name": "メイ",
+   "note": "中国編_人物とテリオン設定画_20261216/mei.png と 中国編_会話の顔_20261217 から(白背景を抜いて640角・2026-12-17)。元の絵は左向きなので左右を返して右向きに",
+   "faces": {
+    "normal": "mei_normal.webp",
+    "smile": "mei_smile.webp",
+    "surprised": "mei_surprised.webp",
+    "serious": "mei_serious.webp",
+    "sad": "mei_sad.webp",
+    "angry": "mei_angry.webp"
+   },
+   "facing": {
+    "normal": "right",
+    "smile": "right",
+    "surprised": "right",
+    "serious": "right",
+    "sad": "right",
+    "angry": "right"
+   }
+  },
+  "tao": {
+   "name": "タオ",
+   "note": "中国編_人物とテリオン設定画_20261216/tao.png と 中国編_会話の顔_20261217 から(白背景を抜いて640角・2026-12-17)。元の絵は左向きなので左右を返して右向きに",
+   "faces": {
+    "normal": "tao_normal.webp",
+    "smile": "tao_smile.webp",
+    "surprised": "tao_surprised.webp",
+    "serious": "tao_serious.webp",
+    "sad": "tao_sad.webp",
+    "angry": "tao_angry.webp"
    },
    "facing": {
     "normal": "right",

@@ -11,7 +11,7 @@
 //   8・9・13 前線の谷 cn_front／10・12 四川の村／11 凍った山道 cn_kunlun／14・15 吊り橋と封印の岩 cn_pillars／16 四川の鉱山 cn_pass／17・24 四川のダム cn_gorges
 //   18頭・19・37 海門・壁の外の町 cn_outer／18・20 海門の港 cn_sea／21 無人の工場の森 cn_factory／22・23 南嶺 cn_karst／25・28・31 北の荒野と北の門 cn_north／26・27・29・30・32・33 白雲の鉱山 cn_baiyun
 //   34〜36 広東の港・艦隊の海 cn_fleet／38・39 防潮堤の上 cn_wall／40 四川の村→海門の港(防波堤の先の船で北欧へ)
-//  図鑑に無い子の当て方【仮】: ビャクガ=ボルケン(1024)の体に名前だけ「ビャクガ」／ゲンブ=ヒョウガイア(2053)の体に名前だけ「ゲンブ」(battle.js の opts.nameAs)。ファイアレクス=図鑑の 2079(フォルコン＋ラプント。名前をカエンレクスから直した)。ロボット兵=ギラクワ・コクワッコ(硬い殻の子)を仮に
+//  ビャクガ=図鑑の 2083(ライガ＋レパルド)・ゲンブ=図鑑の 2084(2026-12-17 に図鑑へ足した。3D の体はまだ無く、絵の立て看板で出る)。ファイアレクス=図鑑の 2079(フォルコン＋ラプント。名前をカエンレクスから直した)。ロボット兵=ギラクワ・コクワッコ(硬い殻の子)を仮に
 // ============================================================================
 const CN_ELDER={3024:1024, 3291:291};   // 古の個体(白虎ボルケン・青龍セイリュウ)。仲間に入る時は、ふつうのボルケン・セイリュウの姿(進化の仕方)
 const CN_GRIF=[1053,1054,1055];         // コグリフ系(北欧編のしかけが見ている)
@@ -67,8 +67,8 @@ const CN_EP_LV=[0, 30,31,32,33,34,35,36,37, 37,38,38,39,39,40,40,41, 41,42,43,43
 const cnLv=ep=>CN_EP_LV[ep]||30;
 const cnFx=(mid,o)=>Object.assign({mid,fixed:true},o||{});
 const cnHd=mid=>cnFx(mid,{leader:true});
-const FALC=1002, TIRA=1068, RAPT=1069, BIRI=1022, RAIGA=1023, SNOP=1045, LEPA=1046, BYAK=1024, FREX=2079, GENBU=2053;   // こちらの子(ヤマトのフォルコン・エリーのティラチ→ラプント・リュウのビリトラ→ライガとスノピ→レパルド・ビャクガ【仮の体】・ファイアレクス)・ゲンブ【仮の体】
-const CN_NAME_BYAK={1024:'ビャクガ'}, CN_NAME_GENBU={2053:'ゲンブ'};
+const FALC=1002, TIRA=1068, RAPT=1069, BIRI=1022, RAIGA=1023, SNOP=1045, LEPA=1046, BYAK=2083, FREX=2079, GENBU=2084;   // こちらの子(ヤマトのフォルコン・エリーのティラチ→ラプント・リュウのビリトラ→ライガとスノピ→レパルド・ビャクガ・ファイアレクス)・ゲンブ
+const CN_BIG_BYAK={[BYAK]:1.5};   // こちらのビャクガは四神の大きさで出す(3Dの場)
 const CN_T4=[FALC,RAPT,RAIGA,LEPA];   // 17話からの旅の4体
 const CN_F={
   // === 段1 禁区(1〜8話) ===
@@ -87,8 +87,8 @@ const CN_F={
   c40_11_2:{ep:11, foe:{n:'野生のタイガーベア', party:[cnFx(2041)]}, me:[FALC,BIRI,SNOP], own:[LEPA], board:'cnSnow', look:'snow', ai:{hpX:0.6,atkX:0.36}},   // スノピがレパルドに育つ
   c40_13_2:{ep:13, foe:{n:'ドミニクの本隊', party:[cnHd(2038),cnFx(1005),cnFx(1040)]}, me:[FALC,RAPT,BIRI,LEPA,2008], fuse:[FREX], board:'cnPond', look:'desert', gim:{ally:[2008]}, ai:{hpX:0.8,atkX:0.6}},   // 毒の池の堤(ブラキオが自分で動く)
   c40_14_2:{ep:14, foe:{n:'ドミニクの隊長', party:[cnHd(1037),cnFx(1037),cnFx(1040)]}, me:[FALC,BIRI,LEPA], own:[RAIGA], board:'cnBrdg', look:'desert', ai:{hpX:1,atkX:0.8}},   // 吊り橋(重い守り)。ビリトラがライガに育つ
-  c40_15_2:{ep:15, foe:{n:'ルーカス', party:[cnFx(1044)]}, me:[FALC,RAIGA,LEPA], board:'cnSeal', look:'agora', ai:{hpX:0.75,atkX:0.6}, rounds:[{m:1},{m:2,me:[FALC,BYAK],names:CN_NAME_BYAK,big:{1024:1.5},ai:{hpX:0.5,atkX:0.6}}]},   // 父と子(続けて2戦: 2戦目は封印がとけてビャクガ)
-  c40_16_2:{ep:16, foe:{n:'ドミニク', party:[cnHd(2070),cnFx(1005),cnFx(1037)]}, me:[FALC,RAPT,BYAK,2009], fuse:[FREX], names:CN_NAME_BYAK, big:{1024:1.5}, board:'cnMine', look:'desert', gim:{ally:[2009]}, ai:{hpX:1.1,atkX:0.9}},   // 鉱山(段2の頂点。ビャクガと恐竜)
+  c40_15_2:{ep:15, foe:{n:'ルーカス', party:[cnFx(1044)]}, me:[FALC,RAIGA,LEPA], board:'cnSeal', look:'agora', ai:{hpX:0.75,atkX:0.6}, rounds:[{m:1},{m:2,me:[FALC,BYAK],big:CN_BIG_BYAK,ai:{hpX:0.5,atkX:0.6}}]},   // 父と子(続けて2戦: 2戦目は封印がとけてビャクガ)
+  c40_16_2:{ep:16, foe:{n:'ドミニク', party:[cnHd(2070),cnFx(1005),cnFx(1037)]}, me:[FALC,RAPT,BYAK,2009], fuse:[FREX], big:CN_BIG_BYAK, board:'cnMine', look:'desert', gim:{ally:[2009]}, ai:{hpX:1.1,atkX:0.9}},   // 鉱山(段2の頂点。ビャクガと恐竜)
   // === 段3 海門・南嶺(17〜24話) ===
   c40_17_2:{ep:17, foe:{n:'野生のアルマディオ', party:[cnFx(1038)]}, me:CN_T4, fuse:[FREX], board:'cnRail', look:'desert', gim:{stay:1}, ai:{hpX:0.9,atkX:0.8}},   // 線路の上で丸まって動かない
   c40_18_2:{ep:18, foe:{n:'パオッコの群れ', party:[cnHd(1043),cnFx(1042),cnFx(1042),cnFx(1042),cnFx(1042)]}, me:CN_T4, fuse:[FREX], board:'cnPort', look:'aegean', gim:{chain:1}, ai:{hpX:1.2,atkX:1,winAll:true}},   // 港の荷をあさる群れ(合図を出す頭を倒すと、残りが1回止まる)
@@ -103,21 +103,21 @@ const CN_F={
   // === 段4 北(25〜32話) ===
   c40_25_2:{ep:25, foe:{n:'野生のボルケン', party:[cnFx(1024)]}, me:CN_T4, fuse:[FREX], board:'cnDune', look:'desert', gim:{limit:{turns:10,msg:'送電線が 切れそうだ…'}}, ai:{hpX:1.5,atkX:0.95}},   // 送電線(10番までに勝つ=線を傷つけない)
   c40_26_2:{ep:26, foe:{n:'ドミニク', party:[cnFx(2065)]}, me:CN_T4, fuse:[FREX], must:0, board:'cnPit', look:'desert', ai:{hpX:1,atkX:1}},   // スレイプニア(歯が立たず退く)
-  c40_27_2:{ep:27, foe:{n:'レオン', party:[cnFx(2077)]}, me:[BYAK], names:CN_NAME_BYAK, big:{1024:1.5}, noPick:1, must:0, board:'cnPit', look:'desert', ai:{hpX:1,atkX:1.3}},   // リュウとビャクガの完敗
+  c40_27_2:{ep:27, foe:{n:'レオン', party:[cnFx(2077)]}, me:[BYAK], big:CN_BIG_BYAK, noPick:1, must:0, board:'cnPit', look:'desert', ai:{hpX:1,atkX:1.3}},   // リュウとビャクガの完敗
   c40_28_2:{ep:28, anc:{mid:2048, tier:3, tune:{hp:2.2,atk:0.85}, minions:[]}, me:CN_T4, fuse:[FREX], board:'cnDune', look:'desert', wind:{dir:1}},   // 古代サジンノオロチ(砂嵐=横風)
   c40_29_2:{ep:29, foe:{n:'ドミニク', party:[cnHd(2070),cnFx(2056)]}, me:CN_T4, fuse:[FREX], board:'cnPit', look:'desert', ai:{hpX:1.25,atkX:0.9}},   // スルヴァとクリスユニ
-  c40_30_2:{ep:30, anc:{mid:GENBU, tier:4, tune:{hp:2.8,atk:1}, minions:[]}, me:CN_T4, fuse:[FREX], names:CN_NAME_GENBU, must:0, maxTurn:4, board:'cnPit', look:'desert'},   // 玄武1回目(攻撃が全部消える)
-  c40_30_4:{ep:30, anc:{mid:GENBU, tier:4, tune:{hp:2.5,atk:0.85}, minions:[]}, me:[FALC,RAPT,BYAK], fuse:[FREX], names:Object.assign({},CN_NAME_GENBU,CN_NAME_BYAK), big:{1024:1.5}, board:'cnPit', look:'desert'},   // 玄武2回目(ファイアレクスとビャクガ)
+  c40_30_2:{ep:30, anc:{mid:GENBU, tier:4, tune:{hp:2.8,atk:1}, minions:[]}, me:CN_T4, fuse:[FREX], must:0, maxTurn:4, board:'cnPit', look:'desert'},   // 玄武1回目(攻撃が全部消える)
+  c40_30_4:{ep:30, anc:{mid:GENBU, tier:4, tune:{hp:2.5,atk:0.85}, minions:[]}, me:[FALC,RAPT,BYAK], fuse:[FREX], big:CN_BIG_BYAK, board:'cnPit', look:'desert'},   // 玄武2回目(ファイアレクスとビャクガ)
   c40_31_2:{ep:31, foe:{n:'ドミニク', party:[cnHd(1061),cnFx(1060),cnFx(1060)]}, me:CN_T4, fuse:[FREX], board:'cnGate', look:'desert', ai:{hpX:1.5,atkX:1.05}},   // 切り札ディアボーグ(段4の頂点)
   // === 段5 決戦(33〜40話) ===
   c40_33_2:{ep:33, foe:{n:'北辰の隊長', party:[cnHd(2063),cnFx(1020),cnFx(1020)]}, me:CN_T4, fuse:[FREX], board:'cnMine', look:'desert', ai:{hpX:1.3,atkX:1}},   // 古い坑道
   c40_34_2:{ep:34, foe:{n:'ケイン', party:[cnHd(2051),cnFx(1031),cnFx(1031)]}, me:CN_T4, fuse:[FREX], board:'cnPort', look:'aegean', ai:{hpX:1.3,atkX:1}},   // 空から艦隊を見張るヤタクロウ
   c40_35_2:{ep:35, foe:{n:'北辰の軍', party:[cnHd(2044),cnFx(1040),cnFx(1040),cnFx(1039)]}, me:CN_T4, fuse:[FREX], board:'cnDeck', look:'aegean', gim:{ice:1}, ai:{hpX:1.3,atkX:1}},   // つないだ船の上(オーロフの氷で海が凍る・ロボット兵【仮】)
   c40_36_2:{ep:36, foe:{n:'ワンのボディガード', party:[cnFx(2005)]}, me:CN_T4, fuse:[FREX], board:'cnDeck', look:'aegean', wind:{axis:'v',dir:-1}, ai:{hpX:1.9,atkX:1.1}},   // 燃える旗艦(フェニクの追い風=こちら→向こう)
-  c40_37_2:{ep:37, foe:{n:'レオン', party:[cnFx(2077)]}, me:[BYAK], names:CN_NAME_BYAK, big:{1024:1.5}, noPick:1, board:'cnPort', look:'aegean', gim:{cut:{turn:3,atkX:0.6,msg:'虎が せきこんだ…'}}, ai:{hpX:0.9,atkX:0.95}},   // 白虎対雷虎(3番目の番に虎がせきこむ)
+  c40_37_2:{ep:37, foe:{n:'レオン', party:[cnFx(2077)]}, me:[BYAK], big:CN_BIG_BYAK, noPick:1, board:'cnPort', look:'aegean', gim:{cut:{turn:3,atkX:0.6,msg:'虎が せきこんだ…'}}, ai:{hpX:0.9,atkX:0.95}},   // 白虎対雷虎(3番目の番に虎がせきこむ)
   c40_37_4:{ep:37, foe:{n:'北辰の陸の軍', party:[cnHd(1041),cnFx(1040),cnFx(1040),cnFx(1037)]}, me:[FALC,RAPT], fuse:[FREX], board:'cnWall', look:'aegean', ai:{hpX:1,atkX:0.9}},   // 壁の前(ロボット兵【仮】)
   c40_38_2:{ep:38, anc:{mid:2030, tier:5, tune:{hp:3.2,atk:1.15}, minions:[]}, me:[FALC,RAPT], fuse:[FREX], noPick:1, must:0, board:'cnTop', look:'aegean', wind:{axis:'v',dir:1}},   // テンリュウ1回目(完敗)
-  c40_39_2:{ep:39, anc:{mid:2030, tier:5, tune:{hp:3.0,atk:1}, minions:[]}, me:[FALC,RAPT,BYAK,2076], fuse:[FREX], names:CN_NAME_BYAK, big:{1024:1.5}, board:'cnTop', look:'aegean', gim:{ally:[2076],cut:{turn:4,atkX:0.6,msg:'水しぶき！ 首の傷が 見えた！'}} } };   // テンリュウ再戦(恐竜が来る・4番目の番にセイリュウの水しぶき=首の古傷があらわに。中国編でいちばん強い)
+  c40_39_2:{ep:39, anc:{mid:2030, tier:5, tune:{hp:3.0,atk:1}, minions:[]}, me:[FALC,RAPT,BYAK,2076], fuse:[FREX], big:CN_BIG_BYAK, board:'cnTop', look:'aegean', gim:{ally:[2076],cut:{turn:4,atkX:0.6,msg:'水しぶき！ 首の傷が 見えた！'}} } };   // テンリュウ再戦(恐竜が来る・4番目の番にセイリュウの水しぶき=首の古傷があらわに。中国編でいちばん強い)
 { let i=0; for(const k in CN_F){ const F=CN_F[k]; F.key=k; F.lv=F.lv0=cnLv(F.ep); F._ep=9000+(i++); if(F.must==null) F.must=1; if(F.noPick==null) F.noPick=1; if(F.foe) F.foe.noAdd=1;   // 40話版は隊を台本どおりに(旅に連れて歩くのは フォルコン・ティラチの系統・リュウの二体だけ)
   if(F.must===0){ F.maxTurn=F.maxTurn||5; if(F.foe) F.ai=Object.assign({},F.ai,{hpX:Math.max((F.ai&&F.ai.hpX)||1,10)}); if(F.anc) F.anc.tune=Object.assign({},F.anc.tune,{hp:Math.max(F.anc.tune.hp||1,30)}); }   // 負けて進む勝負は勝てない形: 決めた番で打ち切り(時間切れ=残りの体力の多い相手の勝ち)・相手の体力は倒しきれない
   if(F.rounds) F.rounds=F.rounds.map(r=>Object.assign({},F,r,{rounds:null})); } }
@@ -388,7 +388,7 @@ function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==nul
   // 勝負の盤・風・専用の決まり(隊と相手は grFightOpt が表から組んだあと)
   const _bo=grBattleOpt; grBattleOpt=function(e,opt){ _bo(e,opt); if(!storyOn()) return; const s=cnStepOf(e);
     if(s&&s.F){ const F=(e.gr&&e.gr.F)||s.F; if(F.wind) opt.wind=typeof F.wind==='object'?Object.assign({},F.wind):true; if(F.maxTurn) opt.maxTurn=F.maxTurn; if(F.gim){ opt.gim=Object.assign({},F.gim); if(F.gim.phase) opt.gim.phase=Object.assign({},F.gim.phase,{grid:F.gim.phase.grid.map(r=>r.split('').map(c=>GR_BOARD_T[c]||'plain'))}); } if(F.special) opt.special=Object.assign({},F.special); if(F.size) opt.size=F.size;
-      if(F.names) opt.nameAs=Object.assign({},F.names); if(F.big) opt.bigMids=Object.assign({},F.big); }   // 図鑑に無い子の名前(ビャクガ・ゲンブ)と、こちらの大きい子(ビャクガ)
+      if(F.big) opt.bigMids=Object.assign({},F.big); }   // こちらの大きい子(ビャクガ)
     if(e.m&&!e.m.stub&&CN_ELDER[+e.m.o.id]){ const to=CN_ELDER[+e.m.o.id]; opt.recruit=l=>Progress.learnBoss(Object.assign({},l,{mid:to})); } };   // 地図に残った青龍の再戦: 倒すとふつうの姿で覚える
   const _ab=grAfterBattle; grAfterBattle=function(e,win){ const s=storyOn()&&cnStepOf(e); if(s){ SAVE.flags[s.id+'_b']=win?2:1; return {after:null,next:()=>cnRun(),keep:true}; } return _ab(e,win); };
   // 着いた時: 再戦の印・地図がずれていたら今の段の地図へ(出口は物語が終わるまで閉じているので、歩いては行けない)

@@ -6064,6 +6064,153 @@
    "range_class": "mid",
    "cost": "few",
    "yomi": "ナイトタイド"
+  },
+  "fsig_2083": {
+   "name": "豹雪暴風",
+   "type": "雷",
+   "type2": "氷",
+   "category": "attack",
+   "role": "sig_fusion",
+   "rank": null,
+   "target": "area",
+   "range": [
+    1,
+    2
+   ],
+   "p": true,
+   "mp": 3,
+   "power": 139,
+   "hit": 100,
+   "crit": 10,
+   "effect": {
+    "ail": "freeze",
+    "chance": "stage",
+    "ail2": "para"
+   },
+   "desc": "雪と雷のあらしで 射程内の敵みんなを ふきとばす",
+   "range_class": "mid",
+   "cost": "few",
+   "yomi": "レオパードストーム",
+   "ruby": [
+    [
+     "豹雪",
+     "レオパード"
+    ],
+    [
+     "暴風",
+     "ストーム"
+    ]
+   ]
+  },
+  "sig_byakko": {
+   "name": "猛虎雷爪",
+   "type": "雷",
+   "category": "attack",
+   "role": "sig_line",
+   "rank": null,
+   "target": "single",
+   "range": [
+    1,
+    1
+   ],
+   "p": true,
+   "mp": 2,
+   "power": 216,
+   "hit": 100,
+   "crit": 20,
+   "effect": {
+    "ail": "para",
+    "chance": 0.5
+   },
+   "desc": "雷をまとった爪で ひきさく",
+   "range_class": "near",
+   "cost": "few",
+   "yomi": "もうこサンダークロー",
+   "ruby": [
+    [
+     "猛虎",
+     "もうこ"
+    ],
+    [
+     "雷爪",
+     "サンダークロー"
+    ]
+   ]
+  },
+  "fsig_2084": {
+   "name": "玄武重撃",
+   "type": "水",
+   "type2": "地",
+   "category": "attack",
+   "role": "sig_fusion",
+   "rank": null,
+   "target": "area",
+   "range": [
+    1,
+    2
+   ],
+   "p": true,
+   "mp": 3,
+   "power": 139,
+   "hit": 100,
+   "crit": 10,
+   "effect": {
+    "pierce": 0.3,
+    "debuff": {
+     "stat": "mob",
+     "add": -1,
+     "turns": 2
+    }
+   },
+   "desc": "岩山のこうらで のしかかり 地面を波打たせる",
+   "range_class": "mid",
+   "cost": "few",
+   "yomi": "げんぶスマッシュ",
+   "ruby": [
+    [
+     "玄武",
+     "げんぶ"
+    ],
+    [
+     "重撃",
+     "スマッシュ"
+    ]
+   ]
+  },
+  "sig_genbu": {
+   "name": "玄蛇毒咬",
+   "type": "水",
+   "category": "attack",
+   "role": "sig_line",
+   "rank": null,
+   "target": "single",
+   "range": [
+    1,
+    2
+   ],
+   "p": true,
+   "mp": 2,
+   "power": 216,
+   "hit": 100,
+   "crit": 20,
+   "effect": {
+    "ail": "poison",
+    "chance": 0.5
+   },
+   "desc": "尾の黒い大蛇が のびて かみつく",
+   "range_class": "mid",
+   "cost": "few",
+   "yomi": "げんだファング",
+   "ruby": [
+    [
+     "玄蛇",
+     "げんだ"
+    ],
+    [
+     "毒咬",
+     "ファング"
+    ]
+   ]
   }
  }
 }

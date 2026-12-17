@@ -3,7 +3,7 @@
 // 形 {"_meta":{場面キー:{place,tod}}, 場面キー:[{n,t,f}]} → CN_SC.キー=[{w,n,t,f}]・CN_TOD.キー='時刻'。顔の絵のある人は w=絵の鍵(f=表情)・ほかは w:'x'＋名前・語り(n なし)は w:null。書き方は cn40_src/_書き方.md
 const fs=require('fs'), path=require('path');
 const HERE=__dirname, SRC=path.join(HERE,'cn40_src'), HTML=path.join(HERE,'..','greece_town.html');
-const WHO={'ヤマト':'hero','エリー':'elly','アレク':'alek','リュウ':'hao','ルーカス':'lucas','ノア':'noa','ワン':'wang','ドミニク':'dominic','ジュリア':'julian','ゲイリー':'gary','ショーン':'shawn','レオン':'leon','ケイン':'kane','ジョナサン':'jonathan','アーサー':'arthur','トマ':'toma','ケイレブ':'caleb'};
+const WHO={'ヤマト':'hero','エリー':'elly','アレク':'alek','リュウ':'hao','ルーカス':'lucas','ノア':'noa','ワン':'wang','ドミニク':'dominic','ジュリア':'julian','ゲイリー':'gary','ショーン':'shawn','レオン':'leon','ケイン':'kane','ジョナサン':'jonathan','アーサー':'arthur','トマ':'toma','ケイレブ':'caleb','メイ':'mei','タオ':'tao'};
 const FACE=['normal','smile','surprised','serious','sad','angry'], TODS=['morning','noon','evening','night','dawn'];
 const BAN=/グー|ルオ|マックス|ザック|ジュリアン|ハオ|タン(?![ク])|軍師|番頭/;
 const ALL={}, TOD={}; let nLine=0;
