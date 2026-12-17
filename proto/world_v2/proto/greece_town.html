@@ -5170,7 +5170,12 @@ const pad2=n=>String(n).padStart(2,'0');
 const cnOn=()=>!!(storyOn()&&SAVE.flags&&SAVE.flags.ep30);
 const CN_END='c40_40';   // 中国編が終わった旗(地図の出口 need もこれ)
 
-// ---- 背景の絵(40話版はまだ絵が無いので、場面は全部 地図の上で流す。s.bg を書いた段だけ仮の絵) ----
+// ---- 場面の絵 ----
+//  本物の絵: intro/anime_cn40_NN_M(+w/l)(+a,b,c…).webp と、絵の一覧 intro/cn40_art.json。一覧にある場面だけ全画面の絵になり、無い場面は今までどおり地図の上で流す。絵コンテ=テリオンアニメ/絵コンテ_中国編40話版/
+//   一覧の値: {at:その絵に替える行(頭の字か行の番号・無ければ a は場面の頭), has:'hero,elly'(絵の中に描いてある人=立ち絵を重ねない), v:'版', use:'ほかの絵の名前'(同じ絵をもう一度出す)}
+const CN_ART={};   // 絵の一覧(cn40_art.json)。cnInit で読む
+function cnArt(k){ const base='anime_cn40_'+k.slice(4), out=[]; for(const a in CN_ART){ if(a===base||(a.length===base.length+1&&a.startsWith(base)&&!SC['c40_'+a.slice(11)])) out.push(Object.assign({k:a},CN_ART[a])); } return out.sort((x,y)=>x.k<y.k?-1:1); }
+// ---- 仮の背景(s.bg を書いた段だけ) ----
 const CN_BG={ cn_port:['anime_tokyo_skyport',''], cn_car:['anime_airship_window',''], cn_wild:['anime_olive_hill',''], cn_wild_dusk:['anime_olive_hill','dusk'], cn_wild_dawn:['anime_olive_hill','dawn'], cn_camp_night:['anime_olive_hill','night'],
   cn_room:['anime_oliva_lab',''], cn_room_night:['anime_oliva_lab','night'], cn_village:['anime_oliva_plaza',''], cn_village_dusk:['anime_oliva_plaza','dusk'], cn_village_night:['anime_oliva_plaza','night'],
   cn_snow:['anime_olive_hill','snow'], cn_snow_night:['anime_europe_night',''], cn_river_night:['anime_europe_night',''], cn_river_dawn:['anime_aegean_dawn','dawn'], cn_harbor:['anime_greek_port',''], cn_harbor_dusk:['anime_greek_port','dusk'], cn_harbor_night:['anime_greek_port','night'],
@@ -5453,8 +5458,10 @@ async function cnRun(){ if(CN_RUN) return; CN_RUN=true;
   try{ for(let g=0;g<400;g++){ const s=cnCur(); if(!s||!cnHere(s)||STORY||TRANS||ENC) break; const ok=await cnStep(s); cnTrials(); if(!ok) break; } }
   catch(e){ console.error('cn story',e); }
   finally{ CN_RUN=false; objUpdate(); } }
-// 場面: 仮の絵(s.bg)があれば全画面・無ければ地図の上(40話版は全部 地図の上)
-async function cnScene(k,s){ const L0=SC[k]; if(!L0||!L0.length) return;
+// 場面: 本物の絵(CN_ART)があれば全画面でその絵(行ごとに替える)・無ければ仮の絵(s.bg)か地図の上
+async function cnScene(k,s){ const L0=SC[k]; if(!L0||!L0.length) return; const A=cnArt(k);
+  if(A.length){ const L=L0.slice(); let first=null; for(const a of A){ const i=a.at==null?(a===A[0]?0:-1):(typeof a.at==='number'?a.at:L.findIndex(x=>x&&typeof x.t==='string'&&x.t.startsWith(a.at))); if(i<0||i>=L.length) continue; const b=a.use||a.k; L[i]=Object.assign({},L[i],{bg:b,bgF:1}); if(i===0) first=b; }
+    await runScene(L,{bg:first||A[0].use||A[0].k}); return; }
   if(s&&s.bg) await runScene(L0,{bg:s.bg}); else await storyField(k); }
 async function cnStep(s){ const f=GF(); if(!f.cn40Mig) f.cn40Mig=1;   // 40話版で始めた印(古いセーブの移しかえ cnMigrate をかけない)
   if(s.todE&&s.kind!=='go'&&TODN!==s.todE&&TOD[s.todE]) setTime(s.todE,true);
@@ -5545,6 +5552,7 @@ async function cnJump(ep){ ep=Math.max(1,Math.min(40,+ep||1)); const sv=await te
 
 // ---- 本体とギリシャのしかけにつなぐ(ここで包む。本体の html は直さない) ----
 function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==null) L.keep=1;   // 語りは全部出す(名前の入る語りを消す仕組み narDrop は、まとめた文にはかけない)
+  fetch('intro/cn40_art.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ for(const k in j){ const v=j[k]; if(!v) continue; CN_ART[k]=v; if(v.use) continue; if(v.v) BG_VER[k]=v.v; if(v.has!=null) IMG_HAS[k]=String(v.has); } }).catch(()=>{});
   Object.assign(SC,CN_SC); cnSteps(); toastEl.style.zIndex=40; Object.assign(WHO,{hao:'リュウ'});
   GR_BOARD_T.i='ice'; for(const k in CN_BOARDS) GR_BOARDS[k]=CN_BOARDS[k];
   for(const k in CN_F) GR_SCRIPT[CN_F[k]._ep]={head:0};   // 隊は表の姿のまま出る(一段目に戻さない)
@@ -5582,7 +5590,7 @@ function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==nul
   const _wo=warpOpen; warpOpen=async function(){ await _wo(); const el=$('wpList'); if(!el||!$('warp').classList.contains('on')) return;
     const h=document.createElement('h3'); h.textContent='中国編40話(物語)'; el.appendChild(h); const g=document.createElement('div'); g.className='wg'; el.appendChild(g);
     for(let ep=1;ep<=40;ep++){ const b=document.createElement('button'); b.textContent='第'+ep+'話'; b.onclick=()=>{ cnJump(ep).catch(e=>console.error(e)); }; g.appendChild(b); } };
-  window.CN_DBG={ cur:()=>{ const s=cnCur(); return s&&{id:s.id,ep:s.ep,map:s.map,at:s.at,kind:s.kind,must:s.F?s.F.must:null}; }, steps:CN_STEPS, run:()=>cnRun(), here:()=>cnHere(cnCur()), obj:()=>cnObjText(GF()), retry:()=>CN_RETRY, fights:CN_F, join:cnJoin, jump:cnJump, talk:cnTalkLine, epNow:cnEpNow, npcs:()=>NPCS.map(n=>({n:n.o.n,m:n.o.m,x:n.x,z:n.z,c40:n.o.c40,vis:npcShown(n),rig:!!n.rig,line:cnTalkLine(n.o)})),
+  window.CN_DBG={ cur:()=>{ const s=cnCur(); return s&&{id:s.id,ep:s.ep,map:s.map,at:s.at,kind:s.kind,must:s.F?s.F.must:null}; }, steps:CN_STEPS, run:()=>cnRun(), here:()=>cnHere(cnCur()), obj:()=>cnObjText(GF()), retry:()=>CN_RETRY, fights:CN_F, art:CN_ART, join:cnJoin, jump:cnJump, talk:cnTalkLine, epNow:cnEpNow, npcs:()=>NPCS.map(n=>({n:n.o.n,m:n.o.m,x:n.x,z:n.z,c40:n.o.c40,vis:npcShown(n),rig:!!n.rig,line:cnTalkLine(n.o)})),
     st:()=>({TRANS:!!TRANS,STORY:!!STORY,ENC:!!ENC,PAUSED:!!PAUSED,RUN:CN_RUN,RETRY:CN_RETRY,map:MAP,area:AREA,tod:TODN,hero:[+HERO.x.toFixed(1),+HERO.z.toFixed(1)]}), areas:()=>(D.areas||[]), zone:(x,z)=>zoneAt(x,z) }; }
 function cnStepOf(e){ if(!e) return null; if(e.cn) return e.cn; return null; }
 
