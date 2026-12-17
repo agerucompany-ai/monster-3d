@@ -7,6 +7,7 @@
 (function(){
 'use strict';
 // shape=立体の形(arena.js の SHAPES) / time=光と空(day・evening・night・mist・storm・dawn) / deco=まわりの飾り(arena.js の DECO) / ground=まわりの大地の色(無ければ盤の見た目の地面の色) / fogK=霧の近さ(小さいほど濃い)
+// surf:'wood'|'concrete'=盤の中の見た目を甲板・コンクリートの面にする(草・砂・岩・木を出さない。マスの地形と高さはそのまま・見た目だけ。arena.js の surface)
 // far:'off'=盤の見た目についてくる遠景(まわりの地面の輪・木・丘)を出さない。船・堤・ダムのように「まわりが地面でない」場に付ける(まわりは deco が全部作る)。far:'ground'=遠景の地面の輪だけ出さず、まわりを ground の色の大地にする(木・丘は残す)。何も書かなければ遠景はそのまま(ground の色は遠景の輪の下に隠れる)
 const ARENAS={
   // --- 試作からの5つ(ギリシャの場。今は試し用の画面だけで使う)
@@ -21,8 +22,8 @@ const ARENAS={
   karst:   { jp:'カルストの岩山',     shape:'karst',   time:'day',     deco:'karst' },
   bamboo:  { jp:'竹林',               shape:'bamboo',  time:'day',     deco:'bamboo' },
   mine:    { jp:'鉱山の穴',           shape:'pit',     time:'evening', deco:'mine' },
-  seawall: { jp:'防潮堤の上',         shape:'wall',    time:'day',     deco:'seawall', ground:'#8d9198', far:'off' },
-  deck:    { jp:'船の上',             shape:'deck',    time:'day',     deco:'ship',    ground:'#2c5f86', far:'off' },
+  seawall: { jp:'防潮堤の上',         shape:'wall',    time:'day',     deco:'seawall', ground:'#8d9198', far:'off', surf:'concrete' },
+  deck:    { jp:'船の上',             shape:'deck',    time:'day',     deco:'ship',    ground:'#2c5f86', far:'off', surf:'wood' },
   factory: { jp:'無人の工場',         shape:'blocks',  time:'evening', deco:'factory', ground:'#6a6c70', far:'ground' },
   canyon:  { jp:'谷の底',             shape:'canyon',  time:'day',     deco:'canyon' },
   dunes:   { jp:'北の荒野',           shape:'dunes',   time:'evening', deco:'dunes' },
@@ -30,7 +31,8 @@ const ARENAS={
   thunder: { jp:'雷の岩場',           shape:'karst',   time:'storm',   deco:'karst' },
   capital: { jp:'古い都の広場',       shape:'ruins',   time:'day',     deco:'capital' },
   crater:  { jp:'火の山の火口',       shape:'crater',  time:'evening', deco:'crater' },
-  dam:     { jp:'ダムの上',           shape:'wall',    time:'day',     deco:'dam',     ground:'#8d9198', far:'off' },
+  dam:     { jp:'ダムの上',           shape:'wall',    time:'day',     deco:'dam',     ground:'#8d9198', far:'off', surf:'concrete' },
+  gate:    { jp:'北の門',             shape:'dunes',   time:'evening', deco:'gate',    ground:'#b89a6a', far:'ground' },   // 荒野に立つ門(31話)。まわりは砂の大地・奥に門と壁
 };
 // 地図 id → 場。byArea=地図の中の場所の名前(regions/*.json の areas[].n)ごとの上書き
 const MAPS={
@@ -52,7 +54,7 @@ const MAPS={
   cn_sea:      { a:'deck' },                                              // 海門の港と防波堤
   cn_factory:  { a:'factory' },                                           // 南嶺・無人の工場の森
   cn_karst:    { a:'karst',   byArea:{'冷たい水の池':'marsh'} },          // 南嶺・冷たい水の池
-  cn_north:    { a:'dunes',   byArea:{'北の門':'seawall'} },              // 北の荒野と北の門
+  cn_north:    { a:'dunes',   byArea:{'北の門':'gate'} },                 // 北の荒野と北の門(門は荒野の門。前は防潮堤の場で まわりが海になっていた)
   cn_baiyun:   { a:'mine' },                                              // 白雲の鉱山(巨大な穴)
   cn_fleet:    { a:'deck' },                                              // 広東の港・艦隊の海
   cn_capital:  { a:'capital', byArea:{'城壁の外':'canyon'} },             // 古い都
@@ -65,7 +67,7 @@ const BIG={ 3291:1.7, 291:1.5, 2030:1.7, 2058:1.5, 3024:1.6 };   // セイリュ
 const BIG_ANC=1.45;
 // 試し用の画面(battle3d_lab/battle.html)で使う盤の種類と遠景 [terrainTheme, backdrop]。本体では地図の battle の設定を使う
 const TEST={ pond:['stream','olive'], arena:['stadium','agora'], hill:['olive','olive'], sea:['seaside','aegean'], volcano:['volcanic','olive'], jungle:['forest','grove'], marsh:['stream','grove'], karst:['rocky','mountain'], bamboo:['forest','grove'], mine:['desert','desert'],
-  seawall:['castle','coast'], deck:['seaside','coast'], factory:['castle','castle'], canyon:['desert','desert'], dunes:['desert','desert'], icepass:['snowfield','snow'], thunder:['rocky','mountain'], capital:['ruins','agora'], crater:['volcanic','volcano'], dam:['castle','castle'] };
+  seawall:['castle','coast'], deck:['seaside','coast'], factory:['castle','castle'], canyon:['desert','desert'], dunes:['desert','desert'], icepass:['snowfield','snow'], thunder:['rocky','mountain'], capital:['ruins','agora'], crater:['volcanic','volcano'], dam:['castle','castle'], gate:['desert','desert'] };
 
 const Q=(function(){ try{ return new URLSearchParams(location.search); }catch(e){ return {get(){ return null; }}; } })();
 const B3D=window.B3D={ ARENAS, MAPS, BY_THEME, BIG, BIG_ANC, TEST,
