@@ -856,7 +856,7 @@ function moveTargets(u){
   return {move:res, fuse};
 }
 function fuseWindow(o){ const T=BT.tune||TUNE; if(!state) return false; return T.fuseBehind==null || hpShare(o)<T.fuseBehind; }   // 既定は勝ち負けを問わない(2026-10-27)
-function fuseRelaxed(o){ const T=BT.tune||TUNE; if((BT.startStage||1)>=3) return true; return !!(state&&state.fallen&&state.fallen[o]&&state.fallen[o].length>=T.fuseRelax); }   // 2026-10-27: 3段目から出す地方(エジプト後半・北欧)は「戦いの中で進化した子」の条件なし(Lv2 の子は戦いの中で Lv2 に進化できない・融合は普通にできる)。2段目の地方は今まで通り(シムで中国・エジプト前半が易しくなりすぎた)
+function fuseRelaxed(o){ const T=BT.tune||TUNE; if((BT.startStage||1)>=3) return true; if(o===0&&state&&state.gim&&state.gim.fuseFree) return true;   /* 2026-12-17 gim.fuseFree: この勝負は始めから融合できる(40話版の35話=ファイアレクスで道を開く勝負。隊が進化済みの姿で出るので「戦いの中で進化した子」がいない) */ return !!(state&&state.fallen&&state.fallen[o]&&state.fallen[o].length>=T.fuseRelax); }   // 2026-10-27: 3段目から出す地方(エジプト後半・北欧)は「戦いの中で進化した子」の条件なし(Lv2 の子は戦いの中で Lv2 に進化できない・融合は普通にできる)。2段目の地方は今まで通り(シムで中国・エジプト前半が易しくなりすぎた)
 function fusionResult(a,b){
   if(!campFusionOK()) return null;
   if(!a||!b||a.uid===b.uid||a.owner!==b.owner) return null;
@@ -915,7 +915,7 @@ const TYPE_DEF = {地:0.25, 竜:0.24, 水:0.21, 森:0.19, 氷:0.18, 闇:0.13, �
 function defReductionM(m){ return Math.min(0.62, (TYPE_DEF[m.type]!=null?TYPE_DEF[m.type]:0.15) + 0.09*(m.level-1)); }  // Lvで+9%/段
 function defReduction(u){ return defReductionM(mon(u)); }
 function calcDamage(att, def, move, o){
-  if(V2ON()){ const v=calcDamageV2(att, def, move, o); return gimWallOn(def)?Math.max(1,Math.round(v*state.gim.wall.x)):v; }   // 技 v2(2章の式)。2026-12-17 壁を守る子(gim.wall): 壁のそばにいる間は払われる
+  if(V2ON()){ const v=calcDamageV2(att, def, move, o); return gimWallOn(def)?Math.max(1,Math.round(v*state.gim.wall.x)):gimSwayX(def,v); }   // 技 v2(2章の式)。2026-12-17 壁を守る子(gim.wall): 壁のそばにいる間は払われる
   const ma=mon(att), md=mon(def);
   const tb = typeBonusM(ma, md);                                           // 相性(弱点)+0.2（複属性集約）
   const pen = typePenaltyM(ma, md);                                        // 苦手 -0.2
@@ -1336,7 +1336,7 @@ function moveUnit(u, r, c, pref){   // pref: 'triple'|'pair'|undefined(=プレ�
     tryFusion(u,occ,r,c); return; }
   const fr=u.r, fc=u.c;
   { const r0=r, c0=c; if(state.gim){ const L=gimLand(u,r,c); r=L[0]; c=L[1]; }   // 2026-12-15 氷の上で止まると もう1マスすべる
-  state.board[u.r][u.c]=null; u.r=r; u.c=c; state.board[r][c]=u.uid; u.moved=true; if(state.gim){ gimSlid(u,r0,c0); gimTurnPil(u,fr); } } hideOut(u);   // 2026-11-20 かくれた地形の外へ出たら見つかる
+  state.board[u.r][u.c]=null; u.r=r; u.c=c; state.board[r][c]=u.uid; u.moved=true; if(state.gim){ gimSlid(u,r0,c0); gimTurnPil(u,fr); gimSway(u); } } hideOut(u);   // 2026-11-20 かくれた地形の外へ出たら見つかる
   zoneEvolve(u, fr, fc);   // 2026-10-29: 進化のマスに入ったら必ず進化
   if(u.away>0 && u.acted){ u.away=0; }   // 下がったら終わり
   if(T3()){ if(hasType(mon(u),'風') && chargeSteps(u)>=TACT.charge.min) u.blur=(state.ht||0)+2; }   // 戦術v3: 風は動くとよけやすい
@@ -7031,11 +7031,13 @@ function estSeconds(r){ const T=TIME_MODEL; return Math.round(T.setup + r.act[0]
 //   wave:{keep,turns} 番の頭に、相手が keep 体になるまで次が出てくる(23話。special:guard といっしょに使う)
 //   cut:{turn,heal,atkX,hpX,msg,ring} この番に割りこみ: 盤の全員が1回休む・相手の体力が heal まで戻る・攻撃×atkX(6・12話)
 //   phase:{turn,grid,look,msg}  この番に盤の地形が入れかわる(12話: 部屋→竹の森)
+//   fuseFree:1       こちらは始めから融合できる(味方が倒れるのを待たない)
+//   sway:{mid,r0,r1,c0,c1,fall,x,atkX,hint,msg}  ゆれる床(40話版の35話): こちらの mid の子が つなぎ目に立つと、fall の相手が海へ落ち、残りはぐらつく
 // =====================================================================================
 function gimOn(k){ return !!(state&&state.gim&&state.gim[k]); }
 function gimHas(k,u){ const L=state&&state.gim&&state.gim[k]; return !!(L&&u&&L.includes(+u.mid)); }
 function gimInit(o){ if(!state) return; state.gim=o?Object.assign(JSON.parse(JSON.stringify(o)),{off:0,done:{}}):null; _gim3=null; }
-function gimPlace(){ const G=state&&state.gim; if(!G) return; if(G.wall&&G.wall.msg&&!BT.headless){ const st=state; setTimeout(()=>{ if(state===st&&st.phase==='battle') toast(G.wall.msg); },1600); } if(!G.watch) return; for(const u of alive(1)) if(gimHas('watch',u)&&!u.leader) u.gwatch=1; }
+function gimPlace(){ const G=state&&state.gim; if(!G) return; if(G.sway&&G.sway.hint&&!BT.headless){ const st=state; setTimeout(()=>{ if(state===st&&st.phase==='battle') toast(G.sway.hint); },1600); } if(G.wall&&G.wall.msg&&!BT.headless){ const st=state; setTimeout(()=>{ if(state===st&&st.phase==='battle') toast(G.wall.msg); },1600); } if(!G.watch) return; for(const u of alive(1)) if(gimHas('watch',u)&&!u.leader) u.gwatch=1; }
 // ---- 石の柱 ----
 function gimPil(r,c,raw){ const G=state&&state.gim; if(!G||!G.pil||r<0||c<0||r>=NR||c>=NC) return false; const R=G.pil[r]; if(!R) return false; const k=(((c-G.off)%NC)+NC)%NC; return R[k]==='#' && (raw||!unitAt(r,c)); }
 function gimFwd(u,fr,r){ return u.owner===0?r<fr:r>fr; }
@@ -7057,6 +7059,12 @@ function gimWallU(u){ const W=state&&state.gim&&state.gim.wall; return !!(W&&u&&
 function gimWallOn(u){ return gimWallU(u)&&u.r!=null&&u.r<state.gim.wall.rows; }
 function gimWallLeash(u){ return gimWallU(u)&&!state.gim.wall.free; }
 function gimWallHit(t){ if(!gimWallU(t)||BT.headless) return; const G=state.gim, W=G.wall; if(gimWallOn(t)) floatText(t.r,t.c,W.tag||'払われた','#9fd8ff','tag'); else if(W.out&&!G.done.wall){ G.done.wall=state.turn; showBanner(W.out); } }
+// 2026-12-17 sway:{mid,r0,r1,c0,c1,fall:[mid],x,atkX,hint,msg} ゆれる床(35話・あらすじv14「揺れる床でロボット兵が倒れ、ファイアレクスが道を開く」): こちらの mid の子(ファイアレクス)が つなぎ目(r0〜r1行・c0〜c1列)に立つと一度だけ甲板がゆれる=fall の相手は海へ落ちる・氷は割れて海に戻る・残った相手は1回休み、そのあとは受けるダメージ×x・攻撃×atkX
+function gimSwayX(def,v){ const G=state&&state.gim; return (G&&G.sway&&G.done.sway&&G.sway.x&&def&&def.owner===1)?Math.max(1,Math.round(v*G.sway.x)):v; }
+function gimSway(u){ const G=state&&state.gim, W=G&&G.sway; if(!W||G.done.sway||state.phase!=='battle'||!u||u.owner!==0||+u.mid!==+W.mid||u.r==null) return; if(u.r<W.r0||u.r>W.r1||u.c<W.c0||u.c>W.c1) return;
+  G.done.sway=state.turn; if(state.stats) state.stats.sway=state.turn; let ice=0; for(let r=0;r<NR;r++) for(let c=0;c<NC;c++) if(state.terrain[r][c]==='ice'){ state.terrain[r][c]='sea'; ice++; }
+  for(const e of alive(1).slice()){ if(!e.leader&&(W.fall||[]).includes(+e.mid)){ floatText(e.r,e.c,'海へ 落ちた','#bfe0ff','tag'); killUnit(e); continue; } gimRest(e); if(W.atkX) e.atkX=(e.atkX||1)*W.atkX; floatText(e.r,e.c,'ぐらついた','#ffd24a','tag'); }
+  for(const x of Object.values(state.units)) hideOut(x); if(ice) gimRedraw(); if(!BT.headless){ addShake(0.6); showBanner(W.msg||'床が 大きく ゆれた！'); undoStack=[]; } syncUnits(); checkWin(); }
 // ---- 番を休む・見ているだけ・となりの人の子 ----
 function gimSkip(u){ if(!state||!state.gim||!u) return false; return u.grest===state.turn || !!u.gwatch; }
 function gimWatchMove(u){ if(!u.gwatch||!state.gim.watchRun||u.grest===state.turn) return; const L=moveTargets(u).move.filter(([r])=>r<=MIDR+1); if(L.length){ const p=L[(Math.random()*L.length)|0]; moveUnit(u,p[0],p[1]); } }
@@ -7069,6 +7077,7 @@ function gimAct(u){ const G=state&&state.gim; if(!G) return false; const skip=gi
   setTimeout(()=>{ if(state!==st||st.phase!=='battle') return; if(skip) gimWatchMove(u); else { aiSideStart(0); aiOneUnit(u); } syncUnits(); updateUI(); setTimeout(wait,(skip?220:520)/SPD()); },(skip?160:380)/SPD()); return true; }
 // ---- ラウンドの頭 ----
 function gimRound(){ const G=state&&state.gim; if(!G||state.phase!=='battle') return; const D=G.done;
+  if(G.sway&&!D.sway){ for(const u of alive(0)) gimSway(u); if(!D.sway&&G.sway.hint&&!BT.headless&&(state.turn===3||state.turn===5)) toast(G.sway.hint); }
   if(G.cut&&!D.cut&&state.turn>=G.cut.turn){ D.cut=state.turn; const C=G.cut; for(const u of Object.values(state.units)) u.grest=state.turn;
     for(const u of alive(1)) if(!u.gwatch){ if(C.hpX){ u.maxhp=Math.round(u.maxhp*C.hpX); } if(C.heal) u.hp=Math.max(u.hp,Math.round(u.maxhp*C.heal)); if(C.atkX) u.atkX=(u.atkX||1)*C.atkX; if(C.ring&&!BT.headless){ fxRing(u.r,u.c,0x4aa8ff,{max:2.4,dur:900}); fxPillar(u.r,u.c,0x4aa8ff,{dur:900}); } }
     if(!BT.headless){ showBanner(C.msg||'割りこみ！'); undoStack=[]; } }

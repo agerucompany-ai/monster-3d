@@ -3116,7 +3116,7 @@ function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false
 addEventListener('resize',resize);
 
 // ---------------------------------------------------------------- マップ(街と自然を分けて、そのマップの分だけ読む。出入口で暗転して切り替え)
-const REG_VER='20261217cn40j';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
+const REG_VER='20261217cn40k';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fadeEl=document.getElementById('fade'), objEl=document.getElementById('obj');
 function clearMap(){
@@ -5208,7 +5208,7 @@ const CN_BOARDS={
   cnPit:  ["rrrrrrrrr", "rxxxxxxxr", "xxxxxxxxx", "xxxxxxxxx", "xxxwwwxxx", "xxwwwwwxx", "xxxwwwxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "rxxxxxxxr", "rrrrrrrrr"],   // 白雲の鉱山(毒の泥の池)
   cnGate: ["rrrrrrrrr", "rrr...rrr", "xxx...xxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx"],   // 北の門
   cnDeck: ["s.......s", "s.......s", "s.......s", "s..r.r..s", "s.......s", "sss...sss", "sss...sss", "s.......s", "s..r.r..s", "s.......s", "s.......s", "s.......s", "s.......s"],   // 船の上(両わきは海。始めの行は甲板=海の上に立って始まらない)
-  cnLink: [".........", "..r...r..", ".........", ".........", ".........", "sssssssss", "sssssssss", "sssssssss", ".........", ".........", ".........", "..r...r..", "........."],   // つないだ2そうの船(35話)。まん中の3行は船の間の海。ここで向かい合うので、氷の技が海の上の子に当たって早い番から凍る(凍った所が渡り道になる)
+  cnLink: [".........", "..r...r..", ".........", ".........", ".........", "sss...sss", "sss...sss", "sss...sss", ".........", ".........", ".........", "..r...r..", "........."],   // つないだ2そうの船(35話)。まん中の3行は船の間の海で、その中央3列が つなぎ目の板(ファイアレクスがここを踏むと甲板がゆれる=gim.sway)。ここで向かい合うので、氷の技が海の上の子に当たって早い番から凍る(凍った所が渡り道になる)
   cnTop:  ["sssssssss", "sssssssss", "sssssssss", ".........", "..r...r..", ".........", "....r....", ".........", ".r.....r.", ".........", "...r.r...", ".........", "........."] };   // 防潮堤の上(ふちの向こうが海)。かげ(石)は7マスだけ=テンリュウの大技が全員半分にならない
 
 // ---- 勝負の表(gr_fights.js と同じ形。foe=相手 / anc=古代(一つの番に二回動く。四神とテンリュウはこれ=3Dの場で大きく出る) / me=こちらの隊(台本どおり・その姿で出る) / must=1 勝つまで・0 負けて進む / noPick=自分の仲間から足さない / fuse=勝負の中でできる融合 / own=勝負の中で進化できる姿) ----
@@ -5263,7 +5263,7 @@ const CN_F={
   // === 段5 決戦(33〜40話) ===
   c40_33_2:{ep:33, foe:{n:'北辰の隊長', party:[cnHd(2063),cnFx(1020),cnFx(1020)]}, me:CN_T4, fuse:[FREX], board:'cnMine', look:'desert', ai:{hpX:1.3,atkX:1}},   // 古い坑道
   c40_34_2:{ep:34, foe:{n:'ケイン', party:[cnHd(2051),cnFx(1031),cnFx(1031)]}, me:CN_T4, fuse:[FREX], board:'cnPort', look:'aegean', ai:{hpX:1.3,atkX:1}},   // 空から艦隊を見張るヤタクロウ
-  c40_35_2:{ep:35, foe:{n:'北辰の軍', party:[cnHd(2044),cnFx(1040),cnFx(1040),cnFx(1039)]}, me:CN_T4, fuse:[FREX], board:'cnLink', look:'aegean', gim:{ice:1}, ai:{hpX:1.3,atkX:1}},   // つないだ船の上(オーロフの氷で海が凍る・ロボット兵【仮】)
+  c40_35_2:{ep:35, foe:{n:'北辰の軍', party:[cnHd(2044),cnFx(1040),cnFx(1040),cnFx(1039)]}, me:CN_T4, fuse:[FREX], board:'cnLink', look:'aegean', gim:{ice:1, fuseFree:1, sway:{mid:FREX, r0:5,r1:7,c0:3,c1:5, fall:[1039,1040], x:1.5, atkX:0.7, hint:'ファイアレクスで まん中の つなぎ目を ふめば 甲板が ゆれる', msg:'甲板が 大きく ゆれた！'}}, ai:{hpX:1.3,atkX:1}},   // つないだ船の上(オーロフの氷で海が凍る・ロボット兵【仮】)
   c40_36_2:{ep:36, foe:{n:'ワンのボディガード', party:[cnFx(2005)]}, me:CN_T4, fuse:[FREX], board:'cnDeck', look:'aegean', wind:{axis:'v',dir:-1}, ai:{hpX:1.9,atkX:1.1}},   // 燃える旗艦(フェニクの追い風=こちら→向こう)
   c40_37_2:{ep:37, foe:{n:'レオン', party:[cnFx(2077)]}, me:[BYAK], big:CN_BIG_BYAK, noPick:1, board:'cnPort', look:'aegean', gim:{cut:{turn:3,atkX:0.6,msg:'虎が せきこんだ…'}}, ai:{hpX:0.9,atkX:0.95}},   // 白虎対雷虎(3番目の番に虎がせきこむ)
   c40_37_4:{ep:37, foe:{n:'北辰の陸の軍', party:[cnHd(1041),cnFx(1040),cnFx(1040),cnFx(1037)]}, me:[FALC,RAPT], fuse:[FREX], board:'cnWall', look:'aegean', ai:{hpX:1,atkX:0.9}},   // 壁の前(ロボット兵【仮】)
