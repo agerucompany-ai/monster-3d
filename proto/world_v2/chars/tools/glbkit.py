@@ -16,7 +16,7 @@ class Glb:
         return arr
     def prim(s):
         p=s.j['meshes'][0]['primitives'][0]; A=p['attributes']
-        return dict(pos=s.acc(A['POSITION']),uv=s.acc(A['TEXCOORD_0']),jo=s.acc(A['JOINTS_0']).astype(int),we=s.acc(A['WEIGHTS_0']),idx=s.acc(p['indices']).astype(int).reshape(-1,3))
+        return dict(pos=s.acc(A['POSITION']),nor=s.acc(A['NORMAL']),uv=s.acc(A['TEXCOORD_0']),jo=s.acc(A['JOINTS_0']).astype(int),we=s.acc(A['WEIGHTS_0']),idx=s.acc(p['indices']).astype(int).reshape(-1,3))
     def skin(s):
         k=s.j['skins'][0]; names=[s.j['nodes'][i].get('name','').replace('mixamorig:','') for i in k['joints']]; ibm=s.acc(k['inverseBindMatrices']).reshape(-1,4,4).transpose(0,2,1)  # 列優先→行列
         return names,ibm,k['joints']
@@ -39,17 +39,32 @@ class Glb:
         s.j['materials'].append(m)
         s.j['meshes'].append({'name':name,'primitives':[{'attributes':{'POSITION':ip,'NORMAL':inn},'indices':ii,'material':len(s.j['materials'])-1}]})
         s.j['nodes'].append({'name':name,'mesh':len(s.j['meshes'])-1}); ni=len(s.j['nodes'])-1; s.j['nodes'][parent_node].setdefault('children',[]).append(ni)
+    def append_skinned(s,pos,nor,uv,joint,idx):
+        # 体の面そのものに足す(1本の骨に付く)。体と同じ絵・同じ光・同じふち取りになる
+        p=s.j['meshes'][0]['primitives'][0]; A=p['attributes']; o=s.prim(); n0=len(o['pos']); n=len(pos)
+        P=np.vstack([o['pos'],pos]).astype('<f4'); N=np.vstack([o['nor'],nor]).astype('<f4'); U=np.vstack([o['uv'],uv]).astype('<f4')
+        J=np.vstack([o['jo'],np.tile([joint,0,0,0],(n,1))]).astype('<u2'); W=np.vstack([o['we'],np.tile([1,0,0,0],(n,1))]).astype('<f4'); I=np.vstack([o['idx'],np.asarray(idx)+n0]).astype('<u4')
+        def put(arr,ct,ty,target,mm=False):
+            bv=s._add(arr.tobytes(),target); a={'bufferView':bv,'componentType':ct,'count':arr.shape[0] if ty!='SCALAR' else arr.size,'type':ty}
+            if mm: a['min']=arr.min(0).tolist(); a['max']=arr.max(0).tolist()
+            s.j['accessors'].append(a); return len(s.j['accessors'])-1
+        A['POSITION']=put(P,5126,'VEC3',34962,True); A['NORMAL']=put(N,5126,'VEC3',34962); A['TEXCOORD_0']=put(U,5126,'VEC2',34962); A['JOINTS_0']=put(J,5123,'VEC4',34962); A['WEIGHTS_0']=put(W,5126,'VEC4',34962); p['indices']=put(I.reshape(-1),5125,'SCALAR',34963)
     def save(s,path):
         # 使っていない bufferView(古い絵)を落として詰め直す
-        used=set()
-        for a in s.j['accessors']: used.add(a['bufferView'])
+        ua=set()
+        for m in s.j['meshes']:
+            for q in m['primitives']: ua.update(q['attributes'].values()); ua.add(q['indices'])
+        for k in s.j.get('skins',[]): ua.add(k['inverseBindMatrices'])
+        for an in s.j.get('animations',[]):
+            for sm in an['samplers']: ua.add(sm['input']); ua.add(sm['output'])
+        used=set(s.j['accessors'][i]['bufferView'] for i in ua)
         for i in s.j.get('images',[]): used.add(i['bufferView'])
         nb=bytearray(); mp={}; nv=[]
         for i,bv in enumerate(s.j['bufferViews']):
             if i not in used: continue
             while len(nb)%4: nb.append(0)
             o=bv.get('byteOffset',0); d=dict(bv); d['byteOffset']=len(nb); nb+=s.bin[o:o+bv['byteLength']]; mp[i]=len(nv); nv.append(d)
-        for a in s.j['accessors']: a['bufferView']=mp[a['bufferView']]
+        for i,a in enumerate(s.j['accessors']): a['bufferView']=mp.get(a['bufferView'],0) if i in ua else 0
         for i in s.j.get('images',[]): i['bufferView']=mp[i['bufferView']]
         s.j['bufferViews']=nv
         while len(nb)%4: nb.append(0)
