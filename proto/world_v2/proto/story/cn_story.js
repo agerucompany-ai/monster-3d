@@ -95,7 +95,7 @@ const CN_F={
   c40_19_2:{ep:19, anc:{mid:3291, tier:4, tune:{hp:2.6,atk:0.9}, minions:[]}, me:CN_T4, fuse:[FREX], must:0, board:'cnWall', look:'aegean', wind:{axis:'v',dir:1}, gim:{float:[3291]}},   // 青龍1回目(歯が立たない)
   c40_20_2:{ep:20, anc:{mid:3291, tier:4, tune:{hp:2.2,atk:0.8}, minions:[]}, me:CN_T4, fuse:[FREX], board:'cnSea', look:'aegean', wind:{axis:'v',dir:-1}, gim:{float:[3291]}},   // 青龍2回目(壁から遠い沖)
   c40_21_2:{ep:21, foe:{n:'森の主メテオラ', party:[cnFx(1006)]}, me:CN_T4, fuse:[FREX], board:'cnFact', look:'agora', ai:{hpX:1.6,atkX:0.95}},   // 冷たい水の取り合い
-  c40_22_2:{ep:22, foe:{n:'ジュリア', party:[cnFx(2046)]}, me:CN_T4, fuse:[FREX], must:0, maxTurn:4, board:'cnYard', look:'agora', ai:{hpX:1.3,atkX:0.9}},   // ジュリアのノクトライガ(4番でフェニクが割りこむ=勝負がつかない)
+  c40_22_2:{ep:22, foe:{n:'ジュリア', party:[cnFx(2046)]}, me:CN_T4, fuse:[FREX], must:0, maxTurn:4, draw:1, board:'cnYard', look:'agora', ai:{hpX:1.3,atkX:0.9}},   // ジュリアのノクトライガ(4番でフェニクが割りこむ=勝負がつかない)
   c40_22_4:{ep:22, anc:{mid:2004, tier:4, tune:{hp:2.6,atk:1}, minions:[]}, me:CN_T4, fuse:[FREX], must:0, maxTurn:4, board:'cnYard', look:'agora', wind:{axis:'v',dir:1}},   // 朱雀1回目(ひと羽ばたきで払われる)
   c40_23_2:{ep:23, foe:{n:'ジュリア', party:[cnFx(2046)]}, me:CN_T4, fuse:[FREX], board:'cnYard', look:'agora', ai:{hpX:1.2,atkX:0.85}},   // ノクトライガに勝ち直す
   c40_23_4:{ep:23, anc:{mid:2004, tier:4, tune:{hp:2.3,atk:0.85}, minions:[]}, me:CN_T4, fuse:[FREX], board:'cnSky', look:'desert', wind:{axis:'v',dir:-1}},   // 朱雀2回目(池から遠い高い空。段3の頂点)
@@ -387,7 +387,7 @@ function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==nul
   const _rr=SPOT_RULE.gr_retry; SPOT_RULE.gr_retry=f=>_rr(f)||(CN_RETRY?(()=>{ CN_RETRY=false; return cnRun(); }):null);
   // 勝負の盤・風・専用の決まり(隊と相手は grFightOpt が表から組んだあと)
   const _bo=grBattleOpt; grBattleOpt=function(e,opt){ _bo(e,opt); if(!storyOn()) return; const s=cnStepOf(e);
-    if(s&&s.F){ const F=(e.gr&&e.gr.F)||s.F; if(F.wind) opt.wind=typeof F.wind==='object'?Object.assign({},F.wind):true; if(F.maxTurn) opt.maxTurn=F.maxTurn; if(F.gim){ opt.gim=Object.assign({},F.gim); if(F.gim.phase) opt.gim.phase=Object.assign({},F.gim.phase,{grid:F.gim.phase.grid.map(r=>r.split('').map(c=>GR_BOARD_T[c]||'plain'))}); } if(F.special) opt.special=Object.assign({},F.special); if(F.size) opt.size=F.size;
+    if(s&&s.F){ const F=(e.gr&&e.gr.F)||s.F; if(F.wind) opt.wind=typeof F.wind==='object'?Object.assign({},F.wind):true; if(F.maxTurn){ opt.maxTurn=F.maxTurn; opt.quietTL=true; if(F.draw) opt.cutDraw=true; }   /* 打ち切りの番は画面に出さない(残りの番・決戦・時間切れの字)。draw=打ち切りは引き分け(22話) */ if(F.gim){ opt.gim=Object.assign({},F.gim); if(F.gim.phase) opt.gim.phase=Object.assign({},F.gim.phase,{grid:F.gim.phase.grid.map(r=>r.split('').map(c=>GR_BOARD_T[c]||'plain'))}); } if(F.special) opt.special=Object.assign({},F.special); if(F.size) opt.size=F.size;
       if(F.big) opt.bigMids=Object.assign({},F.big); }   // こちらの大きい子(ビャクガ)
     if(e.m&&!e.m.stub&&CN_ELDER[+e.m.o.id]){ const to=CN_ELDER[+e.m.o.id]; opt.recruit=l=>Progress.learnBoss(Object.assign({},l,{mid:to})); } };   // 地図に残った青龍の再戦: 倒すとふつうの姿で覚える
   const _ab=grAfterBattle; grAfterBattle=function(e,win){ const s=storyOn()&&cnStepOf(e); if(s){ SAVE.flags[s.id+'_b']=win?2:1; return {after:null,next:()=>cnRun(),keep:true}; } return _ab(e,win); };

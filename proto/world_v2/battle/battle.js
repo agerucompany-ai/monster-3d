@@ -1513,7 +1513,7 @@ function startTurn(side){
   if(checkWin()) return;
   if(ONLINE){ onlineTurnUI(); netPush(); return; }   // オンラインはホストのみが進行（CPU不使用）
   if(window._SIM || BT.headless) return;             // シム: 両軍のAIはハーネスが同期で動かす
-  if(side===0){ undoStack=[]; const fx=finalX(); if(fx>1){ showBanner(`${IC('warn')}決戦 ダメージ+${Math.round((fx-1)*100)}%`); if(state.turn===finalStart()) toast(`決戦！ 残り${MAX_TURN-state.turn+1}ターン・ダメージが上がる`); } else showBanner('あなたのターン'); updateUI(); if(BT.auto) autoTurn(); }
+  if(side===0){ undoStack=[]; const fx=finalX(); if(fx>1&&!BT.quietTL){ showBanner(`${IC('warn')}決戦 ダメージ+${Math.round((fx-1)*100)}%`); if(state.turn===finalStart()) toast(`決戦！ 残り${MAX_TURN-state.turn+1}ターン・ダメージが上がる`); } else showBanner('あなたのターン'); updateUI(); if(BT.auto) autoTurn(); }
   else { setTimeout(cpuTurn, 350); }
   if(side===0 && camOn() && camZoomed() && state.phase==='battle'){ const p=camHomeOf(); CAMV.tx=p[0]; CAMV.tz=p[1]; }   // 自分の番の始め: 自分の子たちの所
 }
@@ -1541,9 +1541,10 @@ function afterAction(){
 function noTL(){ return !BT.headless && !BT.keepTL && !(state&&state.sp); }
 function overTurn(){ return gimOver() || state.turn>(noTL()?99:MAX_TURN); }
 function finishByTimeout(){
-  if(gimOver()){ state.endHow='limit'; return endGame(1, state.gim.limit.msg||'時間切れ'); }
+  if(gimOver()){ state.endHow='limit'; const lm=state.gim.limit.msg; if(!BT.headless&&lm){ const st=state; state.phase='end'; pickEnabled=false; clearHL(); showBanner(lm); setTimeout(()=>{ if(state===st) endGame(1, lm); },1100); return; }   /* 2026-12-17 期限が切れた時の一言を画面に出してから札へ(前は札の「負け」だけで、なぜ負けたか出なかった) */ return endGame(1, lm||'時間切れ'); }
   if(state.sp && spTimeout()) return;   // 2026-10-31 専用の盤: 守る=勝ち・ほか=負け
   state.endHow='timeout';
+  if(BT.opts&&BT.opts.cutDraw) return endGame(-1, '引き分け');
   if(BT.kind==='wild') return endGame(-1, '時間切れ');
   const a=hpShare(0); state.toShare=a;   // 2026-10-27 結果画面に残り体力の割合を出す
   if(Math.abs(a-0.5)<0.005) return endGame(-1,'時間切れ・引き分け');
@@ -1598,7 +1599,7 @@ function spdRound(first){ const S=state.spd; if(!first) S.tie=1-S.tie; state.ht=
   for(const u of Object.values(state.units)){ u.sdone=false; u.wait=true; u.moved=false; u.acted=false; }
   if(state.sp) spTurnStart(0);   // 水の盤: ラウンドごとに水位
   if(T3()){ const tot=Object.values(state.units).reduce((a,x)=>a+Math.max(0,x.hp),0)+Object.keys(state.units).length*1e6; state.idle=(state._idleHp===tot)?(state.idle||0)+2:0; state._idleHp=tot; }   // 交互の2手番ぶん
-  if(!BT.headless){ const fx=finalX(); if(fx>1){ showBanner(`${IC('warn')}決戦 ダメージ+${Math.round((fx-1)*100)}%`); if(state.turn===finalStart()) toast(`決戦！ 残り${MAX_TURN-state.turn+1}ターン・ダメージが上がる`); } }
+  if(!BT.headless){ const fx=finalX(); if(fx>1&&!BT.quietTL){ showBanner(`${IC('warn')}決戦 ダメージ+${Math.round((fx-1)*100)}%`); if(state.turn===finalStart()) toast(`決戦！ 残り${MAX_TURN-state.turn+1}ターン・ダメージが上がる`); } }
   windTick(); gimRound(); }   // 2026-11-29 風の決まり(素早さ順: ラウンドの頭)
 function spdNext(){ const S=state.spd; if(!S||state.phase!=='battle') return;
   const pu=state.units[S.cur]; if(pu){ pu.sdone=true; pu.wait=true; pu.moved=true; pu.acted=true; pu.away=0; }
@@ -5118,7 +5119,7 @@ function updateUI(){ if(BT.headless) return;
     const am=autoMode();
     const autoB = BT.autoButton!==false && state.phase==='battle' ? `<button class="tbb auto ${am?'on':''}" data-m="cycleAuto">${am===2?'オート×2':am?'オート':'手動'}</button>`+(am?`<button class="tbb on tac" data-m="cycleTac">${TAC_JP[BT.tac||'nor']}</button>`:'') : '';
     const tbH = (state.phase==='battle'
-      ? (state.sp?`<span class="tchip ${state.cur===0?'me':'foe'}">のこり<b>${Math.max(0,MAX_TURN-state.turn+1)}</b><i>${state.cur===0?'自分':'相手'}</i></span>`+spChip()+(state.sp.mode==='sneak'&&!state.sp.alert?'':lm(0)+lm(1)):`<span class="tchip ${state.cur===0?'me':'foe'}">T<b>${state.turn}</b>${noTL()?'':'/'+MAX_TURN}<i>${state.cur===0?'自分':(BT.kind==='wild'?'野生':'相手')}</i></span>`+gimChip()+lm(0)+lm(1))
+      ? (state.sp?`<span class="tchip ${state.cur===0?'me':'foe'}">のこり<b>${Math.max(0,MAX_TURN-state.turn+1)}</b><i>${state.cur===0?'自分':'相手'}</i></span>`+spChip()+(state.sp.mode==='sneak'&&!state.sp.alert?'':lm(0)+lm(1)):`<span class="tchip ${state.cur===0?'me':'foe'}">T<b>${state.turn}</b>${noTL()||BT.quietTL?'':'/'+MAX_TURN}<i>${state.cur===0?'自分':(BT.kind==='wild'?'野生':'相手')}</i></span>`+gimChip()+lm(0)+lm(1))
       : `<span class="tchip">配置</span><span class="sp"></span>`)
       +autoB+`<button class="tbb help" data-m="help" aria-label="遊び方">？</button>`+`<button class="tbb menu" data-m="menu" aria-label="メニュー">≡</button>`+(state.phase==='battle'&&state.spd?spdRowHTML():'');
     if(tb._h!==tbH){ tb._h=tbH; tb.innerHTML=tbH; }   // 2026-11-18 オーナー「バトル中オートにできない」: 前は毎回作り直していた(オート中は6秒に27回)→押した指を離す前にボタンが消えて押せなかった。中身が同じなら作り直さない
@@ -6569,7 +6570,7 @@ function startBattle(opts){ windFx(false);
     BT.diff=Object.assign({}, KD.ai, wildStageDiff(kind)||{}, en.ai||{}); BT.aiSkill=[ (pl.ai&&pl.ai.skill!=null)?pl.ai.skill:1, BT.diff.skill!=null?BT.diff.skill:1 ];
     BT.place=resolvePlace(opts.terrainTheme, opts.backdrop); BT.place.sp=!!opts.special; if(VIEW){ /* 3Dの場: 時刻の光は場(VIEW.timeGrade)が決める */ } else if(opts.night) BT.place.look=nightLook(BT.place.look); else if(opts.evening) BT.place.look=eveningLook(BT.place.look);
     BT.budget=+opts.budget||(BT.anc?ancientBudget():baseBudget());   // 2段目/3段目から出す地方は出せる段の合計も×段(=出せる体の数は変えない)。古代テリオン戦は全パーティ
-    BT.keepTL=+opts.maxTurn>0;
+    BT.keepTL=+opts.maxTurn>0; BT.quietTL=!!opts.quietTL;   /* 2026-12-17 中国編40話版: 物語の「負けて進む」勝負の打ち切り(opts.maxTurn)は 画面に出さない(残りの番・決戦・時間切れの字。オーナー 11/13「時間切れいらん」)。opts.cutDraw=打ち切りは引き分け(22話 割りこみで勝負がつかない) */
     if(+opts.maxTurn>0){ MAX_TURN=Math.round(+opts.maxTurn); BT.rules=Object.assign({}, BT.rules, {maxTurn:MAX_TURN}); }   // 2026-10-27 CPU対戦(vs.html)のターン数。省略=今まで通り
     BT.headless=IS_NODE||!!opts.headless; ancClearMarks();
     BT.autoButton = opts.autoButton!=null ? !!opts.autoButton : true;   // 2026-10-24: オートは上のバーに・全部の戦いで使える(autoButton:false で隠す)
@@ -6745,8 +6746,8 @@ function buildResult(winner,msg){
 function showResult(res, done){
   try{ if(window.W2BGM) W2BGM.result(res.result); }catch(e){}   // 2026-11-05 曲: 勝ち=勝利ファンファーレ・負け=負けのジングル(greece_town.html)
   const ov=$id('ovEnd'); ov.classList.toggle('lose', res.winner!==0);
-  const toWL = res.how==='timeout' && (res.result==='win'||res.result==='lose');   // 2026-10-27 人・古代テリオンの時間切れ=残り体力の割合で勝ち負け
-  $id('endTitle').textContent = toWL?('時間切れ・'+(res.result==='win'?'勝ち':'負け')):res.result==='win'?'勝ち':res.result==='draw'?(res.how==='timeout'?'時間切れ':'引き分け'):res.result==='flee'?'にげた':'負け';
+  const toWL = res.how==='timeout' && (res.result==='win'||res.result==='lose') && !BT.quietTL;   // 2026-10-27 人・古代テリオンの時間切れ=残り体力の割合で勝ち負け
+  $id('endTitle').textContent = toWL?('時間切れ・'+(res.result==='win'?'勝ち':'負け')):res.result==='win'?'勝ち':res.result==='draw'?(res.how==='timeout'&&!BT.quietTL?'時間切れ':'引き分け'):res.result==='flee'?'にげた':'負け';
   const card=$id('endCard'), list=$id('endList'); card.innerHTML=''; list.innerHTML='';
   const c=res.caught;
   if(c){ const m=MID[c.mid]; card.innerHTML=`<img src="${IMG[c.mid]}" alt=""><div class="nm">${m.name}</div>`
