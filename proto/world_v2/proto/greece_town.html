@@ -2821,9 +2821,9 @@ let ENC=null, encCool=0, ENC_AT=null;   /* 2026-12-14 プレイ係「丘で2mの
 function encFar(){ return !ENC_AT||ENC_AT.map!==MAP||Math.hypot(HERO.x-ENC_AT.x,HERO.z-ENC_AT.z)>18; }   /* 2026-12-16 プレイ係「おばあさんの家から橋まで3回続けて出会う」: 10m→18m・勝負のあと12秒→20秒 */
 function loadScript(src){ return new Promise((res,rej)=>{ const e=document.createElement('script'); e.src=src; e.onload=res; e.onerror=rej; document.head.appendChild(e); }); }
 let B3D_P=null, B3D_FX=null;   // 3Dの勝負の部品(表 places.js は最初の勝負で・演出と場 fx.js/arena.js は3Dの勝負が初めて要る時に読む)
-async function b3dPick(opt){ if(opt.special) return null; if(!B3D_P) B3D_P=loadScript('../battle3d/places.js?v=20261217b').catch(()=>null); await B3D_P; if(!window.B3D) return null;
+async function b3dPick(opt){ if(opt.special) return null; if(!B3D_P) B3D_P=loadScript('../battle3d/places.js?v=20261217f').catch(()=>null); await B3D_P; if(!window.B3D) return null;
   let zn=''; try{ zn=zoneAt(HERO.x,HERO.z)||''; }catch(err){} const v3=B3D.pick(MAP, zn, {theme:opt.terrainTheme, time:TODN}); if(!v3) return null;
-  if(!B3D_FX) B3D_FX=loadScript('../battle3d/fx.js?v=20261217b').then(()=>loadScript('../battle3d/arena.js?v=20261217b')); try{ await B3D_FX; }catch(err){ B3D_FX=null; return null; } return window.MonBattleView?v3:null; }
+  if(!B3D_FX) B3D_FX=loadScript('../battle3d/fx.js?v=20261217b').then(()=>loadScript('../battle3d/arena.js?v=20261217f')); try{ await B3D_FX; }catch(err){ B3D_FX=null; return null; } return window.MonBattleView?v3:null; }
 function placeAt(x,z){ if(TER.streamQ(x,z)[0]<8) return 'stream'; if(TER.coastD(x,z)<14) return 'seaside'; for(const e of D.grass.tall){ if(inEll(x,z,[e[0],e[1],e[2]+2,e[3]+2])<1) return 'meadow'; } if(x>-34&&x<46&&z>23&&z<50) return 'olive'; return 'meadow'; }
 function inTown(x,z){ if(!D) return true; if(D.quiet) return D.quiet.some(r=>x>r[0]&&x<r[2]&&z>r[1]&&z<r[3]); return !D.nature; }   // 街のマップは全部が静域。quiet(矩形の列)があればその中だけ静域(アテネ・クレタ 2026-10-25)
 // 2026-11-18 オーナー「進まない・バトルでまた動かなくなった」: 物語の段の合間(grRun)・調べる場所・演出(進化/仲間/融合)・物語の行き先に着いた所では勝負を始めない(物語と勝負が重なって止まっていた)

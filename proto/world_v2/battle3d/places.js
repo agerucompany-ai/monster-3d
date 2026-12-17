@@ -7,6 +7,7 @@
 (function(){
 'use strict';
 // shape=立体の形(arena.js の SHAPES) / time=光と空(day・evening・night・mist・storm・dawn) / deco=まわりの飾り(arena.js の DECO) / ground=まわりの大地の色(無ければ盤の見た目の地面の色) / fogK=霧の近さ(小さいほど濃い)
+// far:'off'=盤の見た目についてくる遠景(まわりの地面の輪・木・丘)を出さない。船・堤・ダムのように「まわりが地面でない」場に付ける(まわりは deco が全部作る)。far:'ground'=遠景の地面の輪だけ出さず、まわりを ground の色の大地にする(木・丘は残す)。何も書かなければ遠景はそのまま(ground の色は遠景の輪の下に隠れる)
 const ARENAS={
   // --- 試作からの5つ(ギリシャの場。今は試し用の画面だけで使う)
   pond:    { jp:'夜のため池',         shape:'pond',    time:'night' },
@@ -20,16 +21,16 @@ const ARENAS={
   karst:   { jp:'カルストの岩山',     shape:'karst',   time:'day',     deco:'karst' },
   bamboo:  { jp:'竹林',               shape:'bamboo',  time:'day',     deco:'bamboo' },
   mine:    { jp:'鉱山の穴',           shape:'pit',     time:'evening', deco:'mine' },
-  seawall: { jp:'防潮堤の上',         shape:'wall',    time:'day',     deco:'seawall', ground:'#8d9198' },
-  deck:    { jp:'船の上',             shape:'deck',    time:'day',     deco:'ship',    ground:'#2c5f86' },
-  factory: { jp:'無人の工場',         shape:'blocks',  time:'evening', deco:'factory', ground:'#6a6c70' },
+  seawall: { jp:'防潮堤の上',         shape:'wall',    time:'day',     deco:'seawall', ground:'#8d9198', far:'off' },
+  deck:    { jp:'船の上',             shape:'deck',    time:'day',     deco:'ship',    ground:'#2c5f86', far:'off' },
+  factory: { jp:'無人の工場',         shape:'blocks',  time:'evening', deco:'factory', ground:'#6a6c70', far:'ground' },
   canyon:  { jp:'谷の底',             shape:'canyon',  time:'day',     deco:'canyon' },
   dunes:   { jp:'北の荒野',           shape:'dunes',   time:'evening', deco:'dunes' },
   icepass: { jp:'凍った山道',         shape:'saddle',  time:'day',     deco:'ice' },
   thunder: { jp:'雷の岩場',           shape:'karst',   time:'storm',   deco:'karst' },
   capital: { jp:'古い都の広場',       shape:'ruins',   time:'day',     deco:'capital' },
   crater:  { jp:'火の山の火口',       shape:'crater',  time:'evening', deco:'crater' },
-  dam:     { jp:'ダムの上',           shape:'wall',    time:'day',     deco:'dam',     ground:'#8d9198' },
+  dam:     { jp:'ダムの上',           shape:'wall',    time:'day',     deco:'dam',     ground:'#8d9198', far:'off' },
 };
 // 地図 id → 場。byArea=地図の中の場所の名前(regions/*.json の areas[].n)ごとの上書き
 const MAPS={
