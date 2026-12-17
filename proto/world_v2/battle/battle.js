@@ -21,7 +21,7 @@ function $id(k){ return IS_NODE?null:document.getElementById('mb-'+k); }
 const UI_ICONS=['ally','enemy','area','single','map','atk','heal','burn','poison','freeze','para','dig','cancel','undo','move','combo','cure','revive','elixir','potion','kicrystal','evolve','fuse','fuse3','gem','hint','warn','weak','resist','terrain','leader',
   'clutch','cover','flag','meat1','meat2','meat3','s_insect','s_greek','s_egypt','s_norse','s_china','s_dragon','s_sea','s_yokai','s_night','s_earth'];   // 2026-10-28 戦術v3: 背水・かげ・シリーズ
 function IC(n){ return '\u0001'+n+'\u0002'; }
-const IMG_VER={2041:'20261217m'};   // 2026-12-17 描き直した絵(同じ名前で差しかえ)は版名を付ける。2041=タイガーベア
+const IMG_VER={2041:'20261217n'};   // 2026-12-17 描き直した絵(同じ名前で差しかえ)は版名を付ける。2041=タイガーベア
 function icSrc(n){ return CFG.base+CFG.img+'ui/'+n+'.webp'; }
 function LMK(){ return `<i class="lmk" style="background-image:url(${icSrc('leader')})"></i>`; }
 function icTag(n){ return `<img class="ui-ic" src="${icSrc(n)}" alt="">`; }
@@ -3062,7 +3062,7 @@ function upd3DBtn(){ const b=$id('bt3D'); if(b) b.textContent=RENDER3D?'3D':'2D'
 // 2026-11-19 オーナー「ブレイグリオがバトルのときに変な方を向いてる」: モデルの前が +Z でない子(並べて撮って確かめた)。値=足す向き(ラジアン)
 const M3D_YAW_FIX={2014:Math.PI/2};
 // 2026-11-21 作り直した3D(古いモデルをキャッシュでつかまないように版をつける)
-const M3D_VER={2083:'20261217m',2084:'20261217m',2067:'20261213',1028:'20261213',1053:'20261212',166:'20261212',167:'20261212',2016:'20261212',2061:'20261212',2031:'20261213',1054:'20261210',1055:'20261210',1025:'20261204',2041:'20261204',1068:'20261122',1069:'20261122',1070:'20261122',2007:'20261121',2020:'20261121',2030:'20261121',2039:'20261121',2047:'20261121',2077:'20261121',2079:'20261121',2080:'20261121',2081:'20261121',2082:'20261121',2037:'20261121',2045:'20261121',2073:'20261121',2074:'20261121',2078:'20261121'};
+const M3D_VER={2083:'20261217n',2084:'20261217n',2067:'20261213',1028:'20261213',1053:'20261212',166:'20261212',167:'20261212',2016:'20261212',2061:'20261212',2031:'20261213',1054:'20261210',1055:'20261210',1025:'20261204',2041:'20261204',1068:'20261122',1069:'20261122',1070:'20261122',2007:'20261121',2020:'20261121',2030:'20261121',2039:'20261121',2047:'20261121',2077:'20261121',2079:'20261121',2080:'20261121',2081:'20261121',2082:'20261121',2037:'20261121',2045:'20261121',2073:'20261121',2074:'20261121',2078:'20261121'};
 const M3D={ ids:new Set((window._M3D||[]).map(Number)), nw:new Set((window._M3D_NEW||[]).map(Number)), proto:{}, prom:{}, bytes:0, loaded:0,
   isNew(mid){ return true; },                                                   // world_v2: 80体とも描き直しの新モデル design_v2/models/n{id}.glb
   has(mid){ return !!MID[+mid] && MID[+mid].model3d!==false && typeof THREE!=='undefined' && !!THREE.GLTFLoader && !BT.no3d; },   // v3: monsters.json の model3d:false(3Dがまだ無い/古い)は2Dの絵
@@ -6173,8 +6173,8 @@ function init(o){
     try{ applySeries(rd(CFG.series)); }catch(e){ applySeries(null); }   // 戦術v3: シリーズと合体攻撃
     return (_loadP=Promise.resolve(true)); }
   const gj=(f)=>fetch(CFG.base+f).then(r=>{ if(!r.ok) throw new Error(f+' '+r.status); return r.json(); });
-  _loadP=gj(CFG.data+'?v=20261217m').then(list=>{ setMonsters(list); return Promise.all([gj(CFG.stats+'?v=20261217m'),gj(CFG.moves+'?v=20261217m')]).then(([st,mv])=>applyV2Data(st,mv)).catch(e=>{ console.warn('技 v2 のデータが読めない',e); V2DATA=false; }); })
-    .then(()=>gj(CFG.series+'?v=20261217m').then(applySeries).catch(e=>{ console.warn('シリーズの表が読めない',e); applySeries(null); }))   // 戦術v3
+  _loadP=gj(CFG.data+'?v=20261217n').then(list=>{ setMonsters(list); return Promise.all([gj(CFG.stats+'?v=20261217n'),gj(CFG.moves+'?v=20261217n')]).then(([st,mv])=>applyV2Data(st,mv)).catch(e=>{ console.warn('技 v2 のデータが読めない',e); V2DATA=false; }); })
+    .then(()=>gj(CFG.series+'?v=20261217n').then(applySeries).catch(e=>{ console.warn('シリーズの表が読めない',e); applySeries(null); }))   // 戦術v3
     .then(()=>true);   // 2026-10-27 技 v2
   return _loadP;
 }
@@ -7032,6 +7032,7 @@ function estSeconds(r){ const T=TIME_MODEL; return Math.round(T.setup + r.act[0]
 //   wave:{keep,turns} 番の頭に、相手が keep 体になるまで次が出てくる(23話。special:guard といっしょに使う)
 //   cut:{turn,heal,atkX,hpX,msg,ring} この番に割りこみ: 盤の全員が1回休む・相手の体力が heal まで戻る・攻撃×atkX(6・12話)
 //   phase:{turn,grid,look,msg}  この番に盤の地形が入れかわる(12話: 部屋→竹の森)
+//   crush:{turn,msg} この番の頭に、こちらの全員が押し切られて倒れる(負けて進む勝負の終わり方・38話)
 //   fuseFree:1       こちらは始めから融合できる(味方が倒れるのを待たない)
 //   sway:{mid,r0,r1,c0,c1,fall,x,atkX,hint,msg}  ゆれる床(40話版の35話): こちらの mid の子が つなぎ目に立つと、fall の相手が海へ落ち、残りはぐらつく
 // =====================================================================================
@@ -7078,6 +7079,7 @@ function gimAct(u){ const G=state&&state.gim; if(!G) return false; const skip=gi
   setTimeout(()=>{ if(state!==st||st.phase!=='battle') return; if(skip) gimWatchMove(u); else { aiSideStart(0); aiOneUnit(u); } syncUnits(); updateUI(); setTimeout(wait,(skip?220:520)/SPD()); },(skip?160:380)/SPD()); return true; }
 // ---- ラウンドの頭 ----
 function gimRound(){ const G=state&&state.gim; if(!G||state.phase!=='battle') return; const D=G.done;
+  if(G.crush&&!D.crush&&state.turn>=G.crush.turn){ D.crush=state.turn; const L=alive(0).slice(); for(const u of L){ if(!BT.headless){ floatText(u.r,u.c,'-'+Math.ceil(u.hp),'#ff5a5a','num'); fxPillar(u.r,u.c,0xffe36a,{dur:900}); } u.hp=0; killUnit(u); } if(!BT.headless){ addShake(0.7); showBanner(G.crush.msg||'押し切られた…'); undoStack=[]; } syncUnits(); if(checkWin()) return; }   // 2026-12-17 crush:{turn,msg} 負けて進む勝負の決まった終わり方(40話版の38話: 融合したファイアレクスがテンリュウの雷に押し切られて倒れる)
   if(G.sway&&!D.sway){ for(const u of alive(0)) gimSway(u); if(!D.sway&&G.sway.hint&&!BT.headless&&(state.turn===3||state.turn===5)) toast(G.sway.hint); }
   if(G.cut&&!D.cut&&state.turn>=G.cut.turn){ D.cut=state.turn; const C=G.cut; for(const u of Object.values(state.units)) u.grest=state.turn;
     for(const u of alive(1)) if(!u.gwatch){ if(C.hpX){ u.maxhp=Math.round(u.maxhp*C.hpX); } if(C.heal) u.hp=Math.max(u.hp,Math.round(u.maxhp*C.heal)); if(C.atkX) u.atkX=(u.atkX||1)*C.atkX; if(C.ring&&!BT.headless){ fxRing(u.r,u.c,0x4aa8ff,{max:2.4,dur:900}); fxPillar(u.r,u.c,0x4aa8ff,{dur:900}); } }

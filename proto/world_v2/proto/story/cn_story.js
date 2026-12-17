@@ -117,9 +117,11 @@ const CN_F={
   c40_36_2:{ep:36, foe:{n:'ワンのボディガード', party:[cnFx(2005)]}, me:CN_T4, fuse:[FREX], board:'cnDeck', look:'aegean', wind:{axis:'v',dir:-1}, ai:{hpX:1.9,atkX:1.1}},   // 燃える旗艦(フェニクの追い風=こちら→向こう)
   c40_37_2:{ep:37, foe:{n:'レオン', party:[cnFx(2077)]}, me:[BYAK], big:CN_BIG_BYAK, noPick:1, board:'cnPort', look:'aegean', gim:{cut:{turn:3,atkX:0.6,msg:'虎が せきこんだ…'}}, ai:{hpX:0.9,atkX:0.95}},   // 白虎対雷虎(3番目の番に虎がせきこむ)
   c40_37_4:{ep:37, foe:{n:'北辰の陸の軍', party:[cnHd(1041),cnFx(1040),cnFx(1040),cnFx(1037)]}, me:[FALC,RAPT], fuse:[FREX], board:'cnWall', look:'aegean', gim:{fuseFree:1}, ai:{hpX:1,atkX:0.9}},   // 壁の前(ロボット兵【仮】)。隊がフォルコンとラプントの2体だけ=「味方が倒れたら融合できる」決まりでは一度も融合できないので、始めから融合できる
-  c40_38_2:{ep:38, anc:{mid:2030, tier:5, tune:{hp:3.2,atk:1.15}, minions:[]}, me:[FALC,RAPT], fuse:[FREX], noPick:1, must:0, board:'cnTop', look:'aegean', wind:{axis:'v',dir:1}},   // テンリュウ1回目(完敗)
+  c40_38_2:{ep:38, anc:{mid:2030, tier:5, tune:{hp:3.2,atk:1.8}, minions:[]}, me:[FALC,RAPT], fuse:[FREX], noPick:1, must:0, maxTurn:7, board:'cnTop', look:'aegean', wind:{axis:'v',dir:1}, gim:{crush:{turn:6,msg:'激しい雷に 押し切られた…'}}},   // テンリュウ1回目(完敗)
   c40_39_2:{ep:39, anc:{mid:2030, tier:5, tune:{hp:3.0,atk:1}, minions:[]}, me:[FALC,RAPT,BYAK,2076], fuse:[FREX], big:CN_BIG_BYAK, board:'cnTop', look:'aegean', gim:{ally:[2076],cut:{turn:4,atkX:0.6,msg:'水しぶき！ 首の傷が 見えた！'}} } };   // テンリュウ再戦(恐竜が来る・4番目の番にセイリュウの水しぶき=首の古傷があらわに。中国編でいちばん強い)
-{ let i=0; for(const k in CN_F){ const F=CN_F[k]; F.key=k; F.lv=F.lv0=cnLv(F.ep); F._ep=9000+(i++); if(F.must==null) F.must=1; if(F.noPick==null) F.noPick=1; if(F.foe) F.foe.noAdd=1;   // 40話版は隊を台本どおりに(旅に連れて歩くのは フォルコン・ティラチの系統・リュウの二体だけ)
+// 始めから融合できる勝負(gim.fuseFree): 台本でファイアレクスが出る話。17話からは隊が進化済みの姿で出るので、ふつうの決まり(戦いの中で進化した子がいる か 味方が1体倒れた)では融合のボタンが出ない。台本で出ない話(17・18・21・24・27・34)はそのまま
+const CN_FUSE_FREE=[19,20,22,23,25,26,28,29,30,31,33,35,36,37,38,39];
+{ let i=0; for(const k in CN_F){ const F=CN_F[k]; F.key=k; if(F.fuse&&F.fuse.length&&CN_FUSE_FREE.includes(F.ep)) F.gim=Object.assign({fuseFree:1},F.gim||{}); F.lv=F.lv0=cnLv(F.ep); F._ep=9000+(i++); if(F.must==null) F.must=1; if(F.noPick==null) F.noPick=1; if(F.foe) F.foe.noAdd=1;   // 40話版は隊を台本どおりに(旅に連れて歩くのは フォルコン・ティラチの系統・リュウの二体だけ)
   if(F.must===0){ F.maxTurn=F.maxTurn||5; if(F.foe) F.ai=Object.assign({},F.ai,{hpX:Math.max((F.ai&&F.ai.hpX)||1,10)}); if(F.anc) F.anc.tune=Object.assign({},F.anc.tune,{hp:Math.max(F.anc.tune.hp||1,30)}); }   // 負けて進む勝負は勝てない形: 決めた番で打ち切り(時間切れ=残りの体力の多い相手の勝ち)・相手の体力は倒しきれない
   if(F.rounds) F.rounds=F.rounds.map(r=>Object.assign({},F,r,{rounds:null})); } }
 const cnFNow=s=>{ const F=s.F, R=F&&F.rounds; return R?R[Math.min(R.length-1,(GF()[s.id+'_r']||0))]:F; };   // 続けて戦う勝負(15話)の、今の戦い
