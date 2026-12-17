@@ -21,7 +21,7 @@ function $id(k){ return IS_NODE?null:document.getElementById('mb-'+k); }
 const UI_ICONS=['ally','enemy','area','single','map','atk','heal','burn','poison','freeze','para','dig','cancel','undo','move','combo','cure','revive','elixir','potion','kicrystal','evolve','fuse','fuse3','gem','hint','warn','weak','resist','terrain','leader',
   'clutch','cover','flag','meat1','meat2','meat3','s_insect','s_greek','s_egypt','s_norse','s_china','s_dragon','s_sea','s_yokai','s_night','s_earth'];   // 2026-10-28 戦術v3: 背水・かげ・シリーズ
 function IC(n){ return '\u0001'+n+'\u0002'; }
-const IMG_VER={2041:'20261217n'};   // 2026-12-17 描き直した絵(同じ名前で差しかえ)は版名を付ける。2041=タイガーベア
+const IMG_VER={2041:'20261217o'};   // 2026-12-17 描き直した絵(同じ名前で差しかえ)は版名を付ける。2041=タイガーベア
 function icSrc(n){ return CFG.base+CFG.img+'ui/'+n+'.webp'; }
 function LMK(){ return `<i class="lmk" style="background-image:url(${icSrc('leader')})"></i>`; }
 function icTag(n){ return `<img class="ui-ic" src="${icSrc(n)}" alt="">`; }
@@ -831,6 +831,7 @@ function moveTargets(u){
   // 4方向BFS。空きマス、または融合可能な味方マスを終点に許可
   // 戦術v3(2026-10-28): 深い海・溶岩は2歩(moveCost)。歩数の少ない順に広げる
   const seen={}, res=[], fuse=[], fz=new Set();
+  if(u.gpin) return {move:[], fuse:[]};   // 2026-12-17 梁にひっかかった子(gim.low)は動けない
   const start=u.r+','+u.c; seen[start]=0;
   const q=[[0,u.r,u.c]]; const base=effMove(u); const wnd=windOn() && windBand(u.r) && !(u.freeze>0||u.para>0); const maxd=wnd?base+WIND.tailW:base;   // 2026-11-29 風の決まり: 行き先ごとに上で絞る
   const fzd={};
@@ -916,7 +917,7 @@ const TYPE_DEF = {地:0.25, 竜:0.24, 水:0.21, 森:0.19, 氷:0.18, 闇:0.13, �
 function defReductionM(m){ return Math.min(0.62, (TYPE_DEF[m.type]!=null?TYPE_DEF[m.type]:0.15) + 0.09*(m.level-1)); }  // Lvで+9%/段
 function defReduction(u){ return defReductionM(mon(u)); }
 function calcDamage(att, def, move, o){
-  if(V2ON()){ const v=calcDamageV2(att, def, move, o); return gimWallOn(def)?Math.max(1,Math.round(v*state.gim.wall.x)):gimSwayX(def,v); }   // 技 v2(2章の式)。2026-12-17 壁を守る子(gim.wall): 壁のそばにいる間は払われる
+  if(V2ON()){ const v=calcDamageV2(att, def, move, o); return gimDmgX(att,def,gimWallOn(def)?Math.max(1,Math.round(v*state.gim.wall.x)):gimSwayX(def,v)); }   // 技 v2(2章の式)。2026-12-17 壁を守る子(gim.wall): 壁のそばにいる間は払われる
   const ma=mon(att), md=mon(def);
   const tb = typeBonusM(ma, md);                                           // 相性(弱点)+0.2（複属性集約）
   const pen = typePenaltyM(ma, md);                                        // 苦手 -0.2
@@ -3062,7 +3063,7 @@ function upd3DBtn(){ const b=$id('bt3D'); if(b) b.textContent=RENDER3D?'3D':'2D'
 // 2026-11-19 オーナー「ブレイグリオがバトルのときに変な方を向いてる」: モデルの前が +Z でない子(並べて撮って確かめた)。値=足す向き(ラジアン)
 const M3D_YAW_FIX={2014:Math.PI/2};
 // 2026-11-21 作り直した3D(古いモデルをキャッシュでつかまないように版をつける)
-const M3D_VER={2083:'20261217n',2084:'20261217n',2067:'20261213',1028:'20261213',1053:'20261212',166:'20261212',167:'20261212',2016:'20261212',2061:'20261212',2031:'20261213',1054:'20261210',1055:'20261210',1025:'20261204',2041:'20261204',1068:'20261122',1069:'20261122',1070:'20261122',2007:'20261121',2020:'20261121',2030:'20261121',2039:'20261121',2047:'20261121',2077:'20261121',2079:'20261121',2080:'20261121',2081:'20261121',2082:'20261121',2037:'20261121',2045:'20261121',2073:'20261121',2074:'20261121',2078:'20261121'};
+const M3D_VER={2083:'20261217o',2084:'20261217o',2067:'20261213',1028:'20261213',1053:'20261212',166:'20261212',167:'20261212',2016:'20261212',2061:'20261212',2031:'20261213',1054:'20261210',1055:'20261210',1025:'20261204',2041:'20261204',1068:'20261122',1069:'20261122',1070:'20261122',2007:'20261121',2020:'20261121',2030:'20261121',2039:'20261121',2047:'20261121',2077:'20261121',2079:'20261121',2080:'20261121',2081:'20261121',2082:'20261121',2037:'20261121',2045:'20261121',2073:'20261121',2074:'20261121',2078:'20261121'};
 const M3D={ ids:new Set((window._M3D||[]).map(Number)), nw:new Set((window._M3D_NEW||[]).map(Number)), proto:{}, prom:{}, bytes:0, loaded:0,
   isNew(mid){ return true; },                                                   // world_v2: 80体とも描き直しの新モデル design_v2/models/n{id}.glb
   has(mid){ return !!MID[+mid] && MID[+mid].model3d!==false && typeof THREE!=='undefined' && !!THREE.GLTFLoader && !BT.no3d; },   // v3: monsters.json の model3d:false(3Dがまだ無い/古い)は2Dの絵
@@ -6173,8 +6174,8 @@ function init(o){
     try{ applySeries(rd(CFG.series)); }catch(e){ applySeries(null); }   // 戦術v3: シリーズと合体攻撃
     return (_loadP=Promise.resolve(true)); }
   const gj=(f)=>fetch(CFG.base+f).then(r=>{ if(!r.ok) throw new Error(f+' '+r.status); return r.json(); });
-  _loadP=gj(CFG.data+'?v=20261217n').then(list=>{ setMonsters(list); return Promise.all([gj(CFG.stats+'?v=20261217n'),gj(CFG.moves+'?v=20261217n')]).then(([st,mv])=>applyV2Data(st,mv)).catch(e=>{ console.warn('技 v2 のデータが読めない',e); V2DATA=false; }); })
-    .then(()=>gj(CFG.series+'?v=20261217n').then(applySeries).catch(e=>{ console.warn('シリーズの表が読めない',e); applySeries(null); }))   // 戦術v3
+  _loadP=gj(CFG.data+'?v=20261217o').then(list=>{ setMonsters(list); return Promise.all([gj(CFG.stats+'?v=20261217o'),gj(CFG.moves+'?v=20261217o')]).then(([st,mv])=>applyV2Data(st,mv)).catch(e=>{ console.warn('技 v2 のデータが読めない',e); V2DATA=false; }); })
+    .then(()=>gj(CFG.series+'?v=20261217o').then(applySeries).catch(e=>{ console.warn('シリーズの表が読めない',e); applySeries(null); }))   // 戦術v3
     .then(()=>true);   // 2026-10-27 技 v2
   return _loadP;
 }
@@ -7035,11 +7036,13 @@ function estSeconds(r){ const T=TIME_MODEL; return Math.round(T.setup + r.act[0]
 //   crush:{turn,msg} この番の頭に、こちらの全員が押し切られて倒れる(負けて進む勝負の終わり方・38話)
 //   fuseFree:1       こちらは始めから融合できる(味方が倒れるのを待たない)
 //   sway:{mid,r0,r1,c0,c1,fall,x,atkX,hint,msg}  ゆれる床(40話版の35話): こちらの mid の子が つなぎ目に立つと、fall の相手が海へ落ち、残りはぐらつく
+//   dry:{key,boss,keyAtkX,keyX,x,atkX,hint,msg}  水の道が止まった(40話版の29話): key の相手は弱っている。key を倒すと boss の相手に熱がこもる(1回休み・攻撃×atkX・受けるダメージ×x)
+//   low:{mid,r0,turn,atkX,inX,hint,msg}  天井の低い坑道(40話版の33話): turn 番目からあと、番の頭に こちらの全員が手前の行(r0〜)にいると、mid の相手が入口まで追ってきて鎌がひっかかる(1回休み・攻撃×atkX・受けるダメージ×inX。pin:1 なら動けない)
 // =====================================================================================
 function gimOn(k){ return !!(state&&state.gim&&state.gim[k]); }
 function gimHas(k,u){ const L=state&&state.gim&&state.gim[k]; return !!(L&&u&&L.includes(+u.mid)); }
 function gimInit(o){ if(!state) return; state.gim=o?Object.assign(JSON.parse(JSON.stringify(o)),{off:0,done:{}}):null; _gim3=null; }
-function gimPlace(){ const G=state&&state.gim; if(!G) return; if(G.sway&&G.sway.hint&&!BT.headless){ const st=state; setTimeout(()=>{ if(state===st&&st.phase==='battle') toast(G.sway.hint); },1600); } if(G.wall&&G.wall.msg&&!BT.headless){ const st=state; setTimeout(()=>{ if(state===st&&st.phase==='battle') toast(G.wall.msg); },1600); } if(!G.watch) return; for(const u of alive(1)) if(gimHas('watch',u)&&!u.leader) u.gwatch=1; }
+function gimPlace(){ const G=state&&state.gim; if(!G) return; gimDryPlace(); for(const k of ['dry','low']) if(G[k]&&G[k].hint&&!BT.headless){ const st=state, tx=G[k].hint; setTimeout(()=>{ if(state===st&&st.phase==='battle') toast(tx); },1600); } if(G.sway&&G.sway.hint&&!BT.headless){ const st=state; setTimeout(()=>{ if(state===st&&st.phase==='battle') toast(G.sway.hint); },1600); } if(G.wall&&G.wall.msg&&!BT.headless){ const st=state; setTimeout(()=>{ if(state===st&&st.phase==='battle') toast(G.wall.msg); },1600); } if(!G.watch) return; for(const u of alive(1)) if(gimHas('watch',u)&&!u.leader) u.gwatch=1; }
 // ---- 石の柱 ----
 function gimPil(r,c,raw){ const G=state&&state.gim; if(!G||!G.pil||r<0||c<0||r>=NR||c>=NC) return false; const R=G.pil[r]; if(!R) return false; const k=(((c-G.off)%NC)+NC)%NC; return R[k]==='#' && (raw||!unitAt(r,c)); }
 function gimFwd(u,fr,r){ return u.owner===0?r<fr:r>fr; }
@@ -7067,11 +7070,26 @@ function gimSway(u){ const G=state&&state.gim, W=G&&G.sway; if(!W||G.done.sway||
   G.done.sway=state.turn; if(state.stats) state.stats.sway=state.turn; let ice=0; for(let r=0;r<NR;r++) for(let c=0;c<NC;c++) if(state.terrain[r][c]==='ice'){ state.terrain[r][c]='sea'; ice++; }
   for(const e of alive(1).slice()){ if(!e.leader&&(W.fall||[]).includes(+e.mid)){ floatText(e.r,e.c,'海へ 落ちた','#bfe0ff','tag'); killUnit(e); continue; } gimRest(e); if(W.atkX) e.atkX=(e.atkX||1)*W.atkX; floatText(e.r,e.c,'ぐらついた','#ffd24a','tag'); }
   for(const x of Object.values(state.units)) hideOut(x); if(ice) gimRedraw(); if(!BT.headless){ addShake(0.6); showBanner(W.msg||'床が 大きく ゆれた！'); undoStack=[]; } syncUnits(); checkWin(); }
+// 2026-12-17 dry:{key,boss,keyAtkX,keyX,x,atkX,hint,msg} 水の道が止まった(40話版の29話・台本「氷が作れません！ 水の道が止まったからです」→ファイアレクスがクリスユニを押し倒す→「スルヴァも、熱がこもって動きがにぶいぞ」): key の相手(クリスユニ)は始めから攻撃×keyAtkX・受けるダメージ×keyX(氷を作れない)。key が倒れると一度だけ、boss の相手(スルヴァ)は1回休み、そのあとは攻撃×atkX・受けるダメージ×x(熱がこもる)
+// 2026-12-17 low:{mid,r0,turn,atkX,inX,hint,msg} 天井の低い坑道(40話版の33話・台本「高いとこじゃ大きくふれるけど、低いとこじゃ梁に当たるんだ」「坑道の入口までさがってくれ」「逃がすな、デスカマキリ！」→追ってきた大鎌が梁にひっかかる): turn 番目の番からあと、番の頭に こちらの全員が手前の行(r0 行目から下=低い坑道)にいると一度だけ、mid の相手(デスカマキリ)が入口(r0 の1つ手前の行)まで追ってきて鎌が梁にひっかかる=1回休み・そのあとは攻撃×atkX・受けるダメージ×inX(pin:1 なら動けない)
+function gimDmgX(att,def,v){ const G=state&&state.gim; if(!G||(!G.dry&&!G.low)||!def) return v; let k=1; const D=G.dry, L=G.low;
+  if(D&&def.owner===1){ if(+def.mid===+D.key) k*=D.keyX||1; else if(G.done.dry&&+def.mid===+D.boss) k*=D.x||1; }
+  if(L&&G.done.low&&def.owner===1&&def.glow) k*=L.inX||1;
+  return k===1?v:Math.max(1,Math.round(v*k)); }
+function gimDryPlace(){ const G=state&&state.gim, D=G&&G.dry; if(!D||G.done.dryK) return; G.done.dryK=1; for(const e of alive(1)) if(+e.mid===+D.key&&D.keyAtkX) e.atkX=(e.atkX||1)*D.keyAtkX; }
+function gimDryKilled(u){ const G=state&&state.gim, D=G&&G.dry; if(!D||G.done.dry||!u||u.owner!==1||+u.mid!==+D.key) return; G.done.dry=state.turn; if(state.stats) state.stats.dry=state.turn;
+  for(const e of alive(1)) if(+e.mid===+D.boss){ gimRest(e); if(D.atkX) e.atkX=(e.atkX||1)*D.atkX; if(!BT.headless) floatText(e.r,e.c,D.tag||'熱が こもった','#ffb15a','tag'); }
+  if(!BT.headless){ addShake(0.3); showBanner(D.msg||'熱が こもった！'); } }
+function gimLowRound(){ const G=state&&state.gim, L=G&&G.low; if(!L||G.done.low||state.phase!=='battle'||state.turn<(L.turn||1)) return; const A=alive(0); if(!A.length||A.some(u=>u.r<L.r0)) return;
+  const e=alive(1).find(x=>+x.mid===+L.mid); if(!e) return; const row=L.r0-1, ac=A.reduce((a,u)=>a+u.c,0)/A.length; let to=null, bd=1e9;
+  for(let c=0;c<NC;c++){ if((unitAt(row,c)&&unitAt(row,c).uid!==e.uid)||spBlk(row,c)) continue; const d=Math.abs(c-ac)+Math.abs(c-e.c)*0.01; if(d<bd){ bd=d; to=c; } } if(to==null) return;
+  G.done.low=state.turn; if(state.stats) state.stats.low=state.turn; state.board[e.r][e.c]=null; e.r=row; e.c=to; state.board[row][to]=e.uid; hideOut(e); e.glow=1; if(L.pin) e.gpin=1; e.grest=state.turn; if(L.atkX) e.atkX=(e.atkX||1)*L.atkX;
+  if(!BT.headless){ floatText(e.r,e.c,L.tag||'ひっかかった','#ffd24a','tag'); addShake(0.5); showBanner(L.msg||'梁に ひっかかった！'); undoStack=[]; } syncUnits(); }
 // ---- 番を休む・見ているだけ・となりの人の子 ----
 function gimSkip(u){ if(!state||!state.gim||!u) return false; return u.grest===state.turn || !!u.gwatch; }
 function gimWatchMove(u){ if(!u.gwatch||!state.gim.watchRun||u.grest===state.turn) return; const L=moveTargets(u).move.filter(([r])=>r<=MIDR+1); if(L.length){ const p=L[(Math.random()*L.length)|0]; moveUnit(u,p[0],p[1]); } }
 function gimRest(u){ u.grest=(u.sdone||(state.spd&&state.spd.cur===u.uid))?state.turn+1:state.turn; }
-function gimKilled(u){ const G=state&&state.gim; if(!G||!G.chain||u.owner!==1||!u.leader||G.done.chain) return; G.done.chain=state.turn; for(const e of alive(1)) if(e.uid!==u.uid){ gimRest(e); if(!BT.headless) floatText(e.r,e.c,'止まった','#bfe0ff','tag'); } if(!BT.headless) showBanner('先頭が倒れて、相手の動きが止まった！'); }
+function gimKilled(u){ const G=state&&state.gim; gimDryKilled(u); if(!G||!G.chain||u.owner!==1||!u.leader||G.done.chain) return; G.done.chain=state.turn; for(const e of alive(1)) if(e.uid!==u.uid){ gimRest(e); if(!BT.headless) floatText(e.r,e.c,'止まった','#bfe0ff','tag'); } if(!BT.headless) showBanner('先頭が倒れて、相手の動きが止まった！'); }
 // 自分で選ばない番(休み・見ているだけ・となりの人の子)を進める。true=ここで受け持った
 function gimAct(u){ const G=state&&state.gim; if(!G) return false; const skip=gimSkip(u), al=u.owner===0&&gimHas('ally',u)&&!BT.auto; if(!skip&&!al) return false;
   const st=state, uid=u.uid; pickEnabled=false; clearSel(); updateUI(); const end=()=>{ if(state!==st) return; pickEnabled=true; if(st.phase==='battle'&&st.spd&&(st.spd.cur===uid||!st.units[st.spd.cur])) endTurn(); };
@@ -7081,6 +7099,7 @@ function gimAct(u){ const G=state&&state.gim; if(!G) return false; const skip=gi
 function gimRound(){ const G=state&&state.gim; if(!G||state.phase!=='battle') return; const D=G.done;
   if(G.crush&&!D.crush&&state.turn>=G.crush.turn){ D.crush=state.turn; const L=alive(0).slice(); for(const u of L){ if(!BT.headless){ floatText(u.r,u.c,'-'+Math.ceil(u.hp),'#ff5a5a','num'); fxPillar(u.r,u.c,0xffe36a,{dur:900}); } u.hp=0; killUnit(u); } if(!BT.headless){ addShake(0.7); showBanner(G.crush.msg||'押し切られた…'); undoStack=[]; } syncUnits(); if(checkWin()) return; }   // 2026-12-17 crush:{turn,msg} 負けて進む勝負の決まった終わり方(40話版の38話: 融合したファイアレクスがテンリュウの雷に押し切られて倒れる)
   if(G.sway&&!D.sway){ for(const u of alive(0)) gimSway(u); if(!D.sway&&G.sway.hint&&!BT.headless&&(state.turn===3||state.turn===5)) toast(G.sway.hint); }
+  gimLowRound(); for(const k of ['dry','low']) if(G[k]&&!D[k]&&G[k].hint&&!BT.headless&&(state.turn===2||state.turn===3||state.turn===5||state.turn===7)) toast(G[k].hint);
   if(G.cut&&!D.cut&&state.turn>=G.cut.turn){ D.cut=state.turn; const C=G.cut; for(const u of Object.values(state.units)) u.grest=state.turn;
     for(const u of alive(1)) if(!u.gwatch){ if(C.hpX){ u.maxhp=Math.round(u.maxhp*C.hpX); } if(C.heal) u.hp=Math.max(u.hp,Math.round(u.maxhp*C.heal)); if(C.atkX) u.atkX=(u.atkX||1)*C.atkX; if(C.ring&&!BT.headless){ fxRing(u.r,u.c,0x4aa8ff,{max:2.4,dur:900}); fxPillar(u.r,u.c,0x4aa8ff,{dur:900}); } }
     if(!BT.headless){ showBanner(C.msg||'割りこみ！'); undoStack=[]; } }
@@ -7096,6 +7115,8 @@ function gimRedraw(){ if(BT.headless||typeof THREE==='undefined'||!scene) return
 function gimBuild3D(){ _gim3=null; const G=state&&state.gim;
   if(G&&G.wall&&!G.wall.free&&!BT.headless&&structGroup&&typeof THREE!=='undefined'){ const g0=new THREE.Group(); g0.userData.noMerge=true; structGroup.add(g0); const mt=new THREE.MeshBasicMaterial({color:0x7fd0ff,transparent:true,opacity:0.2,depthWrite:false,fog:false});   // 壁のそばの行に うすい青の印
     for(let r=0;r<G.wall.rows;r++) for(let c=0;c<NC;c++){ const w=cell2world(r,c), m=new THREE.Mesh(new THREE.PlaneGeometry(0.94,0.94),mt); m.geometry.userData.own=true; m.rotation.x=-Math.PI/2; m.position.set(w.x,heightAt(w.x,w.z)+0.07,w.z); m.renderOrder=2; m.raycast=()=>{}; g0.add(m); } }
+  if(G&&G.low&&!BT.headless&&structGroup&&typeof THREE!=='undefined'){ const g0=new THREE.Group(); g0.userData.noMerge=true; structGroup.add(g0); const mt=new THREE.MeshBasicMaterial({color:0x5fc4ff,transparent:true,opacity:0.34,depthWrite:false,fog:false});   // 天井の低い坑道の行に 青の印
+    for(let r=G.low.r0;r<NR;r++) for(let c=0;c<NC;c++){ const w=cell2world(r,c), m=new THREE.Mesh(new THREE.PlaneGeometry(0.94,0.94),mt); m.geometry.userData.own=true; m.rotation.x=-Math.PI/2; m.position.set(w.x,heightAt(w.x,w.z)+0.07,w.z); m.renderOrder=2; m.raycast=()=>{}; g0.add(m); } }
   if(!G||!G.pil||BT.headless||!structGroup) return; const g=new THREE.Group(); structGroup.add(g); const L=[]; const m1=new THREE.MeshLambertMaterial({color:0xa9a396}), m2=new THREE.MeshLambertMaterial({color:0x8d8678});
   for(let r=0;r<NR;r++) for(let k=0;k<NC;k++) if(G.pil[r]&&G.pil[r][k]==='#'){ const p=new THREE.Group(); const b=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.34,1.25,10),m1); b.position.y=0.62; const t=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.36,0.12,10),m2); t.position.y=1.27; const f=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.42,0.1,10),m2); f.position.y=0.05; for(const q of [b,t,f]) q.geometry.userData.own=true; p.add(b,t,f); g.add(p); L.push({p,r,k}); }
   const S=_gim3={L}; gimPilSync(true); ambient.push(()=>{ if(_gim3!==S) return; for(const q of S.L){ q.p.position.x+=(q.x-q.p.position.x)*0.16; q.p.position.y+=(q.y-q.p.position.y)*0.16; } }); }

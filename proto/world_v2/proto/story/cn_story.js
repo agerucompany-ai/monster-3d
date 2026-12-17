@@ -106,12 +106,12 @@ const CN_F={
   c40_26_2:{ep:26, foe:{n:'ドミニク', party:[cnFx(2065)]}, me:CN_T4, fuse:[FREX], must:0, board:'cnPit', look:'desert', ai:{hpX:1,atkX:1}},   // スレイプニア(歯が立たず退く)
   c40_27_2:{ep:27, foe:{n:'レオン', party:[cnFx(2077)]}, me:[BYAK], big:CN_BIG_BYAK, noPick:1, must:0, board:'cnPit', look:'desert', ai:{hpX:1,atkX:1.3}},   // リュウとビャクガの完敗
   c40_28_2:{ep:28, anc:{mid:2048, tier:3, tune:{hp:2.2,atk:0.85}, minions:[]}, me:CN_T4, fuse:[FREX], board:'cnDune', look:'desert', wind:{dir:1}},   // 古代サジンノオロチ(砂嵐=横風)
-  c40_29_2:{ep:29, foe:{n:'ドミニク', party:[cnHd(2070),cnFx(2056)]}, me:CN_T4, fuse:[FREX], board:'cnPit', look:'desert', ai:{hpX:1.25,atkX:0.9}},   // スルヴァとクリスユニ
+  c40_29_2:{ep:29, foe:{n:'ドミニク', party:[cnHd(2070),cnFx(2056)]}, me:CN_T4, fuse:[FREX], board:'cnPit', look:'desert', gim:{dry:{key:2056, boss:2070, keyAtkX:0.6, keyX:1.3, x:3, atkX:0.5, hint:'水の道は 止まった。氷を作れない クリスユニを 先に たおせ！', msg:'スルヴァに 熱が こもった！ 動きが にぶい！'}}, ai:{hpX:1.1,atkX:0.9}},   // スルヴァとクリスユニ(水の道を押さえて勝つ=gim.dry: クリスユニは氷を作れず弱っている。先に倒すとスルヴァに熱がこもる。スルヴァからまっすぐ攻めると苦しい)
   c40_30_2:{ep:30, anc:{mid:GENBU, tier:4, tune:{hp:2.8,atk:1}, minions:[]}, me:CN_T4, fuse:[FREX], must:0, maxTurn:4, board:'cnPit', look:'desert'},   // 玄武1回目(攻撃が全部消える)
   c40_30_4:{ep:30, anc:{mid:GENBU, tier:4, tune:{hp:2.5,atk:0.85}, minions:[]}, me:[FALC,RAPT,BYAK], fuse:[FREX], big:CN_BIG_BYAK, board:'cnPit', look:'desert'},   // 玄武2回目(ファイアレクスとビャクガ)
   c40_31_2:{ep:31, foe:{n:'ドミニク', party:[cnHd(1061),cnFx(1060),cnFx(1060)]}, me:CN_T4, fuse:[FREX], board:'cnGate', look:'desert', ai:{hpX:1.5,atkX:1.05}},   // 切り札ディアボーグ(段4の頂点)
   // === 段5 決戦(33〜40話) ===
-  c40_33_2:{ep:33, foe:{n:'北辰の隊長', party:[cnHd(2063),cnFx(1020),cnFx(1020)]}, me:CN_T4, fuse:[FREX], board:'cnMine', look:'desert', ai:{hpX:1.3,atkX:1}},   // 古い坑道
+  c40_33_2:{ep:33, foe:{n:'北辰の隊長', party:[cnHd(2063),cnFx(1020),cnFx(1020)]}, me:CN_T4, fuse:[FREX], board:'cnMine', look:'desert', gim:{low:{mid:2063, r0:9, turn:3, atkX:0.6, hint:'広い部屋では 大鎌が とどく。全員で 手前の 低い坑道(青い印の4行)へ さがって さそいこめ！', msg:'大鎌が 天井の梁に ひっかかった！ 今だ！'}}, ai:{hpX:1.3,atkX:1}},   // 古い坑道(せまい所へさそう=gim.low: 3番目の番からあと、全員が手前の4行(天井の低い坑道)にさがっていると、デスカマキリが追ってきて大鎌が梁にひっかかる。広い部屋で攻め合うと苦しい)
   c40_34_2:{ep:34, foe:{n:'ケイン', party:[cnHd(2051),cnFx(1031),cnFx(1031)]}, me:CN_T4, fuse:[FREX], board:'cnPort', look:'aegean', ai:{hpX:1.3,atkX:1}},   // 空から艦隊を見張るヤタクロウ
   c40_35_2:{ep:35, foe:{n:'北辰の軍', party:[cnHd(2044),cnFx(1040),cnFx(1040),cnFx(1039)]}, me:CN_T4, fuse:[FREX], board:'cnLink', look:'aegean', gim:{ice:1, fuseFree:1, sway:{mid:FREX, r0:5,r1:7,c0:3,c1:5, fall:[1039,1040], x:1.5, atkX:0.7, hint:'ファイアレクスで まん中の つなぎ目を ふめば 甲板が ゆれる', msg:'甲板が 大きく ゆれた！'}}, ai:{hpX:1.3,atkX:1}},   // つないだ船の上(オーロフの氷で海が凍る・ロボット兵【仮】)
   c40_36_2:{ep:36, foe:{n:'ワンのボディガード', party:[cnFx(2005)]}, me:CN_T4, fuse:[FREX], board:'cnDeck', look:'aegean', wind:{axis:'v',dir:-1}, ai:{hpX:1.9,atkX:1.1}},   // 燃える旗艦(フェニクの追い風=こちら→向こう)

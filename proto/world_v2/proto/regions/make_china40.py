@@ -40,8 +40,8 @@ def _npc(n,m,x,z,rot=0,h=1.55,**kw):
 #   ジュリア=黒髪の仕事着の女(folk1)／ゲイリー=年配の男(folk4)／タオ=上着の若い男(folk5)／鉱山の年寄り=年配の男と女(folk4・folk9)／ドミニク=がっしりした黒い服の男(zeno)。話しかけた時の台詞は story/cn_story.js の CN_TALK(台本の本人の台詞・物語の進みで変わる)。need=物語で初めて会ったあとから出す(ルーカス10話・アーサー9話・トマ1話・ゲイリー22話のあと)
 STORY_NPC={
  'cn_bamboo':[_npc('ルーカス','glb:stavros',5,2,-90,h=1.6,need='c40_10'),_npc('アーサー','glb:cn_arthur2',-6,1,90,h=1.62,need='c40_09'),_npc('トマ','v3:toma',3,9,180,h=1.2,need='c40_01')],
- 'cn_bund':[_npc('ショーン','glb:cn_shawn2',-6,4,180,h=1.58),_npc('メイ','glb:cn_mei2',-9,4,180,h=1.52)],
- 'cn_karst':[_npc('ジュリア','glb:cn_julia',10,-74,0,h=1.5),_npc('ゲイリー','glb:cn_gary',13,-73,0,h=1.58,need='c40_22'),_npc('タオ','glb:cn_tao2',-10,-73,0,h=1.54)],
+ 'cn_bund':[_npc('ショーン','glb:cn_shawn2',-4,4,180,h=1.58),_npc('メイ','glb:cn_mei2',-9,4,180,h=1.52)],
+ 'cn_karst':[_npc('ジュリア','glb:cn_julia',10,-74,0,h=1.5),_npc('ゲイリー','glb:cn_gary',15,-73,0,h=1.58,need='c40_22'),_npc('タオ','glb:cn_tao2',-10,-73,0,h=1.54)],
  'cn_baiyun':[_npc('鉱山の年寄り','glb:folk4',-60,46,90,h=1.5),_npc('鉱山の年寄り','glb:folk9',-64,42,90,h=1.42)],
  'cn_north':[_npc('ドミニク','glb:cn_dominic2',4,-56,180,h=1.7,need=NEED)],
 }
