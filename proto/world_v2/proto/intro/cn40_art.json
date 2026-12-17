@@ -63,5 +63,2106 @@
  },
  "anime_cn40_01_2l": {
   "use": "anime_cn40_01_1d"
+ },
+ "anime_cn40_02_1a": {
+  "has": "hero,elly,alek",
+  "v": "202612182"
+ },
+ "anime_cn40_02_1b": {
+  "at": "霧の中から細",
+  "has": "alek,hero",
+  "v": "202612182"
+ },
+ "anime_cn40_02_1c": {
+  "at": "追うヤマトの",
+  "has": "hero,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_02_1d": {
+  "at": "フォルコンの",
+  "has": "elly,hao",
+  "v": "202612183"
+ },
+ "anime_cn40_02_1e": {
+  "at": "一行は浅い泥",
+  "has": "hero,alek,hao",
+  "v": "202612182"
+ },
+ "anime_cn40_02_2w": {
+  "has": "hero",
+  "v": "202612184"
+ },
+ "anime_cn40_02_3a": {
+  "has": "elly,hero",
+  "v": "202612183"
+ },
+ "anime_cn40_02_3b": {
+  "at": "葦のかげから",
+  "has": "elly",
+  "v": "202612181"
+ },
+ "anime_cn40_02_3c": {
+  "at": "その夜。霧の",
+  "has": "elly",
+  "v": "202612181"
+ },
+ "anime_cn40_02_2l": {
+  "use": "anime_cn40_02_1e"
+ },
+ "anime_cn40_03_1a": {
+  "has": "hero,elly,hao,alek,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_03_1b": {
+  "at": "夜空が黒い翼",
+  "has": "hero,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_03_1c": {
+  "at": "夜明け前の細",
+  "has": "elly,hero",
+  "v": "202612183"
+ },
+ "anime_cn40_03_1d": {
+  "at": "よし。火、一",
+  "has": "hero,noa",
+  "v": "202612182"
+ },
+ "anime_cn40_03_2w": {
+  "has": "hero,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_03_2wb": {
+  "at": "その声を聞い",
+  "has": "hero,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_03_3a": {
+  "has": "hero,elly,hao,alek,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_03_3b": {
+  "at": "その瞬間、遠",
+  "has": "hero,elly,alek",
+  "v": "202612181"
+ },
+ "anime_cn40_03_2l": {
+  "use": "anime_cn40_03_1d"
+ },
+ "anime_cn40_04_1a": {
+  "has": "hao,elly",
+  "v": "202612182"
+ },
+ "anime_cn40_04_1b": {
+  "at": "木を薙ぎ倒し",
+  "has": "hero,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_04_1c": {
+  "at": "ねえねえ！ ",
+  "has": "elly,hao,noa",
+  "v": "202612185"
+ },
+ "anime_cn40_04_1d": {
+  "at": "倒れた巨木の",
+  "has": "elly,hao",
+  "v": "202612182"
+ },
+ "anime_cn40_04_1e": {
+  "at": "だが怒りは止",
+  "has": "elly",
+  "v": "202612182"
+ },
+ "anime_cn40_04_2w": {
+  "has": "elly",
+  "v": "202612183"
+ },
+ "anime_cn40_04_2wb": {
+  "at": "角の抜けたト",
+  "has": "elly",
+  "v": "202612183"
+ },
+ "anime_cn40_04_3a": {
+  "has": "elly,hao,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_04_3b": {
+  "at": "……おい、見",
+  "has": "hero,alek,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_04_2l": {
+  "use": "anime_cn40_04_1e"
+ },
+ "anime_cn40_05_1a": {
+  "has": "hero,alek,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_05_1b": {
+  "at": "煙の向こうで",
+  "has": "hero,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_05_2l": {
+  "has": "hero",
+  "v": "202612181"
+ },
+ "anime_cn40_05_2lb": {
+  "at": "エリーが黙っ",
+  "has": "elly,hero",
+  "v": "202612182"
+ },
+ "anime_cn40_05_3a": {
+  "has": "alek,elly,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_05_3b": {
+  "at": "ヤマトは返事",
+  "has": "hero",
+  "v": "202612182"
+ },
+ "anime_cn40_05_3c": {
+  "at": "朝。ヤマトは",
+  "has": "hero,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_05_4w": {
+  "has": "hero",
+  "v": "202612182"
+ },
+ "anime_cn40_05_4wb": {
+  "at": "リノケロスはヤ",
+  "has": "hero,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_05_5a": {
+  "has": "hero,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_05_5b": {
+  "at": "……おい、あ",
+  "has": "hero,alek,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_05_4l": {
+  "use": "anime_cn40_05_3c"
+ },
+ "anime_cn40_06_1a": {
+  "has": "hero,alek,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_06_1b": {
+  "at": "扉が開く。暗",
+  "has": "alek,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_06_1c": {
+  "at": "崩れた屋根の",
+  "has": "hero,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_06_2w": {
+  "has": "alek,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_06_2wb": {
+  "at": "ノアはだれに",
+  "has": "noa,hero",
+  "v": "202612182"
+ },
+ "anime_cn40_06_3a": {
+  "has": "alek,hero,noa",
+  "v": "202612182"
+ },
+ "anime_cn40_06_3b": {
+  "at": "部屋の隅に、",
+  "has": "elly",
+  "v": "202612181"
+ },
+ "anime_cn40_06_3c": {
+  "at": "エリーはだれ",
+  "has": "elly,noa",
+  "v": "202612182"
+ },
+ "anime_cn40_06_3d": {
+  "at": "別の端末で、",
+  "has": "hao,alek",
+  "v": "202612181"
+ },
+ "anime_cn40_06_3e": {
+  "at": "裏口の通路を",
+  "has": "hao,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_06_3f": {
+  "at": "裏の崖の下は",
+  "has": "hero,elly,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_06_2l": {
+  "use": "anime_cn40_06_1c"
+ },
+ "anime_cn40_07_1a": {
+  "has": "hero,elly,alek,hao,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_07_1b": {
+  "at": "足場の岩ごと",
+  "has": "hero,elly,alek",
+  "v": "202612182"
+ },
+ "anime_cn40_07_1c": {
+  "at": "谷底へすべり",
+  "has": "hero,elly,noa",
+  "v": "202612182"
+ },
+ "anime_cn40_07_2l": {
+  "has": "hero,elly",
+  "v": "202612182"
+ },
+ "anime_cn40_07_2lb": {
+  "at": "立ち上がった",
+  "has": "hero",
+  "v": "202612181"
+ },
+ "anime_cn40_07_3a": {
+  "has": "hero,elly,alek",
+  "v": "202612182"
+ },
+ "anime_cn40_07_3b": {
+  "at": "……ああ。一",
+  "has": "hero,elly,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_07_3c": {
+  "at": "夕日に赤く染",
+  "has": "hero,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_07_3d": {
+  "at": "二人が同じ歩",
+  "has": "hero,elly",
+  "v": "202612182"
+ },
+ "anime_cn40_07_4w": {
+  "has": "hero,elly",
+  "v": "202612182"
+ },
+ "anime_cn40_07_4wb": {
+  "at": "光がほどけ、",
+  "has": "hero,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_07_5a": {
+  "has": "hao,hero,alek",
+  "v": "202612181"
+ },
+ "anime_cn40_07_5b": {
+  "at": "ヤマトたちは",
+  "has": "hao,hero,elly,alek,noa",
+  "v": "202612182"
+ },
+ "anime_cn40_07_4l": {
+  "use": "anime_cn40_07_3c"
+ },
+ "anime_cn40_08_1a": {
+  "has": "hero,elly,alek",
+  "v": "202612181"
+ },
+ "anime_cn40_08_1b": {
+  "at": "振り返ると、",
+  "has": "hero,alek",
+  "v": "202612182"
+ },
+ "anime_cn40_08_1c": {
+  "at": "増水した谷川",
+  "has": "elly,hero,alek",
+  "v": "202612181"
+ },
+ "anime_cn40_08_1d": {
+  "at": "ブラキオが自",
+  "has": "hero,elly",
+  "v": "202612182"
+ },
+ "anime_cn40_08_2a": {
+  "has": "arthur,hero,hao",
+  "v": "202612183"
+ },
+ "anime_cn40_08_2b": {
+  "at": "カマコロを抱",
+  "has": "toma,arthur",
+  "v": "202612181"
+ },
+ "anime_cn40_08_2c": {
+  "at": "重い地響き。",
+  "has": "arthur,hao",
+  "v": "202612182"
+ },
+ "anime_cn40_08_2d": {
+  "at": "夜が明けた。",
+  "has": "hero,elly,hao,toma",
+  "v": "202612183"
+ },
+ "anime_cn40_08_2e": {
+  "at": "ああ。……お",
+  "has": "hero",
+  "v": "202612181"
+ },
+ "anime_cn40_09_1a": {
+  "has": "",
+  "v": "202612182"
+ },
+ "anime_cn40_09_1b": {
+  "at": "スコルピオの",
+  "has": "arthur",
+  "v": "202612182"
+ },
+ "anime_cn40_09_1c": {
+  "at": "谷の端の恐竜",
+  "has": "hero,elly,hao",
+  "v": "202612183"
+ },
+ "anime_cn40_09_2w": {
+  "has": "",
+  "v": "202612183"
+ },
+ "anime_cn40_09_2wb": {
+  "at": "ブラキオが自",
+  "has": "hero,toma",
+  "v": "202612182"
+ },
+ "anime_cn40_09_3a": {
+  "has": "noa,hero,hao,arthur",
+  "v": "202612183"
+ },
+ "anime_cn40_09_3b": {
+  "at": "ドミニクの兵",
+  "has": "hero,alek,elly",
+  "v": "202612182"
+ },
+ "anime_cn40_09_2l": {
+  "use": "anime_cn40_09_1c"
+ },
+ "anime_cn40_10_1a": {
+  "has": "alek",
+  "v": "202612181"
+ },
+ "anime_cn40_10_1b": {
+  "at": "村の人たちが",
+  "has": "lucas",
+  "v": "202612181"
+ },
+ "anime_cn40_10_1c": {
+  "at": "画面が赤く点",
+  "has": "hero,hao",
+  "v": "202612182"
+ },
+ "anime_cn40_10_1d": {
+  "at": "荷台の屋根が",
+  "has": "hero",
+  "v": "202612182"
+ },
+ "anime_cn40_10_2w": {
+  "has": "hero,hao,arthur",
+  "v": "202612182"
+ },
+ "anime_cn40_10_2wb": {
+  "at": "荷台が空にな",
+  "has": "toma",
+  "v": "202612182"
+ },
+ "anime_cn40_10_3a": {
+  "has": "lucas,hero,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_10_3b": {
+  "at": "夕方。運転手",
+  "has": "alek,elly,hao",
+  "v": "202612182"
+ },
+ "anime_cn40_10_2l": {
+  "use": "anime_cn40_10_1d"
+ },
+ "anime_cn40_11_1a": {
+  "has": "toma",
+  "v": "202612181"
+ },
+ "anime_cn40_11_1b": {
+  "at": "なに書いてん",
+  "has": "hero,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_11_1c": {
+  "at": "北辰の執務室",
+  "has": "jonathan,wang",
+  "v": "202612181"
+ },
+ "anime_cn40_11_1d": {
+  "at": "山の向こうの",
+  "has": "hao,toma,hero",
+  "v": "202612182"
+ },
+ "anime_cn40_11_1e": {
+  "at": "夜の雪山。リ",
+  "has": "hao,hero,toma",
+  "v": "202612181"
+ },
+ "anime_cn40_11_1f": {
+  "at": "野生のタイガ",
+  "has": "hao,toma",
+  "v": "202612181"
+ },
+ "anime_cn40_11_1g": {
+  "at": "スノピが青い",
+  "has": "hao",
+  "v": "202612181"
+ },
+ "anime_cn40_11_2w": {
+  "has": "hero,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_11_2wb": {
+  "at": "タイガーベア",
+  "has": "hao",
+  "v": "202612181"
+ },
+ "anime_cn40_11_3a": {
+  "has": "toma,hero,hao",
+  "v": "202612182"
+ },
+ "anime_cn40_11_3b": {
+  "at": "重い扉を押し",
+  "has": "hao,hero,toma",
+  "v": "202612181"
+ },
+ "anime_cn40_11_2l": {
+  "use": "anime_cn40_11_1g"
+ },
+ "anime_cn40_12_1a": {
+  "has": "hero,hao,elly,alek",
+  "v": "202612181"
+ },
+ "anime_cn40_12_1b": {
+  "at": "出口へ踏み出",
+  "has": "hero,alek",
+  "v": "202612181"
+ },
+ "anime_cn40_12_1c": {
+  "at": "壁の大きな画",
+  "has": "wang,hero,hao",
+  "v": "202612182"
+ },
+ "anime_cn40_12_1d": {
+  "at": "倉庫の外。駆",
+  "has": "lucas,arthur,toma,wang",
+  "v": "202612181"
+ },
+ "anime_cn40_12_1e": {
+  "at": "四川の分だけ",
+  "has": "kane,wang",
+  "v": "202612183"
+ },
+ "anime_cn40_12_1f": {
+  "at": "話してる場合",
+  "has": "hero,alek",
+  "v": "202612183"
+ },
+ "anime_cn40_12_2a": {
+  "has": "hero,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_12_2b": {
+  "at": "外では、ルー",
+  "has": "lucas,arthur,toma,wang",
+  "v": "202612182"
+ },
+ "anime_cn40_12_2c": {
+  "at": "ルー、戻って",
+  "has": "lucas,wang",
+  "v": "202612182"
+ },
+ "anime_cn40_12_2d": {
+  "at": "最後の箱が出",
+  "has": "",
+  "v": "202612182"
+ },
+ "anime_cn40_12_2e": {
+  "at": "画面がぷつん",
+  "has": "hero,hao,lucas,toma",
+  "v": "202612182"
+ },
+ "anime_cn40_13_1a": {
+  "has": "",
+  "v": "202612181"
+ },
+ "anime_cn40_13_1b": {
+  "at": "フォルコンの",
+  "has": "hero,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_13_1c": {
+  "at": "ノアさんの本",
+  "has": "alek,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_13_1d": {
+  "at": "谷の入口。ブ",
+  "has": "toma,hao",
+  "v": "202612182"
+ },
+ "anime_cn40_13_1e": {
+  "at": "ブラキオが肩",
+  "has": "hero,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_13_2w": {
+  "has": "hero,hao",
+  "v": "202612182"
+ },
+ "anime_cn40_13_3a": {
+  "has": "toma,elly",
+  "v": "202612182"
+ },
+ "anime_cn40_13_3b": {
+  "at": "夕日が谷を赤",
+  "has": "alek,hero,hao,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_13_3c": {
+  "at": "吊り橋の向こ",
+  "has": "hero",
+  "v": "202612181"
+ },
+ "anime_cn40_13_2l": {
+  "use": "anime_cn40_13_1b"
+ },
+ "anime_cn40_14_1a": {
+  "has": "arthur,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_14_1b": {
+  "at": "銀色の甲羅の",
+  "has": "arthur,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_14_1c": {
+  "at": "ビリトラがリ",
+  "has": "hao",
+  "v": "202612181"
+ },
+ "anime_cn40_14_1d": {
+  "at": "向こう岸では",
+  "has": "hero,arthur",
+  "v": "202612183"
+ },
+ "anime_cn40_14_1e": {
+  "at": "隊長の合図で",
+  "has": "arthur,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_14_2w": {
+  "has": "hero,arthur",
+  "v": "202612182"
+ },
+ "anime_cn40_14_3a": {
+  "has": "arthur,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_14_3b": {
+  "at": "その夜。戦い",
+  "has": "noa",
+  "v": "202612181"
+ },
+ "anime_cn40_14_3c": {
+  "at": "静まり返った",
+  "has": "",
+  "v": "202612181"
+ },
+ "anime_cn40_14_2l": {
+  "use": "anime_cn40_14_1d"
+ },
+ "anime_cn40_15_1a": {
+  "has": "hao,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_15_1b": {
+  "at": "足もとの土が",
+  "has": "hao",
+  "v": "202612181"
+ },
+ "anime_cn40_15_1c": {
+  "at": "太い鼻の一振",
+  "has": "lucas,hao",
+  "v": "202612182"
+ },
+ "anime_cn40_15_1d": {
+  "at": "ならば、私に",
+  "has": "hao,hero,lucas",
+  "v": "202612181"
+ },
+ "anime_cn40_15_2w": {
+  "has": "hao",
+  "v": "202612181"
+ },
+ "anime_cn40_15_2wb": {
+  "at": "二体が一つに",
+  "has": "hero,hao",
+  "v": "202612186"
+ },
+ "anime_cn40_15_2wc": {
+  "at": "雷と氷をまと",
+  "has": "lucas,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_15_3a": {
+  "has": "hao,lucas",
+  "v": "202612181"
+ },
+ "anime_cn40_15_3b": {
+  "at": "夕日が谷を赤",
+  "has": "hero,hao,elly,noa",
+  "v": "202612182"
+ },
+ "anime_cn40_15_3c": {
+  "at": "崖のふちで、",
+  "has": "",
+  "v": "202612181"
+ },
+ "anime_cn40_15_2l": {
+  "use": "anime_cn40_15_1d"
+ },
+ "anime_cn40_16_1a": {
+  "has": "dominic",
+  "v": "202612181"
+ },
+ "anime_cn40_16_1b": {
+  "at": "入口の岩と柱",
+  "has": "hao,hero,dominic",
+  "v": "202612181"
+ },
+ "anime_cn40_16_1c": {
+  "at": "スルヴァは坑",
+  "has": "hero,elly,hao",
+  "v": "202612182"
+ },
+ "anime_cn40_16_1d": {
+  "at": "「火は上に昇",
+  "has": "hero,alek",
+  "v": "202612182"
+ },
+ "anime_cn40_16_1e": {
+  "at": "アーサーと自",
+  "has": "elly,arthur",
+  "v": "202612183"
+ },
+ "anime_cn40_16_1f": {
+  "at": "正面の出口か",
+  "has": "hao,hero",
+  "v": "202612182"
+ },
+ "anime_cn40_16_2w": {
+  "has": "hao,hero,dominic",
+  "v": "202612182"
+ },
+ "anime_cn40_16_2wb": {
+  "at": "金ぴかの車は",
+  "has": "hero",
+  "v": "202612182"
+ },
+ "anime_cn40_16_3a": {
+  "has": "lucas,hero,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_16_3b": {
+  "at": "その夜。遠く",
+  "has": "wang",
+  "v": "202612181"
+ },
+ "anime_cn40_16_3c": {
+  "at": "四川のダムで",
+  "has": "hero,elly,alek",
+  "v": "202612181"
+ },
+ "anime_cn40_16_2l": {
+  "use": "anime_cn40_16_1f"
+ },
+ "anime_cn40_17_1a": {
+  "has": "toma",
+  "v": "202612181"
+ },
+ "anime_cn40_17_1b": {
+  "at": "ダムの管理小",
+  "has": "noa,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_17_1c": {
+  "at": "ダムを動かす",
+  "has": "lucas,hao,alek",
+  "v": "202612181"
+ },
+ "anime_cn40_17_1d": {
+  "at": "夜明け前、一",
+  "has": "hao,hero,elly,alek",
+  "v": "202612181"
+ },
+ "anime_cn40_17_1e": {
+  "at": "線路わきまで",
+  "has": "hero,toma",
+  "v": "202612181"
+ },
+ "anime_cn40_17_1f": {
+  "at": "朝。山あいで",
+  "has": "hero,elly,alek",
+  "v": "202612181"
+ },
+ "anime_cn40_17_2w": {
+  "has": "hero",
+  "v": "202612182"
+ },
+ "anime_cn40_17_2wb": {
+  "at": "アルマディオ",
+  "has": "hao,hero",
+  "v": "202612182"
+ },
+ "anime_cn40_17_3a": {
+  "has": "hero,alek",
+  "v": "202612181"
+ },
+ "anime_cn40_17_3b": {
+  "at": "昼。山を抜け",
+  "has": "hero,elly,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_17_2l": {
+  "use": "anime_cn40_17_1f"
+ },
+ "anime_cn40_18_1a": {
+  "has": "hero,hao,elly",
+  "v": "202612182"
+ },
+ "anime_cn40_18_1b": {
+  "at": "横の倉庫の扉",
+  "has": "elly",
+  "v": "202612182"
+ },
+ "anime_cn40_18_1c": {
+  "at": "防潮堤の壁の",
+  "has": "shawn,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_18_1d": {
+  "at": "ひと回り大き",
+  "has": "hero,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_18_2w": {
+  "has": "hero,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_18_2wb": {
+  "at": "パオドンは首",
+  "has": "hao,hero",
+  "v": "202612182"
+ },
+ "anime_cn40_18_3a": {
+  "has": "hao,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_18_3b": {
+  "at": "白い救助ヘリ",
+  "has": "mei,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_18_3c": {
+  "at": "夕方。外の喧",
+  "has": "shawn,mei,hao",
+  "v": "202612182"
+ },
+ "anime_cn40_18_3d": {
+  "at": "部屋の隅で港",
+  "has": "caleb",
+  "v": "202612181"
+ },
+ "anime_cn40_18_3e": {
+  "at": "帰り道の港の",
+  "has": "alek,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_18_3f": {
+  "at": "夜。港に激し",
+  "has": "hero,elly,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_18_2l": {
+  "use": "anime_cn40_18_1d"
+ },
+ "anime_cn40_19_1a": {
+  "has": "hao",
+  "v": "202612181"
+ },
+ "anime_cn40_19_1b": {
+  "at": "壁の内の管理",
+  "has": "shawn,caleb",
+  "v": "202612181"
+ },
+ "anime_cn40_19_1c": {
+  "at": "はあ！？ 内",
+  "has": "hao,hero,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_19_1d": {
+  "at": "濁流の大通り",
+  "has": "mei",
+  "v": "202612181"
+ },
+ "anime_cn40_19_1e": {
+  "at": "暗い海面が割",
+  "has": "hero",
+  "v": "202612181"
+ },
+ "anime_cn40_19_1f": {
+  "at": "尾の一振りで",
+  "has": "hero,elly,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_19_2l": {
+  "has": "hao,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_19_2lb": {
+  "at": "その時、子ど",
+  "has": "hero",
+  "v": "202612181"
+ },
+ "anime_cn40_19_2lc": {
+  "at": "壁の上から、",
+  "has": "shawn",
+  "v": "202612182"
+ },
+ "anime_cn40_19_3a": {
+  "has": "mei,hero,alek",
+  "v": "202612182"
+ },
+ "anime_cn40_19_3b": {
+  "at": "……上を見て",
+  "has": "shawn,hero,hao",
+  "v": "202612183"
+ },
+ "anime_cn40_20_1a": {
+  "has": "elly,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_20_1b": {
+  "at": "……お待ちく",
+  "has": "shawn,mei,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_20_1c": {
+  "at": "フォルコンと",
+  "has": "hero",
+  "v": "202612181"
+ },
+ "anime_cn40_20_1d": {
+  "at": "ねえ、ヤマト",
+  "has": "hero,elly,alek",
+  "v": "202612183"
+ },
+ "anime_cn40_20_2w": {
+  "has": "hero,elly,mei",
+  "v": "202612181"
+ },
+ "anime_cn40_20_2wb": {
+  "at": "よっしゃあっ",
+  "has": "hero,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_20_3a": {
+  "has": "noa,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_20_3b": {
+  "at": "ねえ、兄さん",
+  "has": "shawn,mei,caleb",
+  "v": "202612181"
+ },
+ "anime_cn40_20_3c": {
+  "at": "ありがとな、",
+  "has": "hero,mei",
+  "v": "202612181"
+ },
+ "anime_cn40_20_3d": {
+  "at": "昼。岸壁でレ",
+  "has": "hao,alek",
+  "v": "202612181"
+ },
+ "anime_cn40_20_2l": {
+  "use": "anime_cn40_20_1d"
+ },
+ "anime_cn40_21_1a": {
+  "has": "tao",
+  "v": "202612181"
+ },
+ "anime_cn40_21_1b": {
+  "at": "おい、そいつ",
+  "has": "hero,alek,tao",
+  "v": "202612182"
+ },
+ "anime_cn40_21_1c": {
+  "at": "ねえねえ、ヤ",
+  "has": "elly,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_21_1d": {
+  "at": "見ろよ！ あ",
+  "has": "hero,tao",
+  "v": "202612182"
+ },
+ "anime_cn40_21_2w": {
+  "has": "hero,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_21_2wb": {
+  "at": "どうぞ。冷た",
+  "has": "tao",
+  "v": "202612181"
+ },
+ "anime_cn40_21_3a": {
+  "has": "elly,hero,tao",
+  "v": "202612181"
+ },
+ "anime_cn40_21_3b": {
+  "at": "その直後、海",
+  "has": "tao,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_21_2l": {
+  "use": "anime_cn40_21_1d"
+ },
+ "anime_cn40_22_1a": {
+  "has": "hao,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_22_1b": {
+  "at": "二階の窓が開",
+  "has": "julian",
+  "v": "202612181"
+ },
+ "anime_cn40_22_1c": {
+  "at": "通された庭で",
+  "has": "julian,hero,tao",
+  "v": "202612181"
+ },
+ "anime_cn40_22_2l": {
+  "has": "tao,alek",
+  "v": "202612182"
+ },
+ "anime_cn40_22_2lb": {
+  "at": "海の方を見て",
+  "has": "hao,hero",
+  "v": "202612182"
+ },
+ "anime_cn40_22_3a": {
+  "has": "hero,noa",
+  "v": "202612183"
+ },
+ "anime_cn40_22_3b": {
+  "at": "……フェニク",
+  "has": "julian",
+  "v": "202612182"
+ },
+ "anime_cn40_22_4l": {
+  "has": "hero,julian",
+  "v": "202612181"
+ },
+ "anime_cn40_22_4lb": {
+  "at": "草むらへ落ち",
+  "has": "hero,elly,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_22_5a": {
+  "has": "hero",
+  "v": "202612181"
+ },
+ "anime_cn40_22_5b": {
+  "at": "……勝負は、",
+  "has": "julian,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_22_5c": {
+  "at": "その夜。一行",
+  "has": "gary,elly,hao",
+  "v": "202612182"
+ },
+ "anime_cn40_23_1a": {
+  "has": "gary",
+  "v": "202612181"
+ },
+ "anime_cn40_23_1b": {
+  "at": "怒りが一斉に",
+  "has": "julian",
+  "v": "202612181"
+ },
+ "anime_cn40_23_1c": {
+  "at": "……おい、上",
+  "has": "hero,julian",
+  "v": "202612182"
+ },
+ "anime_cn40_23_1d": {
+  "at": "赤い光の中で",
+  "has": "hero,elly,julian",
+  "v": "202612181"
+ },
+ "anime_cn40_23_2w": {
+  "has": "julian,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_23_3a": {
+  "has": "hao,hero,gary",
+  "v": "202612181"
+ },
+ "anime_cn40_23_3b": {
+  "at": "……そうだ。",
+  "has": "hero,elly",
+  "v": "202612182"
+ },
+ "anime_cn40_23_4w": {
+  "has": "",
+  "v": "202612181"
+ },
+ "anime_cn40_23_4wb": {
+  "at": "フェニクは翼",
+  "has": "hero,gary",
+  "v": "202612181"
+ },
+ "anime_cn40_23_5a": {
+  "has": "julian,hero,tao",
+  "v": "202612181"
+ },
+ "anime_cn40_23_5b": {
+  "at": "配給所の蛇口",
+  "has": "elly",
+  "v": "202612181"
+ },
+ "anime_cn40_23_5c": {
+  "at": "港の薄暗い事",
+  "has": "caleb",
+  "v": "202612181"
+ },
+ "anime_cn40_23_5d": {
+  "at": "夜。倉庫の前",
+  "has": "julian,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_23_5e": {
+  "at": "ジュリアは振",
+  "has": "julian,hao",
+  "v": "202612182"
+ },
+ "anime_cn40_23_2l": {
+  "use": "anime_cn40_23_1d"
+ },
+ "anime_cn40_23_4l": {
+  "use": "anime_cn40_23_3b"
+ },
+ "anime_cn40_24_1a": {
+  "has": "tao,hao,lucas",
+  "v": "202612181"
+ },
+ "anime_cn40_24_1b": {
+  "at": "……えっ？ ",
+  "has": "tao,hero,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_24_1c": {
+  "at": "壁から灰色の",
+  "has": "hero",
+  "v": "202612181"
+ },
+ "anime_cn40_24_1d": {
+  "at": "倉庫の入口で",
+  "has": "caleb,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_24_2w": {
+  "has": "hero,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_24_2wb": {
+  "at": "ボロウルは部",
+  "has": "caleb",
+  "v": "202612184"
+ },
+ "anime_cn40_24_3a": {
+  "has": "alek,caleb",
+  "v": "202612182"
+ },
+ "anime_cn40_24_3b": {
+  "at": "夜、ダムの管",
+  "has": "tao,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_24_3c": {
+  "at": "最後のねじを",
+  "has": "tao,hero",
+  "v": "202612182"
+ },
+ "anime_cn40_24_3d": {
+  "at": "真っ暗だった",
+  "has": "elly,lucas,toma",
+  "v": "202612181"
+ },
+ "anime_cn40_24_3e": {
+  "at": "遠く離れた北",
+  "has": "jonathan,kane",
+  "v": "202612181"
+ },
+ "anime_cn40_24_3f": {
+  "at": "……そろそろ",
+  "has": "kane",
+  "v": "202612181"
+ },
+ "anime_cn40_24_2l": {
+  "use": "anime_cn40_24_1c"
+ },
+ "anime_cn40_25_1a": {
+  "has": "hero,elly,alek,noa,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_25_1b": {
+  "at": "鉄塔のてっぺ",
+  "has": "hero,alek",
+  "v": "202612182"
+ },
+ "anime_cn40_25_1c": {
+  "at": "ボルケンは鉄",
+  "has": "hero,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_25_1d": {
+  "at": "……見えたぞ",
+  "has": "hero,elly,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_25_2w": {
+  "has": "hero,elly",
+  "v": "202612182"
+ },
+ "anime_cn40_25_2wb": {
+  "at": "ボルケンは一",
+  "has": "hero",
+  "v": "202612181"
+ },
+ "anime_cn40_25_3a": {
+  "has": "",
+  "v": "202612181"
+ },
+ "anime_cn40_25_3b": {
+  "at": "日が落ち、凍",
+  "has": "hero,elly,alek,hao,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_25_3c": {
+  "at": "鉱山へ続く一",
+  "has": "hero,elly",
+  "v": "202612182"
+ },
+ "anime_cn40_25_2l": {
+  "use": "anime_cn40_25_1d"
+ },
+ "anime_cn40_26_1a": {
+  "has": "hero,elly,alek,hao,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_26_1b": {
+  "at": "小屋から出た",
+  "has": "hero,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_26_1c": {
+  "at": "光をまとった",
+  "has": "hero,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_26_1d": {
+  "at": "穴のふちの高",
+  "has": "dominic",
+  "v": "202612181"
+ },
+ "anime_cn40_26_2l": {
+  "has": "hero,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_26_2lb": {
+  "at": "高台では、無",
+  "has": "leon",
+  "v": "202612181"
+ },
+ "anime_cn40_26_2lc": {
+  "at": "……あれ？　",
+  "has": "hero,hao,alek",
+  "v": "202612181"
+ },
+ "anime_cn40_26_3a": {
+  "has": "hero,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_26_3b": {
+  "at": "坑道の奥の住",
+  "has": "elly",
+  "v": "202612181"
+ },
+ "anime_cn40_26_3c": {
+  "at": "夜。坑道の外",
+  "has": "leon,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_27_1a": {
+  "has": "hero",
+  "v": "202612181"
+ },
+ "anime_cn40_27_1b": {
+  "at": "ロボット兵の",
+  "has": "leon,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_27_1c": {
+  "at": "ヤマトさん。",
+  "has": "hao,hero,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_27_1d": {
+  "at": "白い光の中で",
+  "has": "hao,leon",
+  "v": "202612181"
+ },
+ "anime_cn40_27_2l": {
+  "has": "hao,alek",
+  "v": "202612182"
+ },
+ "anime_cn40_27_2lb": {
+  "at": "最後の一撃が",
+  "has": "hao,leon",
+  "v": "202612182"
+ },
+ "anime_cn40_27_2lc": {
+  "at": "……あいつ、",
+  "has": "hero,hao,leon",
+  "v": "202612182"
+ },
+ "anime_cn40_27_3a": {
+  "has": "elly,hao,alek",
+  "v": "202612181"
+ },
+ "anime_cn40_27_3b": {
+  "at": "……なあ、リ",
+  "has": "hero,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_27_3c": {
+  "at": "夕焼けの坑道",
+  "has": "leon",
+  "v": "202612181"
+ },
+ "anime_cn40_27_3d": {
+  "at": "レオンは虎の",
+  "has": "leon",
+  "v": "202612181"
+ },
+ "anime_cn40_28_1a": {
+  "has": "alek,hero,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_28_1b": {
+  "at": "砂丘の上で、",
+  "has": "leon",
+  "v": "202612182"
+ },
+ "anime_cn40_28_1c": {
+  "at": "だいじょうぶ",
+  "has": "elly,leon",
+  "v": "202612182"
+ },
+ "anime_cn40_28_1d": {
+  "at": "……胸の中が",
+  "has": "elly,hero",
+  "v": "202612182"
+ },
+ "anime_cn40_28_1e": {
+  "at": "サジンノオロ",
+  "has": "hero,elly",
+  "v": "202612184"
+ },
+ "anime_cn40_28_2w": {
+  "has": "elly,hero",
+  "v": "202612182"
+ },
+ "anime_cn40_28_3a": {
+  "has": "alek,noa,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_28_3b": {
+  "at": "砂の道にドミ",
+  "has": "dominic,leon",
+  "v": "202612182"
+ },
+ "anime_cn40_28_3c": {
+  "at": "レオンは何も",
+  "has": "hero,leon",
+  "v": "202612181"
+ },
+ "anime_cn40_28_3d": {
+  "at": "夜の野営地。",
+  "has": "elly,hero,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_28_2l": {
+  "use": "anime_cn40_28_1e"
+ },
+ "anime_cn40_29_1a": {
+  "has": "hero,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_29_1b": {
+  "at": "これを持って",
+  "has": "dominic,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_29_1c": {
+  "at": "坑道の中で、",
+  "has": "hao,hero",
+  "v": "202612182"
+ },
+ "anime_cn40_29_1d": {
+  "at": "……見えたぞ",
+  "has": "hero,hao,noa",
+  "v": "202612183"
+ },
+ "anime_cn40_29_1e": {
+  "at": "ヤマトとリュ",
+  "has": "hero,hao",
+  "v": "202612182"
+ },
+ "anime_cn40_29_2w": {
+  "has": "hero,elly",
+  "v": "202612182"
+ },
+ "anime_cn40_29_3a": {
+  "has": "dominic",
+  "v": "202612183"
+ },
+ "anime_cn40_29_3b": {
+  "at": "堤が砕かれ、",
+  "has": "elly,alek,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_29_3c": {
+  "at": "……でけえ目",
+  "has": "hero",
+  "v": "202612182"
+ },
+ "anime_cn40_29_2l": {
+  "use": "anime_cn40_29_1b"
+ },
+ "anime_cn40_30_1a": {
+  "has": "hero,alek,noa",
+  "v": "202612184"
+ },
+ "anime_cn40_30_1b": {
+  "at": "杭を打ってい",
+  "has": "dominic",
+  "v": "202612182"
+ },
+ "anime_cn40_30_1c": {
+  "at": "……見てくだ",
+  "has": "hao,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_30_1d": {
+  "at": "リュウのビャ",
+  "has": "hao,hero",
+  "v": "202612183"
+ },
+ "anime_cn40_30_2l": {
+  "has": "hero,elly",
+  "v": "202612182"
+ },
+ "anime_cn40_30_2lb": {
+  "at": "見上げるゲン",
+  "has": "hero,hao",
+  "v": "202612182"
+ },
+ "anime_cn40_30_3a": {
+  "has": "hero,hao,alek",
+  "v": "202612181"
+ },
+ "anime_cn40_30_3b": {
+  "at": "……こっちは",
+  "has": "hero,elly,hao,alek,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_30_4w": {
+  "has": "hero,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_30_4wb": {
+  "at": "ヤマトたちは",
+  "has": "hao,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_30_5a": {
+  "has": "hero,elly,hao",
+  "v": "202612182"
+ },
+ "anime_cn40_30_5b": {
+  "at": "年寄りたちが",
+  "has": "hao",
+  "v": "202612182"
+ },
+ "anime_cn40_30_5c": {
+  "at": "……はあ……",
+  "has": "dominic",
+  "v": "202612183"
+ },
+ "anime_cn40_30_4l": {
+  "use": "anime_cn40_30_3b"
+ },
+ "anime_cn40_31_1a": {
+  "has": "hero,hao,dominic",
+  "v": "202612182"
+ },
+ "anime_cn40_31_1b": {
+  "at": "金の箱から出",
+  "has": "dominic,elly,alek",
+  "v": "202612183"
+ },
+ "anime_cn40_31_1c": {
+  "at": "よしっ、ぶっ",
+  "has": "hero,hao",
+  "v": "202612182"
+ },
+ "anime_cn40_31_2w": {
+  "has": "hero,dominic",
+  "v": "202612182"
+ },
+ "anime_cn40_31_2wb": {
+  "at": "っ……鐘を破",
+  "has": "dominic,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_31_3a": {
+  "has": "noa,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_31_3b": {
+  "at": "関所のわきか",
+  "has": "dominic",
+  "v": "202612181"
+ },
+ "anime_cn40_31_3c": {
+  "at": "……もう、戦",
+  "has": "hao,dominic",
+  "v": "202612183"
+ },
+ "anime_cn40_31_3d": {
+  "at": "夕方。門のわ",
+  "has": "leon,hao",
+  "v": "202612182"
+ },
+ "anime_cn40_31_3e": {
+  "at": "レオンが水筒",
+  "has": "leon,hero,elly",
+  "v": "202612184"
+ },
+ "anime_cn40_31_3f": {
+  "at": "夜。眠る虎の",
+  "has": "leon",
+  "v": "202612182"
+ },
+ "anime_cn40_31_2l": {
+  "use": "anime_cn40_31_1b"
+ },
+ "anime_cn40_32_1a": {
+  "has": "",
+  "v": "202612181"
+ },
+ "anime_cn40_32_1b": {
+  "at": "門の上の通路",
+  "has": "leon,dominic",
+  "v": "202612181"
+ },
+ "anime_cn40_32_1c": {
+  "at": "ロボット兵は",
+  "has": "dominic",
+  "v": "202612181"
+ },
+ "anime_cn40_32_1d": {
+  "at": "ゆうべ。暗い",
+  "has": "leon,wang,kane",
+  "v": "202612181"
+ },
+ "anime_cn40_32_1e": {
+  "at": "夜明けの門の",
+  "has": "leon",
+  "v": "202612181"
+ },
+ "anime_cn40_32_1f": {
+  "at": "門の下へ、リ",
+  "has": "hao,leon",
+  "v": "202612181"
+ },
+ "anime_cn40_32_2a": {
+  "has": "hao",
+  "v": "202612181"
+ },
+ "anime_cn40_32_2b": {
+  "at": "ドミニクさん",
+  "has": "hao,leon,dominic",
+  "v": "202612182"
+ },
+ "anime_cn40_32_2c": {
+  "at": "リュウが捕ま",
+  "has": "hao",
+  "v": "202612182"
+ },
+ "anime_cn40_32_2d": {
+  "at": "同じころ、遠",
+  "has": "jonathan,wang",
+  "v": "202612181"
+ },
+ "anime_cn40_32_2e": {
+  "at": "鉱山の事務所",
+  "has": "hao,dominic",
+  "v": "202612181"
+ },
+ "anime_cn40_32_2f": {
+  "at": "夕暮れの砂漠",
+  "has": "leon",
+  "v": "202612181"
+ },
+ "anime_cn40_33_1a": {
+  "has": "hero,elly",
+  "v": "202612182"
+ },
+ "anime_cn40_33_1b": {
+  "at": "リュウが捕ま",
+  "has": "hero,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_33_1c": {
+  "at": "ライガとレパ",
+  "has": "hero,elly,alek,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_33_1d": {
+  "at": "そのころ四川",
+  "has": "lucas,toma",
+  "v": "202612182"
+ },
+ "anime_cn40_33_1e": {
+  "at": "坑道の天井の",
+  "has": "hero,hao,dominic",
+  "v": "202612181"
+ },
+ "anime_cn40_33_1f": {
+  "at": "その前に、ワ",
+  "has": "hero",
+  "v": "202612181"
+ },
+ "anime_cn40_33_2w": {
+  "has": "hao,dominic,hero",
+  "v": "202612182"
+ },
+ "anime_cn40_33_2wb": {
+  "at": "みなさん、あ",
+  "has": "hao,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_33_3a": {
+  "has": "hao,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_33_3b": {
+  "at": "おれたちは、",
+  "has": "dominic,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_33_3c": {
+  "at": "その時、ノア",
+  "has": "noa,gary,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_33_3d": {
+  "at": "空が……向こ",
+  "has": "elly,hero,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_33_2l": {
+  "use": "anime_cn40_33_1f"
+ },
+ "anime_cn40_34_1a": {
+  "has": "tao,hero,hao,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_34_1b": {
+  "at": "地下室の扉を",
+  "has": "julian,gary,hero",
+  "v": "202612182"
+ },
+ "anime_cn40_34_1c": {
+  "at": "排水溝から丘",
+  "has": "alek,gary,hero",
+  "v": "202612182"
+ },
+ "anime_cn40_34_1d": {
+  "at": "町の大きな画",
+  "has": "alek,noa,hero",
+  "v": "202612182"
+ },
+ "anime_cn40_34_1e": {
+  "at": "港の空を、巨",
+  "has": "hero,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_34_2w": {
+  "has": "hero,alek,hao,julian",
+  "v": "202612181"
+ },
+ "anime_cn40_34_3a": {
+  "has": "alek,hero",
+  "v": "202612182"
+ },
+ "anime_cn40_34_3b": {
+  "at": "つながってた",
+  "has": "hero,julian,gary",
+  "v": "202612181"
+ },
+ "anime_cn40_34_3c": {
+  "at": "夜の港の広場",
+  "has": "julian,gary",
+  "v": "202612181"
+ },
+ "anime_cn40_34_3d": {
+  "at": "ゲイリーは一",
+  "has": "tao,julian,gary",
+  "v": "202612182"
+ },
+ "anime_cn40_34_3e": {
+  "at": "倉のかげで、",
+  "has": "julian",
+  "v": "202612181"
+ },
+ "anime_cn40_34_3f": {
+  "at": "町の端の冷た",
+  "has": "",
+  "v": "202612181"
+ },
+ "anime_cn40_34_3g": {
+  "at": "作戦の夜。港",
+  "has": "alek,hero",
+  "v": "202612182"
+ },
+ "anime_cn40_34_2l": {
+  "use": "anime_cn40_34_1e"
+ },
+ "anime_cn40_35_1a": {
+  "has": "gary",
+  "v": "202612182"
+ },
+ "anime_cn40_35_1b": {
+  "at": "艦隊の見張り",
+  "has": "kane,caleb",
+  "v": "202612181"
+ },
+ "anime_cn40_35_1c": {
+  "at": "小舟が艦隊の",
+  "has": "hero,elly,hao,alek",
+  "v": "202612181"
+ },
+ "anime_cn40_35_1d": {
+  "at": "怪しい小舟の",
+  "has": "hero",
+  "v": "202612181"
+ },
+ "anime_cn40_35_1e": {
+  "at": "これじゃ、ま",
+  "has": "hero,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_35_2w": {
+  "has": "hero",
+  "v": "202612182"
+ },
+ "anime_cn40_35_2wb": {
+  "at": "ファイアレク",
+  "has": "hero,gary",
+  "v": "202612181"
+ },
+ "anime_cn40_35_3a": {
+  "has": "gary,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_35_3b": {
+  "at": "そのころ港の",
+  "has": "tao,julian,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_35_3c": {
+  "at": "港の空が赤く",
+  "has": "julian,tao",
+  "v": "202612181"
+ },
+ "anime_cn40_35_3d": {
+  "at": "見て、ヤマト",
+  "has": "hero,elly",
+  "v": "202612182"
+ },
+ "anime_cn40_35_3e": {
+  "at": "……そうか。",
+  "has": "wang",
+  "v": "202612182"
+ },
+ "anime_cn40_35_2l": {
+  "use": "anime_cn40_35_1e"
+ },
+ "anime_cn40_36_1a": {
+  "has": "",
+  "v": "202612182"
+ },
+ "anime_cn40_36_1b": {
+  "at": "船が大きく傾",
+  "has": "caleb",
+  "v": "202612182"
+ },
+ "anime_cn40_36_1c": {
+  "at": "炎の向こう、",
+  "has": "wang",
+  "v": "202612182"
+ },
+ "anime_cn40_36_1d": {
+  "at": "ボディガード",
+  "has": "hero,wang",
+  "v": "202612181"
+ },
+ "anime_cn40_36_1e": {
+  "at": "わかってる！",
+  "has": "hero,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_36_2w": {
+  "has": "hero,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_36_2wb": {
+  "at": "そのすきに、",
+  "has": "hero,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_36_3a": {
+  "has": "gary,caleb",
+  "v": "202612182"
+ },
+ "anime_cn40_36_3b": {
+  "at": "みなさん、急",
+  "has": "julian,elly,hero",
+  "v": "202612182"
+ },
+ "anime_cn40_36_3c": {
+  "at": "同じ夜の上海",
+  "has": "mei,shawn",
+  "v": "202612181"
+ },
+ "anime_cn40_36_3d": {
+  "at": "水門が開き、",
+  "has": "shawn,mei",
+  "v": "202612181"
+ },
+ "anime_cn40_36_3e": {
+  "at": "夜明け前。上",
+  "has": "wang,noa,julian",
+  "v": "202612181"
+ },
+ "anime_cn40_36_3f": {
+  "at": "壁を守る竜か",
+  "has": "wang",
+  "v": "202612182"
+ },
+ "anime_cn40_36_2l": {
+  "use": "anime_cn40_36_1e"
+ },
+ "anime_cn40_37_1a": {
+  "has": "leon,hero,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_37_1b": {
+  "at": "ヤマトさん、",
+  "has": "hao,hero",
+  "v": "202612182"
+ },
+ "anime_cn40_37_2w": {
+  "has": "hao,leon",
+  "v": "202612182"
+ },
+ "anime_cn40_37_2wb": {
+  "at": "レオンはせき",
+  "has": "hao,leon",
+  "v": "202612182"
+ },
+ "anime_cn40_37_2wc": {
+  "at": "レオンは水筒",
+  "has": "leon",
+  "v": "202612182"
+ },
+ "anime_cn40_37_3a": {
+  "has": "dominic",
+  "v": "202612181"
+ },
+ "anime_cn40_37_3b": {
+  "at": "ワンへ向かう",
+  "has": "dominic",
+  "v": "202612181"
+ },
+ "anime_cn40_37_3c": {
+  "at": "上海の巨大な",
+  "has": "hero,elly",
+  "v": "202612182"
+ },
+ "anime_cn40_37_4w": {
+  "has": "mei,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_37_4wb": {
+  "at": "クレーンの腕の",
+  "has": "hero,elly,alek",
+  "v": "202612181"
+ },
+ "anime_cn40_37_5a": {
+  "has": "jonathan",
+  "v": "202612181"
+ },
+ "anime_cn40_37_5b": {
+  "at": "私がつけた帳",
+  "has": "jonathan",
+  "v": "202612181"
+ },
+ "anime_cn40_37_5c": {
+  "at": "上海の壁の上",
+  "has": "hero,elly,wang",
+  "v": "202612182"
+ },
+ "anime_cn40_37_2l": {
+  "use": "anime_cn40_37_1b"
+ },
+ "anime_cn40_37_4l": {
+  "use": "anime_cn40_37_3c"
+ },
+ "anime_cn40_38_1a": {
+  "has": "wang,hero,elly,alek",
+  "v": "202612183"
+ },
+ "anime_cn40_38_1b": {
+  "at": "国じゅうの画",
+  "has": "toma,lucas",
+  "v": "202612182"
+ },
+ "anime_cn40_38_1c": {
+  "at": "テンリュウ。",
+  "has": "hero,elly,alek,wang",
+  "v": "202612182"
+ },
+ "anime_cn40_38_1d": {
+  "at": "でかろうが関",
+  "has": "hero,elly",
+  "v": "202612182"
+ },
+ "anime_cn40_38_2l": {
+  "has": "hao",
+  "v": "202612182"
+ },
+ "anime_cn40_38_2lb": {
+  "at": "雷に押し切ら",
+  "has": "hero,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_38_2lc": {
+  "at": "いい腕だった",
+  "has": "wang,hero",
+  "v": "202612182"
+ },
+ "anime_cn40_38_2ld": {
+  "at": "ヤマト……！",
+  "has": "toma",
+  "v": "202612181"
+ },
+ "anime_cn40_38_2le": {
+  "at": "あれは……私",
+  "has": "noa",
+  "v": "202612181"
+ },
+ "anime_cn40_38_3a": {
+  "has": "hero,elly,alek",
+  "v": "202612181"
+ },
+ "anime_cn40_38_3b": {
+  "at": "……みなさん",
+  "has": "shawn,hero",
+  "v": "202612182"
+ },
+ "anime_cn40_38_3c": {
+  "at": "ノアさん。…",
+  "has": "hao,noa",
+  "v": "202612181"
+ },
+ "anime_cn40_38_3d": {
+  "at": "夜の壁の上か",
+  "has": "hero,wang",
+  "v": "202612181"
+ },
+ "anime_cn40_39_1a": {
+  "has": "toma,lucas,arthur",
+  "v": "202612182"
+ },
+ "anime_cn40_39_1b": {
+  "at": "トマは前線の",
+  "has": "toma",
+  "v": "202612182"
+ },
+ "anime_cn40_39_1c": {
+  "at": "長い間。グリ",
+  "has": "toma",
+  "v": "202612182"
+ },
+ "anime_cn40_39_1d": {
+  "at": "同じ夜の上海",
+  "has": "hao",
+  "v": "202612181"
+ },
+ "anime_cn40_39_1e": {
+  "at": "砂袋、投げる",
+  "has": "mei,shawn,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_39_1f": {
+  "at": "東の空が白む",
+  "has": "elly,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_39_1g": {
+  "at": "ライガとレパ",
+  "has": "hao",
+  "v": "202612181"
+ },
+ "anime_cn40_39_1h": {
+  "at": "朝霧の残る壁",
+  "has": "hero,elly,wang",
+  "v": "202612184"
+ },
+ "anime_cn40_39_2w": {
+  "has": "hero",
+  "v": "202612182"
+ },
+ "anime_cn40_39_2wb": {
+  "at": "セイリュウの",
+  "has": "hero",
+  "v": "202612181"
+ },
+ "anime_cn40_39_2wc": {
+  "at": "炎の体当たり",
+  "has": "hero",
+  "v": "202612181"
+ },
+ "anime_cn40_39_3a": {
+  "has": "hao",
+  "v": "202612181"
+ },
+ "anime_cn40_39_3b": {
+  "at": "……ヴィンセ",
+  "has": "shawn,wang,hero",
+  "v": "202612183"
+ },
+ "anime_cn40_39_3c": {
+  "at": "倒れていたテ",
+  "has": "wang,hero",
+  "v": "202612183"
+ },
+ "anime_cn40_39_3d": {
+  "at": "上海の海から",
+  "has": "wang",
+  "v": "202612182"
+ },
+ "anime_cn40_39_2l": {
+  "use": "anime_cn40_39_1h"
+ },
+ "anime_cn40_40_1a": {
+  "has": "noa,hao,wang",
+  "v": "202612183"
+ },
+ "anime_cn40_40_1b": {
+  "at": "ノアが首の古",
+  "has": "noa",
+  "v": "202612183"
+ },
+ "anime_cn40_40_1c": {
+  "at": "ありがとう、",
+  "has": "wang,noa",
+  "v": "202612182"
+ },
+ "anime_cn40_40_1d": {
+  "at": "昼の上海。壁",
+  "has": "mei",
+  "v": "202612182"
+ },
+ "anime_cn40_40_1e": {
+  "at": "……壁の外の",
+  "has": "shawn,julian,gary,tao",
+  "v": "202612181"
+ },
+ "anime_cn40_40_1f": {
+  "at": "夕暮れの四川",
+  "has": "lucas,hao,noa,shawn,julian,jonathan,dominic",
+  "v": "202612182"
+ },
+ "anime_cn40_40_1g": {
+  "at": "……どうする",
+  "has": "hao,jonathan,dominic",
+  "v": "202612181"
+ },
+ "anime_cn40_40_2a": {
+  "has": "lucas,wang",
+  "v": "202612182"
+ },
+ "anime_cn40_40_2b": {
+  "at": "塔の上でテン",
+  "has": "leon,dominic",
+  "v": "202612181"
+ },
+ "anime_cn40_40_2c": {
+  "at": "セイリュウは",
+  "has": "toma",
+  "v": "202612183"
+ },
+ "anime_cn40_40_2d": {
+  "at": "その夜、村の",
+  "has": "hero,hao",
+  "v": "202612181"
+ },
+ "anime_cn40_40_2e": {
+  "at": "翌朝、四川の",
+  "has": "toma,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_40_2f": {
+  "at": "ヤマトさん。",
+  "has": "hao,lucas,elly",
+  "v": "202612181"
+ },
+ "anime_cn40_40_2g": {
+  "at": "汽笛が響く。",
+  "has": "alek,elly,hero",
+  "v": "202612181"
+ },
+ "anime_cn40_40_2h": {
+  "at": "一行は海門の",
+  "has": "hero,elly,alek",
+  "v": "202612181"
  }
 }
