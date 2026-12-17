@@ -7,13 +7,13 @@
 #   旅の順とレベルの帯(中国 30〜52・帯の下が Lv40 以上の地図は startStage 3):
 #     四川の村 → 村はずれ → [禁区] 霧の湿地 → 空の群れの谷 → 角の森 → 雷の岩場 → 研究所の跡 → グリザウルスの谷 → 前線の谷 → 凍った山道 → 吊り橋と封印の岩 → 四川の鉱山 → 四川のダム
 #     → 海門・壁の外の町 ⇄ 壁の内の町 ⇄ 海門の港 → 南嶺・無人の工場の森 → 南嶺・冷たい水の池 / ダム → 北の荒野と北の門 → 白雲の鉱山 → 広東の港・艦隊の海 → 海門・防潮堤の上 → 壁の外の町 → 海門の港と防波堤 → 北欧
-#   出口の旗は今までどおり c24_24(物語が終わるまで閉じる。試しのワープでは条件なし)。40話の台本をつなぐ時に、ここの NEED を新しい旗に変える。
+#   (2026-12-17 40話の物語をつないだ: 出口の旗は c40_40。人と古代の置き直しは下の story40) 前の書きつけ: 出口の旗は今までどおり c24_24(物語が終わるまで閉じる。試しのワープでは条件なし)。40話の台本をつなぐ時に、ここの NEED を新しい旗に変える。
 #   立てない所に置いた野生は、node regions/check_china40.js --moves が china40_moves.json に動かし先を書き、次に流した時にここで読む。
 import json,os,math,subprocess,copy
 HERE=os.path.dirname(os.path.abspath(__file__))
 PI=3.14159; HPI=1.5708
 BASE='af8ac68'   # 使い回す地図の元(24話版の最後)
-NEED='c24_24'; LOCK='今は、先にやることがある'
+NEED='c40_40'; LOCK='今は、先にやることがある'
 try: MOVES=json.load(open(os.path.join(HERE,'china40_moves.json'),encoding='utf-8'))
 except Exception: MOVES={}
 def old(id_):
@@ -31,6 +31,35 @@ for i in OLDIDS:
         if w_.get('ancient'): ANC[w_['id']]=w_
         else: WH[w_['id']]=w_['h']
 OUT={}
+# ---- 40話版の物語に合わせた、人と古代テリオンの置き直し(2026-12-17。dump の中で全部の地図にかける) ----
+#   旧24話の守り神(四川の村の白虎ボルケン 3024・凍った山道の玄武ヒョウガイア 2053)は外す(40話版の白虎=ビャクガはリュウの二体の融合・玄武=ゲンブは北の毒の池の底)。
+#   青龍(海門の防波堤の先)と朱雀(南嶺の池)は物語で勝ったあと土地に残る=再戦の旗を40話版に。旧24話の人(凍った山道のドミニク・トマ・荷の車の父)は外し、40話版の人を土地ごとに置く(3Dは仮の体・台詞は空)。
+def _npc(n,m,x,z,rot=0,h=1.55,**kw):
+    d={'n':n,'m':m,'h':h,'x':x,'z':z,'rot':rot,'line':'','c40':1,'todo':'3Dは仮の体'}; d.update(kw); return d
+STORY_NPC={
+ 'cn_bamboo':[_npc('ルーカス','v3:stavros',5,2,-90),_npc('アーサー','v3:tasos',-6,1,90),_npc('トマ','v3:zoi',3,9,180,h=1.2)],
+ 'cn_bund':[_npc('ショーン','v3:tasos',-6,4,180),_npc('メイ','v3:elena',-9,4,180,h=1.5)],
+ 'cn_karst':[_npc('ジュリア','v3:elena',10,-74,0,h=1.5),_npc('ゲイリー','v3:stavros',13,-73,0),_npc('タオ','v3:tasos',-10,-73,0)],
+ 'cn_baiyun':[_npc('鉱山の年寄り','v3:stavros',-60,46,90),_npc('鉱山の年寄り','v3:petra',-64,42,90,h=1.5)],
+ 'cn_north':[_npc('ドミニク','v3:stavros',4,-56,180,need=NEED)],
+}
+def story40(d):
+    i=d['id']
+    for w_ in d['wild']:
+        if w_.get('need')=='c24_24': w_['need']=NEED
+        if w_.get('ancient') and w_.get('trial'):
+            w_['trial']={3291:'c40_20',2004:'c40_23'}.get(w_['id'],NEED)
+    if i=='cn_bamboo': d['wild']=[w_ for w_ in d['wild'] if w_['id']!=3024]
+    if i=='cn_kunlun':
+        d['wild']=[w_ for w_ in d['wild'] if w_['id']!=2053]
+        d['npcs']=[n for n in d['npcs'] if n['n'] not in ('ドミニク・ヤン','トマ','荷の車の父')]
+    for n in d['npcs']:
+        if n.get('need')=='c24_24': n['need']=NEED
+    for e in d['exits']:
+        if e.get('need')=='c24_24': e['need']=NEED
+    have=set(n['n'] for n in d['npcs'])
+    for n in STORY_NPC.get(i,[]):
+        if n['n'] not in have or n['n']=='鉱山の年寄り': d['npcs'].append(dict(n))
 def dump(d,name,indent=1):
     w=d['walk']
     for e in d['exits']:
@@ -39,6 +68,7 @@ def dump(d,name,indent=1):
         if r[2]<=w[0]+1: r[2]=w[0]+2.5
         if r[1]>=w[3]-1: r[1]=w[3]-2.5
         if r[3]<=w[1]+1: r[3]=w[1]+2.5
+    story40(d)
     mv=MOVES.get(d['id'],{})
     for o in d['wild']:
         k='%s@%s,%s'%(o['id'],repr(float(o['x'])).rstrip('0').rstrip('.'),repr(float(o['z'])).rstrip('0').rstrip('.'))

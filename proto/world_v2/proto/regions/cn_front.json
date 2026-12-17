@@ -52,7 +52,7 @@
    ],
    "to": "cn_fossil",
    "at": "in_front",
-   "need": "c24_24",
+   "need": "c40_40",
    "lock": "今は、先にやることがある"
   },
   {
@@ -64,7 +64,7 @@
    ],
    "to": "cn_bamboo",
    "at": "in_front",
-   "need": "c24_24",
+   "need": "c40_40",
    "lock": "今は、先にやることがある"
   },
   {
@@ -76,7 +76,7 @@
    ],
    "to": "cn_kunlun",
    "at": "in_front",
-   "need": "c24_24",
+   "need": "c40_40",
    "lock": "今は、先にやることがある"
   }
  ],

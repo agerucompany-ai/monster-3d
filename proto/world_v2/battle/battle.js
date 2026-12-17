@@ -6577,7 +6577,7 @@ function startBattle(opts){ windFx(false);
     applyPlace();
     if(!BT.headless){ const old=effects.splice(0); for(const e of old){ try{ e.cleanup&&e.cleanup(); }catch(err){} } tpClear(); }   // 2026-10-30 バグ直し: 前の戦いで止まったままの演出(途中でやめた時など)を 前の戦いの状態のうちに片づける(新しい戦いで名前の帯や光が出ないように)
     state=newBattleState(); uidSeq=1; for(const k in sprites){ m3dDetach(sprites[k]); if(unitGroup) unitGroup.remove(sprites[k].grp); delete sprites[k]; }
-    spInit(opts.special); gimInit(opts.gim);   // 2026-10-31 専用の盤
+    spInit(opts.special); gimInit(opts.gim); nameAsSet(opts.nameAs);   // 2026-10-31 専用の盤
     spawnEnemy(); ancientEscort(); spPlace(); setEvoArea(V2ON()||evoNeededParty(), false);
     BT.startedAt=(typeof performance!=='undefined'?performance.now():Date.now());
     if(BT.headless){ preparePlaceList(); autoPlace(); beginBattle(); return; }
@@ -7030,6 +7030,9 @@ function estSeconds(r){ const T=TIME_MODEL; return Math.round(T.setup + r.act[0]
 //   cut:{turn,heal,atkX,hpX,msg,ring} この番に割りこみ: 盤の全員が1回休む・相手の体力が heal まで戻る・攻撃×atkX(6・12話)
 //   phase:{turn,grid,look,msg}  この番に盤の地形が入れかわる(12話: 部屋→竹の森)
 // =====================================================================================
+// 2026-12-17 中国編40話版: この勝負のあいだだけ、子の名前を言いかえる(opts.nameAs={mid:'名前'}。図鑑にまだ無い ビャクガ・ゲンブ を仮の体で出す)。次の勝負の頭で元に戻す
+let _nameAs=null;
+function nameAsSet(o){ if(_nameAs){ for(const k in _nameAs) if(MID[k]) MID[k].name=_nameAs[k]; _nameAs=null; } if(o){ _nameAs={}; for(const k in o) if(MID[k]){ _nameAs[k]=MID[k].name; MID[k].name=o[k]; } } }
 function gimOn(k){ return !!(state&&state.gim&&state.gim[k]); }
 function gimHas(k,u){ const L=state&&state.gim&&state.gim[k]; return !!(L&&u&&L.includes(+u.mid)); }
 function gimInit(o){ if(!state) return; state.gim=o?Object.assign(JSON.parse(JSON.stringify(o)),{off:0,done:{}}):null; _gim3=null; }

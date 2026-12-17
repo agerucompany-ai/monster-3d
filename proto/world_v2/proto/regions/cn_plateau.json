@@ -57,7 +57,7 @@
    ],
    "to": "cn_oasis",
    "at": "in_plateau",
-   "need": "c24_24",
+   "need": "c40_40",
    "lock": "今は、先にやることがある"
   },
   {
@@ -69,7 +69,7 @@
    ],
    "to": "cn_deepwood",
    "at": "in_plateau",
-   "need": "c24_24",
+   "need": "c40_40",
    "lock": "今は、先にやることがある"
   }
  ],
@@ -255,7 +255,7 @@
     "hp": 2.5,
     "atk": 2
    },
-   "need": "c24_24"
+   "need": "c40_40"
   }
  ],
  "drones": [],

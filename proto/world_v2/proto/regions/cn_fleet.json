@@ -52,7 +52,7 @@
    ],
    "to": "cn_baiyun",
    "at": "in_fleet",
-   "need": "c24_24",
+   "need": "c40_40",
    "lock": "今は、先にやることがある"
   },
   {
@@ -64,7 +64,7 @@
    ],
    "to": "cn_karst",
    "at": "in_fleet",
-   "need": "c24_24",
+   "need": "c40_40",
    "lock": "今は、先にやることがある"
   },
   {
@@ -76,7 +76,7 @@
    ],
    "to": "cn_wall",
    "at": "in_fleet",
-   "need": "c24_24",
+   "need": "c40_40",
    "lock": "今は、先にやることがある"
   }
  ],

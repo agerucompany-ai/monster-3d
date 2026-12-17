@@ -67,7 +67,7 @@
    ],
    "to": "cn_pass",
    "at": "in_gorges",
-   "need": "c24_24",
+   "need": "c40_40",
    "lock": "今は、先にやることがある"
   },
   {
@@ -79,7 +79,7 @@
    ],
    "to": "cn_outer",
    "at": "in_gorges",
-   "need": "c24_24",
+   "need": "c40_40",
    "lock": "今は、先にやることがある"
   },
   {
@@ -91,7 +91,7 @@
    ],
    "to": "cn_north",
    "at": "in_gorges",
-   "need": "c24_24",
+   "need": "c40_40",
    "lock": "今は、先にやることがある"
   }
  ],
