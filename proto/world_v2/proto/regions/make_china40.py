@@ -62,6 +62,29 @@ def story40(d):
     have=set(n['n'] for n in d['npcs'])
     for n in STORY_NPC.get(i,[]):
         if n['n'] not in have or n['n']=='鉱山の年寄り': d['npcs'].append(dict(n))
+# ---- ギリシャの1段目を中国にも(オーナー 12/17「トールキッド、コグリフ以外のギリシャの1段目は中国でも出して良いよ」)
+#   足す子: スミヤモ1007(炎)・クマッパ178(森・山)・カブッコ1033(風)・ニジッコ166(光)・フクピィ1062(闇・夜の森)・コモリン1065(闇・洞くつや坑道)。ホエマル1014・コクワッコ1039・ピーグル1030・アルマド・パオッコ・スコルンは前からいる。
+#   コグリフ1053(とその進化グリフォ1054)は中国に出さない → GSWAP の子に置きかえる。禁区は密林の子(森・闇・竜・風)を中心に、町(村・壁の内)は町らしい子に。
+#   GADD の子は、今いる野生のそば(東へ7m・南へ5m)に置き、立てない所は check_china40.js --moves が動かす。
+for f_ in sorted(os.listdir(HERE)):
+    if f_.endswith('.json') and not f_.startswith(('cn_','china40')):
+        try:
+            for w_ in json.load(open(os.path.join(HERE,f_),encoding='utf-8')).get('wild',[]):
+                if not w_.get('ancient') and w_['id'] not in WH: WH[w_['id']]=w_['h']
+        except Exception: pass
+GSWAP={'cn_bamboo':{1053:166},'cn_plateau':{1053:1030},'cn_thunder':{1053:1065,1054:1060},'cn_fossil':{1053:1007},'cn_pillars':{1053:166},'cn_gorges':{1053:166},'cn_outer':{1053:166},'cn_bund':{1053:166},
+       'cn_factory':{1053:166,1054:1060},'cn_karst':{1053:166},'cn_fleet':{1054:1031},'cn_wall':{1054:1031}}
+GADD={'cn_bamboo':[1033,178],'cn_border':[178,1062],'cn_oasis':[1062,1033],'cn_plateau':[1033,178],'cn_deepwood':[178,1062,1033],'cn_thunder':[1007,1065],'cn_lake':[1062,1065],'cn_fossil':[1007,1065],
+      'cn_front':[178,1033],'cn_kunlun':[178],'cn_pillars':[1065],'cn_pass':[1065,1007],'cn_gorges':[178],'cn_outer':[1065],'cn_bund':[1033],'cn_sea':[166],'cn_factory':[1007],'cn_karst':[1033,178],
+      'cn_north':[1007],'cn_baiyun':[1065,1007],'cn_fleet':[166],'cn_wall':[166]}
+def greek(d):
+    sw=GSWAP.get(d['id'],{}); nw=[w_ for w_ in d['wild'] if not w_.get('ancient')]
+    for w_ in nw:
+        if w_['id'] in (1053,1054):
+            w_['id']=sw.get(w_['id'],1030 if w_['id']==1053 else 1031); w_['h']=WH.get(w_['id'],0.72)
+    for i,id_ in enumerate(GADD.get(d['id'],[])):
+        b=nw[(i*2+1)%len(nw)]
+        d['wild'].append({'id':id_,'x':round(b['x']+7,2),'z':round(b['z']+5,2),'r':b['r'],'h':WH.get(id_,0.72),'g40':1})
 def dump(d,name,indent=1):
     w=d['walk']
     for e in d['exits']:
@@ -71,6 +94,7 @@ def dump(d,name,indent=1):
         if r[1]>=w[3]-1: r[1]=w[3]-2.5
         if r[3]<=w[1]+1: r[3]=w[1]+2.5
     story40(d)
+    greek(d)
     mv=MOVES.get(d['id'],{})
     for o in d['wild']:
         k='%s@%s,%s'%(o['id'],repr(float(o['x'])).rstrip('0').rstrip('.'),repr(float(o['z'])).rstrip('0').rstrip('.'))
@@ -79,7 +103,7 @@ def dump(d,name,indent=1):
     open(os.path.join(HERE,name),'w',encoding='utf-8',newline='').write(s.replace('\n','\r\n'))
     OUT[d['id']]=d
     print(name,d['name'],'Lv',d['lv'],'objects',len(d['objects']),'scatter',len(d['scatter']),'npcs',len(d['npcs']),'wild',len(d['wild']))
-OBT=('bush','rock','pine','bamboo','cpine','karst','spillar','ice','stupa','lion','jtree','fern','treefern')
+OBT=('bush','rock','pine','bamboo','cpine','karst','spillar','ice','stupa','lion','jtree','fern','treefern','banyan','karstrock','bigleaf')
 class Reg:
     def __init__(self): self.O=[]; self.S=[]
     def m(self,k,x,z,sz,rot=0,**kw): d={'t':'m','k':k,'x':x,'z':z,'s':sz,'rot':rot}; d.update(kw); self.O.append(d)
@@ -210,7 +234,7 @@ def scale_map(d):
         if 'avoid' in s_: s_['avoid']=[[_r(v) for v in q] for q in s_['avoid']]
         if 'n' in s_ and s_.get('t')!='jtree': s_['n']=int(round(s_['n']*K*K))   # 木は本数を増やさない(引いたカメラで、葉が主人公をかくさないように。広くなった分まばらになる)
         if s_.get('t') in ('jtree','treefern') and 's' in s_: s_['s']=[round(v*1.3,2) for v in s_['s']]
-def grand(d,seed,trees=0,cliff=34,north=44,fall=None,bones=(),vines=(),shadow=True,avoid=(),intro=None):
+def grand(d,seed,trees=0,cliff=34,north=44,fall=None,bones=(),vines=(),shadow=True,avoid=(),intro=None,karst=10,near=()):
     t=d['terrain']; d['farRing']=2; w=d['walk']
     # カメラを引く(ふつうは 縦27m・横32m・45度。禁区は 1.75倍に引いて、22度まで低く構え、画角も広げて、遠くの崖・山・巨木・滝を画面に入れる)。勝負は別の画面なので今のまま
     d['cam']={'pitch':22,'dist':48,'distW':56,'fov':46,'fovW':38,'dof':0.1,'hint':'2026-12-17 オーナー「恐竜のいるエリアは圧巻なスケールに」: 禁区だけカメラを引く'}
@@ -220,15 +244,25 @@ def grand(d,seed,trees=0,cliff=34,north=44,fall=None,bones=(),vines=(),shadow=Tr
     t['hills']=t.get('hills',[])+[[-158,-60,52,48],[160,-30,56,54],[10,-205,76,62],[-70,-196,50,44],[-128,134,52,30],[138,140,52,34]]   # 遠くの山なみ
     t['edges']=t.get('edges',[])+[{'axis':'x','from':w[2]+2,'to':w[2]+30,'h':cliff},{'axis':'x','from':w[0]-2,'to':w[0]-30,'h':cliff},{'axis':'z','from':w[1]-2,'to':w[1]-30,'h':north}]   # 歩ける所のすぐ外に、見上げる崖
     av=[list(a) for a in avoid]+[[10,w[3],60]]+[[v[0],v[1],9] for v in d['arrive'].values()]+[[o['x'],o['z'],8] for o in d['wild'] if o.get('ancient')]
-    if trees: d['scatter']+=[{'t':'jtree','rect':[w[0]+4,w[1]+4,w[2]-4,w[3]-4],'seed':seed,'s':[4.2,6.2],'n':trees,'lane':14.0,'avoid':av,'c40':1},   # 何十mの巨木
-                              {'t':'jtree','rect':[w[0]-26,w[1]-26,w[2]+26,w[3]-16],'seed':seed+1,'s':[3.4,5.4],'n':int(trees*1.5),'lane':40.0,'avoid':[[0,-16,104]],'c40':1}]   # 南は空ける(見せ場のカメラが南の空から見下ろす)   # 崖の上と外の巨木(遠景)
+    W4=[w[0]+4,w[1]+4,w[2]-4,w[3]-4]
+    if trees:   # 絞め殺しのイチジクの巨木(30〜50m)。数は少なく、1本を大きく。南のはしは空ける(見せ場のカメラ)
+        d['scatter']+=[{'t':'banyan','rect':W4,'seed':seed,'s':[0.85,1.35],'n':trees,'lane':15.0,'avoid':av,'c40':1},
+                       {'t':'banyan','rect':[w[0]-26,w[1]-26,w[2]+26,w[3]-16],'seed':seed+1,'s':[0.9,1.4],'n':trees,'lane':40.0,'avoid':[[0,-16,104]],'c40':1}]
+        d['scatter']+=[{'t':'bigleaf','rect':W4,'seed':seed+2,'s':[0.9,1.5],'n':46,'lane':4.0,'avoid':av,'c40':1},{'t':'bamboo','rect':W4,'seed':seed+3,'s':[1.2,1.8],'n':60,'lane':5.0,'avoid':av,'c40':1},
+                       {'t':'fern','rect':W4,'seed':seed+4,'s':[1.8,2.8],'n':70,'lane':3.0,'avoid':av,'c40':1}]   # 下草: 大きな葉・タケのやぶ・大きなシダ
+    d['scatter']+=[{'t':'karstrock','rect':W4,'seed':seed+5,'s':[0.8,1.7],'n':karst,'lane':7.0,'avoid':av,'c40':1}]   # 石灰岩のカルストの大岩
+    for k_,(mx,mz) in enumerate([(-40,-50),(30,-30),(-20,20),(44,40),(0,-80)]): d['objects'].append({'t':'mist','x':mx,'z':mz,'r':24,'y':1.4,'op':0.35,'c40':1})   # 谷の底にたまる霧
     O_=d['objects']
     for x,z0,z1 in vines:   # つるの幕(東西の崖ぞい)
         zz=z0
         while zz<z1: O_.append({'t':'vines','pts':[[x,zz],[x,min(z1,zz+12)]],'h':20,'c40':1}); zz+=12
-    if fall:   # 北の崖から落ちる滝と、滝つぼ
-        x,zt,zb,wd=fall; t['pads'].append({'t':'circle','x':x,'z':zb+5,'r':wd*1.1,'soft':4,'h':-1.2})
-        O_.append({'t':'waterfall','x':x,'z0':zt,'z1':zb,'w':wd,'c40':1}); O_.append({'t':'mist','x':x,'z':zb+4,'r':wd*1.6,'y':1.0,'op':0.6,'c40':1})
+    if fall:   # 北の崖を何段にも落ちる太い滝と、滝つぼ・しぶきの霧
+        x,zt,zb,wd=fall
+        O_.append({'t':'falls','x':x,'z':zb+3,'z0':zt,'z1':zb,'w':wd,'tiers':3,'c40':1})   # z=置く区画を決める点(地図の中)
+        for dz,r_ in [(6,wd*2.0),(-8,wd*1.6)]: O_.append({'t':'mist','x':x,'z':zb+dz,'r':r_,'y':1.6,'op':0.55,'c40':1})
+        for s_ in d['scatter']:
+            if s_.get('c40'): s_['avoid']=s_.get('avoid',[])+[[x,zb+wd,wd*2.4]]
+    for x,z in near: O_.append({'t':'banyan','x':x,'z':z,'s':1.0,'h':30,'c40':1})   # 入口の近くの巨木(入った直後に密林が見えるように手で置く。道と見せ場のカメラの前はあける)
     for x,z,rot,L in bones: O_.append({'t':'bones','x':x,'z':z,'rot':rot,'L':L,'c40':1})
     if shadow:   # 霧の向こうの大きな影(遠くの霧)
         for x,z,r in [(-60,w[1]-22,34),(0,w[1]-30,40),(62,w[1]-24,36),(w[0]-24,-40,30),(w[2]+24,20,30)]: O_.append({'t':'mist','x':x,'z':z,'r':r,'y':9.0,'op':0.45,'c40':1})
@@ -266,7 +300,7 @@ reuse('cn_oasis','霧の湿地','禁区・霧の湿地(40話版 2話 湿地の�
   wild_=oldwild('cn_oasis',{(2,-40):1011,(36,8):1011,(-52,-10):1017}),anc=[(2005,44,-70,37)],
   exits=[ex([-3,64.5,3,68],'cn_border','in_oasis'),ex([31,-90,37,-87],'cn_plateau','in_oasis')],
   arrive={'in_border':[0,62,PI],'in_plateau':[34,-83,0]},spawn='in_border',
-  big=lambda d: grand(d,4601,trees=10,cliff=26,intro=([0,72,128],[-10,4,-70]),fall=(-52,-146,-124,7),bones=[(52,40,30,20)],vines=[(-90,-100,-20),(90,-60,40)],avoid=[[0,-24,60]]))
+  big=lambda d: grand(d,4601,trees=7,cliff=26,intro=([0,72,128],[-10,4,-70]),near=[(-24,64),(26,56)],fall=(-52,-146,-118,13),bones=[(52,40,30,20)],vines=[(-90,-100,-20),(90,-60,40)],avoid=[[0,-24,60]]))
 # ---- 空の群れの谷(3話 プラテノ): 前の西の高原。人の作った物(観測所・白い柱・灯り・道しるべ)は外す。群れの頭の岩に巣
 reuse('cn_plateau','空の群れの谷','禁区・空の群れの谷(40話版 3話 空の群れ)。空の広い高い谷。東の入口(霧の湿地から)→谷の道→谷の湖(西・白い岸)→群れの頭の岩(北東の高み・巣)。北の出口(角の森へ)。人が入らない場所なので、人の作った物は無い。海は無い(水は湖まで)。',[32,34],
   areas={'白虎の岩':'群れの頭の岩','鏡の湖':'谷の湖','塩の岸':'白い岸','観測所':None,'高原の道':'谷の道','西の高原':'空の群れの谷'},
@@ -277,15 +311,24 @@ reuse('cn_plateau','空の群れの谷','禁区・空の群れの谷(40話版 3�
   exits=[ex([63.5,-3,70,3],'cn_oasis','in_plateau'),ex([-3,-92,3,-88],'cn_deepwood','in_plateau')],
   arrive={'in_oasis':[62,0,-HPI],'in_deepwood':[0,-84,0]},spawn='in_oasis',indent=1,
   post=lambda d: d.__setitem__('quiet',[]),
-  big=lambda d: grand(d,4611,intro=([20,80,120],[-10,8,-70]),trees=0,cliff=46,north=56,fall=(-40,-146,-124,8),bones=[(40,50,-20,22),(-20,70,60,18)],vines=[(90,-110,-40),(-90,60,84)]))
+  big=lambda d: grand(d,4611,intro=([20,80,120],[-10,8,-70]),trees=0,cliff=46,north=56,fall=(-40,-146,-118,15),bones=[(40,50,-20,22),(-20,70,60,18)],vines=[(90,-110,-40),(-90,60,84)]))
+def dw_thin(d):   # 角の森: 爪あとの道のまわりの森をまばらに(引いたカメラが、木をよけて真上に起きないように)
+    k=[0]
+    def keep(o):
+        if o['t']!='jtree': return True
+        k[0]+=1; return (k[0]-1)%3==0   # 爪あと・えぐれの木10本 → 4本(爪あと2・えぐれ2・右左たがいちがい)
+    d['objects']=[o for o in d['objects'] if keep(o)]
+    for s_ in d['scatter']:
+        if s_.get('t')=='jtree' and s_.get('n',0)>=100: s_['n']=56; s_['lane']=8.0
+        if s_.get('t')=='treefern': s_['n']=60; s_['lane']=5.0
 # ---- 角の森(4話 トリケラス): 前の深い森と原。24話版の密猟の箱・網・焼けあとは外す。木の爪あとはそのまま
 reuse('cn_deepwood','角の森','禁区・角の森(40話版 4話 森の角)。南から境の細い道(右の木に巨大な爪あと)→森の中(西のはしは崖・東は谷の口)→低い草と岩ばかりの原→原のまん中の小さな流れ。西の出口(雷の岩場へ)。人が入らない場所。海は無い。',[33,35],
   areas={'境の道':'爪あとの道','深い森':'角の森'},
-  drop=T_('hidebox','net','ashband'),
+  drop=lambda i,o: o['t'] in ('hidebox','net','ashband') or (o['t']=='jtree' and not o.get('claw') and not o.get('gouge')),
   wild_=oldwild('cn_deepwood')+[(185,26,0,5)],anc=[(2041,52,-14,39)],
   exits=[ex([7,64.5,13,68],'cn_plateau','in_deepwood'),ex([-68,-47,-64.5,-41],'cn_thunder','in_deepwood')],
   arrive={'in_plateau':[10,62,PI],'in_thunder':[-60,-44,-HPI]},spawn='in_plateau',
-  big=lambda d: grand(d,4621,intro=([10,88,134],[10,4,-60]),trees=10,cliff=30,fall=(40,-146,-124,6),bones=[(30,-40,40,18)],vines=[(-90,-80,60),(90,-100,-10)]))
+  big=lambda d: (dw_thin(d),grand(d,4621,intro=([10,88,134],[10,4,-60]),trees=8,cliff=30,near=[(-12,68),(40,60)],fall=(40,-146,-118,12),bones=[(30,-40,40,18)],vines=[(-90,-80,60),(90,-100,-10)])))
 # ---- 雷の岩場(5話 リノケロス): 前の東の島。海をなくして(coast なし)岩場にする。村・社・船着き場は外す。雷の嵐はそのまま
 def th_post(d):
     t=d['terrain']; t['coast']=[]; t['bridges']=[]; t['tint']=[0.9,0.9,0.96]; t['rockAll']=0.85
@@ -306,7 +349,10 @@ reuse('cn_thunder','雷の岩場','禁区・雷の岩場(40話版 5話 雷の岩
   wild_=oldwild('cn_thunder',{(-28,10):1036,(-56,-44):1039,(-30,-60):1037},drop={(30,30)}),anc=[(2048,0,-52,39)],
   exits=[ex([-3,64,3,68],'cn_deepwood','in_thunder'),ex([-3,-90,3,-86],'cn_lake','in_thunder')],
   arrive={'in_deepwood':[0,56,PI],'in_lake':[0,-80,0]},spawn='in_deepwood',indent=1,post=th_post,
-  big=lambda d: grand(d,4631,intro=([0,70,126],[0,10,-70]),trees=0,cliff=50,north=60,bones=[(-50,50,20,24),(46,-90,-60,20)],vines=[]))
+  big=lambda d: grand(d,4631,karst=22,intro=([0,70,126],[0,10,-70]),trees=0,cliff=50,north=60,bones=[(-50,50,20,24),(46,-90,-60,20)],vines=[]))
+def lake_mist(d):   # 湖の北の霧を薄く(見せ場で、北の崖の滝が見えるように)
+    for o in d['objects']:
+        if o['t']=='mist' and o['z']<-40 and o.get('y',1)<5: o['op']=min(o.get('op',0.6),0.32)
 # ---- 研究所の跡(6話): 前の霧の湖。霧の向こうの崩れた研究所・禁区の泉
 reuse('cn_lake','研究所の跡','禁区・研究所の跡(40話版 6話)。恐竜テリオンを作った研究所が、恐竜に壊されて残った所。南東から草の中の道→湖の入口→湖のほとり(霧)→南の草の中に崩れた研究所(割れた空のカプセル・設計図)→西の岸の泉(禁区の泉の水)→北西の出口(グリザウルスの谷へ)。海は無い(水は湖と泉まで)。',[35,37],
   areas={'西の岸':'泉のほとり','湖への道':'研究所の跡'},add_areas=[{'n':'崩れた研究所','c':[4,44,13]}],
@@ -315,7 +361,8 @@ reuse('cn_lake','研究所の跡','禁区・研究所の跡(40話版 6話)。恐
   wild_=[(1011,10,6,4),(1059,26,30,4),(1063,-60,-44,4),(1059,-28,44,4),(1017,-30,30,4),(1060,40,44,4),(1068,56,20,4)],
   exits=[ex([45,64.5,51,68],'cn_thunder','in_lake'),ex([-61,-90,-55,-87],'cn_fossil','in_lake')],
   arrive={'in_thunder':[48,62,PI],'in_fossil':[-58,-83,0]},spawn='in_thunder',
-  big=lambda d: grand(d,4641,intro=([20,86,134],[-10,2,-60]),trees=8,cliff=30,fall=None,bones=[(60,60,10,18)],vines=[(90,-40,60)],avoid=[[5,61,24]]))
+  big=lambda d: (grand(d,4641,intro=([20,86,134],[-10,2,-60]),trees=6,cliff=30,near=[(40,64),(84,56)],fall=None,   # 北は湖が地図の外まで続き崖が無いので、滝は置かない
+      bones=[(60,60,10,18)],vines=[(90,-40,60)],avoid=[[5,61,24]]),lake_mist(d)))
 def fossil_view(d):
     t=d['terrain']; t['rockAll']=0.6   # 荒野(草の色を出さない)
     t['pads']+= [{'t':'circle','x':0,'z':86,'r':13,'soft':6,'h':19.0},{'t':'road','pts':[[0,96,19.0],[0,82,19.0],[10,70,15.0],[14,58,10.5],[6,48,6.5],[0,40,3.4]],'w':4.2,'soft':5}]
