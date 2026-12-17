@@ -2833,7 +2833,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   if(e.n){ HERO.yaw=Math.atan2(e.n.x-HERO.x,e.n.z-HERO.z); e.n.yaw=Math.atan2(HERO.x-e.n.x,HERO.z-e.n.z); talkTo(e.n,e.n.o.n+'が勝負をしかけてきた！'); { const sc0=grTrainerScene(e.n); if(sc0&&SC[sc0]&&!(SAVE&&SAVE.flags['seen_'+sc0])){ await sleep(500); bangEl.style.display='none'; talkClose(); await grScene(sc0,e.n); if(SAVE) SAVE.flags['seen_'+sc0]=1; } } }
   if(e.m) toast(e.m.o.ancient?'古代テリオン・'+monName(e.m.o.id)+'が、こちらを見た！':(e.m.o.boss?monName(e.m.o.id)+'が、嵐の中から現れた！':'野生の'+monName(e.m.o.id)+'が飛び出してきた！'));
   if(e.m&&e.m.o.scene&&SC[e.m.o.scene]&&!(SAVE&&SAVE.flags['seen_'+e.m.o.scene])){ await sleep(500); bangEl.style.display='none'; await storyField(e.m.o.scene); if(SAVE) SAVE.flags['seen_'+e.m.o.scene]=1; }   // 古代テリオン(守り)・ボスに会う場面
-  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261216z');
+  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261218a');
   await new Promise(r=>setTimeout(r,e.n?1300:700)); bangEl.style.display='none'; talkClose();
   flashEl.style.opacity=1; await load; await new Promise(r=>setTimeout(r,350));
   PAUSED=true; flashEl.style.opacity=0; const place=placeAt(HERO.x,HERO.z); STATS.battles=(STATS.battles||0)+1;
@@ -2878,6 +2878,7 @@ function endEncounter(e,res){ BGM.res=false; if(res&&res.result==='quit'){ WORLD
   else if(e.m){ if(res&&(res.result==='win'||res.result==='draw'||res.result==='flee')){ e.m.gone=true; if(e.m.inst&&e.m.inst.root.parent) scene.remove(e.m.inst.root); setTimeout(()=>{ e.m.gone=false; e.m.x=e.m.o.x; e.m.z=e.m.o.z; },15000);   /* 2026-11-18 倒した子は15秒で戻る(前は30秒) */ }   // 2026-11-16 また出るまで 60秒→30秒(レベル上げしやすく)
     const dx=HERO.x-e.m.x, dz=HERO.z-e.m.z, L=Math.hypot(dx,dz)||1; moveHero(HERO.x+dx/L*1.2,HERO.z+dz/L*1.2); }
   if(e.n){ if(win&&!(gr&&gr.keep)&&!e.n.stub){ e.n.beaten=true; e.n.o.line=e.n.o.lineAfter||'……'; } if(!e.n.stub){ const dx=HERO.x-e.n.x, dz=HERO.z-e.n.z, L=Math.hypot(dx,dz)||1; moveHero(HERO.x+dx/L*1.5,HERO.z+dz/L*1.5); } }   // 仮の相手(地図が無い間の代わり)の時は押し戻さない(置き場所に残って次の段へ)
+  camSnap();
   if(HERO.hv&&win) HERO.hv.play('Cheer',0.15);
   encCool=20; ENC_AT={map:MAP,x:HERO.x,z:HERO.z}; ENC=null; flashEl.style.opacity=0.9; setTimeout(()=>flashEl.style.opacity=0,60); objUpdate(); saveGame();
   { const nx=gr&&grNext(gr.next); if(after||nx) setTimeout(async()=>{ if(STORY||TRANS) return; if(after) await grScene(after,e.n); if(nx) await runRule(nx); },500); } }
@@ -3147,9 +3148,12 @@ async function loadMap(id,at,pos){ const t0=performance.now();
 function kickActors(){ for(const n of NPCS){ const d=Math.hypot(HERO.x-n.x,HERO.z-n.z); if(!n.want&&d<26&&n.o.m) npcLoad(n); } }
 async function settleMap(ms){ const t0=performance.now(); kickActors();
   while(performance.now()-t0<ms){ streamChunks(HERO.x,HERO.z,40); if(WORLD.pending()===0&&WORLD.modelsPending()===0&&WORLD.npcReady()) break; await sleep(16); } }
+/* 2026-12-18 点検: 地図が切りかわって明るくなったあとに、壁をよけてカメラが起き上がる動き(3〜4m)が見えていた(白い都→クレタの迷宮)。勝負から戻った時は、相手から離して置いた所の地面に主人公の高さが追いつかず0.8mほど地面に沈み、カメラも2.5mずれた所から動き出していた
+   → 見えない間に、主人公の高さとカメラを落ち着く所まで進めておく */
+function camSnap(){ if(CAM.fixed||!D) return; const tf=window.GR_TALKF; window.GR_TALKF=null; try{ HERO.y=groundAt(HERO.x,HERO.z); if(HERO.root) HERO.root.position.set(HERO.x,HERO.y,HERO.z); U.uHero.value.set(HERO.x,HERO.y,HERO.z); CAM.tx=HERO.x; CAM.tz=HERO.z; CAM.ty=HERO.y; CAM.occ=0; CAM.oo=0; for(let i=0;i<72;i++) camUpdate(0.12); }catch(e){ console.warn('camSnap',e&&e.message); } window.GR_TALKF=tf; }
 async function goMap(to,at){ if(TRANS) return; TRANS=true; const t0=performance.now(); AUTO=null; IN.active=false; IN.sx=IN.sy=0; stick.style.display='none';
   fadeEl.classList.add('on'); await sleep(260); PAUSED=true;
-  await loadMap(to,at); await settleMap(3500); LAST=performance.now(); PAUSED=false; await sleep(40);
+  await loadMap(to,at); await settleMap(3500); camSnap(); LAST=performance.now(); PAUSED=false; await sleep(40);
   fadeEl.classList.remove('on'); STATS.transMs=performance.now()-t0; await sleep(260); TRANS=false;
   if(D.nature) flag('hill'); flag(to); objUpdate(); saveGame(); showArea(D.name); AREA=D.name; grArrive(); }
 function exitCheck(){ if(TRANS||STORY||ENC||BRIEF||!D||!D.exits) return; for(const e of D.exits){ const r=e.r; if(e.step&&(grCur()||{}).id!==e.step) continue; if(HERO.x>r[0]&&HERO.x<r[2]&&HERO.z>r[1]&&HERO.z<r[3]){
@@ -3170,7 +3174,7 @@ const BRIEF_NO={};   // 野生のいない土地(村)
 const briefRegion=id=>MAPC[id]?Promise.resolve(MAPC[id]):fetch('regions/'+id+'.json?v='+REG_VER).then(r=>r.json()).then(j=>(MAPC[id]=j));
 const briefHas=R=>!!(R&&(R.wild||[]).some(w=>!w.ancient&&!w.boss));
 const briefArc=id=>id.startsWith('cn_')?'china':id.startsWith('eg_')?'egypt':id.startsWith('nr_')?'norse':'greece';
-async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261216z'); await MONS_P; return window.MonBattle; }
+async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261218a'); await MONS_P; return window.MonBattle; }
 const BRIEF_TK=['plain','forest','wasteland','sea','water','ruins','lava','snow','gloom'];
 function briefBoards(R){ const B=R.battle, out=[]; const add=(tt,a)=>{ if(!tt||typeof tt!=='string') return; let o=out.find(x=>x.tt===tt); if(!o){ o={tt,areas:[]}; out.push(o); } if(a&&!o.areas.includes(a)) o.areas.push(a); };
   if(!B){ add('meadow'); add('olive'); if(R.terrain&&(R.terrain.streams||[]).length) add('stream','川ぞい'); if(R.terrain&&(R.terrain.coast||[]).length) add('seaside','海ぞい'); return out; }   // 盤の指定が無いマップ(オリーブの丘)は placeAt と同じ(草原・オリーブ畑・小川・海辺)

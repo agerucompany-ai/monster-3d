@@ -5431,7 +5431,7 @@ function enterPlace(){   // world_v2: 編成と配置を1画面に(パーティ�
   drawPlaceHL(); renderPlaceRow(); updateUI();
   /* 2026-12-14 プレイ係「24話の石段の勝負の1回目、配置の札のフォルンとクロッコの絵が空(枠だけ)。2回目は出た」: 札の絵が読みこめるまで配置の画面を見せない(読めなかった絵は1回だけ読み直す・5秒で出す) */
   if(!BT.headless){ const ov=$id('ovPlace'), ims=[...$id('placeRow').querySelectorAll('img')].filter(im=>!(im.complete&&im.naturalWidth));
-    if(ims.length){ ov.style.visibility='hidden'; let n=ims.length; const show=()=>{ ov.style.visibility=''; renderPlaceRow(); }; const to=setTimeout(show,5000);
+    if(ims.length){ ov.classList.add('ld'); let n=ims.length; const show=()=>{ ov.classList.remove('ld'); renderPlaceRow(); };   /* 2026-12-18 点検: 絵を待つ間(最長5秒)、配置の枠ごと隠していたので、勝負の始まりに画面の下2割が無地の帯になっていた → 枠は出したまま、中の札とボタンだけ隠す */ const to=setTimeout(show,5000);
       const one=()=>{ if(--n<=0){ clearTimeout(to); show(); } };
       ims.forEach(im=>{ im.addEventListener('load',one,{once:true}); im.addEventListener('error',()=>{ const s=im.getAttribute('src')||''; const r=new Image(); r.onload=r.onerror=one; r.src=s+(s.includes('?')?'&':'?')+'r='+Date.now(); },{once:true}); }); } }
   if(camOn()){ CAMV.uz=CAMV.cZ=1; camBtnSync(); const p=camHomeOf(); CAMV.tx=CAMV.cx=p[0]; CAMV.tz=CAMV.cz=p[1]; CAMV.showZ=null; CAMV.lockUntil=0; }   // 配置: はじめは全体(2026-10-30)
@@ -6308,6 +6308,7 @@ const CSS=`
 #mb-detail{display:none}
 #mb-fxflash{position:absolute;inset:0;z-index:12;pointer-events:none;opacity:0;mix-blend-mode:screen}
 #mb-ovPlace{position:absolute;inset:0;display:none;flex-direction:column;pointer-events:none;z-index:20}
+#mb-ovPlace.ld #mb-placeBar>*{visibility:hidden}
 #mb-camAll{position:absolute;right:calc(8px + env(safe-area-inset-right,0px));/* 2026-12-09 横向きの iPhone の切り欠きの余白の中に入っていた */top:calc(56px + env(safe-area-inset-top));z-index:24;display:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(10,13,24,.72);padding:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 #mb-camAll img{width:32px;height:32px;display:block;pointer-events:none}
 #mb-camAll.on{background:linear-gradient(180deg,#2f6fd0,#22468a);border-color:#8fb4ff;box-shadow:0 0 0 2px rgba(143,180,255,.25)}
