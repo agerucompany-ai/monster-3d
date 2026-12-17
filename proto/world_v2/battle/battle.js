@@ -6379,7 +6379,7 @@ const CSS=`
 @keyframes mbResBurst{from{opacity:1;transform:scale(var(--z))}to{opacity:0;background:#fff;transform:translate(var(--dx),var(--dy)) scale(.3)}}
 #mb-ovEnd.lose h1{color:#c9d2ea}
 #mb-endCard{display:flex;flex-direction:column;align-items:center;gap:6px}
-#mb-endCard img{width:min(46vw,220px);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 10px 20px rgba(0,0,0,.6));animation:mbJoin .7s cubic-bezier(.2,.9,.3,1.2) both}
+#mb-endCard img{width:min(46vw,220px,38vh);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 10px 20px rgba(0,0,0,.6));animation:mbJoin .7s cubic-bezier(.2,.9,.3,1.2) both}
 @keyframes mbJoin{from{transform:translateY(24px) scale(.7);opacity:0}to{transform:none;opacity:1}}
 #mb-endCard .nm{font-size:20px;font-weight:900}
 #mb-endCard .tag{display:inline-block;font-size:14px;font-weight:800;padding:4px 14px;border-radius:999px;background:#1b2448;border:1px solid rgba(255,217,119,.5);color:#ffe9a8}
