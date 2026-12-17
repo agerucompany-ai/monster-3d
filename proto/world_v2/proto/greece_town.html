@@ -5163,7 +5163,7 @@ GR_EP[24]={"t": "獅子門の坂", "sc": [["g24_01", "丘のふもとのオリ�
 //   34〜36 広東の港・艦隊の海 cn_fleet／38・39 防潮堤の上 cn_wall／40 四川の村→海門の港(防波堤の先の船で北欧へ)
 //  ビャクガ=図鑑の 2083(ライガ＋レパルド)・ゲンブ=図鑑の 2084(2026-12-17 に図鑑へ足した。3D の体 n2083.glb・n2084.glb も同じ日に Tripo で作った)。ファイアレクス=図鑑の 2079(フォルコン＋ラプント。名前をカエンレクスから直した)。ロボット兵=ギラクワ・コクワッコ(硬い殻の子)を仮に
 // ============================================================================
-const CN_ELDER={3024:1024, 3291:291};   // 古の個体(白虎ボルケン・青龍セイリュウ)。仲間に入る時は、ふつうのボルケン・セイリュウの姿(進化の仕方)
+const CN_ELDER={3024:1024, 3291:291};   // 古の個体(古代のボルケン・青龍セイリュウ。40話版の白虎はビャクガ 2083)。仲間に入る時は、ふつうのボルケン・セイリュウの姿(進化の仕方)
 const CN_GRIF=[1053,1054,1055];         // コグリフ系(北欧編のしかけが見ている)
 const pad2=n=>String(n).padStart(2,'0');
 const cnOn=()=>!!(storyOn()&&SAVE.flags&&SAVE.flags.ep30);
@@ -5511,6 +5511,23 @@ function cnMigrate(sv){ const f=sv&&sv.flags; if(!f) return;
   if(old){ for(const k of Object.keys(f)) if(/^c24_/.test(k)) delete f[k]; if(typeof sv.map==='string'&&sv.map.startsWith('cn_')){ sv.map='cn_bamboo'; sv.x=sv.z=null; } } }
 function cnMigGive(){}
 
+// ---- 地図に置いた人(regions の c40:1 の人)に話しかけた時の一言。台本(台本_中国編_40話版)の本人の台詞をそのまま。[今の話, 台詞]=今の話がその数以上の時に出る(下ほど後・41=40話が終わったあと) ----
+//  地図は物語が終わるまで自由に歩けないので、物語の途中で話せるのは「歩いて行く場面の前」と「負けてもう一度の前」だけ(四川の村=10話・南嶺=22〜23話・白雲の鉱山=26〜33話)。ほかは40話のあと
+const CN_TALK={
+  'ルーカス':[[11,'ヤマトさん、リュウ。ありがとうございました。'],[13,'村のことは、村のみんなで決める。薬は、ありがたく受け取るよ。'],[17,'ヤマトさん、リュウ、みなさん。鉱山を守ってくださって、ありがとうございます。'],[25,'……ありがとう、タオさん。みなさん。'],[41,'いつでも戻ってきてください、ヤマトさん。この土地は、みなさんの居場所でもあります。']],
+  'アーサー':[[10,'北の動きには、これまで以上に気をつけます。'],[15,'……村は守れました。橋は、またいつか架け直せばいいのです。'],[41,'道中、お気をつけて。']],
+  'トマ':[[2,'いっぱい食べて、早く元気になろうね、カマコロ。'],[10,'やったあ！ 追い返したよ！'],[11,'やったあ！ これでみんな食べられるね！'],[14,'やったあ！ 村を守ったよ！'],[25,'カマコロ、ついたよ！ 電気が戻ったよ！'],[41,'ヤマト、これ持ってってよ！ うちで作った干し芋、ぜんぶ詰めたんだ！']],
+  'ショーン':[[41,'……これからは、壁の内も外もなく、やり直しましょう。']],
+  'メイ':[[41,'兄さんが自分で決めたことだよ。わたしは、救助隊の仕事に戻る。']],
+  'ジュリア':[[22,'勝負で示しなさい。私に勝てたら、話を聞きます。'],[23,'ヤマトくん。きのう負けたばかりで、もう一度とは。'],[24,'部品と技術者の件、明日、工場へ来なさい。'],[41,'私も、南嶺の代表を降ります。次の形は、みなさんと一緒に決めます。']],
+  'ゲイリー':[[23,'坊主、無茶をするな！ あの鳥は、だれの手にも負えんのだ！'],[24,'……ほう。あの鳥を、空で押し返したか。'],[41,'運ぶ段取りなら、わしが港の連中と組んで見とこう。']],
+  'タオ':[[22,'すっごい！ ジュリアさんのノクトライガ、今日の出力も完璧だ！ 数値がぜんぜんぶれてない！'],[23,'すごい速さだ……！ さすがジュリアさんのノクトライガです！'],[24,'はいっ、ジュリアさん！ 今すぐ開けます！'],[41,'川の水をきれいにする装置、ぼくが図面を引きます！ すっごいのを作りますよ！']],
+  '鉱山の年寄り':[[26,'さあ、奥へおいで。ここはドミニクの番犬も入ってこないからね。'],[28,'入口の鉄の板も、半分だけふさいで帰っていったよ。人が通れるくらいは、あいてる。'],[29,'精錬所を止めるなら、これが役に立つかもしれん！'],[31,'……冷たい……。ほんとに、川の水が戻ってきたんだね……。'],[32,'ありがとな、若いのたち。おかげで外へ出られたよ。'],[34,'そうだ。この土地は、おれたちが守るよ。'],[41,'わしは賛成だ。これで、川も工場も残る。']],
+  '鉱山の年寄り#2':[[26,'こっちだ、ついておいで！'],[29,'男の子は、痛い時は笑うもんだよ。'],[31,'初めてさわったよ……きれいな水だ……。']],   // 二人目(年寄りのばあさん・年寄りＢ)
+  'ドミニク':[[41,'……ふん。おれの工場が動くなら、乗ってやる。']] };
+const cnEpNow=()=>{ const f=GF(); let n=0; for(let e=1;e<=40;e++) if(f['c40_'+pad2(e)]) n=e; return n+1; };   // 今の話(済んだ話のいちばん後＋1)
+function cnTalkLine(o){ if(!o||!o.c40) return null; const two=o.n==='鉱山の年寄り'&&/folk9|petra/.test(o.m||''); const T=CN_TALK[o.n+(two?'#2':'')]; if(!T) return null; const ep=cnEpNow(); let t=null; for(const [e,x] of T) if(ep>=e) t=x; return t; }
+
 // ---- 確かめ用: 中国編の第 ep 話の頭から、物語つきで始める(test=1 の「全部ためす」→ワープの一番下。ふつうの記録とは別の鍵に書く) ----
 const CN_JUMP_KEY='w2_save_cn40_v1';
 async function cnJump(ep){ ep=Math.max(1,Math.min(40,+ep||1)); const sv=await testSaveNew(); delete sv.test;
@@ -5553,11 +5570,13 @@ function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==nul
     if(n==='道しるべ'&&MAP&&MAP.startsWith('cn_')){ toast(GF()[CN_END]?'この先へ行ける':'今は、先にやることがある'); return; }
     return _ep(n); };
   const _cg=contGame; contGame=async function(sv){ if(sv&&sv.flags){ cnMigrate(sv); cnFill(sv.flags); } return _cg(sv); };
+  // 地図に置いた40話版の人: 話しかけたら、台本の本人の台詞(CN_TALK)。まだ言う事が無い時は、今までどおり(道案内とこつ)
+  const _nt=npcTalk; npcTalk=function(n){ if(n&&n.o&&n.o.c40&&!n.o.brief&&!(trainerLive(n)&&!ENC&&!TRANS)){ const t=cnTalkLine(n.o); if(t){ talkTo(n,t); return; } } return _nt(n); };
   // 確かめ用のワープ(全部ためす)の一番下に、中国編の各話の頭から物語つきで始めるボタン
   const _wo=warpOpen; warpOpen=async function(){ await _wo(); const el=$('wpList'); if(!el||!$('warp').classList.contains('on')) return;
     const h=document.createElement('h3'); h.textContent='中国編40話(物語)'; el.appendChild(h); const g=document.createElement('div'); g.className='wg'; el.appendChild(g);
     for(let ep=1;ep<=40;ep++){ const b=document.createElement('button'); b.textContent='第'+ep+'話'; b.onclick=()=>{ cnJump(ep).catch(e=>console.error(e)); }; g.appendChild(b); } };
-  window.CN_DBG={ cur:()=>{ const s=cnCur(); return s&&{id:s.id,ep:s.ep,map:s.map,at:s.at,kind:s.kind,must:s.F?s.F.must:null}; }, steps:CN_STEPS, run:()=>cnRun(), here:()=>cnHere(cnCur()), obj:()=>cnObjText(GF()), retry:()=>CN_RETRY, fights:CN_F, join:cnJoin, jump:cnJump,
+  window.CN_DBG={ cur:()=>{ const s=cnCur(); return s&&{id:s.id,ep:s.ep,map:s.map,at:s.at,kind:s.kind,must:s.F?s.F.must:null}; }, steps:CN_STEPS, run:()=>cnRun(), here:()=>cnHere(cnCur()), obj:()=>cnObjText(GF()), retry:()=>CN_RETRY, fights:CN_F, join:cnJoin, jump:cnJump, talk:cnTalkLine, epNow:cnEpNow, npcs:()=>NPCS.map(n=>({n:n.o.n,m:n.o.m,x:n.x,z:n.z,c40:n.o.c40,vis:npcShown(n),rig:!!n.rig,line:cnTalkLine(n.o)})),
     st:()=>({TRANS:!!TRANS,STORY:!!STORY,ENC:!!ENC,PAUSED:!!PAUSED,RUN:CN_RUN,RETRY:CN_RETRY,map:MAP,area:AREA,tod:TODN,hero:[+HERO.x.toFixed(1),+HERO.z.toFixed(1)]}), areas:()=>(D.areas||[]), zone:(x,z)=>zoneAt(x,z) }; }
 function cnStepOf(e){ if(!e) return null; if(e.cn) return e.cn; return null; }
 
