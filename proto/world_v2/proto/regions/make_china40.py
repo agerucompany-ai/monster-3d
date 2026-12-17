@@ -39,11 +39,11 @@ def _npc(n,m,x,z,rot=0,h=1.55,**kw):
 # 体は今ある部品の中で設定画にいちばん近い物(2026-12-17。本人の3Dはまだ無い): ルーカス=緑と茶の上着の黒髪の男(chars/stavros)／アーサー=暗い色の隊員服(grunt)／トマ=男の子(v3 dimi)／ショーン=背広の若い男(folk0)／メイ=動きやすい上着とズボンの女(folk6)
 #   ジュリア=黒髪の仕事着の女(folk1)／ゲイリー=年配の男(folk4)／タオ=上着の若い男(folk5)／鉱山の年寄り=年配の男と女(folk4・folk9)／ドミニク=がっしりした黒い服の男(zeno)。話しかけた時の台詞は story/cn_story.js の CN_TALK(台本の本人の台詞・物語の進みで変わる)。need=物語で初めて会ったあとから出す(ルーカス10話・アーサー9話・トマ1話・ゲイリー22話のあと)
 STORY_NPC={
- 'cn_bamboo':[_npc('ルーカス','glb:stavros',5,2,-90,h=1.6,need='c40_10'),_npc('アーサー','glb:grunt',-6,1,90,h=1.62,need='c40_09'),_npc('トマ','v3:dimi',3,9,180,h=1.2,need='c40_01')],
- 'cn_bund':[_npc('ショーン','glb:folk0',-6,4,180,h=1.58),_npc('メイ','glb:folk6',-9,4,180,h=1.5)],
- 'cn_karst':[_npc('ジュリア','glb:folk1',10,-74,0,h=1.5),_npc('ゲイリー','glb:folk4',13,-73,0,h=1.5,need='c40_22'),_npc('タオ','glb:folk5',-10,-73,0,h=1.5)],
+ 'cn_bamboo':[_npc('ルーカス','glb:stavros',5,2,-90,h=1.6,need='c40_10'),_npc('アーサー','glb:cn_arthur',-6,1,90,h=1.62,need='c40_09'),_npc('トマ','v3:toma',3,9,180,h=1.2,need='c40_01')],
+ 'cn_bund':[_npc('ショーン','glb:cn_shawn',-6,4,180,h=1.58),_npc('メイ','glb:cn_mei',-9,4,180,h=1.52)],
+ 'cn_karst':[_npc('ジュリア','glb:cn_julia',10,-74,0,h=1.5),_npc('ゲイリー','glb:cn_gary',13,-73,0,h=1.58,need='c40_22'),_npc('タオ','glb:cn_tao',-10,-73,0,h=1.54)],
  'cn_baiyun':[_npc('鉱山の年寄り','glb:folk4',-60,46,90,h=1.5),_npc('鉱山の年寄り','glb:folk9',-64,42,90,h=1.42)],
- 'cn_north':[_npc('ドミニク','glb:zeno',4,-56,180,h=1.62,need=NEED)],
+ 'cn_north':[_npc('ドミニク','glb:cn_dominic',4,-56,180,h=1.7,need=NEED)],
 }
 def story40(d):
     i=d['id']
