@@ -219,6 +219,7 @@ function applyV2Data(stats, moves){ try{
     for(const k in MV2) delete MV2[k]; for(const k in _WET) delete _WET[k]; for(const id in M){ if(id[0]==='_') continue; MV2[id]=Object.assign({id}, M[id]); }
     let n=0; for(const id in C){ const m=MID[+id]; if(!m) continue; const s=C[id]; if(!m._v1) m._v1={hp:m.hp, atk:m.atk, move:m.move};
       m._v2={hp:s.hp, atk:s.atk, def:s.def, spd:s.spd, mob:s.mob, learnset:s.learnset||[], fixed:!!s.fixed, ancient_set:s.ancient_set||null, god:s.god||null}; n++; }
+    for(const k in MID){ const m=MID[k], e=m&&m.elder_of!=null?MID[+m.elder_of]:null; if(m&&!m._v2&&e&&e._v2){ if(!m._v1) m._v1={hp:m.hp, atk:m.atk, move:m.move}; m._v2=Object.assign({},e._v2); n++; } }   // 2026-12-17 古の個体(3291 古のセイリュウ)は stats_v2 に行が無く、技が1つも無かった(19・20話で大技しか撃たない・体力も v1 のまま) → 元の子(elder_of)の数と技を使う
     V2DATA = n>0 && Object.keys(MV2).length>0; setStatMode(V2DATA);
   }catch(e){ console.error('stats_v2/moves', e); V2DATA=false; } }
 function lvOf(u){ return (u&&u.lv) || Math.max(1, Math.min(99, Math.round(1+(((u&&u.rank)||1)-1)*98/19))); }
@@ -914,7 +915,7 @@ const TYPE_DEF = {地:0.25, 竜:0.24, 水:0.21, 森:0.19, 氷:0.18, 闇:0.13, �
 function defReductionM(m){ return Math.min(0.62, (TYPE_DEF[m.type]!=null?TYPE_DEF[m.type]:0.15) + 0.09*(m.level-1)); }  // Lvで+9%/段
 function defReduction(u){ return defReductionM(mon(u)); }
 function calcDamage(att, def, move, o){
-  if(V2ON()) return calcDamageV2(att, def, move, o);   // 技 v2(2章の式)
+  if(V2ON()){ const v=calcDamageV2(att, def, move, o); return gimWallOn(def)?Math.max(1,Math.round(v*state.gim.wall.x)):v; }   // 技 v2(2章の式)。2026-12-17 壁を守る子(gim.wall): 壁のそばにいる間は払われる
   const ma=mon(att), md=mon(def);
   const tb = typeBonusM(ma, md);                                           // 相性(弱点)+0.2（複属性集約）
   const pen = typePenaltyM(ma, md);                                        // 苦手 -0.2
@@ -987,7 +988,7 @@ function doAttack(att, def, move){
 }
 // ===== 技 v2: 攻撃・状態異常・弱体の技(1体/範囲)。当たる/よけた・会心・2回・吸収・つらぬき・状態異常 =====
 function inflictStatusV2(att, t, mv){
-  const e=mv.effect||{}; const ails=mvAils(mv); if(!ails.length || !state.units[t.uid] || t.hp<=0) return;
+  const e=mv.effect||{}; const ails=mvAils(mv); if(!ails.length || !state.units[t.uid] || t.hp<=0) return; if(gimWallOn(t)) return;   // 2026-12-17 壁のそばにいる間は状態異常も払われる(19話でマヒが毎番かかり、四神が下がっていた)
   const ch = e.chance==='stage' ? procChance(mon(att).level) : (+e.chance||0);
   for(const ail of ails){   // 2つのタイプの技は それぞれのタイプの状態異常を1つずつ(別々に)
     if(ail==='para' && uHasType(t,'地')) continue; if(ail==='freeze' && (mapType==='volcano'||uHasType(t,'炎'))) continue; if(ail==='poison' && uHasType(t,'闇')) continue; if(ail==='burn' && uHasType(t,'水')) continue;
@@ -1004,7 +1005,7 @@ function hitOne(att, t, mv, area, sure){   // 1体に当てる。戻り値 {dmg,
     else if(KO_CAP && !att.anc && !t.anc && !t.isBoss) dmg=Math.min(dmg, Math.ceil((t.maxhp||1)*KO_CAP)); }   // 2026-11-15 1回の技で 最大体力の KO_CAP まで(会心・連続技・段のちがいでも 1回では倒れない=いちばん速くて2回)
   if(crit && state.stats){ const s=state.stats.crit||(state.stats.crit=[0,0]); s[att.owner]++; }
   const adv=isFoe && mvBonusT(mv,mon(t))>0, res=isFoe && mvPenaltyT(mv,mon(t))<0;
-  if(dmg>0){ t.hp-=dmg; floatText(t.r,t.c,`-${dmg}`, adv?'#ffd24a':(res?'#aab4c0':(t.owner===0?'#ff7a5a':'#ffb0a0')), adv?'num weak':(res?'num res':'num')); if(crit) floatText(t.r,t.c,'会心!','#fff07a','tag'); }
+  if(dmg>0){ t.hp-=dmg; floatText(t.r,t.c,`-${dmg}`, adv?'#ffd24a':(res?'#aab4c0':(t.owner===0?'#ff7a5a':'#ffb0a0')), adv?'num weak':(res?'num res':'num')); if(crit) floatText(t.r,t.c,'会心!','#fff07a','tag'); if(isFoe) gimWallHit(t); }
   let kill=false;
   if(t.hp<=0){ const wasLeader=!!t.leader; if(killUnit(t)){ kill=true; if(t.owner===1) state.killLv=(state.killLv||0)+mon(t).level; toast(`${wasLeader?'リーダーの ':''}${mon(t).name} を撃破！`); } }
   else { if(dmg>0) addGauge(t,(t.hp<=t.maxhp/2)?GAUGE_TAKEN_LOW:GAUGE_TAKEN);
@@ -1823,7 +1824,7 @@ function aiBestMove(u){
   const pullW = (u.anc ? 30 : (lone ? 40 : 12))*(1+idle*0.5)*(tac==='atk'?1.7:tac==='def'?0.5:1);   // 古代テリオンは子分がいても前に出る
   let best=null, bs=-1e9; const cand=[];
   for(const [r0,c0] of cells){ const [r,c]=state.gim?gimLand(u,r0,c0):[r0,c0];   // 2026-12-15 氷ですべった先で考える
-    let sc=0; if(state.gim){ if(gimHas('noIce',u)&&state.terrain[r][c]==='ice') sc-=900; if(me===1&&gimOn('stay')&&gimFwd(u,u.r,r)&&!aiPlanFrom(u,r,c)) sc-=2000; }
+    let sc=0; if(state.gim){ if(gimHas('noIce',u)&&state.terrain[r][c]==='ice') sc-=900; if(me===1&&gimOn('stay')&&gimFwd(u,u.r,r)&&!aiPlanFrom(u,r,c)) sc-=2000; if(gimWallLeash(u)&&r>=state.gim.wall.rows) sc-=aiPlanFrom(u,r,c)?400:2000; }   // 2026-12-17 壁を守る子: 壁のそばから当てられるならそこから・当てる相手が遠い時だけ外へ・当てる相手がいなければ戻る
     if(V2ON()){ const pl=aiPlanFrom(u,r,c); if(pl) sc+=120+pl.sc*0.6; }   // 技 v2: その場所から使える一番の技(P×の技は動かない時だけ)
     else { const tg=aiTargetsFrom(u,r,c);
     if(tg.length){ let m=0; for(const e of tg) m=Math.max(m, aiTargetScore(u,e)); sc+=120+m*0.6; } }
@@ -1842,7 +1843,7 @@ function aiBestMove(u){
     if(tac==='nor' && u.leader && push && alive(me).length>1){ const fr=Math.max(...alive(me).filter(a=>!a.leader).map(a=>fwd(a.r))); sc-=Math.max(0, fwd(r)-(fr-1))*60; }   // ふつう: リーダーも前へ。ただし仲間の一歩うしろ
     if(tac==='def' && !u.leader && mode!=='guard' && mode!=='fuse'){ sc-=Math.max(0, fwd(r)-Math.floor(NR/2))*45; }   // 守り: まん中より前に出すぎない
     if(u.leader && !u.anc && !push && mode!=='evo' && alive(me).length>1){ const back=START_ROWS[me][0]; sc-=Math.max(0, (me===0?(back-r):(r-back))-2)*70; }
-    else if(bossHoldOn(u) && !bossAdv){ const back=START_ROWS[me][0]; sc-=Math.max(0, Math.abs(r-back)-BOSS_HOLD.depth)*BOSS_HOLD.w; }   // 2026-10-30: 古代テリオン・ボス(1体だけの時も)は 前に出る時まで自陣の奥   // リーダーは前に出すぎない(進化に向かう時を除く・古代テリオンは除く)
+    else if(bossHoldOn(u) && !bossAdv && !gimWallLeash(u)){ const back=START_ROWS[me][0]; sc-=Math.max(0, Math.abs(r-back)-BOSS_HOLD.depth)*BOSS_HOLD.w; }   // 2026-10-30: 古代テリオン・ボス(1体だけの時も)は 前に出る時まで自陣の奥   // リーダーは前に出すぎない(進化に向かう時を除く・古代テリオンは除く)
     if(me===0 && BT.anc && BT.anc.charge && BT.anc.charge.set.has(r+','+c)){ const b=ancUnit(); if(b){ const d=ancBigDmg(b,u); sc-=(d/Math.max(1,u.maxhp))*1600*(u.leader?2.2:1.2)+(d>=u.hp?600:0); } }   // 古代テリオンの大技の赤いマスからにげる(かげなら半分)
     if(sc>bs){ bs=sc; best=[r0,c0]; }
     cand.push([sc,r0,c0]);
@@ -5682,7 +5683,7 @@ function addWet(t, mix, o, mirrorPt, lock, base){ const H=MIDR, N=NR*NC; const K
 // 本番の章テーマ(castle/mountain/coast…)は、作った盤の割合から
 function themeMix(name){ const t=genTheme(name); if(!t) return null; const f={}; for(const row of t) for(const v of row) f[v]=(f[v]||0)+1; return f; }
 // ---- 歩数・かげ ----
-function moveCost(u, r, c){ if(!T3()) return 1; const t=state.terrain[r][c]; const k=TACT.cost[t]; if(!k) return 1; const m=mon(u);
+function moveCost(u, r, c){ if(!T3()) return 1; if(gimHas('float',u)) return 1;   /* 2026-12-17 浮いている子(19・20話のセイリュウ)は海・がれきの上も普通に動ける(竜で海が重く、1番に1マスしか進めず5番のうちに届かなかった) */ const t=state.terrain[r][c]; const k=TACT.cost[t]; if(!k) return 1; const m=mon(u);
   if(t==='sea' && (hasType(m,'水')||hasType(m,'氷')||hasType(m,'風'))) return 1; if(t==='lava' && hasType(m,'炎')) return 1; return k; }
 function coverOn(att, def, mv){ if(!T3() || !def || def.r==null || (mv&&(mv._combo||mv.target==='map'))) return false; if(att && att.owner!=null && chargeX(att,mv)>0) return false; /* 突進はかげをむし */ return TACT.cover.terr.includes(state.terrain[def.r][def.c]) && cheby(att,def)>=TACT.cover.minDist; }
 function balX(m, k){ let x=1; for(const ty of monTypes(m)){ const b=TACT.bal[ty]; if(b && b[k]!=null) x*=b[k]; } return x; }
@@ -7034,7 +7035,7 @@ function estSeconds(r){ const T=TIME_MODEL; return Math.round(T.setup + r.act[0]
 function gimOn(k){ return !!(state&&state.gim&&state.gim[k]); }
 function gimHas(k,u){ const L=state&&state.gim&&state.gim[k]; return !!(L&&u&&L.includes(+u.mid)); }
 function gimInit(o){ if(!state) return; state.gim=o?Object.assign(JSON.parse(JSON.stringify(o)),{off:0,done:{}}):null; _gim3=null; }
-function gimPlace(){ const G=state&&state.gim; if(!G||!G.watch) return; for(const u of alive(1)) if(gimHas('watch',u)&&!u.leader) u.gwatch=1; }
+function gimPlace(){ const G=state&&state.gim; if(!G) return; if(G.wall&&G.wall.msg&&!BT.headless){ const st=state; setTimeout(()=>{ if(state===st&&st.phase==='battle') toast(G.wall.msg); },1600); } if(!G.watch) return; for(const u of alive(1)) if(gimHas('watch',u)&&!u.leader) u.gwatch=1; }
 // ---- 石の柱 ----
 function gimPil(r,c,raw){ const G=state&&state.gim; if(!G||!G.pil||r<0||c<0||r>=NR||c>=NC) return false; const R=G.pil[r]; if(!R) return false; const k=(((c-G.off)%NC)+NC)%NC; return R[k]==='#' && (raw||!unitAt(r,c)); }
 function gimFwd(u,fr,r){ return u.owner===0?r<fr:r>fr; }
@@ -7051,6 +7052,11 @@ function gimStrike(mv,cells){ if(!gimOn('ice')||!cells||!cells.length) return; c
   for(const [r,c] of cells){ const t=state.terrain[r][c]; if(f&&t==='ice'){ gimSetTerr(r,c,'sea'); n++; } else if(i&&!f&&(t==='sea'||t==='water')){ gimSetTerr(r,c,'ice'); n++; } }
   if(n&&state.stats){ const s=state.stats.ice||(state.stats.ice=[0,0]); s[f?0:1]+=n; } if(n&&!BT.headless) toast(f?'氷が とけて 湖になった':'水が こおった'); }
 function gimFloatSafe(t){ return gimHas('float',t) && state.terrain[t.r][t.c]==='sea'; }
+// 2026-12-17 wall:{mid,rows,x,free,msg,out,tag} 壁を守る子(19・20話のセイリュウ): 奥の rows 行(壁のそば)にいる間は受けるダメージ×x(払われる)。free でなければ、壁のそばから当てられない相手がいる時だけ外へ出て、いなければ戻る
+function gimWallU(u){ const W=state&&state.gim&&state.gim.wall; return !!(W&&u&&u.owner===1&&+u.mid===+W.mid); }
+function gimWallOn(u){ return gimWallU(u)&&u.r!=null&&u.r<state.gim.wall.rows; }
+function gimWallLeash(u){ return gimWallU(u)&&!state.gim.wall.free; }
+function gimWallHit(t){ if(!gimWallU(t)||BT.headless) return; const G=state.gim, W=G.wall; if(gimWallOn(t)) floatText(t.r,t.c,W.tag||'払われた','#9fd8ff','tag'); else if(W.out&&!G.done.wall){ G.done.wall=state.turn; showBanner(W.out); } }
 // ---- 番を休む・見ているだけ・となりの人の子 ----
 function gimSkip(u){ if(!state||!state.gim||!u) return false; return u.grest===state.turn || !!u.gwatch; }
 function gimWatchMove(u){ if(!u.gwatch||!state.gim.watchRun||u.grest===state.turn) return; const L=moveTargets(u).move.filter(([r])=>r<=MIDR+1); if(L.length){ const p=L[(Math.random()*L.length)|0]; moveUnit(u,p[0],p[1]); } }
@@ -7075,7 +7081,10 @@ function gimChip(){ const n=gimLeft(); return n==null?'':`<span class="tchip foe
 // ---- 見た目: 盤の地形の描き直し(演出が終わってから1回)・石の柱 ----
 let _gimT=null, _gim3=null;
 function gimRedraw(){ if(BT.headless||typeof THREE==='undefined'||!scene) return; if(_gimT) return; const st=state; const go=()=>{ if(state!==st||st.phase==='place'){ _gimT=null; return; } if(animBusy()){ _gimT=setTimeout(go,120); return; } _gimT=null; buildTerrain(); buildStructures(); if(windOn()) windFx(true); syncUnits(); if(typeof updateUI==='function') updateUI(); }; _gimT=setTimeout(go,120); }
-function gimBuild3D(){ _gim3=null; const G=state&&state.gim; if(!G||!G.pil||BT.headless||!structGroup) return; const g=new THREE.Group(); structGroup.add(g); const L=[]; const m1=new THREE.MeshLambertMaterial({color:0xa9a396}), m2=new THREE.MeshLambertMaterial({color:0x8d8678});
+function gimBuild3D(){ _gim3=null; const G=state&&state.gim;
+  if(G&&G.wall&&!G.wall.free&&!BT.headless&&structGroup&&typeof THREE!=='undefined'){ const g0=new THREE.Group(); g0.userData.noMerge=true; structGroup.add(g0); const mt=new THREE.MeshBasicMaterial({color:0x7fd0ff,transparent:true,opacity:0.2,depthWrite:false,fog:false});   // 壁のそばの行に うすい青の印
+    for(let r=0;r<G.wall.rows;r++) for(let c=0;c<NC;c++){ const w=cell2world(r,c), m=new THREE.Mesh(new THREE.PlaneGeometry(0.94,0.94),mt); m.geometry.userData.own=true; m.rotation.x=-Math.PI/2; m.position.set(w.x,heightAt(w.x,w.z)+0.07,w.z); m.renderOrder=2; m.raycast=()=>{}; g0.add(m); } }
+  if(!G||!G.pil||BT.headless||!structGroup) return; const g=new THREE.Group(); structGroup.add(g); const L=[]; const m1=new THREE.MeshLambertMaterial({color:0xa9a396}), m2=new THREE.MeshLambertMaterial({color:0x8d8678});
   for(let r=0;r<NR;r++) for(let k=0;k<NC;k++) if(G.pil[r]&&G.pil[r][k]==='#'){ const p=new THREE.Group(); const b=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.34,1.25,10),m1); b.position.y=0.62; const t=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.36,0.12,10),m2); t.position.y=1.27; const f=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.42,0.1,10),m2); f.position.y=0.05; for(const q of [b,t,f]) q.geometry.userData.own=true; p.add(b,t,f); g.add(p); L.push({p,r,k}); }
   const S=_gim3={L}; gimPilSync(true); ambient.push(()=>{ if(_gim3!==S) return; for(const q of S.L){ q.p.position.x+=(q.x-q.p.position.x)*0.16; q.p.position.y+=(q.y-q.p.position.y)*0.16; } }); }
 function gimPilSync(now){ const G=state&&state.gim; if(!_gim3||!G) return; for(const q of _gim3.L){ const c=(q.k+G.off)%NC, w=cell2world(q.r,c), y=heightAt(w.x,w.z)-(unitAt(q.r,c)?1.45:0); if(now||q.x==null||Math.abs(q.x-w.x)>1.5) q.p.position.x=w.x; if(now) q.p.position.y=y; q.x=w.x; q.y=y; q.p.position.z=w.z; } }

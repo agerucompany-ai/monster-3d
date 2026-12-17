@@ -57,8 +57,9 @@ const CN_BOARDS={
   cnDune: ["xxxxxxxxx", "xxxxxxxxx", "xxxxxrxxx", "xxxxxxxxx", "xxxxxxxxx", "xrxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxrx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx"],   // 北の荒野(砂)
   cnPit:  ["rrrrrrrrr", "rxxxxxxxr", "xxxxxxxxx", "xxxxxxxxx", "xxxwwwxxx", "xxwwwwwxx", "xxxwwwxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "rxxxxxxxr", "rrrrrrrrr"],   // 白雲の鉱山(毒の泥の池)
   cnGate: ["rrrrrrrrr", "rrr...rrr", "xxx...xxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx"],   // 北の門
-  cnDeck: ["sssssssss", "s.......s", "s.......s", "s..r.r..s", "s.......s", "sss...sss", "sss...sss", "s.......s", "s..r.r..s", "s.......s", "s.......s", "s.......s", "sssssssss"],   // つないだ船(まわりは海)
-  cnTop:  ["sssssssss", "sssssssss", "sssssssss", "rrrrrrrrr", "rrrrrrrrr", "rrrrrrrrr", "rrrrrrrrr", "rrrrrrrrr", "rrrrrrrrr", "rrrrrrrrr", "rrrrrrrrr", "rrrrrrrrr", "rrrrrrrrr"] };   // 防潮堤の上(ふちの向こうが海)
+  cnDeck: ["s.......s", "s.......s", "s.......s", "s..r.r..s", "s.......s", "sss...sss", "sss...sss", "s.......s", "s..r.r..s", "s.......s", "s.......s", "s.......s", "s.......s"],   // 船の上(両わきは海。始めの行は甲板=海の上に立って始まらない)
+  cnLink: [".........", "..r...r..", ".........", ".........", ".........", "sssssssss", "sssssssss", "sssssssss", ".........", ".........", ".........", "..r...r..", "........."],   // つないだ2そうの船(35話)。まん中の3行は船の間の海。ここで向かい合うので、氷の技が海の上の子に当たって早い番から凍る(凍った所が渡り道になる)
+  cnTop:  ["sssssssss", "sssssssss", "sssssssss", ".........", "..r...r..", ".........", "....r....", ".........", ".r.....r.", ".........", "...r.r...", ".........", "........."] };   // 防潮堤の上(ふちの向こうが海)。かげ(石)は7マスだけ=テンリュウの大技が全員半分にならない
 
 // ---- 勝負の表(gr_fights.js と同じ形。foe=相手 / anc=古代(一つの番に二回動く。四神とテンリュウはこれ=3Dの場で大きく出る) / me=こちらの隊(台本どおり・その姿で出る) / must=1 勝つまで・0 負けて進む / noPick=自分の仲間から足さない / fuse=勝負の中でできる融合 / own=勝負の中で進化できる姿) ----
 //  強さ(ai・tune)は【仮】: 人の手で合わせる前。段(1〜8 恐竜 < 15〜16 < 四神 < テンリュウ)の順だけ守る
@@ -88,12 +89,12 @@ const CN_F={
   c40_13_2:{ep:13, foe:{n:'ドミニクの本隊', party:[cnHd(2038),cnFx(1005),cnFx(1040)]}, me:[FALC,RAPT,BIRI,LEPA,2008], fuse:[FREX], board:'cnPond', look:'desert', gim:{ally:[2008]}, ai:{hpX:0.8,atkX:0.6}},   // 毒の池の堤(ブラキオが自分で動く)
   c40_14_2:{ep:14, foe:{n:'ドミニクの隊長', party:[cnHd(1037),cnFx(1037),cnFx(1040)]}, me:[FALC,BIRI,LEPA], own:[RAIGA], board:'cnBrdg', look:'desert', ai:{hpX:1,atkX:0.8}},   // 吊り橋(重い守り)。ビリトラがライガに育つ
   c40_15_2:{ep:15, foe:{n:'ルーカス', party:[cnFx(1044)]}, me:[FALC,RAIGA,LEPA], board:'cnSeal', look:'agora', ai:{hpX:0.75,atkX:0.6}, rounds:[{m:1},{m:2,me:[FALC,BYAK],big:CN_BIG_BYAK,ai:{hpX:0.5,atkX:0.6}}]},   // 父と子(続けて2戦: 2戦目は封印がとけてビャクガ)
-  c40_16_2:{ep:16, foe:{n:'ドミニク', party:[cnHd(2070),cnFx(1005),cnFx(1037)]}, me:[FALC,RAPT,BYAK,2009], fuse:[FREX], big:CN_BIG_BYAK, board:'cnMine', look:'desert', gim:{ally:[2009]}, ai:{hpX:1.1,atkX:0.9}},   // 鉱山(段2の頂点。ビャクガと恐竜)
+  c40_16_2:{ep:16, foe:{n:'ドミニク', party:[cnHd(2070),cnFx(1005),cnFx(1037)]}, me:[FALC,RAPT,BYAK,2076], fuse:[FREX], big:CN_BIG_BYAK, board:'cnMine', look:'desert', gim:{ally:[2076]}, ai:{hpX:1.1,atkX:0.9}},   // 鉱山(段2の頂点。ビャクガと恐竜=台本16話「グリザウルスを先頭に」。グリザウルスが自分で動く)
   // === 段3 海門・南嶺(17〜24話) ===
   c40_17_2:{ep:17, foe:{n:'野生のアルマディオ', party:[cnFx(1038)]}, me:CN_T4, fuse:[FREX], board:'cnRail', look:'desert', gim:{stay:1}, ai:{hpX:0.9,atkX:0.8}},   // 線路の上で丸まって動かない
   c40_18_2:{ep:18, foe:{n:'パオッコの群れ', party:[cnHd(1043),cnFx(1042),cnFx(1042),cnFx(1042),cnFx(1042)]}, me:CN_T4, fuse:[FREX], board:'cnPort', look:'aegean', gim:{chain:1}, ai:{hpX:1.2,atkX:1,winAll:true}},   // 港の荷をあさる群れ(合図を出す頭を倒すと、残りが1回止まる)
-  c40_19_2:{ep:19, anc:{mid:3291, tier:4, tune:{hp:2.6,atk:0.9}, minions:[]}, me:CN_T4, fuse:[FREX], must:0, board:'cnWall', look:'aegean', wind:{axis:'v',dir:1}, gim:{float:[3291]}},   // 青龍1回目(歯が立たない)
-  c40_20_2:{ep:20, anc:{mid:3291, tier:4, tune:{hp:2.2,atk:0.8}, minions:[]}, me:CN_T4, fuse:[FREX], board:'cnSea', look:'aegean', wind:{axis:'v',dir:-1}, gim:{float:[3291]}},   // 青龍2回目(壁から遠い沖)
+  c40_19_2:{ep:19, anc:{mid:3291, tier:4, tune:{hp:2.6,atk:0.9}, minions:[]}, me:CN_T4, fuse:[FREX], must:0, hold:false, board:'cnWall', look:'aegean', wind:{axis:'v',dir:1}, gim:{float:[3291], wall:{mid:3291,rows:13,x:0.1,free:1}}},   // 青龍1回目(歯が立たない。壁の上の勝負なので、どこにいても攻撃と状態異常が払われる・奥で待たずに攻めてくる)
+  c40_20_2:{ep:20, anc:{mid:3291, tier:4, tune:{hp:2.2,atk:0.8}, minions:[]}, me:CN_T4, fuse:[FREX], board:'cnSea', look:'aegean', wind:{axis:'v',dir:-1}, gim:{float:[3291], wall:{mid:3291,rows:4,x:0.2,msg:'セイリュウは 壁のそば(奥の4行)では 攻撃を払う。近づかずに 沖へ さそい出せ！',out:'セイリュウが 壁から はなれた！ 今だ！'}}},   // 青龍2回目(壁を守ることしか見ていない: 奥の4行にいる間は攻撃が払われ、当てる相手が遠い時だけ沖へ出てくる=引きはがして勝つ)
   c40_21_2:{ep:21, foe:{n:'森の主メテオラ', party:[cnFx(1006)]}, me:CN_T4, fuse:[FREX], board:'cnFact', look:'agora', ai:{hpX:1.6,atkX:0.95}},   // 冷たい水の取り合い
   c40_22_2:{ep:22, foe:{n:'ジュリア', party:[cnFx(2046)]}, me:CN_T4, fuse:[FREX], must:0, maxTurn:4, draw:1, board:'cnYard', look:'agora', ai:{hpX:1.3,atkX:0.9}},   // ジュリアのノクトライガ(4番でフェニクが割りこむ=勝負がつかない)
   c40_22_4:{ep:22, anc:{mid:2004, tier:4, tune:{hp:2.6,atk:1}, minions:[]}, me:CN_T4, fuse:[FREX], must:0, maxTurn:4, board:'cnYard', look:'agora', wind:{axis:'v',dir:1}},   // 朱雀1回目(ひと羽ばたきで払われる)
@@ -112,7 +113,7 @@ const CN_F={
   // === 段5 決戦(33〜40話) ===
   c40_33_2:{ep:33, foe:{n:'北辰の隊長', party:[cnHd(2063),cnFx(1020),cnFx(1020)]}, me:CN_T4, fuse:[FREX], board:'cnMine', look:'desert', ai:{hpX:1.3,atkX:1}},   // 古い坑道
   c40_34_2:{ep:34, foe:{n:'ケイン', party:[cnHd(2051),cnFx(1031),cnFx(1031)]}, me:CN_T4, fuse:[FREX], board:'cnPort', look:'aegean', ai:{hpX:1.3,atkX:1}},   // 空から艦隊を見張るヤタクロウ
-  c40_35_2:{ep:35, foe:{n:'北辰の軍', party:[cnHd(2044),cnFx(1040),cnFx(1040),cnFx(1039)]}, me:CN_T4, fuse:[FREX], board:'cnDeck', look:'aegean', gim:{ice:1}, ai:{hpX:1.3,atkX:1}},   // つないだ船の上(オーロフの氷で海が凍る・ロボット兵【仮】)
+  c40_35_2:{ep:35, foe:{n:'北辰の軍', party:[cnHd(2044),cnFx(1040),cnFx(1040),cnFx(1039)]}, me:CN_T4, fuse:[FREX], board:'cnLink', look:'aegean', gim:{ice:1}, ai:{hpX:1.3,atkX:1}},   // つないだ船の上(オーロフの氷で海が凍る・ロボット兵【仮】)
   c40_36_2:{ep:36, foe:{n:'ワンのボディガード', party:[cnFx(2005)]}, me:CN_T4, fuse:[FREX], board:'cnDeck', look:'aegean', wind:{axis:'v',dir:-1}, ai:{hpX:1.9,atkX:1.1}},   // 燃える旗艦(フェニクの追い風=こちら→向こう)
   c40_37_2:{ep:37, foe:{n:'レオン', party:[cnFx(2077)]}, me:[BYAK], big:CN_BIG_BYAK, noPick:1, board:'cnPort', look:'aegean', gim:{cut:{turn:3,atkX:0.6,msg:'虎が せきこんだ…'}}, ai:{hpX:0.9,atkX:0.95}},   // 白虎対雷虎(3番目の番に虎がせきこむ)
   c40_37_4:{ep:37, foe:{n:'北辰の陸の軍', party:[cnHd(1041),cnFx(1040),cnFx(1040),cnFx(1037)]}, me:[FALC,RAPT], fuse:[FREX], board:'cnWall', look:'aegean', ai:{hpX:1,atkX:0.9}},   // 壁の前(ロボット兵【仮】)
@@ -388,7 +389,9 @@ function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==nul
   // 勝負の盤・風・専用の決まり(隊と相手は grFightOpt が表から組んだあと)
   const _bo=grBattleOpt; grBattleOpt=function(e,opt){ _bo(e,opt); if(!storyOn()) return; const s=cnStepOf(e);
     if(s&&s.F){ const F=(e.gr&&e.gr.F)||s.F; if(F.wind) opt.wind=typeof F.wind==='object'?Object.assign({},F.wind):true; if(F.maxTurn){ opt.maxTurn=F.maxTurn; opt.quietTL=true; if(F.draw) opt.cutDraw=true; }   /* 打ち切りの番は画面に出さない(残りの番・決戦・時間切れの字)。draw=打ち切りは引き分け(22話) */ if(F.gim){ opt.gim=Object.assign({},F.gim); if(F.gim.phase) opt.gim.phase=Object.assign({},F.gim.phase,{grid:F.gim.phase.grid.map(r=>r.split('').map(c=>GR_BOARD_T[c]||'plain'))}); } if(F.special) opt.special=Object.assign({},F.special); if(F.size) opt.size=F.size;
-      if(F.big) opt.bigMids=Object.assign({},F.big); }   // こちらの大きい子(ビャクガ)
+      if(F.big) opt.bigMids=Object.assign({},F.big);   // こちらの大きい子(ビャクガ)
+      if(opt.player) opt.player.fusionKnown=(F.fuse||[]).slice();   // 2026-12-17 中国編の物語の勝負でできる融合は、表の fuse だけ(7話2戦目でサンドラタイガーが出ていた。ギリシャ編の同じ行は注釈の中で動いていない=そちらは変えない)
+      if(F.hold===false) opt.bossHold=false; }   // hold:false=古代が奥で待たずに始めから攻めてくる(19話)
     if(e.m&&!e.m.stub&&CN_ELDER[+e.m.o.id]){ const to=CN_ELDER[+e.m.o.id]; opt.recruit=l=>Progress.learnBoss(Object.assign({},l,{mid:to})); } };   // 地図に残った青龍の再戦: 倒すとふつうの姿で覚える
   const _ab=grAfterBattle; grAfterBattle=function(e,win){ const s=storyOn()&&cnStepOf(e); if(s){ SAVE.flags[s.id+'_b']=win?2:1; return {after:null,next:()=>cnRun(),keep:true}; } return _ab(e,win); };
   // 着いた時: 再戦の印・地図がずれていたら今の段の地図へ(出口は物語が終わるまで閉じているので、歩いては行けない)
