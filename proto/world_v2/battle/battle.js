@@ -7051,7 +7051,7 @@ function estSeconds(r){ const T=TIME_MODEL; return Math.round(T.setup + r.act[0]
 function gimOn(k){ return !!(state&&state.gim&&state.gim[k]); }
 function gimHas(k,u){ const L=state&&state.gim&&state.gim[k]; return !!(L&&u&&L.includes(+u.mid)); }
 function gimInit(o){ if(!state) return; state.gim=o?Object.assign(JSON.parse(JSON.stringify(o)),{off:0,done:{}}):null; _gim3=null; }
-function gimPlace(){ const G=state&&state.gim; if(!G) return; gimDryPlace(); for(const k of ['dry','low']) if(G[k]&&G[k].hint&&!BT.headless){ const st=state, tx=G[k].hint; setTimeout(()=>{ if(state===st&&st.phase==='battle') toast(tx); },1600); } if(G.sway&&G.sway.hint&&!BT.headless){ const st=state; setTimeout(()=>{ if(state===st&&st.phase==='battle') toast(G.sway.hint); },1600); } if(G.wall&&G.wall.msg&&!BT.headless){ const st=state; setTimeout(()=>{ if(state===st&&st.phase==='battle') toast(G.wall.msg); },1600); } if(!G.watch) return; for(const u of alive(1)) if(gimHas('watch',u)&&!u.leader) u.gwatch=1; }
+function gimPlace(){ const G=state&&state.gim; if(!G) return; gimDryPlace(); gimLowStart(); for(const k of ['dry','low']) if(G[k]&&G[k].hint&&!BT.headless){ const st=state, tx=G[k].hint; setTimeout(()=>{ if(state===st&&st.phase==='battle') toast(tx); },1600); } if(G.sway&&G.sway.hint&&!BT.headless){ const st=state; setTimeout(()=>{ if(state===st&&st.phase==='battle') toast(G.sway.hint); },1600); } if(G.wall&&G.wall.msg&&!BT.headless){ const st=state; setTimeout(()=>{ if(state===st&&st.phase==='battle') toast(G.wall.msg); },1600); } if(!G.watch) return; for(const u of alive(1)) if(gimHas('watch',u)&&!u.leader) u.gwatch=1; }
 // ---- 石の柱 ----
 function gimPil(r,c,raw){ const G=state&&state.gim; if(!G||!G.pil||r<0||c<0||r>=NR||c>=NC) return false; const R=G.pil[r]; if(!R) return false; const k=(((c-G.off)%NC)+NC)%NC; return R[k]==='#' && (raw||!unitAt(r,c)); }
 function gimFwd(u,fr,r){ return u.owner===0?r<fr:r>fr; }
@@ -7089,6 +7089,10 @@ function gimDryPlace(){ const G=state&&state.gim, D=G&&G.dry; if(!D||G.done.dryK
 function gimDryKilled(u){ const G=state&&state.gim, D=G&&G.dry; if(!D||G.done.dry||!u||u.owner!==1||+u.mid!==+D.key) return; G.done.dry=state.turn; if(state.stats) state.stats.dry=state.turn;
   for(const e of alive(1)) if(+e.mid===+D.boss){ gimRest(e); if(D.atkX) e.atkX=(e.atkX||1)*D.atkX; if(!BT.headless) floatText(e.r,e.c,D.tag||'熱が こもった','#ffb15a','tag'); }
   if(!BT.headless){ addShake(0.3); showBanner(D.msg||'熱が こもった！'); } }
+// 2026-12-19 33話: 始めから坑道(青い印の行)の中に並ぶと、待つだけで梁にひっかかって楽すぎた → low.start の行(広い部屋)から始め、自分で坑道へさがる(台本33話)
+function gimLowStart(){ const G=state&&state.gim, L=G&&G.low; if(!L||!L.start) return; const rows=L.start, U=alive(0).filter(u=>u.r>=L.r0).sort((a,b)=>(b.leader?1:0)-(a.leader?1:0)); let ri=0, c=Math.floor(NC/2), side=0;
+  for(const u of U){ let put=false; for(let t=0;t<NC*rows.length&&!put;t++){ const r=rows[ri%rows.length], cc=Math.floor(NC/2)+(side%2?1:-1)*Math.ceil(side/2); side++; if(side>NC){ side=0; ri++; } if(cc<0||cc>=NC||spBlk(r,cc)||unitAt(r,cc)) continue; state.board[u.r][u.c]=null; u.r=r; u.c=cc; state.board[r][cc]=u.uid; put=true; } }
+  if(!BT.headless) syncUnits(); }
 function gimLowRound(){ const G=state&&state.gim, L=G&&G.low; if(!L||G.done.low||state.phase!=='battle'||state.turn<(L.turn||1)) return; const A=alive(0); if(!A.length||A.some(u=>u.r<L.r0)) return;
   const e=alive(1).find(x=>+x.mid===+L.mid); if(!e) return; const row=L.r0-1, ac=A.reduce((a,u)=>a+u.c,0)/A.length; let to=null, bd=1e9;
   for(let c=0;c<NC;c++){ if((unitAt(row,c)&&unitAt(row,c).uid!==e.uid)||spBlk(row,c)) continue; const d=Math.abs(c-ac)+Math.abs(c-e.c)*0.01; if(d<bd){ bd=d; to=c; } } if(to==null) return;
