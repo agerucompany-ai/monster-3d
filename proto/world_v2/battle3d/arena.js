@@ -50,7 +50,7 @@ function cellHV(r,c){ if(!HMAP) buildHeights(); if(!HMAP) return IN.terrH(r,c); 
 // ------------------------------------------------------------ カメラ(盤の座標・1マス=1)
 //   yaw=0 は自分の陣(盤の手前)の後ろから。指1本=回す / 2本=寄せ・引き＋ずらす / ホイール=寄せ・引き。
 //   mode: all=全体 / follow=動く子・選んだ子へ寄る。攻撃の間は横から映す。進化・融合はまわりこむ。
-const YAW0=0.36, BASE_FOV=36; const CAM={ mode:'follow', yaw:YAW0, pitch:0.7, zoom:1, panx:0, panz:0, cur:null, focus:null, shot:null, last:0 };
+const YAW0=0, BASE_FOV=36; const CAM={ mode:'follow', yaw:YAW0, pitch:0.95, zoom:1, panx:0, panz:0, cur:null, focus:null, shot:null, last:0 };
 const _v=new THREE.Vector3(); let VW=390, VH=600;
 const H=(x,z)=>IN.heightAt(x,z);
 const portrait=()=>VW<VH*0.9;
@@ -129,9 +129,9 @@ function surface(){ if(!P||!P.surf) return; const wood=P.surf==='wood', T=IN.sta
 function shotSide(a,cells,holdMs){ if(!cells||!cells.length) return; const A=cw(a.r,a.c); let mx=0,mz=0,my=0,n=0; const pts=[A.clone(),A.clone().setY(A.y+1.5)]; let tall=1.5; const ua=IN.unitAt(a.r,a.c); if(ua) tall=Math.max(tall,unitTall(ua.uid)); pts[1].y=A.y+tall;
   for(const k of cells){ const w=cw(k.r,k.c); mx+=w.x; mz+=w.z; my+=w.y; n++; const ub=IN.unitAt(k.r,k.c); pts.push(w,w.clone().setY(w.y+Math.max(1.7,ub?unitTall(ub.uid):0))); } mx/=n; mz/=n; my/=n; const dir=Math.atan2(mx-A.x,mz-A.z);
   const y1=dir+Math.PI/2*0.82, y2=dir-Math.PI/2*0.82, cy=CAM.cur?CAM.cur.yaw:CAM.yaw; const ad=(p,k)=>{ let d=p-k; while(d>Math.PI) d-=Math.PI*2; while(d<-Math.PI) d+=Math.PI*2; return Math.abs(d); };
-  const yaw=ad(y1,cy)<=ad(y2,cy)?y1:y2, t=new THREE.Vector3((A.x+mx)/2,(A.y+my)/2+0.7,(A.z+mz)/2), pitch=portrait()?0.56:0.5;
+  const ys=ad(y1,cy)<=ad(y2,cy)?y1:y2; let dy0=ys-cy; while(dy0>Math.PI) dy0-=Math.PI*2; while(dy0<-Math.PI) dy0+=Math.PI*2; const yaw=cy+clamp(dy0,-0.22,0.22), t=new THREE.Vector3((A.x+mx)/2,(A.y+my)/2+0.7,(A.z+mz)/2), pitch=portrait()?0.82:0.72;   /* 2026-12-19 オーナー「マップが斜め・やりにくい」: 攻撃のたびに横(80度)へ回りこみ盤が斜めになっていた → 向きは今のまま(左右に少しだけ)・高めから寄るだけ */
   const dist=Math.max(6.4,fitDist(pts,yaw,pitch,t,portrait()?{x:0.6,y0:-0.6,y1:0.6}:{x:0.72,y0:-0.62,y1:0.6})); const now=performance.now(); CAM.shot={kind:'side',t,yaw,pitch,dist,t0:now,until:now+holdMs,k:6.5}; }
-function shotOrbit(r,c,ms,pad){ const u=IN.unitAt(r,c), big=u?clamp(unitTall(u.uid)/1.9,1,1.8):1; const t=cw(r,c,0.8*big), now=performance.now(); CAM.shot={kind:'orbit',t,yaw0:(CAM.cur?CAM.cur.yaw:0),turn:Math.PI*1.1,pitch:0.32,dist:(portrait()?6.4:4.6)*(pad||1)*big,t0:now,until:now+ms,k:6}; }
+function shotOrbit(r,c,ms,pad){ const u=IN.unitAt(r,c), big=u?clamp(unitTall(u.uid)/1.9,1,1.8):1; const t=cw(r,c,0.8*big), now=performance.now(); CAM.shot={kind:'orbit',t,yaw0:(CAM.cur?CAM.cur.yaw:0)-0.25,turn:0.5,pitch:0.5,dist:(portrait()?6.4:4.6)*(pad||1)*big,t0:now,until:now+ms,k:6}; }
 X.CAM=CAM; X.camMode=camMode; X.shotSide=shotSide; X.shotOrbit=shotOrbit;
 
 function wireTouch(cv){ if(WIRED===cv) return; WIRED=cv; const pt=new Map(); let drag=null, pinch=null; const CV=()=>IN.CAMV;
@@ -198,12 +198,12 @@ const DECO={
       for(let j=0;j<3;j++){ const a=K.rs(i*5+j)*6.28; K.low(K.cone(rad*0.9,1.6+K.rs(i+j)*1.2,'#2f241c',x+Math.cos(a)*rad*1.05,K.BY,z+Math.sin(a)*rad*1.05,5)); }   // 根
       K.tall(K.ball(3.2+K.rs(i+2)*2.2,['#1f4a2a','#28563a','#1a3f26'][i%3],x,K.BY+h*0.92,z,0.55)); K.tall(K.ball(2.6,'#245032',x+1.8,K.BY+h*0.8,z-1.2,0.5)); },11);
     K.ring(QL==='low'?10:24,8.6,10.5,(x,z,i)=>{ K.low(K.ball(0.4+K.rs(i)*0.35,['#2f6a3a','#3a7a44','#28603a'][i%3],x,K.BY+0.25,z,0.65)); },23);   // 下草のしげみ
-    K.mist('#b9d0c0',K.BY+0.9,0.2); K.mist('#c8dccc',K.BY+2.4,0.13); },
+    K.mist('#b9d0c0',K.BY+0.9,0.1); K.mist('#c8dccc',K.BY+2.4,0.07); },
   // 霧の湿地: まわりは浅い水・あし・立ち枯れの木・うすい霧
   marsh(K){ K.low(K.flat('#2f5f5a',K.BY+0.16,150)); K.ring(QL==='low'?14:34,7.6,13,(x,z,i)=>{ for(let j=0;j<3;j++) K.low(K.cone(0.07,1.1+K.rs(i+j)*0.9,['#8a9a4a','#7a8a40','#9aa858'][j],x+(K.rs(i*3+j)-0.5)*0.7,K.BY+0.1,z+(K.rs(i*7+j)-0.5)*0.7,4)); },5);
     K.ring(QL==='low'?4:8,9.5,16,(x,z,i)=>{ const h=4+K.rs(i)*4; K.tall(K.cyl(0.1,0.28,h,'#5a5048',x,K.BY,z,6)); K.tall(K.cyl(0.05,0.09,h*0.45,'#5a5048',x+0.5,K.BY+h*0.5,z,5)).rotation.z=-0.9; },41);
     K.ring(8,8,14,(x,z,i)=>{ K.low(K.ball(0.9+K.rs(i)*0.8,'#4a7a48',x,K.BY+0.15,z,0.3)); },57);   // 浮き島
-    K.mist('#c4d4cc',K.BY+0.7,0.26); K.mist('#d0dcd6',K.BY+1.9,0.16); },
+    K.mist('#c4d4cc',K.BY+0.7,0.12); K.mist('#d0dcd6',K.BY+1.9,0.08); },
   // カルスト: 立ちならぶ石の塔(てっぺんに緑)
   karst(K){ K.ring(QL==='low'?7:13,10,19,(x,z,i)=>{ const rad=1.4+K.rs(i)*1.8, h=7+K.rs(i+5)*12; K.tall(K.cyl(rad*0.55,rad,h,['#8a8d86','#7c8078','#969a90'][i%3],x,K.BY,z,7)); K.tall(K.ball(rad*0.75,'#4f7a45',x,K.BY+h,z,0.45)); K.low(K.cyl(rad*1.05,rad*1.3,0.9,'#6f736a',x,K.BY,z,7)); },3);
     K.ring(QL==='low'?6:14,7.6,9.5,(x,z,i)=>{ K.low(IN.rockMesh(0.45+K.rs(i)*0.5,['#8a8d86','#7c8078'][i%2],i+3)).position.set(x,K.BY+0.3,z); },19); },
@@ -295,12 +295,14 @@ function buildOverlay(){ const sc=IN.scene; disposeTree(OVL); disposeTree(PROPS)
         if(t==='forest'){ if(wood){ const b=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.13,0.3,8),lam('#8a5f38')); b.position.set(tx,y+0.15,tz); G.add(b); const k=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.2,0.24),lam(['#b8503a','#3a6fa8','#d0a030'][sd%3])); k.position.set(tx+((sd%2)?0.26:-0.26),y+0.1,tz+0.04); k.rotation.y=rnd(r,c,2); G.add(k); }
           else { const b=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.26,0.2),lam('#9a9ea4')); b.position.set(tx,y+0.13,tz); b.rotation.y=(rnd(r,c,2)-0.5)*0.5; G.add(b); const k=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.16,0.2),lam('#7d8188')); k.position.set(tx+((sd%2)?0.3:-0.3),y+0.08,tz+0.06); G.add(k); } }
         else { if(wood){ const b=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.17,0.07,10),lam('#c8b48a')); b.position.set(tx,y+0.035,tz); G.add(b); } else for(let i=0;i<2;i++){ const sz=0.09+rnd(r,c,i)*0.06; const b=new THREE.Mesh(new THREE.BoxGeometry(sz*1.6,sz,sz*1.2),lam(['#7d8188','#6c7078'][i])); b.position.set(tx+(i?0.2:-0.05),y+sz/2,tz+(i?0.1:0)); b.rotation.y=rnd(r,c,i+5)*3; G.add(b); } } }
-      else if(t==='forest'){ const tx=x+((sd%2)?-0.3:0.3), tz=z-0.34; if(P.deco==='bamboo'){ for(let i=0;i<2;i++){ const bx=tx+(i?0.16:-0.1), hh=1.5+rnd(r,c,i)*0.7; const b=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.035,hh,5),lam('#7aa04a')); b.position.set(bx,H(bx,tz)+hh/2,tz); G.add(b); const lf=new THREE.Mesh(new THREE.ConeGeometry(0.2,0.6,5),lam('#5a9644')); lf.position.set(bx,H(bx,tz)+hh-0.2,tz); G.add(lf); } }
-        else { const m=IN.treeMesh(theme,sd+5,0.5+rnd(r,c,1)*0.15); m.position.set(tx,H(tx,tz)-0.02,tz); G.add(m); } }
+      else if(t==='forest'){ const tx=x+((sd%2)?-0.3:0.3), tz=z-0.34; if(P.deco==='bamboo'){ for(let i=0;i<2;i++){ const bx=tx+(i?0.16:-0.1), hh=0.8+rnd(r,c,i)*0.35; const b=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.035,hh,5),lam('#7aa04a')); b.position.set(bx,H(bx,tz)+hh/2,tz); G.add(b); const lf=new THREE.Mesh(new THREE.ConeGeometry(0.2,0.6,5),lam('#5a9644')); lf.position.set(bx,H(bx,tz)+hh-0.2,tz); G.add(lf); } }
+        else { const m=IN.treeMesh(theme,sd+5,0.34+rnd(r,c,1)*0.08); m.position.set(tx,H(tx,tz)-0.02,tz); G.add(m); } }
       else if(t==='wasteland'){ for(let i=0;i<2;i++){ const a=rnd(r,c,i)*6.28, rr=0.34, sz=0.2+rnd(r,c,i+3)*0.12; const rx=x+Math.cos(a)*rr, rz=z-0.12-Math.abs(Math.sin(a))*0.26; const m=IN.rockMesh(sz,['#8a836f','#776f5e','#9a917a'][i%3],sd+i); m.position.set(rx,H(rx,rz)+sz*0.3,rz); G.add(m); } }
       else if(t==='ruins'&&rnd(r,c,4)>0.45){ const hh=0.16+rnd(r,c,5)*0.2, cx=x+((sd%2)?0.33:-0.33), cz=z-0.33; const ind=(P.deco==='factory'||P.deco==='seawall'||P.deco==='ship'||P.deco==='dam'), red=P.deco==='capital';
         const col=new THREE.Mesh(ind?new THREE.BoxGeometry(0.2,hh*1.4,0.2):new THREE.CylinderGeometry(0.085,0.1,hh,8),lam(ind?'#7a7d82':(red?'#a8382c':'#e8e0cc'))); col.position.set(cx,H(cx,cz)+hh/2,cz); G.add(col); const bs=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.07,0.26),lam(ind?'#5a5d62':'#d6ccb2')); bs.position.set(cx,H(cx,cz)+0.04,cz); G.add(bs); } }
     shadow(G); try{ IN.mergeStatic(G,false); }catch(e){} PROPS.add(G); }catch(e){ console.warn('b3d props',e&&e.message); }
+  /* 2026-12-19 オーナー「やりにくい」(スマホ): 盤の中の森のマスの木(battle.js の飾り)が子より高く、手前の子や奥のマスをかくしていた → 盤の中の背の高い飾りは0.6倍に(盤の外はそのまま) */
+  try{ const ch=IN.scene.children, dg=ch[ch.indexOf(IN.structGroup)+1], bb=new THREE.Box3(); if(dg&&dg.isGroup&&dg!==OVL&&dg!==PROPS) for(const o of dg.children){ if(o.userData.liquid||o.isLight||o.isSprite||o.isInstancedMesh||o.userData.b3dSm) continue; const px=o.position.x, pz=o.position.z; if(Math.abs(px)>NC/2||Math.abs(pz)>NR/2) continue; bb.setFromObject(o); if(bb.isEmpty()||bb.max.y-bb.min.y<0.7) continue; o.userData.b3dSm=1; o.scale.multiplyScalar(0.6); } }catch(e){ console.warn('b3d trees',e&&e.message); }
   // 盤のふちの側面(far:'off' の場): 余白を切ると、高いマスのふちの下がすけて見えるので、ふちに沿って まわりの面(FT)まで壁を下ろす
   if(P.far==='off'){ const mx=NC/2+EDGE, mz=NR/2+EDGE, p=[], idx=[], pts=[]; const N=4; for(let i=0;i<NC*N;i++) pts.push([-mx+2*mx*i/(NC*N),-mz]); for(let i=0;i<NR*N;i++) pts.push([mx,-mz+2*mz*i/(NR*N)]); for(let i=0;i<NC*N;i++) pts.push([mx-2*mx*i/(NC*N),mz]); for(let i=0;i<NR*N;i++) pts.push([-mx,mz-2*mz*i/(NR*N)]);
     for(const [x,z] of pts){ const hx=clamp(x,-NC/2+0.02,NC/2-0.02), hz=clamp(z,-NR/2+0.02,NR/2-0.02); p.push(x,Math.max(FT,H(hx,hz))+0.004,z, x,FT-0.3,z); } const n=pts.length; for(let i=0;i<n;i++){ const a=i*2, b=((i+1)%n)*2; idx.push(a,a+1,b, b,a+1,b+1); }
@@ -329,7 +331,7 @@ function timeGrade(){ const T=TIMES[P.time]||TIMES.day; try{ const L=IN.lights, 
 const MV=window.MonBattleView={ X,
   begin(cfg, IN_){ if(!window.THREE||!B3D) return null; IN=IN_; cfg=cfg||{}; const key=B3D.ARENAS[cfg.arena]?cfg.arena:'karst'; P=Object.assign({key},B3D.ARENAS[key]); if(cfg.time) P.time=cfg.time; if(cfg.shape&&SHAPES[cfg.shape]) P.shape=cfg.shape;
     QL=cfg.quality||B3D.quality(); LOW=QL!=='high'; ACTIVE=true; HMAP=null; HKEY=''; X.P=P; X.QL=QL; X.ready=false; X.fps={n:0,t:0,v:0,hist:[],max:0,worst:[]};
-    Object.assign(CAM,{mode:cfg.cam==='all'?'all':'follow', yaw:YAW0, pitch:0.7, zoom:1, panx:0, panz:0, cur:null, focus:null, shot:null, last:0});
+    Object.assign(CAM,{mode:cfg.cam==='all'?'all':'follow', yaw:YAW0, pitch:0.95, zoom:1, panx:0, panz:0, cur:null, focus:null, shot:null, last:0});
     if(FX&&FX.patch) FX.patch(IN,X,{S:1,NR,NC,LOW,P,shotOrbit,shotSide,hLocal:(x,z)=>IN.heightAt(x,z)});
     const V={ hr:cfg.hr!==false, fogK:P.fogK||1, cellH:cellHV, camTick, pickAt, walkPre, walkPost, timeGrade,
       focus(r,c){ const u=IN.unitAt(r,c); CAM.focus=u?{uid:u.uid,r,c}:{r,c}; },
