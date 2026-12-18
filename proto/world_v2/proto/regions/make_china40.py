@@ -237,9 +237,9 @@ def scale_map(d):
 def grand(d,seed,trees=0,cliff=34,north=44,fall=None,bones=(),vines=(),shadow=True,avoid=(),intro=None,karst=10,near=()):
     t=d['terrain']; d['farRing']=2; w=d['walk']
     # カメラを引く(ふつうは 縦27m・横32m・45度。禁区は 1.75倍に引いて、22度まで低く構え、画角も広げて、遠くの崖・山・巨木・滝を画面に入れる)。勝負は別の画面なので今のまま
-    d['cam']={'pitch':22,'dist':48,'distW':56,'fov':46,'fovW':38,'dof':0.1,'hint':'2026-12-17 オーナー「恐竜のいるエリアは圧巻なスケールに」: 禁区だけカメラを引く'}
+    # 2026-12-19 オーナー「マップが斜めになってたり、やりにくい」(スマホ): 22度の低いカメラは地面が奥へ傾いて見え、主人公が点になっていた → カメラはギリシャ編と同じ(d['cam'] を置かない)
     d['loadR']=240; d['unloadR']=270   # 見せ場と引いたカメラで地図のはしまで見えるように、区画を全部組んでおく(禁区は実の区画 20)
-    if intro: d['intro']={'from':intro[0],'look':intro[1],'hold':0.8,'t':2.4}   # 初めて入った時の見せ場(本体 mapIntro): 南の空の高い所から地図全体を見下ろし、主人公へ寄る
+    if intro: d['intro']={'from':intro[0],'look':[intro[0][0]]+list(intro[1][1:]),'hold':0.8,'t':2.4}   # 見る先の東西は from とそろえる(斜めに振らない 12/19)   # 初めて入った時の見せ場(本体 mapIntro): 南の空の高い所から地図全体を見下ろし、主人公へ寄る
     d['objects']=[o for o in d['objects'] if o['t'] not in ('ringcart','campfire','metalsign','holoboard','landsign','wbench')]   # 人の物は置かない(研究所の跡だけ例外)
     t['hills']=t.get('hills',[])+[[-158,-60,52,48],[160,-30,56,54],[10,-205,76,62],[-70,-196,50,44],[-128,134,52,30],[138,140,52,34]]   # 遠くの山なみ
     t['edges']=t.get('edges',[])+[{'axis':'x','from':w[2]+2,'to':w[2]+30,'h':cliff},{'axis':'x','from':w[0]-2,'to':w[0]-30,'h':cliff},{'axis':'z','from':w[1]-2,'to':w[1]-30,'h':north}]   # 歩ける所のすぐ外に、見上げる崖
