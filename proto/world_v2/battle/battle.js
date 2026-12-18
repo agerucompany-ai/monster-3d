@@ -2069,7 +2069,7 @@ function hlTex(){ if(_hlTex) return _hlTex; const cv=document.createElement('can
   const g=x.createRadialGradient(48,48,10,48,48,60); g.addColorStop(0,'rgba(255,255,255,0.78)'); g.addColorStop(0.75,'rgba(255,255,255,0.86)'); g.addColorStop(1,'rgba(255,255,255,1)'); x.fillStyle=g; roundRect(x,3,3,90,90,12); x.fill();
   x.strokeStyle='rgba(255,255,255,1)'; x.lineWidth=7; roundRect(x,5,5,86,86,11); x.stroke();
   _hlTex=new THREE.CanvasTexture(cv); return _hlTex; }
-function clearHL(){ for(const m of hlMeshes) fxGroup.remove(m); hlMeshes=[]; }
+function clearHL(){ for(const m of hlMeshes){ fxGroup.remove(m); if(m.material&&m.material.dispose) m.material.dispose(); if(!m.isSprite&&m.geometry&&!m.geometry.userData.hlc) m.geometry.dispose(); } hlMeshes=[]; }   /* 2026-12-18 点検: 光の印の材質と、印ごとに作る輪の形を捨てる(マスの形は使い回すので残す) */
 const _tagTex={};
 function tagTex(text,kind){ const k=text+'|'+kind; if(_tagTex[k]) return _tagTex[k]; const cv=document.createElement('canvas'); cv.width=256; cv.height=72; const x=cv.getContext('2d');
   const draw=()=>{ x.clearRect(0,0,256,72);
@@ -2384,7 +2384,11 @@ let skyDome=null, cloudLayer=null, farGroup=null, hemiLight=null, ambLight=null,
 let _curLook=null, _curTheme=null, _baseH=0, _hlGeoCache={};
 let waterMats=[], lavaMats=[], grassMats=[];   // 時間uniformの更新対象
 function mulberry(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
-function clearGroup(g){ if(!g) return; while(g.children.length){ const o=g.children[0]; g.remove(o); o.traverse&&o.traverse(x=>{ if(x.geometry&&x.userData.own) x.geometry.dispose(); }); } }
+/* 2026-12-18 点検: 前は「置いた物」の印(x.userData.own)を見ていたが、印は形の側(geometry.userData.own)に付いているので、ほとんど捨てていなかった。
+   勝負を重ねるたびに盤・遠景の木や家・マスの光の形が残り、ソフトの描画(GPU無し)のPCでは画面が落ちることがあった → 外す物の形と材質は全部捨てる。
+   形や材質がほかでも使われていても、three.js は次に描く時に作り直すので壊れない。Sprite の共通の形だけは残す */
+function clearGroup(g){ if(!g) return; while(g.children.length){ const o=g.children[0]; g.remove(o); o.traverse&&o.traverse(x=>{ if(x.isSprite){ if(x.material&&x.material.dispose) x.material.dispose(); return; } if(x.geometry&&x.geometry.dispose) x.geometry.dispose(); if(x.material){ for(const m of [].concat(x.material)) if(m&&m.dispose) m.dispose(); } }); } }
+function hlCacheReset(){ for(const k in _hlGeoCache){ try{ _hlGeoCache[k].dispose(); }catch(e){} } _hlGeoCache={}; }
 // 描画回数を減らす: 動かないメッシュ(木・岩・山・丘など)を材質ごとに1つのメッシュへ結合する。
 // keepAnim=true なら揺れる木(userData.anim)は残す(PC)。スマホは揺れも含めて結合して軽くする。
 function mergeStatic(group, keepAnim){
@@ -2668,7 +2672,7 @@ function heightAt(x,z){   // ワールド座標→なめらかな地形高さ(�
 function cellPatchGeo(r,c,sz,lift){ const key=r+','+c+','+sz; if(_hlGeoCache[key]) return _hlGeoCache[key];
   const g=new THREE.PlaneGeometry(sz,sz,4,4); g.rotateX(-Math.PI/2); const w=cell2world(r,c); const p=g.attributes.position;
   for(let i=0;i<p.count;i++){ const x=w.x+p.getX(i), z=w.z+p.getZ(i); p.setXYZ(i,x,heightAt(x,z)+(lift||0.035),z); }
-  g.userData.own=true; _hlGeoCache[key]=g; return g; }
+  g.userData.own=true; g.userData.hlc=true; _hlGeoCache[key]=g; return g; }
 function paintBoardTex(theme){
   const WX=NC+2*BOARD_M, WZ=NR+2*BOARD_M, W=Math.max(WX,WZ), PX=IS_MOBILE?768:1024, cp=PX/W; const cv=document.createElement('canvas'); cv.width=Math.round(cp*WX); cv.height=Math.round(cp*WZ); const x=cv.getContext('2d');
   const rnd=mulberry(((state&&state.terrain)?state.terrain.flat().join('').length:1)*31+W);
@@ -2733,7 +2737,7 @@ function buildTerrain2D(){
   setBoardVisible(true);
   tileGroup.children.forEach(o=>{ if(o.material&&o.material.map) o.material.map.dispose(); });
   clearGroup(tileGroup); clearGroup(gridGroup); clearGroup(decoGroup);
-  ambient=[]; waterMats=[]; lavaMats=[]; grassMats=[]; _hlGeoCache={};
+  ambient=[]; waterMats=[]; lavaMats=[]; grassMats=[]; hlCacheReset();
   const theme=boardThemeNow(); const L=lookOf(theme);
   const th=CAMP_THEMES[campTheme]; const base=(th&&th.base)||(BT.mix||BT.grid?BT.base:null)||(mapType==='volcano'?'lava':'plain');
   _baseH=(base==='sea'||base==='lava')?TERR_H.wasteland:(TERR_H[base]||0);
@@ -2912,7 +2916,7 @@ function drawBar(x,u,m,compact){
 function animUnit(uid, kind, o){ const s=sprites[uid]; if(!s) return; s.anim=Object.assign({kind,t0:performance.now(),dur:kind==='lunge'?420:kind==='hit'?460:kind==='cast'?380:520,dx:0,dz:0},o||{}); if(kind==='hit') s.detailUntil=performance.now()+1800; }
 function animUnitAt(r,c,kind,o){ const u=unitAt(r,c); if(u) animUnit(u.uid,kind,o); }
 function syncUnits(){ if(BT.headless) return;
-  for(const uid in sprites){ if(!state.units[uid] && !_hold[uid]){ m3dDetach(sprites[uid]); unitGroup.remove(sprites[uid].grp); delete sprites[uid]; } }
+  for(const uid in sprites){ if(!state.units[uid] && !_hold[uid]){ spriteFree(sprites[uid]); delete sprites[uid]; } }
   for(const uid in _hold) if(!sprites[uid]) delete _hold[uid];
   const now=performance.now();
   for(const uid in state.units){
@@ -3176,7 +3180,11 @@ function m3dHeight(u){ const m=mon(u); const k=unitSizeK(u); let h=1.25*k;
   //   2026-10-30 オーナー決定「オキヤモ(1008)が少し大きい」: 同じ決まりを 2段目・3段目(融合でない子)にも(段の k=1.0/1.35 で 0.8×k²)。変わる子: オキヤモ−12%・マグヤモラ−8%・イリュネ−8%・マンモガイア−4%・ほか3%以下
   if(e && m.role!=='fusion'){ const f=Math.max(e.w,e.d)/Math.max(0.01,e.h), amax=0.8*k*k; if(h*h*f>amax) h=Math.sqrt(amax/f); }
   return h; }
-function m3dDetach(s){ if(!s) return; if(s.m3d){ s.grp.remove(s.m3d.root); try{ s.m3d.mixer.stopAllAction(); s.m3d.mats.forEach(m=>m.dispose()); }catch(e){} s.m3d=null; }
+// 2026-12-18 点検: 子を外す時、足もとの輪・影の形(6つ)と、体力の棒・名前の札の絵(2枚)と色の設定を捨てていなかった。勝負を重ねるたびに絵と形のデータが残り(1周で絵が約60枚・形が約4,000)、ソフトの描画(GPU無し)のPCでは画面が落ちることがあった → 外す時に捨てる。共通の絵(影・輪・光・冠・星・子の絵)と、Sprite の共通の形は捨てない
+function spriteFree(s){ if(!s) return; m3dDetach(s); if(s.grp.parent) s.grp.parent.remove(s.grp);
+  s.grp.traverse(o=>{ if(o.isMesh&&o.geometry) o.geometry.dispose(); if(o.material&&o.material.dispose) o.material.dispose(); });
+  try{ if(s.btex) s.btex.dispose(); if(s.ltex) s.ltex.dispose(); }catch(e){} s.bcv=s.lcv=null; }
+function m3dDetach(s){ if(!s) return; if(s.m3d){ s.grp.remove(s.m3d.root); ci3Free(s.m3d); s.m3d=null; }   /* 2026-12-18 点検: 骨の動きの絵(体ごとに1枚)も捨てる(前は材質だけで、勝負を重ねるたびに残った) */
   s.m3dWant=null; s.sp.visible=true; s.rim.visible=true; s.glow.visible=true; }
 function m3dSync(s,u){   // 3Dにできる種類なら読み込みを始め、読めたら2Dと差し替える(進化・融合で種類が変われば差し替え)
   const want = RENDER3D && M3D.has(u.mid) ? u.mid : null;
@@ -3204,7 +3212,7 @@ function m3dReach(mid){ const p=M3D.proto[+mid]; if(!p) return null; if(p._reach
       I.mixer.stopAllAction(); if(id){ id.reset(); id.play(); id.time=0; } I.mixer.update(0); I.root.updateMatrixWorld(true); const z0=bones.map(b=>{ b.getWorldPosition(v); return v.z; });
       if(id) id.stop(); at.reset(); at.play(); const D=at.getClip().duration;
       for(let k=0;k<=20;k++){ at.time=k*D/20; I.mixer.update(0); I.root.updateMatrixWorld(true); let d=0; bones.forEach((b,i)=>{ b.getWorldPosition(v); const z=v.z-z0[i]; if(z>d) d=z; }); out[k]=d; } }
-    I.mixer.stopAllAction(); I.mats.forEach(m=>m.dispose()); }catch(e){}
+    ci3Free(I); }catch(e){}
   p._reach=out; return out; }
 function m3dTick(s,now,dt,ox,oz,bob){   // 毎フレーム: アニメ・向き・位置・被弾の赤み・行動済みの暗さ
   const I=s.m3d; if(!I) return; if(window._MB_FXSPEED) dt*=window._MB_FXSPEED;   /* 確認用のスロー(スクショ)の時は 3D の動きも同じ速さに */
@@ -4392,7 +4400,7 @@ function evolveFxB(r,c,o){ if(BT.headless) return; o=o||{}; try{ if(!o.awake&&wi
   effects.push({t0:performance.now(), dur:EMS(T), update:t=>{ const now=performance.now(); const dt=Math.min(0.05,(now-lastT)/1000); lastT=now; I.mixer.update(dt*sp);
       const k=Math.min(1,t); const e=k*k; I.root.scale.setScalar(h0*(1+0.22*e)); I.root.rotation.y=(s.m3dYaw||0)+e*e*6.0; gp.position.y=s.grp.position.y+e*0.25;
       const wv=Math.min(1,k*1.6); for(const m of I.mats){ m.color.setRGB(1-0.3*wv,1-0.3*wv,1-0.3*wv); if(m.emissive) m.emissive.setRGB(wv,wv*0.95,wv*0.8); } },
-    cleanup:()=>{ fxGroup.remove(gp); try{ I.mixer.stopAllAction(); I.mats.forEach(m=>m.dispose()); }catch(e){} }});
+    cleanup:()=>{ fxGroup.remove(gp); ci3Free(I); }});
   glow3(w.x,h+0.8,w.z,0xfff6d0,0.3,1.6*big*R,T,{op:0.55,fadeIn:true});
   // 弾ける → 新しい姿(小さく白い所から大きくなる)・名前の帯
   const reveal=(n)=>{ const s2=sprites[u.uid]; if(!state||!s2){ return; }
@@ -6014,7 +6022,7 @@ function setBoardSize(n){
   START_ROWS = {0:[NR-1,NR-2,NR-3], 1:[0,1,2]};   // 自陣の3行(どの大きさの決まりでも)
   EVO_BASE=[]; for(let r=0;r<NR;r++) if(inCenterRow(r)) for(let c=0;c<NC;c++) EVO_BASE.push([r,c]); EVO_CELLS=EVO_BASE; BT.evoOn=true;   // 中央の3列
   MAX_TURN=R.maxTurn; BT.dmgX=(BT.kind==='ancient'&&ANCIENT.dmgX&&ANCIENT.dmgX[n]!=null)?ANCIENT.dmgX[n]:R.dmgX;   // 2026-11-15 古代テリオン(守り・王・ボス)は大技の強さを tier で決めているので 前の盤のダメージのまま(ANCIENT.dmgX)
-  _hlGeoCache={};
+  hlCacheReset();
 }
 
 // ---- 出会った場所 → 盤の地形の割合と遠景 ----
@@ -6581,7 +6589,7 @@ function startBattle(opts){ windFx(false);
     BT.showResult = opts.showResult!==false;
     applyPlace();
     if(!BT.headless){ const old=effects.splice(0); for(const e of old){ try{ e.cleanup&&e.cleanup(); }catch(err){} } tpClear(); }   // 2026-10-30 バグ直し: 前の戦いで止まったままの演出(途中でやめた時など)を 前の戦いの状態のうちに片づける(新しい戦いで名前の帯や光が出ないように)
-    state=newBattleState(); uidSeq=1; for(const k in sprites){ m3dDetach(sprites[k]); if(unitGroup) unitGroup.remove(sprites[k].grp); delete sprites[k]; }
+    state=newBattleState(); uidSeq=1; for(const k in sprites){ spriteFree(sprites[k]); delete sprites[k]; }
     spInit(opts.special); gimInit(opts.gim);   // 2026-10-31 専用の盤
     spawnEnemy(); ancientEscort(); spPlace(); setEvoArea(V2ON()||evoNeededParty(), false);
     BT.startedAt=(typeof performance!=='undefined'?performance.now():Date.now());
