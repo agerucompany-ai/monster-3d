@@ -435,6 +435,11 @@ img.ui-ic{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.3em;m
 #pgFoot button{pointer-events:auto;font-family:inherit;font-weight:800;font-size:15px;line-height:1;min-height:44px;padding:0 18px;border-radius:999px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;box-shadow:0 3px 10px rgba(0,0,0,.45);transition:transform .16s cubic-bezier(.3,1.6,.5,1),filter .12s ease-out}
 #pgFoot #pgClose{border:2px solid var(--ui-main-ln);background:linear-gradient(180deg,var(--ui-main-a),var(--ui-main-b));color:var(--ui-main-tx)}
 #pgFoot #pgToTitle{border:2px solid rgba(255,255,255,.5);background:#2c3e66;color:#fff}
+/* 2026-12-19 オーナー(iPhone)「メニューから閉じるが押せない」: 縦向きの「とじる」が画面のいちばん下(下から8px＋余白)にあった。iPhone の Safari は、画面の下のはしを押すと隠れていた下の帯が出てくるだけで、押しがページに届かないことがある(上のはしも同じ・12/09)
+   → 縦向きは、切り替えの行のすぐ下(上と下のはしから離れた所)に置く。横向きは 12/12 のまま切り替えの行の右。押した指を離した時(pointerup)でも閉じる */
+#pgHead{order:-3}#pgTabs{order:-2}#pgFoot{order:-1}#pgBody{order:0}
+#pgFoot{border-top:0;border-bottom:1px solid rgba(255,255,255,.16);padding-top:6px;padding-bottom:8px}
+#pgFoot button{min-height:48px}
 #pgBody{flex:1;overflow:auto;padding:4px calc(12px + env(safe-area-inset-right,0px)) 16px calc(12px + env(safe-area-inset-left,0px));-webkit-overflow-scrolling:touch;min-height:0}
 .pgSec{margin:8px 0 4px;font-size:13px;font-weight:800;color:#c9d2ea;letter-spacing:.1em;display:flex;justify-content:space-between}
 .pgGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
@@ -559,6 +564,7 @@ UI.mount=function(o){ o=o||{}; if(R) return R; const st=document.createElement('
   <div id="pgPanel"><div id="pgHead"><h2 id="pgTitle"></h2><span class="gem" id="pgHeadGem"></span></div><div id="pgTabs"></div><div id="pgBody"></div><div id="pgFoot"><button id="pgToTitle" style="display:none">タイトルへ</button><button id="pgClose">とじる</button></div><div id="pgConfirm"><div class="box"><div class="q">セーブして<br>タイトルにもどる？</div><div class="pgAct"><button class="pgBtn" id="pgCfNo">やめる</button><button class="pgBtn main" id="pgCfYes">タイトルへ</button></div></div></div></div><div id="pgToast"></div>`;
   document.body.appendChild(R);
   R.querySelector('#pgBtParty').onclick=()=>UI.open('party'); R.querySelector('#pgBtCradle').onclick=()=>UI.open('cradle'); R.querySelector('#pgBtGems').onclick=()=>UI.open('gems');
+  R.querySelector('#pgClose').addEventListener('pointerup',e=>{ if(e.pointerType==='mouse'||Date.now()-(UI._ot||0)<350) return; const r=e.currentTarget.getBoundingClientRect(); if(e.clientX<r.left-8||e.clientX>r.right+8||e.clientY<r.top-8||e.clientY>r.bottom+8) return; UI.close(); });
   R.querySelector('#pgClose').onclick=()=>{ if(Date.now()-(UI._ot||0)<350) return;   /* 「とじる」は「メニュー」と同じ場所。メニューを続けて2回押した時に、開いてすぐ閉じない */ UI.close(); };
   // 2026-11-13 オーナー「タイトル画面に戻るがないな」: メニューの「タイトルへ」→ 確かめる(画面の中の2つのボタン・window.confirm は使わない)→ on('title') の側がセーブしてタイトルを出す
   const cf=R.querySelector('#pgConfirm'); R.querySelector('#pgToTitle').onclick=()=>cf.classList.add('on'); R.querySelector('#pgCfNo').onclick=()=>cf.classList.remove('on');

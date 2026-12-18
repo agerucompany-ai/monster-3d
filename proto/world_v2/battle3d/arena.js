@@ -67,7 +67,7 @@ function camGoal(now){ const st=IN.state, ph=st&&st.phase, g={}; const topPx=(()
   const lim={x:portrait()?0.9:0.86,y0:-0.86,y1}; const sh=CAM.shot;
   if(sh&&now<sh.until){ if(sh.kind==='side'){ g.t=sh.t.clone(); g.yaw=sh.yaw; g.pitch=sh.pitch; g.dist=sh.dist; } else { const k=(now-sh.t0)/Math.max(1,sh.until-sh.t0); g.t=sh.t.clone(); g.yaw=sh.yaw0+k*sh.turn; g.pitch=sh.pitch; g.dist=sh.dist*(1-0.12*Math.sin(k*Math.PI)); } g.k=sh.k||7; return g; }
   if(sh) CAM.shot=null;
-  if(ph==='place'){ const t=cw(NR-2.2,(NC-1)/2); g.yaw=(CAM.yaw-YAW0)*0.5; g.pitch=portrait()?0.95:0.72; g.t=t; g.dist=fitDist(boardPts(NR-4.4,NR-0.5),g.yaw,g.pitch,t,lim); g.k=4; }
+  if(ph==='place'){ const t=cw(NR-2.2,(NC-1)/2); g.yaw=(CAM.yaw-YAW0)*0.5; g.pitch=CAM.pitch;   /* 2026-12-19 オーナー(iPhone): 並べる時(横向き 41度)と勝負の時(54度)で高さが自分で変わっていた → 同じ高さ */ g.t=t; g.dist=fitDist(boardPts(NR-4.4,NR-0.5),g.yaw,g.pitch,t,lim); g.k=4; }
   else { let t=null, tall=1; if(CAM.mode!=='all'){ const sp=IN.sprites; for(const uid in sp){ if(sp[uid].move){ t=unitPos(uid); CAM.focus={uid:+uid}; break; } }
       if(!t){ const sl=IN.sel; if(sl&&sl.owner===0&&st.units[sl.uid]){ t=unitPos(sl.uid); CAM.focus={uid:sl.uid}; } }
       if(!t&&CAM.focus){ if(CAM.focus.uid!=null) t=unitPos(CAM.focus.uid); if(!t&&CAM.focus.r!=null) t=cw(CAM.focus.r,CAM.focus.c); }
@@ -129,9 +129,9 @@ function surface(){ if(!P||!P.surf) return; const wood=P.surf==='wood', T=IN.sta
 function shotSide(a,cells,holdMs){ if(!cells||!cells.length) return; const A=cw(a.r,a.c); let mx=0,mz=0,my=0,n=0; const pts=[A.clone(),A.clone().setY(A.y+1.5)]; let tall=1.5; const ua=IN.unitAt(a.r,a.c); if(ua) tall=Math.max(tall,unitTall(ua.uid)); pts[1].y=A.y+tall;
   for(const k of cells){ const w=cw(k.r,k.c); mx+=w.x; mz+=w.z; my+=w.y; n++; const ub=IN.unitAt(k.r,k.c); pts.push(w,w.clone().setY(w.y+Math.max(1.7,ub?unitTall(ub.uid):0))); } mx/=n; mz/=n; my/=n; const dir=Math.atan2(mx-A.x,mz-A.z);
   const y1=dir+Math.PI/2*0.82, y2=dir-Math.PI/2*0.82, cy=CAM.cur?CAM.cur.yaw:CAM.yaw; const ad=(p,k)=>{ let d=p-k; while(d>Math.PI) d-=Math.PI*2; while(d<-Math.PI) d+=Math.PI*2; return Math.abs(d); };
-  const ys=ad(y1,cy)<=ad(y2,cy)?y1:y2; let dy0=ys-cy; while(dy0>Math.PI) dy0-=Math.PI*2; while(dy0<-Math.PI) dy0+=Math.PI*2; const yaw=cy+clamp(dy0,-0.22,0.22), t=new THREE.Vector3((A.x+mx)/2,(A.y+my)/2+0.7,(A.z+mz)/2), pitch=portrait()?0.82:0.72;   /* 2026-12-19 オーナー「マップが斜め・やりにくい」: 攻撃のたびに横(80度)へ回りこみ盤が斜めになっていた → 向きは今のまま(左右に少しだけ)・高めから寄るだけ */
+  const ys=ad(y1,cy)<=ad(y2,cy)?y1:y2; let dy0=ys-cy; while(dy0>Math.PI) dy0-=Math.PI*2; while(dy0<-Math.PI) dy0+=Math.PI*2; const yaw=cy, t=new THREE.Vector3((A.x+mx)/2,(A.y+my)/2+0.7,(A.z+mz)/2), pitch=CAM.cur?CAM.cur.pitch:CAM.pitch;   /* 2026-12-19 オーナー(iPhone)「勝手にカメラの角度が変わるのが違和感ある」: 攻撃の時は、今の向き・高さのまま寄るだけ(左右13度の回りこみ・低めへの傾きをやめる) */   /* 2026-12-19 オーナー「マップが斜め・やりにくい」: 攻撃のたびに横(80度)へ回りこみ盤が斜めになっていた → 向きは今のまま(左右に少しだけ)・高めから寄るだけ */
   const dist=Math.max(6.4,fitDist(pts,yaw,pitch,t,portrait()?{x:0.6,y0:-0.6,y1:0.6}:{x:0.72,y0:-0.62,y1:0.6})); const now=performance.now(); CAM.shot={kind:'side',t,yaw,pitch,dist,t0:now,until:now+holdMs,k:6.5}; }
-function shotOrbit(r,c,ms,pad){ const u=IN.unitAt(r,c), big=u?clamp(unitTall(u.uid)/1.9,1,1.8):1; const t=cw(r,c,0.8*big), now=performance.now(); CAM.shot={kind:'orbit',t,yaw0:(CAM.cur?CAM.cur.yaw:0)-0.25,turn:0.5,pitch:0.5,dist:(portrait()?6.4:4.6)*(pad||1)*big,t0:now,until:now+ms,k:6}; }
+function shotOrbit(r,c,ms,pad){ const u=IN.unitAt(r,c), big=u?clamp(unitTall(u.uid)/1.9,1,1.8):1; const t=cw(r,c,0.8*big), now=performance.now(); CAM.shot={kind:'orbit',t,yaw0:(CAM.cur?CAM.cur.yaw:0),turn:0,pitch:(CAM.cur?CAM.cur.pitch:CAM.pitch),dist:(portrait()?6.4:4.6)*(pad||1)*big,t0:now,until:now+ms,k:6}; }
 X.CAM=CAM; X.camMode=camMode; X.shotSide=shotSide; X.shotOrbit=shotOrbit;
 
 function wireTouch(cv){ if(WIRED===cv) return; WIRED=cv; const pt=new Map(); let drag=null, pinch=null; const CV=()=>IN.CAMV;

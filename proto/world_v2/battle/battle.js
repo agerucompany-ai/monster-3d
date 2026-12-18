@@ -6300,6 +6300,7 @@ const CSS=`
 #mb-menu{position:absolute;inset:0;z-index:44;display:none;background:rgba(4,6,14,.35)}
 #mb-menuBox{position:absolute;right:calc(8px + env(safe-area-inset-right));top:calc(54px + env(safe-area-inset-top));max-height:calc(100% - 62px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;width:min(260px,calc(100% - 16px));background:#161c2e;border:1px solid #3a4566;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 30px rgba(0,0,0,.55)}
 #mb-menuBox .mbig{width:100%;padding:12px;font-size:15px;text-align:left}
+#mb-menuBox .mclose{position:sticky;bottom:-10px;grid-column:1/-1;width:100%;min-height:48px;font-size:16px;margin-top:2px;box-shadow:0 -8px 10px #161c2e}
 #mb-menuBox .mrow{display:flex;align-items:center;gap:6px}
 #mb-menuBox .mrow.ask{background:#2a1c22;border:1px solid #7a3a34;border-radius:10px;padding:6px}
 #mb-menuBox .mrow.ask .bt{flex:1 1 0;padding:11px 6px;font-size:14px;white-space:nowrap}
@@ -6670,11 +6671,13 @@ function renderMenu(){ const box=$id('menuBox'); if(!box||!state) return;
     + `<div class="mrow"><span class="mlab">大技の演出</span><span class="seg"><button class="bt ${ci?'on':''}" data-m="ci-1">ON</button><button class="bt ${ci?'':'on'}" data-m="ci-0">OFF</button></span></div>`
     + `<div class="mrow"><span class="mlab">揺れ</span><span class="seg"><button class="bt ${FX2.motion?'on':''}" data-m="mo-1">ON</button><button class="bt ${FX2.motion?'':'on'}" data-m="mo-0">OFF</button></span></div>`
     + `<div class="mrow"><span class="mlab">音</span><span class="seg"><button class="bt ${FX2.sfx?'on':''}" data-m="sf-1">ON</button><button class="bt ${FX2.sfx?'':'on'}" data-m="sf-0">OFF</button></span></div>`
-    + ((VIEW&&VIEW.quality) ? `<div class="mrow"><span class="mlab">画質</span><span class="seg">${[['low','軽い'],['mid','ふつう'],['high','きれい']].map(t=>`<button class="bt ${VIEW.quality()===t[0]?'on':''}" data-m="vq-${t[0]}">${t[1]}</button>`).join('')}</span></div>` : '');   /* 2026-12-17 3Dの場だけ: 重い時の切り札(軽い=影なし・飾りを減らす・粒を少なく・解像度1倍) */
+    + ((VIEW&&VIEW.quality) ? `<div class="mrow"><span class="mlab">画質</span><span class="seg">${[['low','軽い'],['mid','ふつう'],['high','きれい']].map(t=>`<button class="bt ${VIEW.quality()===t[0]?'on':''}" data-m="vq-${t[0]}">${t[1]}</button>`).join('')}</span></div>` : '')
+    + `<button class="bt go mclose" data-m="close">とじる</button>`;   /* 2026-12-19 オーナー(iPhone)「メニューから閉じるが押せない」: 勝負の ≡ には「とじる」がなく、閉じるには ≡ をもう一度か、箱の外の暗い所を押すしかなかった(横向きは箱が広く、外がほとんどない) → 箱のいちばん下にいつも見える「とじる」 */   /* 2026-12-17 3Dの場だけ: 重い時の切り札(軽い=影なし・飾りを減らす・粒を少なく・解像度1倍) */
 }
 function menuClick(k){ if(k.indexOf('vq-')===0){ if(VIEW&&VIEW.setQuality){ VIEW.setQuality(k.slice(3)); try{ buildTerrain(); syncUnits(); }catch(e){} } renderMenu(); return; }
   if(k==='flee'||k==='title'){ BT._menuAsk=k; renderMenu(); return; }
   if(k==='no'){ BT._menuAsk=null; renderMenu(); return; }
+  if(k==='close'){ closeMenu(); return; }
   if(k==='yes-flee'){ closeMenu(); resignNow(); return; }
   if(k==='yes-title'){ closeMenu(); quitToTitle(); return; }
   if(/^tac-/.test(k)){ setTac(k.slice(4)); renderMenu(); return; }
