@@ -2663,6 +2663,7 @@ const THEME_TERR={
 };
 function terrPal(terr,theme){ return (THEME_TERR[theme]&&THEME_TERR[theme][terr])||TERR_PAL[terr]||TERR_PAL.plain; }
 function heightAt(x,z){   // ワールド座標→なめらかな地形高さ(セル中心ではTERR_Hに一致)
+  if(VIEW&&VIEW.heightAt) return VIEW.heightAt(x,z);   /* 2026-12-19 3Dの場: 盤は土のかたまり(マスごとに平らな上の面)。高さは見せ方の部品が返す(マスの中はどこも cellH と同じ・盤の外はまわりの地面) */
   const cx=x+(NC-1)/2, cz=z+(NR-1)/2; const c0=Math.floor(cx), r0=Math.floor(cz); let u=cx-c0, v=cz-r0; u=u*u*(3-2*u); v=v*v*(3-2*v); if(VIEW){ u=u*u*(3-2*u); v=v*v*(3-2*v); }   /* 3Dの場: マスのまん中は平ら・マスの間の坂は急に(段がはっきり見える) */
   const h00=cellH(r0,c0), h01=cellH(r0,c0+1), h10=cellH(r0+1,c0), h11=cellH(r0+1,c0+1);
   let h=(h00*(1-u)+h01*u)*(1-v)+(h10*(1-u)+h11*u)*v;
@@ -4335,7 +4336,7 @@ let _fz={until:0,start:0}, _punch=null;
 function hitStop(ms){ if(!FX2.motion||BT.headless||!(ms>0)) return; const now=performance.now(); const until=now+ms/SPD(); if(until>_fz.until){ if(!_fz.start) _fz.start=now; _fz.until=until; } }
 function fx2Frozen(){ if(!_fz.until) return false; const now=performance.now(); if(now<_fz.until) return true; const d=now-_fz.start; _fz.until=0; _fz.start=0; fx2ShiftTime(d); return false; }
 function fx2ShiftTime(ms){ for(const e of effects){ e.t0+=ms; if(e.shift) e.shift(ms); } for(const uid in sprites){ const s=sprites[uid]; if(s.anim){ s.anim.t0+=ms; if(s.m3dAnimT0!=null) s.m3dAnimT0+=ms; } if(s.move) s.move.t0+=ms; if(s.detailUntil) s.detailUntil+=ms; } _m3dLast=performance.now(); }
-function camPunch(r,c,amt,dur){ if(!FX2.motion||BT.headless||!camera) return; const w=cell2world(r,c); _punch={t0:performance.now(),dur:(dur||220)/SPD(),amt:amt||0.4,x:w.x,z:w.z}; }
+function camPunch(r,c,amt,dur){ if(VIEW) return;   /* 2026-12-19 オーナー「バトル中勝手にアップにするのやめて」: 3Dの場では当たりの時の寄りをしない */ if(!FX2.motion||BT.headless||!camera) return; const w=cell2world(r,c); _punch={t0:performance.now(),dur:(dur||220)/SPD(),amt:amt||0.4,x:w.x,z:w.z}; }
 function applyCamPunch(){ if(!_punch||!camera) return; const k=(performance.now()-_punch.t0)/_punch.dur; if(k>=1){ _punch=null; return; } const a=_punch.amt*Math.sin(Math.min(1,k)*Math.PI);
   camera.position.x+=(_punch.x-camera.position.x)*a*0.07; camera.position.z+=(_punch.z-camera.position.z)*a*0.07; camera.position.y-=a*0.45; camera.fov=36*(1-a*0.045); camera.updateProjectionMatrix(); }
 // ---- 当たりの閃光(タイプ色の星型)と斬り筋 ----
@@ -7142,7 +7143,7 @@ function gimPilSync(now){ const G=state&&state.gim; if(!_gim3||!G) return; for(c
 // 3Dの見せ方の部品へ見せる中身(読むだけ)。部品は window.MonBattleView.begin(opts.view3d, VIEW_IN) で口(VIEW)を返す
 const VIEW_IN={ get NR(){ return NR; }, get NC(){ return NC; }, get state(){ return state; }, get sprites(){ return sprites; }, get scene(){ return scene; }, get camera(){ return camera; }, get renderer(){ return renderer; }, get sel(){ return sel; }, get BT(){ return BT; }, get root(){ return ROOT; },
   get CAMV(){ return CAMV; }, get TERR_H(){ return TERR_H; }, get baseH(){ return _baseH; }, get lights(){ return {hemi:hemiLight, amb:ambLight, sun:sunLight, fill:fillLight}; }, get skyDome(){ return skyDome; }, get cloudLayer(){ return cloudLayer; },
-  get tileGroup(){ return tileGroup; }, get gridGroup(){ return gridGroup; }, get structGroup(){ return structGroup; }, get HR(){ return HR; }, get IS_MOBILE(){ return IS_MOBILE; },
+  get tileGroup(){ return tileGroup; }, get decoGroup(){ return decoGroup; }, get farGroup(){ return farGroup; }, terrPal:(t,th)=>terrPal(t,th), get gridGroup(){ return gridGroup; }, get structGroup(){ return structGroup; }, get HR(){ return HR; }, get IS_MOBILE(){ return IS_MOBILE; },
   heightAt:(x,z)=>heightAt(x,z), terrH:(r,c)=>TERR_H[terrAt(r,c)]||0, unitAt:(r,c)=>unitAt(r,c), lookOf:(k)=>lookOf(k), boardThemeNow:()=>boardThemeNow(), treeMesh:(t,s,k)=>treeMesh(t,s,k), rockMesh:(z,c,s)=>rockMesh(z,c,s), mergeStatic:(g,k)=>mergeStatic(g,k),
   m3dPlay:(I,n,f)=>m3dPlay(I,n,f), addShake:(a)=>addShake(a), hitStop:(ms)=>hitStop(ms), noLongPress(){ clearTimeout(_lpTimer); _lpTimer=0; }, mon:(u)=>mon(u), hasType:(m,t)=>hasType(m,t), rebuild(){ buildTerrain(); syncUnits(); } };
 function viewEnd(){ if(VIEW){ try{ VIEW.end&&VIEW.end(); }catch(e){} } VIEW=null; }
