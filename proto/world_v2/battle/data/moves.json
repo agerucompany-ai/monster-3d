@@ -2460,7 +2460,7 @@
    "yomi": "どらぐのゔぁ"
   },
   "dragon_toss": {
-   "name": "ワイバーンショット",
+   "name": "竜とびキバ",
    "type": "竜",
    "category": "attack",
    "role": "toss",
@@ -2476,13 +2476,13 @@
    "hit": 100,
    "crit": 0,
    "effect": {},
-   "desc": "竜を飛ばす。2マス先までとどく",
+   "desc": "とびかかって 牙でかみつく。2マス先までとどく",
    "range_class": "mid",
    "cost": "free",
-   "yomi": "わいばーんしょっと"
+   "yomi": "りゅうとびきば"
   },
   "dragon_arrow": {
-   "name": "ワイバーンアロー",
+   "name": "竜ツメはじき",
    "type": "竜",
    "category": "attack",
    "role": "arrow",
@@ -2502,10 +2502,10 @@
    "range_class": "far",
    "cost": "some",
    "enabled": false,
-   "yomi": "わいばーんあろー"
+   "yomi": "りゅうつめはじき"
   },
   "dragon_ring": {
-   "name": "ワイバーンリング",
+   "name": "竜しっぽなぎ",
    "type": "竜",
    "category": "attack",
    "role": "ring",
@@ -2524,10 +2524,10 @@
    "desc": "射程内の敵みんなに当たる",
    "range_class": "mid",
    "cost": "many",
-   "yomi": "わいばーんりんぐ"
+   "yomi": "りゅうしっぽなぎ"
   },
   "dragon_map": {
-   "name": "ワイバーンライン",
+   "name": "竜あしダッシュ",
    "type": "竜",
    "category": "attack",
    "role": "map",
@@ -2551,11 +2551,11 @@
    "desc": "まっすぐ4マスに走る",
    "range_class": "shape",
    "cost": "few",
-   "yomi": "わいばーんらいん",
+   "yomi": "りゅうあしだっしゅ",
    "note_1101": "2026-11-01 竜は必ずマップの技を持つ(オーナー決定)で使うようにした"
   },
   "dragon_buff": {
-   "name": "ワイバーンオーラ",
+   "name": "竜ぎあい",
    "type": "竜",
    "category": "buff",
    "role": "buff",
@@ -2586,10 +2586,10 @@
    "enabled": false,
    "range_class": "self",
    "cost": "few",
-   "yomi": "わいばーんおーら"
+   "yomi": "りゅうぎあい"
   },
   "dragon_debuff": {
-   "name": "ワイバーンロア",
+   "name": "竜ほえ",
    "type": "竜",
    "category": "debuff",
    "role": "debuff",
@@ -2615,7 +2615,7 @@
    "enabled": false,
    "range_class": "near",
    "cost": "few",
-   "yomi": "わいばーんろあ"
+   "yomi": "りゅうほえ"
   },
   "sig_enou": {
    "name": "灼熱地獄",
