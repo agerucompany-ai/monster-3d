@@ -288,7 +288,7 @@ function cnJoin(mid,quiet){ const Pg=window.Progress; if(!(Pg&&Pg.state&&Pg.stat
   try{ if(m.role==='fusion'){ grLearn(to); } else if(!(Pg.hasLine(to)&&Pg.knowsForm(to))){ const L=Pg.leader&&Pg.leader(); Pg.obtain(to,(L&&L.lv)||cnLv(1),'story'); } if(SAVE&&Pg.lineOf){ SAVE.evoFx=SAVE.evoFx||{}; for(const id of Pg.lineOf(to)) SAVE.evoFx[id]=1; } if(Pg.save) Pg.save(); }catch(e){ console.warn('cnJoin',e&&e.message); }
   followersSet(); if(!quiet) toast(monName(mid)+'が仲間になった！'); }
 // 2026-12-19 オーナー「ピリポンとクロッコを中国編に戻す」: 中国編の物語の間は、地図で連れの子のうしろに エリーのピリポン(70)・アレクのクロッコ(1011)もついて歩く。手持ち(勝負の me)には入れない
-const CN_PALS=[70,1011];
+const CN_PALS=[1011];   /* 2026-12-19 オーナー「ピリポンはエリーの肩の上、クロッコはそれで」: ピリポンはエリーの肩にいるので地図では歩かせない。クロッコは今までどおり列について歩く */
 const cnPalsOn=()=>{ try{ return cnOn()&&!GF()[CN_END]; }catch(e){ return false; } };
 { const _ps=partnerSet; partnerSet=function(ids){ if(!cnPalsOn()) return _ps(ids); if(!Array.isArray(ids)) ids=ids?[ids]:[]; const Pg=window.Progress, base=id=>(Pg&&Pg.baseOf)?+Pg.baseOf(+id):+id;
     ids=ids.slice(0,3).filter(Boolean).filter(id=>!CN_PALS.includes(base(id))).concat(CN_PALS); if(ids.join()===FOL.map(f=>f.id).join()) return;
