@@ -134,7 +134,7 @@ P.state=()=>prog(); P.saveObj=()=>SAVE;
 // init({save, onSave, base, arc, monsters}) → Promise
 //   save: フィールドが持っている SAVE(同じ物を渡す。省略=localStorage から読む/無ければ作る) / onSave: フィールドの saveGame(省略=自分で localStorage に書く)
 P.init=function(o){ o=o||{}; BASE=o.base||scriptBase(); if(o.arc) CFG.arc=o.arc; onSave=o.onSave||null;
-  ready=(o.monsters?Promise.resolve(o.monsters):(root.MonBattle&&root.MonBattle.MID&&Object.keys(root.MonBattle.MID).length?Promise.resolve((root.MonBattle.MONSTERS&&root.MonBattle.MONSTERS.length?root.MonBattle.MONSTERS:Object.values(root.MonBattle.MID)).slice()):fetch(BASE+'data/monsters.json?v=20261217o').then(r=>r.json())))
+  ready=(o.monsters?Promise.resolve(o.monsters):(root.MonBattle&&root.MonBattle.MID&&Object.keys(root.MonBattle.MID).length?Promise.resolve((root.MonBattle.MONSTERS&&root.MonBattle.MONSTERS.length?root.MonBattle.MONSTERS:Object.values(root.MonBattle.MID)).slice()):fetch(BASE+'data/monsters.json?v=20261220a').then(r=>r.json())))
     .then(list=>{ MON={}; MORD={}; list.forEach((m,i)=>{ MON[m.id]=m; MORD[m.id]=i; });   /* 2026-11-13 ずかんの並び=monsters.json の順 */
       SAVE=o.save||readLS()||{v:1,flags:{},unlock:{evo:false,fusion:false},owned:[],stage:'field'};
       migrateRetiredLine(SAVE); if(!SAVE[CFG.sub]) SAVE[CFG.sub]=migrate(SAVE);
