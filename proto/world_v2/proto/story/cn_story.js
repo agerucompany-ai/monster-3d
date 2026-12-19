@@ -355,14 +355,21 @@ async function cnFight(s){ const F=cnFNow(s);
 const CN_INB_T={};
 //  勝負が終わった時に、まだ画面に出ていない m の行があれば、勝ち/負けの場面の前に順に流す(全部の勝負に効く)
 async function cnInbLeft(key){ const T=CN_INB_T[key]; delete CN_INB_T[key]; if(!T) return; const left=T.C.flat().filter(L=>L&&!T.shown.has(L)); if(left.length) await runScene(left,{field:true}); }
+// 2026-12-20 勝負はフォルン(一段目)から始まる(オーナー「毎回フォルンスタート」)ので、勝負の中の台詞の「フォルコン、頼む！」などは、盤にいる今の姿の名前に置きかえて出す(進化したらその名前)。ノクトライガのような別の名の一部は変えない
+function cnNameNow(L){ try{ if(!L||typeof L.t!=='string') return L; if(L.t0==null) L.t0=L.t; let t=L.t0; const st=window.MonBattle&&MonBattle._dbg&&MonBattle._dbg.state; if(!st||!st.units) { L.t=t; return L; }
+    const back={}; for(const k in MEVO){ if(MEVO[k]) back[MEVO[k]]=+k; }
+    for(const u of Object.values(st.units)){ if(!u||u.owner!==0||!u.mid||!(u.hp>0)) continue; let b=+u.mid; while(back[b]) b=back[b]; const chain=[]; for(let m=b, g=0; m&&g<5; m=MEVO[m], g++) chain.push(m);
+      const now=MNAME[u.mid]; if(!now) continue; for(const m of chain){ const nm=MNAME[m]; if(!nm||nm===now) continue; t=t.replace(new RegExp('(^|[^ァ-ヶー])'+nm,'g'),(x,a)=>a+now); } }
+    L.t=t; }catch(e){} return L; }
 function cnInb(key,one){ const C=[]; for(let i=1;i<=9&&SC[key+'m'+i];i++) if(!one||one===i) C.push(SC[key+'m'+i]); if(!C.length||!storyOn()) return ()=>{};
+  C.forEach(A=>A.forEach(cnNameNow));
   const mid=[C[0]]; GR_BT[key]={mid}; const stop=grInbStart(key); let ci=1, hp0=0;
   const T=CN_INB_T[key]={C,shown:new Set()};   // 画面に見えた行を覚える(勝負が早く終わって出なかった行は、勝ち/負けの場面の前に流す=cnInbLeft)
   const iv=setInterval(()=>{ try{ const el=document.getElementById('grInb'); if(el&&el.style.display!=='none'&&el.style.opacity!=='0'){ const tx=(el.lastChild&&el.lastChild.textContent)||''; if(tx) for(const L of C.flat()) if(L&&typeof L.t==='string'&&L.t.includes(tx)) T.shown.add(L); } }catch(e){}
     try{ const st=window.MonBattle&&MonBattle._dbg&&MonBattle._dbg.state; if(!st||st.phase!=='battle'||ci>=C.length) return;
       const foes=Object.values(st.units||{}).filter(u=>u&&u.owner===1), hp=foes.reduce((a,u)=>a+Math.max(0,+u.hp||0),0), mx=foes.reduce((a,u)=>a+(+u.maxhp||0),0); hp0=Math.max(hp0,mx);
       const last=ci===C.length-1, k=ci-1;   // k=間の区切りの何番目か
-      if(last?(st.turn>=3||(hp0>0&&hp/hp0<0.4)):(st.turn>=3+2*k)) mid.push(C[ci++]); }catch(e){} },400);
+      if(last?(st.turn>=3||(hp0>0&&hp/hp0<0.4)):(st.turn>=3+2*k)) { C[ci].forEach(cnNameNow); mid.push(C[ci++]); } }catch(e){} },400);
   return ()=>{ clearInterval(iv); stop(); delete GR_BT[key]; }; }
 // 古代テリオンの「試し」(物語で勝った青龍・朱雀は、そのあと地図に残る): 地図の wild[].trial の旗のあとは、近づいても始まらず「再戦」のボタンから
 function cnTrials(){ if(!cnOn()||!MONS) return; const f=GF(); for(const m of MONS){ if(m.o.trial&&f[m.o.trial]) m.rematch=true; } }
