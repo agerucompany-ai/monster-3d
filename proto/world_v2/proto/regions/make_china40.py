@@ -82,9 +82,20 @@ def greek(d):
     for w_ in nw:
         if w_['id'] in (1053,1054):
             w_['id']=sw.get(w_['id'],1030 if w_['id']==1053 else 1031); w_['h']=WH.get(w_['id'],0.72)
+    for n in d['npcs']:   # 使い手の隊のコグリフも中国に出さない(4c059c2 で地図だけ直していた分。ここに無いと流し直すたびに戻る)
+        for q in n.get('party') or []:
+            if q.get('mid')==1053: q['mid']=166
     for i,id_ in enumerate(GADD.get(d['id'],[])):
         b=nw[(i*2+1)%len(nw)]
         d['wild'].append({'id':id_,'x':round(b['x']+7,2),'z':round(b['z']+5,2),'r':b['r'],'h':WH.get(id_,0.72),'g40':1})
+# ---- 野生の子の置き場所と種類(2026-12-20 オーナー「野生が全く出ないマップがある。ゴースト系は恐竜ゾーンに出さず、色んな恐竜を野生に出してよ。」)
+#   node regions/place_wild40.js が china40_wild.json に書いた表で、古代でない野生を丸ごと置きかえる(物語で歩く道のわきと、歩ける所にまんべんなく。種類の表は place_wild40.js の POOL)。
+#   禁区と村はずれは闇タイプなし・恐竜の系統(ティラチ・ラプント・ティラノス)を中心に。融合の姿と 3D の体の無い子は出さない。表が無い地図は上の wild_・GSWAP・GADD のまま。
+try: WILD40=json.load(open(os.path.join(HERE,'china40_wild.json'),encoding='utf-8'))
+except Exception: WILD40={}
+def wild40(d):
+    L=WILD40.get(d['id'])
+    if L: d['wild']=[dict(o) for o in L]+[w_ for w_ in d['wild'] if w_.get('ancient')]
 def dump(d,name,indent=1):
     w=d['walk']
     for e in d['exits']:
@@ -99,6 +110,7 @@ def dump(d,name,indent=1):
     for o in d['wild']:
         k='%s@%s,%s'%(o['id'],repr(float(o['x'])).rstrip('0').rstrip('.'),repr(float(o['z'])).rstrip('0').rstrip('.'))
         if k in mv: o['x'],o['z']=mv[k]
+    wild40(d)
     s=json.dumps(d,ensure_ascii=False,indent=indent)
     open(os.path.join(HERE,name),'w',encoding='utf-8',newline='').write(s.replace('\n','\r\n'))
     OUT[d['id']]=d
