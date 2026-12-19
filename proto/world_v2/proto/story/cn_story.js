@@ -287,6 +287,13 @@ sc(40,2,SE,'*',{post:()=>{ flag('cn_dragon'); flag('c30'); }});   // c30=北欧�
 function cnJoin(mid,quiet){ const Pg=window.Progress; if(!(Pg&&Pg.state&&Pg.state())) return; const to=CN_ELDER[mid]||mid, m=Pg.mon&&Pg.mon(to); if(!m) return;
   try{ if(m.role==='fusion'){ grLearn(to); } else if(!(Pg.hasLine(to)&&Pg.knowsForm(to))){ const L=Pg.leader&&Pg.leader(); Pg.obtain(to,(L&&L.lv)||cnLv(1),'story'); } if(SAVE&&Pg.lineOf){ SAVE.evoFx=SAVE.evoFx||{}; for(const id of Pg.lineOf(to)) SAVE.evoFx[id]=1; } if(Pg.save) Pg.save(); }catch(e){ console.warn('cnJoin',e&&e.message); }
   followersSet(); if(!quiet) toast(monName(mid)+'が仲間になった！'); }
+// 2026-12-19 オーナー「ピリポンとクロッコを中国編に戻す」: 中国編の物語の間は、地図で連れの子のうしろに エリーのピリポン(70)・アレクのクロッコ(1011)もついて歩く。手持ち(勝負の me)には入れない
+const CN_PALS=[70,1011];
+const cnPalsOn=()=>{ try{ return cnOn()&&!GF()[CN_END]; }catch(e){ return false; } };
+{ const _ps=partnerSet; partnerSet=function(ids){ if(!cnPalsOn()) return _ps(ids); if(!Array.isArray(ids)) ids=ids?[ids]:[]; const Pg=window.Progress, base=id=>(Pg&&Pg.baseOf)?+Pg.baseOf(+id):+id;
+    ids=ids.slice(0,3).filter(Boolean).filter(id=>!CN_PALS.includes(base(id))).concat(CN_PALS); if(ids.join()===FOL.map(f=>f.id).join()) return;
+    for(const f of FOL){ f.dead=true; if(f.inst){ if(f.inst.root.parent) scene.remove(f.inst.root); skFree(f.inst.root); } } FOL.length=0;
+    ids.forEach((id,i)=>{ const f={id,i,inst:null,x:HERO.x,z:HERO.z,yaw:HERO.yaw,ph:0}; FOL.push(f); monProto(id).then(g=>{ if(f.dead) return; f.inst=monMake(g); f.inst.root.scale.setScalar(0.62); scene.add(f.inst.root); partnerPlace(); }).catch(e=>console.warn('partner',e&&e.message)); }); }; }
 function cnParty5(){ const Pg=window.Progress; if(Pg&&Pg.state&&Pg.state()&&Pg.partyMax()<5) Pg.setPartyMax(5); }   // 連れて歩けるのが5体に(40話版は 15話 封印がとけた所で)
 
 // ---- 選ぶ窓(北欧編の謎が使う。まちがえても選び直せる) ----
