@@ -16,23 +16,23 @@ const ARENAS={
   hill:    { jp:'オリーヴァ村の丘',   shape:'hill',    time:'evening' },
   sea:     { jp:'海辺の岩場',         shape:'pond',    time:'day' },
   volcano: { jp:'火山',               shape:'crater',  time:'evening', deco:'crater' },
-  // --- 中国の場
-  jungle:  { jp:'禁区の密林',         shape:'roots',   time:'mist',    deco:'jungle',  ground:'#2f4a2c', fogK:0.62 },
-  marsh:   { jp:'霧の湿地',           shape:'marsh',   time:'mist',    deco:'marsh',   ground:'#3d5a4a', fogK:0.5 },
+  // --- 中国の場。2026-12-20 オーナー「山の地形ならすごい凹凸があっていいが、荒野とか草原はなるべく平面で」: 荒野・谷の底・竹林(村)・湿地・北の門=flat(陸は全部同じ高さ)/ 森=glade(根の盛りあがりは1段まで)/ 山・岩・鉱山・火口・氷の山道は でこぼこのまま
+  jungle:  { jp:'禁区の密林',         shape:'glade',   time:'mist',    deco:'jungle',  ground:'#2f4a2c', fogK:0.62 },
+  marsh:   { jp:'霧の湿地',           shape:'flat',    time:'mist',    deco:'marsh',   ground:'#3d5a4a', fogK:0.5 },
   karst:   { jp:'カルストの岩山',     shape:'karst',   time:'day',     deco:'karst' },
-  bamboo:  { jp:'竹林',               shape:'bamboo',  time:'day',     deco:'bamboo' },
+  bamboo:  { jp:'竹林',               shape:'flat',    time:'day',     deco:'bamboo' },
   mine:    { jp:'鉱山の穴',           shape:'pit',     time:'evening', deco:'mine' },
   seawall: { jp:'防潮堤の上',         shape:'wall',    time:'day',     deco:'seawall', ground:'#8d9198', far:'off', surf:'concrete' },
   deck:    { jp:'船の上',             shape:'deck',    time:'day',     deco:'ship',    ground:'#2c5f86', far:'off', surf:'wood' },
   factory: { jp:'無人の工場',         shape:'blocks',  time:'evening', deco:'factory', ground:'#6a6c70', far:'ground' },
-  canyon:  { jp:'谷の底',             shape:'canyon',  time:'day',     deco:'canyon' },
-  dunes:   { jp:'北の荒野',           shape:'dunes',   time:'evening', deco:'dunes' },
+  canyon:  { jp:'谷の底',             shape:'flat',    time:'day',     deco:'canyon' },
+  dunes:   { jp:'北の荒野',           shape:'flat',    time:'evening', deco:'dunes' },
   icepass: { jp:'凍った山道',         shape:'saddle',  time:'day',     deco:'ice' },
   thunder: { jp:'雷の岩場',           shape:'karst',   time:'storm',   deco:'karst' },
   capital: { jp:'古い都の広場',       shape:'ruins',   time:'day',     deco:'capital' },
   crater:  { jp:'火の山の火口',       shape:'crater',  time:'evening', deco:'crater' },
   dam:     { jp:'ダムの上',           shape:'wall',    time:'day',     deco:'dam',     ground:'#8d9198', far:'off', surf:'concrete' },
-  gate:    { jp:'北の門',             shape:'dunes',   time:'evening', deco:'gate',    ground:'#b89a6a', far:'ground' },   // 荒野に立つ門(31話)。まわりは砂の大地・奥に門と壁
+  gate:    { jp:'北の門',             shape:'flat',    time:'evening', deco:'gate',    ground:'#b89a6a', far:'ground' },   // 荒野に立つ門(31話)。まわりは砂の大地・奥に門と壁
 };
 // 地図 id → 場。byArea=地図の中の場所の名前(regions/*.json の areas[].n)ごとの上書き
 const MAPS={

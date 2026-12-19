@@ -67,7 +67,7 @@ const CN_BOARDS={
   cnLink: [".........", "..r...r..", ".........", ".........", ".........", "sss...sss", "sss...sss", "sss...sss", ".........", ".........", ".........", "..r...r..", "........."],   // つないだ2そうの船(35話)。まん中の3行は船の間の海で、その中央3列が つなぎ目の板(ファイアレクスがここを踏むと甲板がゆれる=gim.sway)。ここで向かい合うので、氷の技が海の上の子に当たって早い番から凍る(凍った所が渡り道になる)
   cnTop:  ["sssssssss", "sssssssss", "sssssssss", ".........", "..r...r..", ".........", "....r....", ".........", ".r.....r.", ".........", "...r.r...", ".........", "........."] };   // 防潮堤の上(ふちの向こうが海)。かげ(石)は7マスだけ=テンリュウの大技が全員半分にならない
 
-// ---- 勝負の表(gr_fights.js と同じ形。foe=相手 / anc=古代(一つの番に二回動く。四神とテンリュウはこれ=3Dの場で大きく出る) / me=こちらの隊(台本どおり・その姿で出る) / must=1 勝つまで・0 負けて進む / noPick=自分の仲間から足さない / fuse=勝負の中でできる融合 / own=勝負の中で進化できる姿) ----
+// ---- 勝負の表(gr_fights.js と同じ形。foe=相手 / anc=古代(一つの番に二回動く。四神とテンリュウはこれ=3Dの場で大きく出る) / me=こちらの隊(台本どおり。2026-12-20 から 一段目で出て 勝負の中でこの姿まで進化できる=cnInit の GR_SCRIPT head:1) / must=1 勝つまで・0 負けて進む / noPick=自分の仲間から足さない / fuse=勝負の中でできる融合 / own=勝負の中で進化できる姿) ----
 //  強さ(ai・tune)は【仮】: 人の手で合わせる前。段(1〜8 恐竜 < 15〜16 < 四神 < テンリュウ)の順だけ守る
 //  lv=相手とこちらの Lv の下限(ギリシャ編の終わり=29 の続き・中国 30〜52)。自分の子は育てた Lv
 const CN_EP_LV=[0, 30,31,32,33,34,35,36,37, 37,38,38,39,39,40,40,41, 41,42,43,43,44,45,45,46, 46,47,47,48,48,49,49,49, 49,50,50,51,51,52,52,52];   // 話ごとの Lv=その話の地図の野生の帯(1 村はずれ30／2〜7 禁区31〜36／8〜16 四川37〜41／17〜24 海門・南嶺41〜46／25〜33 北46〜49／34〜40 決戦50〜52)
@@ -453,7 +453,7 @@ function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==nul
   fetch('intro/cn40_art.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ for(const k in j){ const v=j[k]; if(!v) continue; CN_ART[k]=v; if(v.use) continue; if(v.v) BG_VER[k]=v.v; if(v.has!=null) IMG_HAS[k]=String(v.has); } }).catch(()=>{});
   Object.assign(SC,CN_SC); cnSteps(); toastEl.style.zIndex=40; Object.assign(WHO,{hao:'リュウ'});
   GR_BOARD_T.i='ice'; for(const k in CN_BOARDS) GR_BOARDS[k]=CN_BOARDS[k];
-  for(const k in CN_F) GR_SCRIPT[CN_F[k]._ep]={head:0};   // 隊は表の姿のまま出る(一段目に戻さない)
+  for(const k in CN_F){ const F=CN_F[k]; GR_SCRIPT[F._ep]={head:1, nohead:((F.gim&&F.gim.ally)||[]).slice()}; }   // 2026-12-20 オーナー「フォルコンスタートじゃなくて毎回フォルンスタートにして」: ギリシャ編と同じ決まり(grFightOpt の head:1)=表の隊は一段目(フォルン・ティラチ・ビリトラ・スノピ…)で出て、勝負の中でふつうに進化する(表の姿までは進化できる・頭の「進化！」の演出はなし)。自分で動く助っ人(gim.ally のホエリオス)は表の姿のまま。融合の子(ビャクガ・恐竜)は一段目が無いのでそのまま。ファイアレクスは フォルン→フォルコン・ティラチ→ラプント に進化してから融合
   for(const k in CN_BG) BG_ALIAS[k]=CN_BG[k];
   const _grBg=grBg; grBg=function(b){ const a=CN_BG[b]; if(a){ if(ST&&ST.bg) ST.bg.style.filter=CN_FILT[a[1]]||''; return a[0]; } return _grBg(b); };
   // 場所に入った時: 中国の地図はどこでも、今の段がここなら流す
