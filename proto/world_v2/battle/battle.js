@@ -719,12 +719,16 @@ function terrAt(r,c){ const rr=Math.min(NR-1,Math.max(0,r)), cc=Math.min(NC-1,Ma
 // ---- 3Dの見せ方の口(2026-12-17 オーナー「中国編からバトルのシステムも3Dのやつを実装して欲しい」) ----
 //   startBattle の opts.view3d がある勝負だけ、見せ方(高さ・カメラ・触った所・演出)を外の部品(battle3d/arena.js = window.MonBattleView)に任せる。無い勝負は今までの2Dのまま(VIEW=null)。
 //   VIEW が持つ口: cellH(r,c) 高さ / camTick(w,h)・focus・show・all カメラ / pickAt(px,py) 触った所 / walkPre・walkPost 毎コマ / before・timeGrade・rebuilt 盤を作る前後 / attack・evolve・fusion 演出 / sizeK 体の大きさ / hr 高さの決まり / end 片づけ
-//   高さの決まり(VIEW.hr の時だけ・オーナー12/13): 1段=高さの差 HR.STEP 以上。高い所→低い所は射程+1 / 低い所→高い所の となりの攻撃 ×0.85 / 1段のぼる移動 +1(風タイプは除く)
+//   高さの決まり(VIEW.hr の時だけ・オーナー12/13): 1段=高さの差 HR.STEP 以上。高い所→低い所は射程+1 / 低い所→高い所の となりの攻撃 ×0.85 / 1段のぼる移動 +1(風タイプと 地中に潜っている子は除く)
 var VIEW=null;
 const HR={STEP:0.25, range:1, upX:0.85, climb:1, n:{range:[0,0],up:[0,0]}};
 function hrOn(){ return !!(VIEW&&VIEW.hr); }
 function hrHi(a,b){ return hrOn() && a && b && a.r!=null && b.r!=null && a.r>=0 && b.r>=0 && (cellH(a.r,a.c)-cellH(b.r,b.c))>=HR.STEP; }
-function hrClimb(u,r,c,rr,cc){ if(!hrOn()) return 0; if(cellH(rr,cc)-cellH(r,c)<HR.STEP) return 0; if(hasType(mon(u),'風')) return 0; return HR.climb; }
+function hrClimb(u,r,c,rr,cc){ if(!hrOn()) return 0; if(cellH(rr,cc)-cellH(r,c)<HR.STEP) return 0; if(freeMove(u)) return 0; return HR.climb; }
+// 2026-12-20 オーナー「風タイプは地形による移動の制限を受けないようにして」「地面タイプで潜れるやつも潜ってる最中は移動制約なしで」:
+//   風の子と、地中に潜っている間の子(u.dug>0 で hideK なし=地の潜行。潜水・森/闇にかくれる は別)は、地形で歩数が増えない(海・溶岩も1歩・段をのぼっても+0)・潜行中も海/溶岩の下を通れる。
+//   ほかの子がいるマスは今までどおり通れない・止まれない。専用の盤の壁(spBlk)・風の向き(追い風/向かい風)・まひ/こおり は地形ではないのでそのまま
+function freeMove(u){ return !!u && (hasType(mon(u),'風') || (u.dug>0 && !u.hideK)); }
 function cellH(r,c){ if(VIEW) return VIEW.cellH(r,c); return TERR_H[terrAt(r,c)]||0; }
 
 // ======================= ユニット操作 =======================
@@ -746,7 +750,7 @@ function effMove(u){ const m=mon(u); if(u.away>0 && u.acted) return u.away;   //
   let cap=4;
   if(INSECT.has(u.mid) && state.terrain[u.r][u.c]==='forest'){ v+=1; cap=5; }   // 昆虫は森で移動+1
   if(V2ON()) v=Math.max(1, v+Math.round(statMod(u,'mob')));   // 技 v2: 移動の強化・弱体
-  if(state && state.sp && spWet(u.r) && !hasType(m,'水')) v=Math.max(1, v-1);   // 2026-10-31 専用の盤(水と時間): 水のマスは移動−1(水タイプは平気)
+  if(state && state.sp && spWet(u.r) && !hasType(m,'水') && !freeMove(u)) v=Math.max(1, v-1);   // 2026-10-31 専用の盤(水と時間): 水のマスは移動−1(水タイプは平気)
   return Math.min(v,cap);
 }
 // 自マス含む隣接8マスに terr があるか（=「海/森に隣接または上」）
@@ -819,6 +823,7 @@ function areaTargets(u){
 function traitNote(u){ const m=mon(u);
   const out=[];
   if(hasType(m,'風')) out.push('隣接のみ');
+  if(freeMove(u)) out.push('移動:地形むし');
   if((hasType(m,'水')||hasType(m,'氷')) && nearTerrain(u,'sea')) out.push('海:射程+1');
   if((hasType(m,'炎')||hasType(m,'森')) && nearTerrain(u,'forest')) out.push('森:射程+1'+(hasType(m,'炎')?'&全体(味方巻込)':''));
   if(hasType(m,'雷') && nearTerrain(u,'sea')) out.push('海:海上の敵全員に通電(味方巻込)');
@@ -841,7 +846,6 @@ function moveTargets(u){
     for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){
       const rr=r+dr, cc=c+dc; if(rr<0||cc<0||rr>=NR||cc>=NC)continue;
       const k=rr+','+cc; if(k===start) continue;
-      if(u.dug>0 && !u.hideK && (state.terrain[rr][cc]==='sea'||state.terrain[rr][cc]==='lava')) continue;   // 潜行中は海・溶岩を潜って越えられない
       const nd=d+moveCost(u,rr,cc)+hrClimb(u,r,c,rr,cc); if(nd>maxd) continue;
       if(spBlk(rr,cc)) continue;   // 2026-10-31 専用の盤: 守る相手・壁のマス
       const occ=unitAt(rr,cc);
@@ -1291,14 +1295,14 @@ function doHealOne(u){   // 単体回復: 最も傷ついた味方1体をHP+600(
   toast(`${mon(u).name}の単体回復 → ${mon(t).name} にHP+${got}`);
   afterAction();
 }
-// 地タイプ：潜行（2ターン地中で無敵・攻撃不可・海は越えられない・移動は可）
+// 地タイプ：潜行（2ターン地中で無敵・攻撃不可・移動は可。2026-12-20 潜っている間は地形の移動の制限なし=海・溶岩の下も通れる）
 function doDig(u){
   if(netGuestIntercept('dig',{uid:u.uid})) return;
   if(!canAtkMP(u)){ toast('攻撃MPが切れた'); return; }
   spendAtkMP(u);                               // 潜行は攻撃MP枠を消費
   u.dug=DIG_TURNS; u.acted=true;
   healFx(u.r,u.c); floatText(u.r,u.c,IC('dig')+'潜行！','#c9a24a');
-  toast(`${mon(u).name}が地中へ潜行！ ${DIG_TURNS}ターン無敵で移動（攻撃・海/溶岩越え不可）`);
+  toast(`${mon(u).name}が地中へ潜行！ ${DIG_TURNS}ターン無敵で移動（攻撃不可・地形の制限なし）`);
   syncUnits(); updateUI();
   if(ONLINE&&isHost()) netPush();
 }
@@ -5694,7 +5698,7 @@ function addWet(t, mix, o, mirrorPt, lock, base){ const H=MIDR, N=NR*NC; const K
 // 本番の章テーマ(castle/mountain/coast…)は、作った盤の割合から
 function themeMix(name){ const t=genTheme(name); if(!t) return null; const f={}; for(const row of t) for(const v of row) f[v]=(f[v]||0)+1; return f; }
 // ---- 歩数・かげ ----
-function moveCost(u, r, c){ if(!T3()) return 1; if(gimHas('float',u)) return 1;   /* 2026-12-17 浮いている子(19・20話のセイリュウ)は海・がれきの上も普通に動ける(竜で海が重く、1番に1マスしか進めず5番のうちに届かなかった) */ const t=state.terrain[r][c]; const k=TACT.cost[t]; if(!k) return 1; const m=mon(u);
+function moveCost(u, r, c){ if(!T3()) return 1; if(freeMove(u)) return 1;   /* 2026-12-20 風の子・地中に潜っている子は地形の歩数なし */ if(gimHas('float',u)) return 1;   /* 2026-12-17 浮いている子(19・20話のセイリュウ)は海・がれきの上も普通に動ける(竜で海が重く、1番に1マスしか進めず5番のうちに届かなかった) */ const t=state.terrain[r][c]; const k=TACT.cost[t]; if(!k) return 1; const m=mon(u);
   if(t==='sea' && (hasType(m,'水')||hasType(m,'氷')||hasType(m,'風'))) return 1; if(t==='lava' && hasType(m,'炎')) return 1; return k; }
 function coverOn(att, def, mv){ if(!T3() || !def || def.r==null || (mv&&(mv._combo||mv.target==='map'))) return false; if(att && att.owner!=null && chargeX(att,mv)>0) return false; /* 突進はかげをむし */ return TACT.cover.terr.includes(state.terrain[def.r][def.c]) && cheby(att,def)>=TACT.cover.minDist; }
 function balX(m, k){ let x=1; for(const ty of monTypes(m)){ const b=TACT.bal[ty]; if(b && b[k]!=null) x*=b[k]; } return x; }
@@ -7154,7 +7158,7 @@ const API={ init, startBattle, get view3dOn(){ return !!VIEW; }, get viewIn(){ r
   setTac(t){ setTac(t); return BT.tac; },
   setAuto(v){ if(v===2||v==='fast'){ BT.fastPref=true; setAutoMode(2); } else if(!!v!==BT.auto) toggleAuto(); return BT.auto; },
   // 確認用(test.html・puppeteer)
-  _dbg:{ get state(){ return state; }, dive(u){ return {can:canDive(u), wet:onWet(u)}; }, mvTo(u,r,c){ moveUnit(u,r,c); }, doDive(u){ doDive(u); }, tg(u){ return attackTargetsV2(u,null).map(e=>e.uid); }, hid(t,a){ return hidFrom(t,a,null); }, cond(u){ return condHtml(u); }, detail(u){ showMonsterDetail(u.mid,u); }, sync(){ syncUnits(); updateUI(); }, busy(){ try{ return !!(animBusy()||(_seq&&!_seq.done)); }catch(e){ return false; } },   // 2026-11-06 演出・技の帯・ダメージの数字が出ている間(物語の勝負の中の吹き出しを待たせる)
+  _dbg:{ get state(){ return state; }, dive(u){ return {can:canDive(u), wet:onWet(u)}; }, mvTo(u,r,c){ moveUnit(u,r,c); }, mt(u){ return moveTargets(u); }, freeMove(u){ return freeMove(u); }, doDive(u){ doDive(u); }, tg(u){ return attackTargetsV2(u,null).map(e=>e.uid); }, hid(t,a){ return hidFrom(t,a,null); }, cond(u){ return condHtml(u); }, detail(u){ showMonsterDetail(u.mid,u); }, sync(){ syncUnits(); updateUI(); }, busy(){ try{ return !!(animBusy()||(_seq&&!_seq.done)); }catch(e){ return false; } },   // 2026-11-06 演出・技の帯・ダメージの数字が出ている間(物語の勝負の中の吹き出しを待たせる)
     cam(){ return {uz:CAMV.uz, z:CAMV.cZ, x:CAMV.cx, zz:CAMV.cz, show:CAMV.showZ, ptrs:CAMV.ptrs.size, dragged:CAMV.dragged, pick:pickEnabled}; }, camAll(){ camAll(); }, camZoom(z){ CAMV.uz=z; CAMV.cZ=z; camBtnSync(); },   // 2026-10-30 確認用: 寄りのカメラ
     unitPx(uid){ const s=sprites[uid]; if(!s||!camera) return null; const rc=renderer.domElement.getBoundingClientRect(); const h=(s.m3d&&s.m3d.h)||s.sc||1; const p=s.grp.position; const a=new THREE.Vector3(p.x,p.y,p.z).project(camera), b=new THREE.Vector3(p.x,p.y+h,p.z).project(camera); const c=new THREE.Vector3(p.x+1,p.y,p.z).project(camera); return {w:Math.round((c.x-a.x)*rc.width/2), h:Math.round((b.y-a.y)*rc.height/2), x:Math.round((a.x*0.5+0.5)*rc.width), y:Math.round((-a.y*0.5+0.5)*rc.height)}; }, clear(){ clearSel(); }, tagURL(t,k){ const tx=tagTex(t,k); return tx.image.toDataURL(); },
     cellPx(r,c){ if(!renderer||!camera) return null; const w=cell2world(r,c); const v=new THREE.Vector3(w.x, cellH(r,c)+0.05, w.z).project(camera); const rc=renderer.domElement.getBoundingClientRect(); return [rc.left+(v.x+1)/2*rc.width, rc.top+(-v.y+1)/2*rc.height]; },
