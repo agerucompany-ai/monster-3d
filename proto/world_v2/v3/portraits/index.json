@@ -216,6 +216,7 @@
   },
   "hao": {
    "name": "リュウ",
+   "note": "2026-12-20 リュウを12歳・160cmの少年に変更(設定画 ryu12_C)。6表情とも左向き(画面の左へ斜め)に描き直し・BEN3で背景抜き・640角",
    "faces": {
     "normal": "hao_normal.webp",
     "smile": "hao_smile.webp",
@@ -225,12 +226,12 @@
     "angry": "hao_angry.webp"
    },
    "facing": {
-    "normal": "front",
-    "smile": "front",
-    "surprised": "front",
-    "serious": "front",
-    "sad": "front",
-    "angry": "front"
+    "normal": "left",
+    "smile": "left",
+    "surprised": "left",
+    "serious": "left",
+    "sad": "left",
+    "angry": "left"
    }
   },
   "tarik": {
