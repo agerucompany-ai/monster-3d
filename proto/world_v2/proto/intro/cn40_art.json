@@ -357,11 +357,6 @@
   "has": "hao,hero,alek",
   "v": "202612182"
  },
- "anime_cn40_07_5b": {
-  "at": "ヤマトたちは",
-  "has": "hao,hero,elly,alek,noa",
-  "v": "202612184"
- },
  "anime_cn40_07_4l": {
   "use": "anime_cn40_07_3c"
  },
@@ -798,11 +793,6 @@
  "anime_cn40_17_1c": {
   "at": "ダムを動かす",
   "has": "lucas,hao,alek",
-  "v": "202612182"
- },
- "anime_cn40_17_1d": {
-  "at": "夜明け前、一",
-  "has": "hao,hero,elly,alek",
   "v": "202612182"
  },
  "anime_cn40_17_1e": {
@@ -1256,11 +1246,6 @@
   "has": "",
   "v": "202612181"
  },
- "anime_cn40_25_3b": {
-  "at": "夜の砂漠",
-  "has": "hero,elly,alek,hao,noa",
-  "v": "202612182"
- },
  "anime_cn40_25_3c": {
   "at": "うそ……",
   "has": "hero,elly",
@@ -1646,11 +1631,6 @@
  "anime_cn40_33_1b": {
   "at": "リュウが捕ま",
   "has": "hero,noa",
-  "v": "202612182"
- },
- "anime_cn40_33_1c": {
-  "at": "ライガとレパ",
-  "has": "hero,elly,alek,noa",
   "v": "202612182"
  },
  "anime_cn40_33_1d": {
