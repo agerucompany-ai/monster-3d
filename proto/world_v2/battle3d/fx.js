@@ -211,19 +211,19 @@ FX.attack=function(q){ if(!root) return null; const ty=tyOf(q.ty); const S=0.85+
         after(60,()=>{ impact('雷',tgt,S*1.1,true); linger('雷',tgt,S); try{ q.onHit(x); }catch(e){ console.error(e); } }); }); });
     last=HT+60+cells.length*90; }
   else { charge(ty,A,chargeMs,S); cells.forEach((x,i)=>{ const t=strike(x,i,chargeMs+i*(q.mode==='map'?110:80)); if(t>last) last=t; }); }
-  try{ E.shotSide({r:q.ar,c:q.ac}, cells.slice(0,4), (last+1500)/FX.rate); }catch(e){}
+  /* 2026-12-19 オーナー「バトル中勝手にアップにするのやめて」: 攻撃の時に カメラを寄せない */
   dim((E.P&&E.P.time==='night')?0.12:0.3, last+450);
   return last; };
 
 // ---------------------------------------------------------------- 進化・融合(battle.js の演出に、光の柱と回りこむカメラを足す)
 FX.evolve=function(r,c,o){ if(!root) return; const P=cellP(r,c); const gold=o&&o.clutch?0xffa050:0xfff0a0;
-  try{ E.shotOrbit(r,c,2700,1); }catch(e){}
+  /* 2026-12-19 カメラは まわりこまない(オーナー「勝手にアップにするのやめて」) */
   pillar(P,gold,0.4,9,1900,{op:0.55,rise:0.3,widen:0.2}); for(let i=0;i<3;i++) ring(P,gold,0.2,1.8+i*0.5,800,{delay:i*260,op:0.8});
   emit(1200,14,k=>{ const a=k*20, rr=1.2-0.9*k; pt({x:P.x+Math.cos(a)*rr,y:P.y+0.1+k*2.2,z:P.z+Math.sin(a)*rr,vx:-Math.sin(a)*1.5,vy:1.4,vz:Math.cos(a)*1.5,life:520,s0:0.18,s1:0.03,c0:0xffffff,c1:gold,drag:1}); });
   after(1050,()=>{ const c0=V(P.x,P.y+0.8,P.z); glow(c0,0xffffff,1.5,260,{op:1}); glow(c0,gold,3.4,520,{op:0.4}); flash('#fff6c8',0.3,140); ring(P,0xffffff,0.3,3.6,700); pillar(P,gold,0.5,11,700,{op:0.7,widen:0.1}); burst(c0,90,{c0:0xffffff,c1:gold,v0:2,v1:7,drag:1.4,g:1,l0:600,l1:1400,s0:0.1,s1:0.24}); shake(0.3);
     emit(1400,40,()=>pt({x:P.x+rnd(-1.2,1.2),y:P.y+rnd(2,3.4),z:P.z+rnd(-1.2,1.2),vy:-1,life:1200,s0:0.1,s1:0.03,c0:0xffffff,c1:gold,sw:0.4})); }); };
 FX.fusion=function(r,c,ca,cb){ if(!root) return; const P=cellP(r,c), c0=V(P.x,P.y+0.8,P.z); const A=ca||0x60b0ff, Bc=cb||0xff80c0;
-  try{ E.shotOrbit(r,c,2800,1.15); }catch(e){}
+  /* 2026-12-19 カメラは まわりこまない(オーナー「勝手にアップにするのやめて」) */
   emit(700,12,k=>{ for(const [col,ph] of [[A,0],[Bc,Math.PI]]){ const a=k*14+ph, rr=2.0*(1-k)+0.15; pt({x:P.x+Math.cos(a)*rr,y:P.y+0.3+k*0.9,z:P.z+Math.sin(a)*rr,vx:-Math.sin(a)*1.2,vz:Math.cos(a)*1.2,life:480,s0:0.3,s1:0.04,c0:0xffffff,c1:col,drag:1}); } });
   ring(P,A,2.4,0.2,700,{op:0.8}); ring(P,Bc,1.8,0.2,700,{op:0.8,delay:80}); dome(c0,0xffffff,1.2,700,{implode:true,op:0.7});
   after(720,()=>{ glow(c0,0xffffff,1.6,260,{op:1}); glow(c0,A,3.4,520,{op:0.4}); flash('#ffffff',0.3,140); pillar(P,A,0.4,9,900,{op:0.6}); pillar(V(P.x+0.15,P.y,P.z),Bc,0.3,11,900,{op:0.6}); ring(P,0xffffff,0.3,4,800); ring(P,A,0.3,3,900,{delay:120}); ring(P,Bc,0.3,2.4,900,{delay:240});
