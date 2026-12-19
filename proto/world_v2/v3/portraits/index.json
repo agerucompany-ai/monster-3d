@@ -347,7 +347,7 @@
   },
   "wang": {
    "name": "ワン",
-   "note": "中国編_人物とテリオン設定画_20261216/wang.png と 中国編_会話の顔_20261217 から(白背景を抜いて640角・2026-12-17)",
+   "note": "中国編_人物とテリオン設定画_20261216/wang.png と 中国編_会話の顔_20261217 から(白背景を抜いて640角・2026-12-17) / 2026-12-20 会話の向きに合わせて6表情とも左向き(画面の左へ斜め)に描き直し・BEN3で背景抜き",
    "faces": {
     "normal": "wang_normal.webp",
     "smile": "wang_smile.webp",
@@ -357,17 +357,17 @@
     "angry": "wang_angry.webp"
    },
    "facing": {
-    "normal": "front",
-    "smile": "front",
-    "surprised": "front",
-    "serious": "front",
-    "sad": "front",
-    "angry": "front"
+    "normal": "left",
+    "smile": "left",
+    "surprised": "left",
+    "serious": "left",
+    "sad": "left",
+    "angry": "left"
    }
   },
   "dominic": {
    "name": "ドミニク",
-   "note": "中国編_人物とテリオン設定画_20261216/dominic.png と 中国編_会話の顔_20261217 から(白背景を抜いて640角・2026-12-17)",
+   "note": "中国編_人物とテリオン設定画_20261216/dominic.png と 中国編_会話の顔_20261217 から(白背景を抜いて640角・2026-12-17) / 2026-12-20 会話の向きに合わせて6表情とも左向き(画面の左へ斜め)に描き直し・BEN3で背景抜き",
    "faces": {
     "normal": "dominic_normal.webp",
     "smile": "dominic_smile.webp",
@@ -377,12 +377,12 @@
     "angry": "dominic_angry.webp"
    },
    "facing": {
-    "normal": "front",
-    "smile": "front",
-    "surprised": "front",
-    "serious": "front",
-    "sad": "front",
-    "angry": "front"
+    "normal": "left",
+    "smile": "left",
+    "surprised": "left",
+    "serious": "left",
+    "sad": "left",
+    "angry": "left"
    }
   },
   "julian": {
@@ -547,7 +547,7 @@
   },
   "toma": {
    "name": "トマ",
-   "note": "中国編_人物とテリオン設定画_20261216/toma.png と 中国編_会話の顔_20261217 から(白背景を抜いて640角・2026-12-17)",
+   "note": "中国編_人物とテリオン設定画_20261216/toma.png と 中国編_会話の顔_20261217 から(白背景を抜いて640角・2026-12-17) / 2026-12-20 会話の向きに合わせて6表情とも左向き(画面の左へ斜め)に描き直し・BEN3で背景抜き",
    "faces": {
     "normal": "toma_normal.webp",
     "smile": "toma_smile.webp",
@@ -557,12 +557,12 @@
     "angry": "toma_angry.webp"
    },
    "facing": {
-    "normal": "front",
-    "smile": "front",
-    "surprised": "front",
-    "serious": "front",
-    "sad": "front",
-    "angry": "front"
+    "normal": "left",
+    "smile": "left",
+    "surprised": "left",
+    "serious": "left",
+    "sad": "left",
+    "angry": "left"
    }
   },
   "caleb": {
