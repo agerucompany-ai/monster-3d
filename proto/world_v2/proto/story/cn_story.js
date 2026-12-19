@@ -3,7 +3,8 @@
 //  台詞は story/cn_scenes.js(story/cn40_build.js が cn40_src/epNN.json から作る。台本の山場を短くまとめた物。行の f=顔の表情)。
 //  ギリシャ編の共通のしかけ(gr_story.js の AREA_RULE・startEncounter の after/next・勝負の表の組み立て grFightOpt・勝負の中の吹き出し grInbStart)の上にのせる。
 //  流れ: 下の CN_STEPS を上から順に1つずつ。どの段も「終わった所で旗(段の id)を立てて記録」するので、どこでやめても続きから。
-//   kind: scene=場面(地図の上で流す) / battle=勝負(勝ち負けを id+'_b' に記録→あとの場面 key+'w'/'l'→旗) / go=地図を移る / tp=同じ地図の中で場所を移る / fn=しかけ
+//   kind: scene=場面(地図の上で流す) / battle=勝負(勝ち負けを id+'_b' に記録→あとの場面 key+'w'/'l'→旗) / go=地図を移る(2026-12-20 から: ヤマトが自分で歩いて出口を通る。ride=乗り場で「乗る」を押した時だけ移る。auto=前のようにすぐ移る) / tp=同じ地図の中で場所を移る(今は使っていない) / fn=しかけ
+//   near:[x,z,r]=その点のそばまで歩いて来た時(場所の名前では分けられない所)
 //   map+at: その地図のその場所に入った時(at '*' はどこでも=前の段に続けて流す)。obj=目的の表示(その段を待っている間)
 //  場面キー c40_NN_M(NN=話・M=場面の順)。話が終わった旗 c40_NN。40話の終わりに c30(北欧編の始まり)も立てる。
 //   1話に 場面_1 → 勝負_2(m1・m2=勝負の中の吹き出し / w=勝った / l=負けた) → 場面_3。勝負が2つの話(5・7・22・23・30・37)は 場面_3 のあと 勝負_4 → 場面_5。勝負なしの話(8・12・32・40)は 場面_1 → 場面_2
@@ -152,10 +153,10 @@ const BA='cn_bamboo', BD='cn_border', OA='cn_oasis', PL='cn_plateau', DW='cn_dee
   OU='cn_outer', B='cn_bund', SE='cn_sea', FA='cn_factory', KA='cn_karst', NO='cn_north', BY='cn_baiyun', FL='cn_fleet', WA='cn_wall';
 function cnSteps(){   // CN_TOD(場面ごとの時刻・cn_scenes.js)を読んでから組む(cnInit から)
 // === 禁区(1〜8話) ===
-go(1,'g',BA,BD,'in_bamboo',{objAway:'丘の空の船乗り場から、中国の四川へ'});   // 第1話 見捨てられた土地(入口=四川の村に着く→すぐ村はずれへ→勝負→村の広場)
+go(1,'g',BA,BD,'in_bamboo',{auto:1,objAway:'丘の空の船乗り場から、中国の四川へ'});   // 第1話 見捨てられた土地(入口=四川の村に着く→すぐ村はずれへ→勝負→村の広場)
 sc(1,1,BD);
 bt(1,2,BD);
-go(1,'g2',BD,BA,'in_border');
+go(1,'g2',BD,BA,'in_border',{obj:'リュウと一緒に、四川の村へ'});
 sc(1,3,BA,'村の広場',{obj:'リュウと一緒に、村の広場へ'});
 go(2,'g',BA,OA,'in_border');   // 第2話 湿地の首(霧の湿地)
 sc(2,1,OA,'泥の岸',{obj:'足あとを追って、泥の岸へ'});
@@ -196,10 +197,10 @@ sc(12,1,BA); sc(12,2,BA);
 go(13,'g',BA,FR,'in_bamboo');   // 第13話 毒の水(前線の谷の毒の泥の池)
 sc(13,1,FR);
 bt(13,2,FR); sc(13,3,FR);
-go(14,'g',FR,PIL,'bridge');   // 第14話 橋(吊り橋)
-sc(14,1,PIL);
+go(14,'g',FR,PIL,'in_kunlun');   // 第14話 橋(吊り橋)
+sc(14,1,PIL,'吊り橋',{obj:'谷を南へ下って、吊り橋へ'});
 bt(14,2,PIL); sc(14,3,PIL);
-tp(15,'t',PIL,0,25,3.14159);   // 第15話 父と子(封印の岩)
+// 第15話 父と子(封印の岩)。吊り橋から歩いて戻る
 sc(15,1,PIL,'封印の岩',{obj:'光っている、封印の岩へ'});
 bt(15,2,PIL); sc(15,3,PIL);
 go(16,'g',PIL,PS,'in_pillars');   // 第16話 鉱山を取る(四川の鉱山)
@@ -215,8 +216,8 @@ go(18,'g',GO,OU,'in_gorges');   // 第18話 壁の内と外(壁の外の町→�
 sc(18,1,OU);
 go(18,'g2',OU,SE,'in_outer');
 bt(18,2,SE); sc(18,3,SE);
-go(19,'g',SE,OU,'in_wall');   // 第19話 台風(壁の外の町・古い水門)
-sc(19,1,OU);
+go(19,'g',SE,OU,'in_sea');   // 第19話 台風(壁の外の町・古い水門)
+sc(19,1,OU,['古い水門','壁の上への階段'],{obj:'町の西のはしの、古い水門へ'});
 bt(19,2,OU); sc(19,3,OU);
 go(20,'g',OU,SE,'in_outer');   // 第20話 青龍(海門の港と防波堤)
 sc(20,1,SE,'防波堤',{obj:'港の先の、防波堤へ'});
@@ -225,8 +226,8 @@ go(21,'g',SE,FA,'in_outer');   // 第21話 無人の森(南嶺・無人の工場
 sc(21,1,FA);
 bt(21,2,FA,{at:'大通り',obj:'工場の森の、大通りへ'});
 sc(21,3,FA);
-go(22,'g',FA,KA,'in_fleet');   // 第22話 朱雀(ジュリアの屋敷の中庭)
-sc(22,1,KA);
+go(22,'g',FA,KA,'in_factory');   // 第22話 朱雀(ジュリアの屋敷の中庭)
+sc(22,1,KA,'ジュリアの屋敷の中庭',{obj:'南嶺を抜けて、ジュリアの屋敷へ'});
 bt(22,2,KA); sc(22,3,KA);
 bt(22,4,KA); sc(22,5,KA);
 sc(23,1,KA);   // 第23話 現場統括
@@ -268,25 +269,22 @@ go(34,'g',BY,FL,'in_baiyun');   // 第34話 港の艦隊(広東の港)
 sc(34,1,FL);
 bt(34,2,FL,{at:'港の岸壁',obj:'古い線路の駅から、港の岸壁へ'});
 sc(34,3,FL);
-tp(35,'t',FL,0,-30,0);   // 第35話 囮と朱雀の風(渡し板の前→つないだ船)
+// 第35話 囮と朱雀の風(岸壁から歩いて、渡し板→つないだ船)
 sc(35,1,FL,['つないだ船','渡し板'],{obj:'渡し板を渡って、つないだ船へ'});
 bt(35,2,FL); sc(35,3,FL);
 sc(36,1,FL);   // 第36話 紅蓮の海、壁の上の本陣(旗艦)
 bt(36,2,FL); sc(36,3,FL);
-go(37,'g',FL,OU,'in_sea');   // 第37話 白虎対雷虎／壁をのぼる(壁の外の町)
+go(37,'g',FL,OU,'in_sea',{ride:{at:'冷たい水の船着き場',n:'船に乗る'},obj:'港の船着き場から、船で海門へ'});   // 第37話(海をこえるので、船着き場で「船に乗る」) 白虎対雷虎／壁をのぼる(壁の外の町)
 sc(37,1,OU);
 bt(37,2,OU); sc(37,3,OU);
-tp(37,'t',OU,-37,-30,0);   // 壁の上への階段の前
-bt(37,4,OU); sc(37,5,OU);
+bt(37,4,OU,{at:'壁の上への階段',obj:'町の西の、壁の上への階段へ'}); sc(37,5,OU);
 go(38,'g',OU,WA,'in_outer');   // 第38話 真の切り札(防潮堤の上)
-tp(38,'t',WA,-16,0,-1.5708);   // 古い水門の手前(壁の上は x=-24 の柵から西=ワンの本陣へは入れない)
-sc(38,1,WA);
+sc(38,1,WA,'*',{near:[-16,0,7],obj:'壁の上を西へ、古い水門の上へ'});   // 古い水門の手前(壁の上は x=-24 の柵から西=ワンの本陣へは入れない)
 bt(38,2,WA); sc(38,3,WA);
 sc(39,1,WA);   // 第39話 夜明けまで
 bt(39,2,WA); sc(39,3,WA);
-go(40,'g',WA,BA,'in_border');   // 第40話 ひとつになる大地(四川の村→海門の港。防波堤の先の船で北欧へ)
-sc(40,1,BA);
-go(40,'g2',BA,SE,'in_outer');
+sc(40,1,WA);   // 第40話 ひとつになる大地(壁の上→歩いて海門の港へ。防波堤の先の船で北欧へ)
+go(40,'g2',WA,SE,'in_outer',{obj:'壁を下りて、海門の港へ'});
 sc(40,2,SE,'*',{post:()=>{ flag('cn_dragon'); flag('c30'); }});   // c30=北欧編の始まり(本体の onFlag が egSkip で北欧へつなぐ)
 { let t=null; CN_STEPS.forEach((s,i)=>{ const n=CN_STEPS[i+1]; s.last=!n||n.ep!==s.ep; if(s.kind==='go') t=s.tod||t; else if(s.tod) t=s.tod; s.todE=t; }); }   // todE=その段の時刻(前の段から引きつぐ)
 }
@@ -316,7 +314,7 @@ function cnAsk(label,opts){ return new Promise(res=>{ const w=document.createEle
 // ---- 段を進める ----
 function cnFill(f){ let last=-1; CN_STEPS.forEach((s,i)=>{ if(f[s.id]) last=i; }); for(let i=0;i<last;i++){ const s=CN_STEPS[i]; if(!f[s.id]&&(s.kind==='go'||s.kind==='tp')) f[s.id]=1; } }   // あとから足した「地図を移る」段は、先の段が済んでいれば済みにする(途中のセーブを前へ戻さない)
 function cnCur(){ const f=GF(); if(!cnOn()) return null; for(const s of CN_STEPS) if(!f[s.id]) return s; return null; }
-function cnHere(s){ if(!s||s.map!==MAP) return false; if(!s.at||s.at==='*') return true; return (Array.isArray(s.at)?s.at:[s.at]).includes(AREA); }
+function cnHere(s){ if(!s) return false; if(s.kind==='go'&&!s.auto) return MAP===s.to; if(s.map!==MAP) return false; if(s.near) return Math.hypot(HERO.x-s.near[0],HERO.z-s.near[1])<s.near[2]; if(!s.at||s.at==='*') return true; return (Array.isArray(s.at)?s.at:[s.at]).includes(AREA); }
 let CN_RUN=false, CN_RETRY=false;
 async function cnRun(){ if(CN_RUN) return; CN_RUN=true;
   try{ for(let g=0;g<400;g++){ const s=cnCur(); if(!s||!cnHere(s)||STORY||TRANS||ENC) break; const ok=await cnStep(s); cnTrials(); if(!ok) break; } }
@@ -330,7 +328,7 @@ async function cnScene(k,s){ const L0=SC[k]; if(!L0||!L0.length) return; const A
 async function cnStep(s){ const f=GF(); if(!f.cn40Mig) f.cn40Mig=1;   // 40話版で始めた印(古いセーブの移しかえ cnMigrate をかけない)
   if(s.todE&&s.kind!=='go'&&TODN!==s.todE&&TOD[s.todE]) setTime(s.todE,true);
   if(s.kind==='scene'){ await cnScene(s.key,s); }
-  else if(s.kind==='go'){ await goMap(s.to,s.toAt); if(MAP!==s.to) return false; if(s.tod&&TOD[s.tod]) setTime(s.tod,true); }
+  else if(s.kind==='go'){ if(MAP!==s.to){ if(!s.auto) return false; await goMap(s.to,s.toAt); if(MAP!==s.to) return false; } if(s.tod&&TOD[s.tod]) setTime(s.tod,true); }   // 2026-12-20 歩いて着いた時に済みにする(auto の段だけ前のようにすぐ移る)
   else if(s.kind==='tp'){ await cnTp(s.x,s.z,s.yaw); }
   else if(s.kind==='fn'){ await s.f(); }
   else if(s.kind==='battle'){ const b=f[s.id+'_b'];
@@ -369,10 +367,46 @@ function cnInb(key,one){ const C=[]; for(let i=1;i<=9&&SC[key+'m'+i];i++) if(!on
 // 古代テリオンの「試し」(物語で勝った青龍・朱雀は、そのあと地図に残る): 地図の wild[].trial の旗のあとは、近づいても始まらず「再戦」のボタンから
 function cnTrials(){ if(!cnOn()||!MONS) return; const f=GF(); for(const m of MONS){ if(m.o.trial&&f[m.o.trial]) m.rematch=true; } }
 
+// ---- 2026-12-20 オーナー「バトル終わったら勝手にマップ移動せずに、その場に留まり、自分で移動するように」 ----
+//  地図を移る段(kind:'go')は、ギリシャ編(2026-11-17)と同じに、ヤマトが自分で歩いて出口を通る。遠い地図へは、出口のつながり(CN_LINKS・regions/cn_*.json の exits と同じ)をたどった次の地図への出口を目的にする。
+//  道すじの出口は、物語の旗(need:c40_40)がまだでも通れる(本体の grExitOk が grGoStep・grNextHop を見る=cnInit でつなぐ)。出口の上の黄色の印も本体の grGoMarkTick。
+//  歩く道の無い所(海をこえる)は ride: 乗り場(場所の名前)まで歩くと「乗る」のボタンが出て、押した時だけ移る。壁の内の町 cn_bund・古い都 cn_capital・壁の上の柵の向こう(広東の港↔防潮堤)は道すじに入れない
+const CN_LINKS={cn_bamboo:['cn_border','cn_front'], cn_border:['cn_bamboo','cn_oasis'], cn_oasis:['cn_border','cn_plateau'], cn_plateau:['cn_oasis','cn_deepwood'], cn_deepwood:['cn_plateau','cn_thunder'], cn_thunder:['cn_deepwood','cn_lake'], cn_lake:['cn_thunder','cn_fossil'], cn_fossil:['cn_lake','cn_front'],
+  cn_front:['cn_fossil','cn_bamboo','cn_kunlun'], cn_kunlun:['cn_front','cn_pillars'], cn_pillars:['cn_kunlun','cn_pass'], cn_pass:['cn_pillars','cn_gorges'], cn_gorges:['cn_pass','cn_outer','cn_north'], cn_outer:['cn_gorges','cn_sea','cn_factory','cn_wall'], cn_sea:['cn_outer'],
+  cn_factory:['cn_outer','cn_karst'], cn_karst:['cn_factory','cn_fleet'], cn_north:['cn_gorges','cn_baiyun'], cn_baiyun:['cn_north','cn_fleet'], cn_fleet:['cn_baiyun','cn_karst'], cn_wall:['cn_outer']};
+function cnRoute(from,to){ if(!from||!to||!CN_LINKS[from]) return null; const prev={[from]:from}, q=[from];
+  while(q.length){ const c=q.shift(); if(c===to) break; for(const n of CN_LINKS[c]||[]) if(!(n in prev)){ prev[n]=c; q.push(n); } }
+  if(!(to in prev)) return null; const R=[to]; while(R[0]!==from) R.unshift(prev[R[0]]); return R; }   // [from, …, to]
+function cnNextHop(from,to){ if(from===to) return null; const R=cnRoute(from,to); return R?R[1]:null; }
+function cnGoStep(){ const s=cnOn()?cnCur():null; return s&&s.kind==='go'&&!s.auto&&!s.ride&&MAP!==s.to?s:null; }   // 歩いて地図を移る段(今ここ)
+function cnRideStep(){ const s=cnOn()?cnCur():null; return s&&s.kind==='go'&&s.ride&&MAP===s.map?s:null; }   // 乗り場から移る段(今その地図にいる)
+function cnRideHere(s){ return !!s&&(Array.isArray(s.ride.at)?s.ride.at:[s.ride.at]).includes(zoneAt(HERO.x,HERO.z)); }
+async function cnRide(){ const s=cnRideStep(); if(!s||!cnRideHere(s)||TRANS||ENC||STORY) return; await goMap(s.to,s.toAt); }   // 着いたら grArrive→cnRun が段を済みにする
+// 今の行き先の地点 {x,z,t,exit}(地図の赤い印・黄色の印)。出口へ向かう段は出口のまん中
+function cnTarget(){ try{ const s=cnOn()?cnCur():null; if(!s||!D) return null;
+  const g=cnGoStep(); if(g){ const e=grExitTo(g.to); if(!e) return null; const r=e.r; return {x:(r[0]+r[2])/2,z:(r[1]+r[3])/2,t:(CN_MAPJ[e.to]||e.to)+'へ',exit:r}; }
+  if(s.map!==MAP) return null;
+  const pt=n=>{ const p=grAreaPt(n); if(p) return p; const a=(D.areas||[]).find(a=>a.n===n); return a&&(a.pt||a.c||(a.r&&[(a.r[0]+a.r[2])/2,(a.r[1]+a.r[3])/2]))||null; };
+  if(s.kind==='go'){ if(!s.ride) return null; const n=Array.isArray(s.ride.at)?s.ride.at[0]:s.ride.at, p=pt(n); return p?{x:p[0],z:p[1],t:s.ride.n,ride:1}:null; }
+  if(s.near) return {x:s.near[0],z:s.near[1],t:'ここ',r:s.near[2]};
+  if(s.at&&s.at!=='*'){ const n=Array.isArray(s.at)?s.at[0]:s.at, p=pt(n); return p?{x:p[0],z:p[1],t:n}:null; }
+  return null; }catch(e){ return null; } }
+// 歩いて行く先(乗り場・その点・その場所)の上の黄色の印(出口の印は本体の grGoMarkTick)。着いたら消える
+let CN_MK=null, CN_IDLE=0;
+function cnWalkTick(){ try{ if(!SAVE||!HERO||!D) return; const s=cnOn()?cnCur():null;
+  const t=(s&&!ENC&&!CN_RETRY&&!cnGoStep()&&!(s.kind!=='go'&&cnHere(s)))?cnTarget():null;
+  if(!t||t.exit){ if(CN_MK){ scene.remove(CN_MK.mk); CN_MK=null; } }
+  else { if(!CN_MK){ const mk=grMark(); mk.scale.set(0.9,0.9,1); CN_MK={mk}; } const y=groundAt(t.x,t.z); CN_MK.mk.position.set(t.x,y+2.2+Math.sin(performance.now()/260)*0.12,t.z); CN_MK.mk.visible=!STORY&&!TRANS; }
+  // 今の段がここで始まるはずなのに何も起きていない時は、必ず始める(その点のそばまで歩いて来た時 near・歩いて地図に着いた時)。負けて「もう一度勝負」を待っている間は始めない
+  const idle=s&&!STORY&&!TRANS&&!ENC&&!CN_RUN&&!CN_RETRY&&!PAUSED&&!BRIEF&&!EVOFX&&!SPOT_BUSY&&cnHere(s)&&!document.getElementById('fuseFx');
+  if(!idle) CN_IDLE=0; else if(!CN_IDLE) CN_IDLE=performance.now(); else if(performance.now()-CN_IDLE>(s.near?250:1500)){ CN_IDLE=0; cnRun(); } }catch(e){ console.warn('cnWalk',e&&e.message); } }
+
 // ---- 目的の表示 ----
 const CN_MAPJ={cn_bamboo:'四川の村',cn_border:'四川の村はずれ',cn_oasis:'霧の湿地',cn_plateau:'空の群れの谷',cn_deepwood:'角の森',cn_thunder:'雷の岩場',cn_lake:'研究所の跡',cn_fossil:'グリザウルスの谷',cn_front:'前線の谷',cn_kunlun:'凍った山道',cn_pillars:'吊り橋と封印の岩',cn_pass:'四川の鉱山',cn_gorges:'四川のダム',
   cn_outer:'海門・壁の外の町',cn_bund:'海門・壁の内の町',cn_sea:'海門の港',cn_factory:'南嶺・無人の工場の森',cn_karst:'南嶺',cn_north:'北の荒野',cn_baiyun:'白雲の鉱山',cn_fleet:'広東の港',cn_wall:'海門・防潮堤の上',cn_capital:'古い都'};
-function cnObjText(f){ const s=cnCur(); if(!s) return null; if(CN_RETRY&&s.kind==='battle') return 'もう一度、勝負する'; if(MAP!==s.map) return s.objAway||(CN_MAPJ[s.map]+'へ'); return s.obj||''; }
+function cnObjText(f){ const s=cnCur(); if(!s) return null; if(CN_RETRY&&s.kind==='battle') return 'もう一度、勝負する';
+  if(s.kind==='go'&&!s.auto&&!(s.ride&&MAP!==s.map)){ if(s.ride) return s.obj||(CN_MAPJ[s.to]+'へ'); const h=cnNextHop(MAP,s.to), t=s.obj||(CN_MAPJ[s.to]+'へ'); return (h&&h!==s.to)?(CN_MAPJ[s.to]+'へ（'+CN_MAPJ[h]+'を通って）'):t; }
+  if(MAP!==s.map) return s.objAway||(CN_MAPJ[s.map]+'へ'); return s.obj||''; }
 const CN_OLD=['cn_bund','cn_bamboo','cn_dojo','cn_plateau','guard_w','cn_fossil','cn_kagu','cn_karst','guard_s','cn_pillars','cn_gorges','guard_n','cn_thunder','cn_nue','cn_sajin','cn_capital','cn_champ','cn_kunlun','cn_setsu','cn_sea','cn_ransom','cn_dragon'];   // 本体の古い中国の並び(目的の表示)を飛ばすための旗
 
 // ---- 古いセーブ(30話版・24話版の中国編を進めていた人): 一度だけ(旗 cn40Mig) ----
@@ -408,7 +442,7 @@ const CN_JUMP_KEY='w2_save_cn40_v1';
 async function cnJump(ep){ ep=Math.max(1,Math.min(40,+ep||1)); const sv=await testSaveNew(); delete sv.test;
   const f=sv.flags={arrived:1,king:1,ep30:1,cn40Mig:1,cn_bund:1,cn_bamboo:1}; let first=null;
   for(const s of CN_STEPS){ if(s.ep>=ep){ first=first||s; continue; } f[s.id]=1; if(s.kind==='battle') f[s.id+'_b']=2; if(s.last) f['c40_'+pad2(s.ep)]=1; }
-  sv.prog.arc='china'; sv.prog.partyMax=5; sv.map=first.map; sv.x=sv.z=sv.yaw=null; sv.tod=first.todE||'noon';
+  sv.prog.arc='china'; sv.prog.partyMax=5; sv.map=first.map; sv.x=sv.z=sv.yaw=null; if(first.map==='cn_wall'){ sv.x=-16; sv.z=0; sv.yaw=-1.5708; }   /* 壁の上の話(39・40話)は、前の話の勝負の場所(柵の東)から */ sv.tod=first.todE||'noon';
   if(ep>7) sv.prog.fusions=Object.assign(sv.prog.fusions||{},{[FREX]:1});
   $('warp').classList.remove('on'); PAUSED=true; TESTMODE=false; SKEY=CN_JUMP_KEY; NOSAVE=true; testHud(); CN_RETRY=false;   // 読みこみが終わるまで記録しない(今の地図の場所で上書きされないように)
   try{ localStorage.setItem(CN_JUMP_KEY,JSON.stringify(sv)); }catch(e){}
@@ -426,8 +460,14 @@ function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==nul
   for(const m of Object.keys(CN_MAPJ)){ AREA_RULE[m+':*']=f=>{ const s=cnCur(); return (s&&cnHere(s)&&!CN_RETRY)?cnRun:null; };
     MAP_TOD_RULE[m]=f=>{ const s=cnCur(); if(!s) return null; if(s.kind==='go') return (s.to===m&&TOD[s.tod])?s.tod:null; return (s.map===m&&s.todE&&TOD[s.todE])?s.todE:null; }; }   // 地図の時刻は今の段から
   // 負けた勝負のやり直し: その場の「もう一度勝負」のボタン(ギリシャ編の調べる場所 gr_retry を借りる)
-  const _gs=grSpots; grSpots=function(best,bd){ if(storyOn()&&CN_RETRY&&!STORY&&!ENC&&!TRANS&&cnHere(cnCur())){ GR_RETRY_SPOT.x=HERO.x; GR_RETRY_SPOT.z=HERO.z; return {best:{n:'もう一度勝負', spot:GR_RETRY_SPOT}, bd:0}; } return _gs(best,bd); };
-  const _rr=SPOT_RULE.gr_retry; SPOT_RULE.gr_retry=f=>_rr(f)||(CN_RETRY?(()=>{ CN_RETRY=false; return cnRun(); }):null);
+  const _gs=grSpots; grSpots=function(best,bd){ if(storyOn()&&CN_RETRY&&!STORY&&!ENC&&!TRANS&&cnHere(cnCur())){ GR_RETRY_SPOT.x=HERO.x; GR_RETRY_SPOT.z=HERO.z; return {best:{n:'もう一度勝負', spot:GR_RETRY_SPOT}, bd:0}; }
+    if(storyOn()&&!CN_RETRY&&!STORY&&!ENC&&!TRANS){ const s=cnRideStep(); if(s&&cnRideHere(s)){ GR_RETRY_SPOT.x=HERO.x; GR_RETRY_SPOT.z=HERO.z; return {best:{n:s.ride.n, spot:GR_RETRY_SPOT}, bd:0}; } }   /* 乗り場: 「船に乗る」のボタン(同じ調べる場所を借りる=そばに人がいても出る) */ return _gs(best,bd); };
+  const _rr=SPOT_RULE.gr_retry; SPOT_RULE.gr_retry=f=>_rr(f)||(CN_RETRY?(()=>{ CN_RETRY=false; return cnRun(); }):null)||((cnRideStep()&&cnRideHere(cnRideStep()))?(()=>cnRide()):null);
+  // 2026-12-20 歩いて地図を移る: 本体(ギリシャ編)の「道すじの出口は通れる・出口の上の黄色の印・地図の赤い印」を中国編の段にもつなぐ
+  const _ggs=grGoStep; grGoStep=function(){ return _ggs()||cnGoStep(); };
+  const _gnh=grNextHop; grNextHop=function(a,b){ return _gnh(a,b)||cnNextHop(a,b); };
+  const _oT=objTarget; objTarget=function(){ return _oT()||cnTarget(); };
+  setInterval(cnWalkTick,50);
   // 勝負の盤・風・専用の決まり(隊と相手は grFightOpt が表から組んだあと)
   const _bo=grBattleOpt; grBattleOpt=function(e,opt){ _bo(e,opt); if(!storyOn()) return; const s=cnStepOf(e);
     if(s&&s.F){ const F=(e.gr&&e.gr.F)||s.F; if(F.wind) opt.wind=typeof F.wind==='object'?Object.assign({},F.wind):true; if(F.maxTurn){ opt.maxTurn=F.maxTurn; opt.quietTL=true; if(F.draw) opt.cutDraw=true; }   /* 打ち切りの番は画面に出さない(残りの番・決戦・時間切れの字)。draw=打ち切りは引き分け(22話) */ if(F.gim){ opt.gim=Object.assign({},F.gim); if(F.gim.phase) opt.gim.phase=Object.assign({},F.gim.phase,{grid:F.gim.phase.grid.map(r=>r.split('').map(c=>GR_BOARD_T[c]||'plain'))}); } if(F.special) opt.special=Object.assign({},F.special); if(F.size) opt.size=F.size;
@@ -438,9 +478,13 @@ function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==nul
       // hold:false=古代が奥で待たずに始めから攻めてくる(19話)
     if(e.m&&!e.m.stub&&CN_ELDER[+e.m.o.id]){ const to=CN_ELDER[+e.m.o.id]; opt.recruit=l=>Progress.learnBoss(Object.assign({},l,{mid:to})); } };   // 地図に残った青龍の再戦: 倒すとふつうの姿で覚える
   const _ab=grAfterBattle; grAfterBattle=function(e,win){ const s=storyOn()&&cnStepOf(e); if(s){ SAVE.flags[s.id+'_b']=win?2:1; return {after:null,next:()=>cnRun(),keep:true}; } return _ab(e,win); };
-  // 着いた時: 再戦の印・地図がずれていたら今の段の地図へ(出口は物語が終わるまで閉じているので、歩いては行けない)
+  // 着いた時: 再戦の印・地図を移る段は道すじの出口を歩いて通る(2026-12-20)。道すじの外にいる時・ほかの段で地図がずれている時だけ、今の段の地図へ移す
   const _ar=grArrive; grArrive=function(){ cnTrials(); _ar();
-    if(cnOn()&&!TESTMODE&&MAP&&MAP.startsWith('cn_')){ const s=cnCur(); if(s&&s!==CN_STEPS[0]&&s.map!==MAP&&!STORY&&!ENC) setTimeout(()=>{ if(!STORY&&!ENC&&!TRANS&&cnCur()===s&&MAP!==s.map) goMap(s.map).then(()=>cnRun()); },600); } };
+    if(cnOn()&&!TESTMODE&&MAP&&MAP.startsWith('cn_')){ const s=cnCur(); if(!s||s===CN_STEPS[0]) return;
+      if(s.kind==='go'&&!s.auto&&!s.ride){ if(MAP===s.to){ setTimeout(()=>cnRun(),50); return; } const R=cnRoute(s.map,s.to); if(R&&R.includes(MAP)&&grExitTo(s.to)) return;   /* 道すじの上=歩いて行く */
+        setTimeout(()=>{ if(!STORY&&!ENC&&!TRANS&&cnCur()===s&&MAP!==s.to) goMap(s.to,s.toAt).then(()=>cnRun()); },600); return; }   // 道すじの外にいる(古いセーブ)時だけ、前のように移す
+      if(s.kind==='go'&&s.ride&&MAP===s.to){ setTimeout(()=>cnRun(),50); return; }
+      if(s.map!==MAP&&!STORY&&!ENC) setTimeout(()=>{ if(!STORY&&!ENC&&!TRANS&&cnCur()===s&&MAP!==s.map) goMap(s.map).then(()=>cnRun()); },600); } };
   // 中国に着いた時(入口は四川の村): 本体の「中国に着いた」旗 cn_bund も立てる(編を中国へ・融合の全面解禁は本体がこの旗で)
   const _of=onFlag; onFlag=function(k){ _of(k); if(k==='cn_bamboo'&&SAVE&&!SAVE.flags.cn_bund) flag('cn_bund'); };
   const _ot=objText; objText=function(){ const f=SAVE?SAVE.flags:{}; if(!f.arrived||TESTMODE||!f.ep30||!storyOn()) return _ot();
@@ -456,6 +500,6 @@ function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==nul
   const _wo=warpOpen; warpOpen=async function(){ await _wo(); const el=$('wpList'); if(!el||!$('warp').classList.contains('on')) return;
     const h=document.createElement('h3'); h.textContent='中国編40話(物語)'; el.appendChild(h); const g=document.createElement('div'); g.className='wg'; el.appendChild(g);
     for(let ep=1;ep<=40;ep++){ const b=document.createElement('button'); b.textContent='第'+ep+'話'; b.onclick=()=>{ cnJump(ep).catch(e=>console.error(e)); }; g.appendChild(b); } };
-  window.CN_DBG={ simOpt:(k,ri)=>{ const F0=CN_F[k], s=CN_STEPS.find(x=>x.F===F0), F=(F0.rounds||[F0])[ri||0]; let e, enemy; if(F.anc){ const o={id:F.anc.mid, ancient:1, tier:F.anc.tier, lv:F.lv, h:1.6, size:9}; e={type:'wild', m:{o,stub:1}, gr:{s,F}, cn:s}; enemy={party:[{mid:o.id,lv:F.lv,fixed:true}], ancient:{tier:o.tier,minions:[]}}; } else { e={type:'trainer', n:{o:{n:F.foe.n}}, gr:{s,F}, cn:s}; enemy={name:F.foe.n, party:F.foe.party.map(x=>Object.assign({lv:F.lv},x))}; } const opt={kind:F.anc?'ancient':'trainer', size:9, terrainTheme:'plain', backdrop:'olive', player:{items:{}}, enemy}; Progress.prepare(opt,{area:MAP}); opt.fusionUnlocked=true; grBattleOpt(e,opt); return opt; }, loadBt:()=>window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261220a'),   /* 確かめ用(shots/_tool/sim5.py): 表の勝負の opt を組むだけ(AI同士のシム用) */ cur:()=>{ const s=cnCur(); return s&&{id:s.id,ep:s.ep,map:s.map,at:s.at,kind:s.kind,must:s.F?s.F.must:null}; }, steps:CN_STEPS, run:()=>cnRun(), here:()=>cnHere(cnCur()), obj:()=>cnObjText(GF()), retry:()=>CN_RETRY, fights:CN_F, art:CN_ART, join:cnJoin, jump:cnJump, talk:cnTalkLine, epNow:cnEpNow, npcs:()=>NPCS.map(n=>({n:n.o.n,m:n.o.m,x:n.x,z:n.z,c40:n.o.c40,vis:npcShown(n),rig:!!n.rig,line:cnTalkLine(n.o)})),
+  window.CN_DBG={ simOpt:(k,ri)=>{ const F0=CN_F[k], s=CN_STEPS.find(x=>x.F===F0), F=(F0.rounds||[F0])[ri||0]; let e, enemy; if(F.anc){ const o={id:F.anc.mid, ancient:1, tier:F.anc.tier, lv:F.lv, h:1.6, size:9}; e={type:'wild', m:{o,stub:1}, gr:{s,F}, cn:s}; enemy={party:[{mid:o.id,lv:F.lv,fixed:true}], ancient:{tier:o.tier,minions:[]}}; } else { e={type:'trainer', n:{o:{n:F.foe.n}}, gr:{s,F}, cn:s}; enemy={name:F.foe.n, party:F.foe.party.map(x=>Object.assign({lv:F.lv},x))}; } const opt={kind:F.anc?'ancient':'trainer', size:9, terrainTheme:'plain', backdrop:'olive', player:{items:{}}, enemy}; Progress.prepare(opt,{area:MAP}); opt.fusionUnlocked=true; grBattleOpt(e,opt); return opt; }, loadBt:()=>window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261220a'),   /* 確かめ用(shots/_tool/sim5.py): 表の勝負の opt を組むだけ(AI同士のシム用) */ cur:()=>{ const s=cnCur(); return s&&{id:s.id,ep:s.ep,map:s.map,at:s.at,kind:s.kind,must:s.F?s.F.must:null,to:s.to,near:s.near,ride:s.ride,auto:s.auto}; }, goal:()=>{ const t=cnTarget(), s=cnCur(); return t&&Object.assign({hop:s&&s.kind==='go'?cnNextHop(MAP,s.to):null},t); }, route:cnRoute, rideHere:()=>{ const s=cnRideStep(); return !!(s&&cnRideHere(s)); }, steps:CN_STEPS, run:()=>cnRun(), here:()=>cnHere(cnCur()), obj:()=>cnObjText(GF()), retry:()=>CN_RETRY, fights:CN_F, art:CN_ART, join:cnJoin, jump:cnJump, talk:cnTalkLine, epNow:cnEpNow, npcs:()=>NPCS.map(n=>({n:n.o.n,m:n.o.m,x:n.x,z:n.z,c40:n.o.c40,vis:npcShown(n),rig:!!n.rig,line:cnTalkLine(n.o)})),
     st:()=>({TRANS:!!TRANS,STORY:!!STORY,ENC:!!ENC,PAUSED:!!PAUSED,RUN:CN_RUN,RETRY:CN_RETRY,map:MAP,area:AREA,tod:TODN,hero:[+HERO.x.toFixed(1),+HERO.z.toFixed(1)]}), areas:()=>(D.areas||[]), zone:(x,z)=>zoneAt(x,z) }; }
 function cnStepOf(e){ if(!e) return null; if(e.cn) return e.cn; return null; }
