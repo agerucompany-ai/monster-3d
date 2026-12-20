@@ -269,7 +269,7 @@ function walkPre(){ const sp=IN.sprites, st=IN.state, now=performance.now();
   for(const uid in sp){ const s=sp[uid], m=s.move; if(!m) continue; const u=st.units[uid];
     if(!m.lab){ const fr=clamp(Math.round(m.fz+(NR-1)/2),0,NR-1), fc=clamp(Math.round(m.fx+(NC-1)/2),0,NC-1), tr=Math.round(m.tz+(NR-1)/2), tc=Math.round(m.tx+(NC-1)/2);
       const pts=findPath(fr,fc,tr,tc,u?u.owner:0).map(([r,c])=>[c-(NC-1)/2,r-(NR-1)/2]); pts[0]=[m.fx,m.fz]; pts[pts.length-1]=[m.tx,m.tz];
-      const len=[0]; for(let i=1;i<pts.length;i++) len.push(len[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1])); const L=len[len.length-1]||1, run=L>2.6; m.lab={pts,len,L,run,fin:[m.tx,m.ty,m.tz]}; m.dur=Math.max(260,L*(run?250:400)); }
+      const len=[0]; for(let i=1;i<pts.length;i++) len.push(len[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1])); const L=len[len.length-1]||1, run=L>2.6; m.lab={pts,len,L,run,fin:[m.tx,m.ty,m.tz]}; m.dur=Math.max(150,L*(run?125:200));   /* 2026-12-21 オーナー「バトル中の移動が遅い」: 1マスあたりの時間を半分に(前 歩き400・走り250・下限260) */ }
     const Lb=m.lab, k=clamp((now-m.t0)/m.dur,0,1), d=(k*k*(3-2*k)*0.35+k*0.65)*Lb.L; let i=1; while(i<Lb.len.length-1&&Lb.len[i]<d) i++;
     const a=Lb.pts[i-1], b=Lb.pts[i], f=clamp((d-Lb.len[i-1])/Math.max(1e-4,Lb.len[i]-Lb.len[i-1]),0,1); Lb.x=a[0]+(b[0]-a[0])*f; Lb.z=a[1]+(b[1]-a[1])*f; { const ya=hAt(a[0],a[1]), yb=hAt(b[0],b[1]), dh=Math.abs(yb-ya); Lb.y=ya+(yb-ya)*f*f*(3-2*f)+(dh>0.12?Math.sin(f*Math.PI)*(0.1+dh*0.3):0); }   /* 段は ぴょんと とびこえる(かたまりの崖にめりこまない) */
     m.fx=a[0]; m.fz=a[1]; if(k>=1){ m.tx=Lb.fin[0]; m.ty=Lb.fin[1]; m.tz=Lb.fin[2]; Lb.x=m.tx; Lb.y=m.ty; Lb.z=m.tz; } else { m.tx=b[0]; m.tz=b[1]; } s._lab=Lb; } }
