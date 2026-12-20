@@ -290,7 +290,7 @@ const Q=new URLSearchParams(location.search); document.documentElement.classList
 const IS_MOBILE = Q.get('q')==='low' || (Q.get('q')!=='high' && (/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) || (matchMedia('(pointer:coarse)').matches && Math.min(innerWidth,innerHeight)<820)));
 const CFG={
   map0: Q.get('map') || 'oliva_town',   // マップは regions/<id>.json(街 oliva_town / 自然 oliva_hill)
-  hero:{ urls:['../chars/hero_m.glb?v=20261206r'], height:1.2, walk:1.8, run:5.0 },   // 主人公: 先頭から順に探す。c3:<key> は丹波農商と同じ c3 形式(顔の焼き込み+目のオーバーレイ)
+  hero:{ urls:['../chars/hero_m.glb?v=20261206r'], height:1.2, walk:2.4, run:6.5 },   // 主人公: 先頭から順に探す。c3:<key> は丹波農商と同じ c3 形式(顔の焼き込み+目のオーバーレイ)
   monBase:'../../design_v2/models/n',
   loadR: 52, unloadR: 76, modelR: 22, propR: 56,
 };
