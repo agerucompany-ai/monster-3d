@@ -1675,9 +1675,9 @@ function cpuTurn(){
     aiOneUnit(u);
     syncUnits(); updateUI();
     if(state.phase==='end') return;
-    setTimeout(step, 640/SPD());     // 1体ずつ間を置いて見せる
+    setTimeout(step, 380/SPD());     // 1体ずつ間を置いて見せる(2026-12-21 移動が速くなった分 640→380。攻撃の演出の間は animBusy で待つのは今までどおり)
   }
-  setTimeout(step, (state.spd?250:550)/SPD());
+  setTimeout(step, (state.spd?250:350)/SPD());
 }
 // 同期で片側を全部動かす(シム・テスト用)
 function aiSide(me){ aiSideStart(me); for(const u of aiOrder(me)){ if(state.phase==='end') break; if(state.units[u.uid]) aiOneUnit(u); } }
@@ -2976,7 +2976,7 @@ function syncUnits(){ if(BT.headless) return;
     }
     s.curmid=u.mid;
     // 位置: 変わったら滑らかに移動(跳ねる)
-    if(s.tgt.r!==u.r||s.tgt.c!==u.c){ const d=cheby(s.tgt,u); fx2Land(s.tgt.r,s.tgt.c,0.45); s.move={t0:now,dur:160+d*120,fx:s.grp.position.x,fz:s.grp.position.z,fy:s.grp.position.y,tx:w.x,tz:w.z,ty:cellH(u.r,u.c)}; s.tgt={x:w.x,z:w.z,r:u.r,c:u.c}; }
+    if(s.tgt.r!==u.r||s.tgt.c!==u.c){ const d=cheby(s.tgt,u); fx2Land(s.tgt.r,s.tgt.c,0.45); s.move={t0:now,dur:90+d*60,   /* 2026-12-21 オーナー「バトル中の移動が遅い」: 前 160+d*120 */ fx:s.grp.position.x,fz:s.grp.position.z,fy:s.grp.position.y,tx:w.x,tz:w.z,ty:cellH(u.r,u.c)}; s.tgt={x:w.x,z:w.z,r:u.r,c:u.c}; }
     else if(!s.move){ s.grp.position.set(w.x,cellH(u.r,u.c),w.z); }
     s.dugY = u.dug>0 ? -1.35 : 0;
     const lv=mon(u).level; const sk=unitSizeK(u); const big=sk>=1.3; const sc=1.17*sk;   // 2026-10-28 オーナー: 2段目=今の大きさ・1段目は少し小さく・3段目/融合は大きく・古代/ボス/3体融合はいちばん大きく(体はマスの中心)
@@ -5989,7 +5989,7 @@ function wildStageDiff(kind){ if(kind!=='wild') return null; if(BT.solo) return 
 //   野生・古代テリオン・7×7・1段目/2段目(ギリシャ・中国・エジプト前半)は今のまま。startBattle/simulate の stageHuman:{…} で上書き・stageHuman:false で切る
 const STAGE_HUMAN={3:{dmgX:{9:1.7, 11:1.7, 13:1.7}, atkMP:20, push:{turn:3, ahead:0.5}, final:{left:5, step:0.3}}};
 function applyStartStage(opts){ BT.startStage=Math.max(1,Math.min(3,+(opts&&opts.startStage)||1));
-  { const pl=(opts&&opts.player)||{}; BT.stageFree=!!pl.stageFree; BT.holdForms=new Set((pl.holdForms||[]).map(Number)); }   // 2026-10-31 物語の借りる子・仲間: その戦いの開始の段まで 覚えていなくても上げて出す(holdForms=上げない姿・北欧のフォルコン)。戦いの中の進化は覚えた姿だけ
+  { const pl=(opts&&opts.player)||{}; BT.stageFree=!!pl.stageFree; BT.holdForms=new Set((pl.holdForms||[]).map(Number)); BT.plBase=!!pl.startBase; }   /* 2026-12-21 オーナー「デフォルトがみんな一段進化してるところからスタートしてるからフォルンとかで良い」: player.startBase=自分の子は開始の段(startStage)まで上げずに、持っている姿(一段目)のまま出す。進化は勝負の中でふつうに。相手は今までどおり */   // 2026-10-31 物語の借りる子・仲間: その戦いの開始の段まで 覚えていなくても上げて出す(holdForms=上げない姿・北欧のフォルコン)。戦いの中の進化は覚えた姿だけ
   // 2026-10-27 野生の1対1(群れが1体=自分も1体)は、群れの前の決まり(SIZE_RULES[7].solo)のまま
   BT.solo=!!(BT.kind==='wild' && BT.enemyParty.length===1 && BT.rules.solo); if(BT.solo){ BT.rules=Object.assign({}, BT.rules, BT.rules.solo); if(!(opts&&opts.rules&&opts.rules.dmgX!=null)) BT.dmgX=BT.rules.dmgX; }
   const SD=(BT.solo&&BT.rules.stageDmgX)||STAGE_DMGX;
@@ -6017,7 +6017,7 @@ function alignMinions(opts){ BT.minionSt=null; if(BT.kind==='wild') return; cons
 // 2026-10-27 野生の群れ: 自分が盤に出せる数(先頭から順に、その段の姿で出せるLv合計 SIZE_RULES.budget×startStage まで)。呼ぶ側(progress.js)が群れの数をこれに合わせる
 function packCount(mids, stage, owned, size){ const R=SIZE_RULES[+size||7]||SIZE_RULES[7]; const st=Math.max(1,Math.min(3,+stage||1)); const cap=R.budget*st; let used=0, n=0;
   for(const mid of (mids||[])){ const m=MID[stageForm(+mid, st, owned||null)]; if(!m) continue; const lv=m.level||1; if(n>0 && used+lv>cap) continue; used+=lv; n++; } return Math.max(1,n); }
-function playerStartMid(mid){ if(!(BT.startStage>1)) return +mid; if(BT.stageFree && !ONLINE) return stageForm(mid, BT.startStage, {includes:id=>!BT.holdForms.has(+id)}); return stageForm(mid, BT.startStage, ONLINE?null:STORY.owned); }   // 自分の子: その姿を持っている所まで(持っていなければ一番上の持っている姿)
+function playerStartMid(mid){ if(!(BT.startStage>1)) return +mid; if(BT.plBase && !ONLINE) return +mid; if(BT.stageFree && !ONLINE) return stageForm(mid, BT.startStage, {includes:id=>!BT.holdForms.has(+id)}); return stageForm(mid, BT.startStage, ONLINE?null:STORY.owned); }   // 自分の子: その姿を持っている所まで(持っていなければ一番上の持っている姿)
 
 function setBoardSize(n){
   if(!SIZE_RULES[n]) n=11;
@@ -6628,8 +6628,8 @@ function autoTurn(){
     if(!BT.auto){ stop(); updateUI(); return; }
     if(i>=units.length){ setTimeout(()=>{ stop(); if(state===tok&&state.phase==='battle'&&state.cur===0&&BT.auto) endTurn(); else updateUI(); },420/SPD()); return; }
     const u=units[i++]; if(!state.units[u.uid]){ step(); return; }
-    aiOneUnit(u); syncUnits(); updateUI(); if(state.phase==='end'){ stop(); return; } setTimeout(step,560/SPD()); };
-  setTimeout(step,380/SPD());
+    aiOneUnit(u); syncUnits(); updateUI(); if(state.phase==='end'){ stop(); return; } setTimeout(step,340/SPD()); };
+  setTimeout(step,260/SPD());
 }
 // オートの切り替え: 手動 → オート → オート×2(演出を短く) → 手動
 function setAutoMode(mode){ BT.auto=mode>0; BT.fast=mode>1; try{ localStorage.setItem('mb_auto_fast', BT.fast?'1':'0'); }catch(e){}
