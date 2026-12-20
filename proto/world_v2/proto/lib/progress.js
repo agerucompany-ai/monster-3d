@@ -62,7 +62,7 @@ function starterLine(id){ return STARTERS.includes(baseOf(id)); }
 function lvFormOk(id){ const need=evoNeed(id); return !need || (P.hasLine(id) && lineLv(baseOf(id))>=need && gateOk(id)); }   // 御三家(2026-10-28 決定54: フォルン・ピリポン・クロッコ。前は 1001/178/1022)
 // 2026-10-28 オーナー「進化の2段目と融合進化は仲間にするというより、進化とか融合の仕方を覚える」:
 //   持つ子(仲間・牧場)=系統の1段目だけ。2段目・3段目の姿=「進化の仕方」(prog.forms)・融合=「融合の仕方」(prog.fusions)を覚える
-//   古代テリオン(マップの ancient の融合体)を倒す → bossLearn の確率でその融合の仕方を覚える(仲間の記録には入るが盤のはじめには出せない・融合でだけ出る)
+//   古代テリオン(マップの ancient の融合体)を倒す → bossLearn の確率でその融合の仕方を覚える(2026-12-21 仲間の記録には入らない・融合でだけ出る)
 //   古代テリオン以外の融合の仕方 = 物語で融合が解禁(守り④のあと unlock.fusion)された時にまとめて覚える
 //   ボスの姿(セイリュウ・ボルケン・トールガ)は野生・群れ・生み出すに出ない。倒す → bossLearn の確率でその進化の仕方を覚える
 const RETIRED=[2068,2010,2012,2016,2011];   // 2026-12-16 オーナー「エジプト編なし」で廃止: アヌビド・オシラント・オベリオン・スフィンガ・ラーガ(monsters.json の "retired":true と battle.js の RETIRED に合わせる。融合の一覧・データ商人・ずかんに出さない)
@@ -116,7 +116,7 @@ function migrateRetiredLine(sv){ if(!sv) return; const ids={49:1030,1029:1031,51
   for(const key of ['lines','forms']) if(pg[key]) for(const old in ids) if(pg[key][old]){ pg[key][ids[old]]=pg[key][ids[old]]||pg[key][old]; delete pg[key][old]; }
 }
 function migrate(sv){ const pg=newProg(); const seen=new Set();
-  const add=(mid,rank,src)=>{ mid=+mid; if(!mon(mid)||seen.has(mid)) return null; seen.add(mid); const c={uid:uid(), mid, lv:rank!=null?Math.max(1,Math.min(LV_MAX,Math.round(+rank)||CFG.startLv)):CFG.startLv, exp:0, src, t:Date.now()}; pg.roster.push(c); pg.lines[baseOf(mid)]=1; pg.forms=pg.forms||{}; pg.forms[+mid]=1; return c; };   // 古い成長ランク(1〜20)の数をそのままLvに(相棒★5→Lv5)
+  const add=(mid,rank,src)=>{ mid=+mid; if(!mon(mid)||seen.has(mid)) return null; seen.add(mid); if(mon(mid).role==='fusion'){ pg.fusions=pg.fusions||{}; pg.fusions[mid]=1; (P.lastPurged=P.lastPurged||[]).push(mid); return null; }   /* 2026-12-21 融合の子は仲間に入れない(融合の仕方を覚えるだけ) */ const c={uid:uid(), mid, lv:rank!=null?Math.max(1,Math.min(LV_MAX,Math.round(+rank)||CFG.startLv)):CFG.startLv, exp:0, src, t:Date.now()}; pg.roster.push(c); pg.lines[baseOf(mid)]=1; pg.forms=pg.forms||{}; pg.forms[+mid]=1; return c; };   // 古い成長ランク(1〜20)の数をそのままLvに(相棒★5→Lv5)
   for(const p of (sv.party||[])){ const c=add(p.mid, p.rank, 'old'); if(c&&pg.party.length<CFG.partyMax) pg.party.push(c.uid); }
   for(const b in (sv.box||{})){ add(b, (sv.box[b]||{}).rank, 'old'); }
   if(sv.partner&&!seen.has(+sv.partner)){ const c=add(sv.partner, null, 'start'); if(c) pg.party.unshift(c.uid); }
@@ -137,11 +137,11 @@ P.init=function(o){ o=o||{}; BASE=o.base||scriptBase(); if(o.arc) CFG.arc=o.arc;
   ready=(o.monsters?Promise.resolve(o.monsters):(root.MonBattle&&root.MonBattle.MID&&Object.keys(root.MonBattle.MID).length?Promise.resolve((root.MonBattle.MONSTERS&&root.MonBattle.MONSTERS.length?root.MonBattle.MONSTERS:Object.values(root.MonBattle.MID)).slice()):fetch(BASE+'data/monsters.json?v=20261220a').then(r=>r.json())))
     .then(list=>{ MON={}; MORD={}; list.forEach((m,i)=>{ MON[m.id]=m; MORD[m.id]=i; });   /* 2026-11-13 ずかんの並び=monsters.json の順 */
       SAVE=o.save||readLS()||{v:1,flags:{},unlock:{evo:false,fusion:false},owned:[],stage:'field'};
-      migrateRetiredLine(SAVE); if(!SAVE[CFG.sub]) SAVE[CFG.sub]=migrate(SAVE);
+      fusionBackup(SAVE); migrateRetiredLine(SAVE); if(!SAVE[CFG.sub]) SAVE[CFG.sub]=migrate(SAVE);
       const pg=SAVE[CFG.sub]; if(!pg.lines) pg.lines={}; if(!pg.quests) pg.quests={}; if(!pg.log) pg.log=[]; if(!pg.partyMax) pg.partyMax=CFG.partyMax; if(!pg.arc) pg.arc=CFG.arc; if(pg.arc==='egypt') pg.arc='china'; if(pg.forms&&pg.forms[1018]) delete pg.forms[1018];   /* 2026-12-16 ユグドランは進化の姿でなく融合の子になった(前に覚えた「進化の仕方」は消す) */   /* 2026-12-16 エジプト編なし: 前のセーブの編を中国へ */
       pg.roster=pg.roster.filter(c=>mon(c.mid)); pg.party=pg.party.filter(u=>pg.roster.some(c=>c.uid===u));
       if(!pg.party.length&&pg.roster.length) pg.party.push(pg.roster[0].uid);
-      normalizeLearn(pg); ancientSync(pg); legacySync(); emit('change',pg); return loadMoves().then(()=>P); });
+      normalizeLearn(pg); fusionPurge(pg); legacySync(); emit('change',pg); return loadMoves().then(()=>P); });
   return ready; };
 // ---------------------------------------------------------------- 技(2026-10-27 Phase B): stats_v2.json の覚える技・moves.json。battle.js が読んでいればそれを使う
 let LS={}, MV={}, STV={};
@@ -155,7 +155,7 @@ function loadMoves(){ const MB=root.MonBattle;
   if(typeof fetch!=='function') return Promise.resolve();
   return Promise.all([fetch(BASE+'data/stats_v2.json?v=20261217o').then(r=>r.json()), fetch(BASE+'data/moves.json?v=20261217o').then(r=>r.json())]).then(([st,mv])=>{ LS=st.creatures||{}; MV={}; const M=mv.moves||{}; for(const k in M) MV[k]=Object.assign({id:k},M[k]); }).catch(e=>console.warn('progress 技のデータ',e)); }
 // 戦う姿: その編の開始の段まで(持っている姿)
-function formFor(c){ let m=mon(c.mid), g=0; const st=P.startStage(); const own=new Set(P.ownedList()); while(m && m.evolves_to!=null && mon(m.evolves_to) && (mon(m.evolves_to).level||1)<=st && own.has(m.evolves_to) && g++<4) m=mon(m.evolves_to); return m?m.id:c.mid; }
+function formFor(c){ return +c.mid;   /* 2026-12-21 オーナー「デフォルトがみんな一段進化してるところからスタートしてるからフォルンとかで良い」: 勝負は どの編でも持っている姿(一段目)から始まる(prepare の player.startBase)。メニュー・技の表も その姿で出す(前=その編の開始の段まで上げた姿) */ let m=mon(c.mid), g=0; const st=P.startStage(); const own=new Set(P.ownedList()); while(m && m.evolves_to!=null && mon(m.evolves_to) && (mon(m.evolves_to).level||1)<=st && own.has(m.evolves_to) && g++<4) m=mon(m.evolves_to); return m?m.id:c.mid; }
 function learnAt(mid){ const L=LS[mid]||LS[String(mid)]; return L?(L.learnset||[]).filter(e=>MV[e.move]&&MV[e.move].enabled!==false):[]; }
 function movesAt(mid, lv){ const L=LS[mid]||LS[String(mid)]; return dropDom(learnAt(mid).filter(e=>(L&&L.fixed)||(e.lv||1)<=lv).map(e=>MV[e.move])); }
 // 下位互換の技は出さない(battle.js の dropDominated と同じ決まり・回数は最大で見る)
@@ -168,7 +168,7 @@ function dropDom(list){ return list.filter((A,i)=>!list.some((B,j)=>domB(B,A)&&!
 function newMovesBetween(mid, a, b){ const L=LS[mid]||LS[String(mid)]; if(!L||L.fixed) return []; return learnAt(mid).filter(e=>(e.lv||1)>a && (e.lv||1)<=b).map(e=>MV[e.move]); }
 P.movesOf=(c)=>{ const f=formFor(c); return movesAt(f, c.lv); }; P.formFor=formFor; P.newMovesBetween=newMovesBetween;
 P.ready=()=>ready||Promise.reject(new Error('Progress.init を先に'));
-P.attachSave=function(sv, fn){ SAVE=sv; onSave=fn||onSave; migrateRetiredLine(SAVE); if(!SAVE[CFG.sub]) SAVE[CFG.sub]=migrate(SAVE); normalizeLearn(SAVE[CFG.sub]); ancientSync(SAVE[CFG.sub]); legacySync(); emit('change',prog()); };
+P.attachSave=function(sv, fn){ SAVE=sv; onSave=fn||onSave; fusionBackup(SAVE); migrateRetiredLine(SAVE); if(!SAVE[CFG.sub]) SAVE[CFG.sub]=migrate(SAVE); normalizeLearn(SAVE[CFG.sub]); fusionPurge(SAVE[CFG.sub]); legacySync(); emit('change',prog()); };
 
 // ---------------------------------------------------------------- 仲間・パーティ・牧場
 P.roster=()=>(prog()?prog().roster.slice():[]);
@@ -207,43 +207,49 @@ P.evoHint=(id,cur)=>{ id=+id; const m=mon(id); if(!m) return ''; if(!evoOn()) re
   return 'この姿の相手に勝つと覚えることがある'; };
 P.evoAvail=()=>{ if(!evoOn()) return []; return lvLineForms().filter(id=>P.knowsForm(id)); };   // 今 進化できる(レベルで覚えた)姿
 // その姿を手に入れた(野生のリーダー・生み出す・ボス): 2段目以上 → 進化の仕方を覚える / その系統の子がいなければ1段目の子を1体
-function obtain(mid, lv, src){ const out={mid:+mid, forms:[], gave:null}; if(stageOf(mid)>=2) out.forms=learnForm(mid); if(!P.hasLine(mid)) out.gave=P.add(baseOf(mid), lv, src); return out; }
+function obtain(mid, lv, src){ const out={mid:+mid, forms:[], gave:null}; if(mon(mid)&&mon(mid).role==='fusion'){ if(P.learnFusion(mid)) out.learned=+mid; return out; } if(stageOf(mid)>=2) out.forms=learnForm(mid); if(!P.hasLine(mid)) out.gave=P.add(baseOf(mid), lv, src); return out; }
 P.obtain=obtain;
 const formTag=(ids)=>'進化の仕方を覚えた：'+ids.map(nameOf).join('・');
 function caughtOf(o, p){ const pg=prog(), c=o.gave; const r={isNew:true, p, forms:o.forms.slice(), uid:c?c.uid:null, gaveMid:c?c.mid:null, lv:c?c.lv:null, inParty:!!(c&&pg.party.includes(c.uid))};
-  r.tag=o.forms.length?formTag(o.forms):(c?nameOf(c.mid)+'が仲間になった！':''); return r; }
+  r.tag=o.learned?fuseTag(o.learned):o.forms.length?formTag(o.forms):(c?nameOf(c.mid)+'が仲間になった！':''); if(o.learned) r.learned=o.learned; return r; }
 // 古代テリオン・ボスを倒した時(battle.js の recruit から): 融合体 → 融合の仕方 / ボスの姿 → 進化の仕方。bossLearn の確率・覚えるまで何度でも
 P.learnBoss=function(lead){ const pg=prog(); const mid=+(lead&&lead.mid); const m=mon(mid); if(!pg||!m) return null; const fus=m.role==='fusion';
-  const knew=fus&&!!(pg.fusions&&pg.fusions[mid]), noBody=knew&&ANCIENT_FUSIONS.includes(mid)&&!pg.roster.some(c=>+c.mid===mid);   // 2026-12-11 物語で融合の仕方だけ覚えた古代(イーグリズ): 勝てば その姿の子が仲間に入る(確率は同じ)
-  if(fus?(knew&&!noBody):(P.knowsForm(mid)&&P.hasLine(mid))) return null;
-  const p=CFG.bossLearn; if(!(Math.random()<p)) return {isNew:false, miss:true, p, tag:knew?'仲間にならなかった':'覚えられなかった'};
-  if(fus){ pg.fusions=pg.fusions||{}; pg.fusions[mid]=1; const c=ancientAlly(pg,mid,lead.lv); const r={isNew:true, p, card:c, tag:nameOf(mid)+'が仲間になった！'}; if(!knew) r.fusion=mid; return r; }
+  const knew=fus&&!!(pg.fusions&&pg.fusions[mid]);
+  if(fus?knew:(P.knowsForm(mid)&&P.hasLine(mid))) return null;
+  const p=CFG.bossLearn; if(!(Math.random()<p)) return {isNew:false, miss:true, p, tag:'覚えられなかった'};
+  if(fus){ pg.fusions=pg.fusions||{}; pg.fusions[mid]=1; return {isNew:true, p, learned:mid, tag:fuseTag(mid)}; }   // 2026-12-21 オーナー「ミノタスは融合でできるやつなのに、パーティにいる。あくまで仲間になるのではなく、融合を覚えるという感じ」: 融合の子は仲間(パーティ・牧場)に入らない。融合の仕方を覚えるだけ(11/21・12/11 の「その姿の子が仲間に入る」は取りやめ)
   return caughtOf(obtain(mid, lead.lv||1, 'boss'), p); };
 P.recruitBoss=P.learnBoss;   // 前の名前
-// 2026-11-21 オーナー「ミノタスは倒しても仲間にならんかった」: 倒した古代テリオン(融合)はその姿のまま仲間に入る(パーティに空きがあれば連れていく・なければほかの仲間)。前のセーブで覚えていた古代も入れる
-function ancientAlly(pg,mid,lv){ if(!pg||!ANCIENT_FUSIONS.includes(+mid)) return null; if(pg.roster.some(c=>+c.mid===+mid)) return null;
-  const top=Math.max(1,...pg.roster.map(c=>+c.lv||1)); const c={uid:uid(), mid:+mid, lv:Math.max(+lv||1, top), exp:0, src:'ancient', t:Date.now()}; pg.roster.push(c);
-  if(pg.party.length<(pg.partyMax||CFG.partyMax)) pg.party.push(c.uid); return c; }
-// 2026-12-11 オーナー「最初からイーグリズとか選択できるバグ」: 物語の勝負で融合の仕方だけ覚えた古代(14話でニーナとマルコに勝つ→イーグリズ)が、次に読みこんだ時に その姿の子として仲間に入っていた(「覚えた古代＝倒した古代」と見ていた)
-//   → その姿の子が入るのは、地図の古代テリオンに本当に勝った時(その古代の印 SAVE.flags)だけ。印が無いのに入っている子(src:'ancient')は読みこんだ時に外す(融合の仕方は覚えたまま)。表に無い古代は今まで通り
-const ANCIENT_WIN_FLAG={2037:'gr_eagriz', 2042:'gr_raijin', 2045:'gr_pega', 2036:'gr_ikazuchi', 2041:'cn_tigerbear', 2051:'cn_yata', 2038:'cn_mosu', 2063:'cn_deskama', 2005:'cn_ladon', 1018:'nr_yggdran', 2059:'gr_ekuri'};   /* 2026-12-16 中国の地図に古代として足した4体: 前にデータで融合の仕方だけ覚えていた人に、勝っていないのにその姿の子が入らないように */   // ギリシャ編の地図のぬし(regions の wild[].flag)
-function ancientWon(mid){ const fl=ANCIENT_WIN_FLAG[+mid]; if(!fl) return null; return !!(SAVE&&SAVE.flags&&SAVE.flags[fl]); }
-function ancientPrune(pg){ const drop=pg.roster.filter(c=>c.src==='ancient'&&ANCIENT_FUSIONS.includes(+c.mid)&&ancientWon(c.mid)===false).map(c=>c.uid); if(!drop.length) return;
-  pg.roster=pg.roster.filter(c=>!drop.includes(c.uid)); pg.party=pg.party.filter(u=>!drop.includes(u)); if(!pg.party.length&&pg.roster.length) pg.party.push(pg.roster[0].uid);
-  const L=pg.roster.find(c=>c.uid===pg.party[0]); if(SAVE&&L) SAVE.partner=L.mid; }
-function ancientSync(pg){ if(!pg) return; for(const k in (pg.fusions||{})) if(ANCIENT_FUSIONS.includes(+k)&&ancientWon(+k)!==false) ancientAlly(pg,+k,1); ancientPrune(pg); }
+// 2026-12-21 オーナー「ミノタスは融合でできるやつなのに、パーティにいる。あくまで仲間になるのではなく、融合を覚えるという感じ」:
+//   融合の子(monsters.json の role:'fusion')は、どの道から来ても仲間の記録(roster・パーティ・牧場)に入れない。入れようとしたら その融合の仕方(prog.fusions)を覚えるだけ。
+//   前のセーブ: 読みこんだ時に、仲間の記録にいる融合の子を外して融合の仕方に直す(fusionPurge)。直す前のセーブは localStorage の「セーブの鍵＋_bak_fusion_時刻」に残す(fusionBackup・鍵ごとに新しい2つまで)。ほかの子・Lv・ジェム・旗はそのまま
+const fuseTag=(mid)=>nameOf(mid)+'の融合を覚えた！'; P.fuseTag=fuseTag;
+function hasFusionBody(sv){ if(!sv) return false; const F=id=>{ const m=mon(+id); return !!m&&m.role==='fusion'; }; const pg=sv[CFG.sub];
+  if(pg&&Array.isArray(pg.roster)&&pg.roster.some(c=>c&&F(c.mid))) return true; if(pg) return false;   // 新しい形のセーブは roster だけ見る(party・box は roster から作り直した写し)
+  if(Array.isArray(sv.party)&&sv.party.some(c=>c&&F(typeof c==='object'?c.mid:c))) return true; if(sv.box&&Object.keys(sv.box).some(F)) return true; return F(sv.partner); }
+function fusionBackup(sv){ try{ if(typeof localStorage==='undefined'||!hasFusionBody(sv)) return null; const base=(P.bakKey||CFG.key)+'_bak_fusion_', k=base+Date.now();
+    const old=[]; for(let i=0;i<localStorage.length;i++){ const q=localStorage.key(i); if(q&&q.startsWith(base)) old.push(q); } old.sort(); while(old.length>1) localStorage.removeItem(old.shift());
+    localStorage.setItem(k, JSON.stringify(sv)); P.lastBackup=k; return k; }catch(e){ console.warn('progress 融合の直しの控え',e&&e.message); return null; } }
+function fusionPurge(pg){ if(!pg||!Array.isArray(pg.roster)) return []; const out=[], drop=new Set(); pg.fusions=pg.fusions||{};
+  for(const c of pg.roster){ const m=mon(c.mid); if(m&&m.role==='fusion'){ drop.add(c.uid); pg.fusions[+c.mid]=1; if(!out.includes(+c.mid)) out.push(+c.mid); } }
+  if(pg.lines) for(const k of Object.keys(pg.lines)){ const m=mon(+k); if(m&&m.role==='fusion') delete pg.lines[k]; }
+  if(!drop.size) return out;
+  pg.roster=pg.roster.filter(c=>!drop.has(c.uid)); pg.party=(pg.party||[]).filter(u=>!drop.has(u)&&pg.roster.some(c=>c.uid===u)); if(!pg.party.length&&pg.roster.length) pg.party.push(pg.roster[0].uid);
+  const L=pg.roster.find(c=>c.uid===pg.party[0]); if(SAVE&&L){ const pm=mon(SAVE.partner); if(!pm||pm.role==='fusion') SAVE.partner=L.mid; } if(SAVE&&Array.isArray(SAVE.grTeam)) SAVE.grTeam=SAVE.grTeam.filter(u=>!drop.has(u));
+  pg.fusePurged=(pg.fusePurged||[]).concat(out).filter((x,i,A)=>A.indexOf(x)===i); P.lastPurged=(P.lastPurged||[]).concat(out).filter((x,i,A)=>A.indexOf(x)===i); return out; }
+P.fusionPurge=()=>{ const r=fusionPurge(prog()); if(r.length) P.save(); return r; };
 P.bossDone=(mid)=>{ const m=mon(mid); if(!m) return true; return m.role==='fusion'?!!(prog()&&prog().fusions&&prog().fusions[+mid]):(P.knowsForm(mid)&&P.hasLine(mid)); };   // 覚えた(もう再戦しなくてよい)
 // 古いセーブ: 2段目・3段目の子 → その進化の仕方を覚える＋その系統の子は1体(1段目・いちばん高いLv)に。融合体の子 → 融合の仕方
 function normalizeLearn(pg){ if(!pg||pg.learnV>=1) return; const F={}; for(const k in (pg.forms||{})){ const m=mon(+k); if(m&&m.role!=='fusion'&&stageOf(+k)>=2) F[+k]=1; } pg.forms=F; pg.fusions=pg.fusions||{};
   const groups={}, keepOf={}, drop=new Set();
-  for(const c of pg.roster){ const m=mon(c.mid); if(m&&m.role==='fusion'){ pg.fusions[c.mid]=1; drop.add(c.uid); continue; } if(stageOf(c.mid)>=2) learnForm(c.mid); const b=baseOf(c.mid); (groups[b]=groups[b]||[]).push(c); }
+  for(const c of pg.roster){ const m=mon(c.mid); if(m&&m.role==='fusion'){ pg.fusions[c.mid]=1; drop.add(c.uid); (P.lastPurged=P.lastPurged||[]).push(+c.mid); continue; } if(stageOf(c.mid)>=2) learnForm(c.mid); const b=baseOf(c.mid); (groups[b]=groups[b]||[]).push(c); }
   for(const b in groups){ const g=groups[b]; const best=g.slice().sort((x,y)=>((y.lv||1)-(x.lv||1))||((pg.party.includes(y.uid)?1:0)-(pg.party.includes(x.uid)?1:0)))[0]; best.mid=+b; for(const c of g) if(c!==best){ drop.add(c.uid); keepOf[c.uid]=best.uid; } }
   pg.roster=pg.roster.filter(c=>!drop.has(c.uid)); const np=[]; for(const u of pg.party){ const k=keepOf[u]||u; if(!np.includes(k)&&pg.roster.some(c=>c.uid===k)) np.push(k); } pg.party=np;
   if(!pg.party.length&&pg.roster.length) pg.party.push(pg.roster[0].uid);
   const st=pg.roster.find(c=>c.src==='start'); const sb=st?baseOf(st.mid):(SAVE&&SAVE.partner?baseOf(SAVE.partner):null); if(sb&&STARTERS.includes(sb)){ pg.starter=sb; const ln=lineOf(sb); learnForm(ln[ln.length-1]); }   // 相棒の系統は進化の仕方を知っている(物語で進化する)
   if(SAVE){ const L=pg.party.map(u=>pg.roster.find(c=>c.uid===u)).filter(Boolean)[0]; if(L) SAVE.partner=L.mid; }
   pg.learnV=1; }
-P.add=function(mid, lv, src){ const pg=prog(); if(!pg||!mon(mid)) return null; mid=baseOf(mid); const c={uid:uid(), mid:+mid, lv:Math.max(1,Math.min(LV_MAX,+lv||1)), exp:0, src:src||'', t:Date.now()}; pg.roster.push(c); pg.lines[baseOf(mid)]=1;
+P.add=function(mid, lv, src){ const pg=prog(); if(!pg||!mon(mid)) return null; if(mon(mid).role==='fusion'){ P.learnFusion(mid); return null; }   /* 2026-12-21 融合の子は仲間に入れない(融合の仕方を覚えるだけ) */ mid=baseOf(mid); const c={uid:uid(), mid:+mid, lv:Math.max(1,Math.min(LV_MAX,+lv||1)), exp:0, src:src||'', t:Date.now()}; pg.roster.push(c); pg.lines[baseOf(mid)]=1;
   if(pg.party.length<pg.partyMax) pg.party.push(c.uid); return c; };
 P.giveStarter=function(mid){ const pg=prog(); if(!pg) return null; const c=P.add(mid, CFG.startLv, 'start'); if(c){ pg.starter=baseOf(mid); const ln=lineOf(mid); learnForm(ln[ln.length-1]); pg.party=pg.party.filter(u=>u!==c.uid); pg.party.unshift(c.uid); SAVE.partner=+mid; P.save(); } return c; };
 P.toParty=function(u){ const pg=prog(); const c=P.get(u); if(!pg||!c||pg.party.includes(u)) return false; if(pg.party.length>=pg.partyMax) return false; pg.party.push(u); P.save(); return true; };
@@ -349,7 +355,7 @@ function battleItems(){ const o={}; for(const k of Object.keys(ITEMJ)){ const n=
 P.prepare=function(opt, ctx){ opt=opt||{}; ctx=ctx||{}; const pl=opt.player||{};
   const party=P.battleParty(); if(!party.length) throw new Error('progress: パーティが空');
   const bench=P.ranch().map(c=>({mid:c.mid, lv:c.lv, uid:c.uid}));   // 2026-11-21 オーナー「どこでも戦闘時に入れ替えられるように」: 勝負の並べる画面で入れかえる控え
-  opt.player=Object.assign({}, pl, {party, bench:pl.bench||bench, swap:pl.swap||((a,b)=>P.swap(a,b)), box:P.legacyBox(), owned:pl.owned||P.ownedList(), fusionKnown:pl.fusionKnown||P.fusionKnownList(), rankCap:20, items:battleItems()});   // 盤 v4: 回復の道具はなし。2026-10-30 店の肉・闘気の水晶だけ
+  opt.player=Object.assign({startBase:true}, pl, {party, bench:pl.bench||bench, swap:pl.swap||((a,b)=>P.swap(a,b)), box:P.legacyBox(), owned:pl.owned||P.ownedList(), fusionKnown:pl.fusionKnown||P.fusionKnownList(), rankCap:20, items:battleItems()});   // 盤 v4: 回復の道具はなし。2026-10-30 店の肉・闘気の水晶だけ
   if(opt.startStage==null) opt.startStage=P.startStage(ctx.area);
   opt.noWildForms=TRUMP_FORMS.slice();   // battle.js: 野生・古代テリオン戦では切り札の姿まで上げない
   if((opt.kind||'wild')==='wild' && opt.enemy && Array.isArray(opt.enemy.pack) && opt.enemy.party && opt.enemy.party.length===1){   // 野生の群れ(呼ぶ側が enemy.pack=そのマップの野生の種類 を渡した時)
@@ -379,7 +385,7 @@ P.applyResult=function(res, ctx){ const rows=[]; const pg=prog(); if(!pg) return
   { const n=Math.max(1,Math.round(total*CFG.restExp)); const K0=res.caught&&res.caught.isNew&&res.caught, nw=K0&&(K0.uid||(K0.card&&K0.card.uid)); for(const c of pg.roster.slice()) if(c&&c.uid&&!got.has(c.uid)&&c.uid!==nw) give(c,n,true); }   // この勝負で仲間になった子には配らない
   if(res.progress.learn&&res.progress.learn.length) UI.learnNotice(res.progress.learn);
   if(res.rewards){ if(ctx.zeroday&&ctx.kind!=='wild'){ res.progress.gems=res.rewards.gems; if(res.rewards.gems) P.addGems(res.rewards.gems,'zeroday'); } else res.rewards.gems=0; }   // ジェムはヴィクター(手下・幹部)を倒した時だけ(G2)
-  const K=res.caught; if(K&&K.isNew){ if(K.forms&&K.forms.length) rows.push(`<span class="lvup">${formTag(K.forms)}</span>`); if(K.fusion) rows.push(`<span class="lvup">融合の仕方を覚えた：${nameOf(K.fusion)}</span>`);
+  const K=res.caught; if(K&&K.isNew){ if(K.forms&&K.forms.length) rows.push(`<span class="lvup">${formTag(K.forms)}</span>`); /* 2026-12-21 融合を覚えた時の字は札(tag)に出る */
     const c=K.uid&&P.get(K.uid); if(c) rows.push(`${nameOf(c.mid)}　Lv${c.lv}　${K.inParty?'仲間':'牧場'}`); }
   else if(K&&K.miss&&K.tag) rows.push(K.tag);
   P.save(); return rows; };

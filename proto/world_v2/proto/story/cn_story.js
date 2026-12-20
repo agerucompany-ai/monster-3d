@@ -85,6 +85,20 @@ const PIRI=70, KROK=1011, HOEL=1016, TOMA=1019;   // エリーのピリポン・
 const CN_T5=[FALC,RAPT,RAIGA,LEPA,KROK];   // 17話からの旅の4体＋アレクのクロッコ
 const cnSub=(k,...mids)=>mids.map(m=>cnFx(m,{hpX:k,atkX:k}));   // 取り巻き(体力と攻撃に同じ倍率)
 const cnHd1=(mid,o)=>cnFx(mid,Object.assign({leader:true,hpX:0.5},o||{}));   // 前は1体だけだった頭
+// 2026-12-21 オーナー「中国編に入ってグリフォと融合できない」: 前は どの勝負も noPick(自分の仲間から足さない)で、できる融合も表の fuse(ファイアレクス)だけだった=自分で育てた子(コグリフ)を盤に出す道が無かった。
+//  → ギリシャ編と同じ「いっしょに出る子／仲間」の窓(grPickTeam)を中国編の勝負でも出す。両方5体のまま: 表が5体に足りない勝負(11話)は空きの数だけ足す。表が5体の勝負は、自分の仲間を1体えらぶと 表の1体(F.swap)が休む。
+//  休む子=その場にいる人の子(クロッコ・ピリポン・カマコロ)から。いなければ表のうしろの子。先頭(リーダー)・台本の融合(fuse)の材料・その話で育つ子(own)・自分で動く助っ人(gim.ally)・融合の子(ビャクガ・恐竜)は休ませない=休ませられる子がいない勝負(39話)は足せない。
+//  ヤマトがその場にいない勝負は、表に noPick:1 を書く(37話1戦目・38話)。えらばなければ 今までどおり台本の隊。足した子が材料の、覚えた融合(グリフォ＋フォルコン=ブレイグリオなど)は その勝負でできる(cnInit の fusionKnown)
+const CN_SIDE=5, CN_REST=[1011,70,1019];   // 休む順(うしろから見る): クロッコ・ピリポン・カマコロ
+const CN_LINE_OF={[FALC]:1001,[RAPT]:TIRA,[RAIGA]:BIRI,[LEPA]:SNOP}, CN_LINE=m=>CN_LINE_OF[m]||m, CN_FUSE_MAT={[FREX]:[FALC,RAPT]}, CN_FUSED=[BYAK,FREX,GENBU,2076,2008,2009];   // 表の子の系統の一段目・台本の融合の材料・融合の子
+function cnPickPlan(F){ if(F.noPick){ F.pickN=0; F.swap=-1; return; }
+  const room=Math.max(0,CN_SIDE-F.me.length); if(room>0){ F.pickN=room; F.swap=-1; return; }
+  const keep=new Set([F.me[0]].concat((F.gim&&F.gim.ally)||[])); const line=CN_LINE;
+  for(const fid of (F.fuse||[])) for(const x of (CN_FUSE_MAT[fid]||[])) keep.add(x);
+  for(const x of (F.own||[])) keep.add(x);
+  const kl=new Set([...keep].map(line)); const free=F.me.map((m,i)=>i).filter(i=>i>0&&!CN_FUSED.includes(F.me[i])&&!keep.has(F.me[i])&&!kl.has(line(F.me[i])));
+  let sw=-1; for(const i of free) if(CN_REST.includes(F.me[i])) sw=i; if(sw<0&&free.length) sw=free[free.length-1];
+  F.swap=sw; F.pickN=sw>=0?1:0; }
 const CN_F={
   // === 段1 禁区(1〜8話) ===
   c40_01_2:{ep:1,  foe:{n:'ドミニクの隊長', party:[cnHd(1004),...cnSub(1,1039,1036,1059,1042)]}, me:[FALC,BIRI,SNOP,PIRI,KROK], board:'cnVil', look:'grove', ai:{hpX:0.75,atkX:0.6}},   // 隊長(スコルン)とロボット兵(コクワッコ【仮】)・アルマド・オバケロ・パオッコ=台本「相手は五体だぞ」。リュウのビリトラとスノピ・エリーのピリポン・アレクのクロッコが並ぶ
@@ -129,15 +143,16 @@ const CN_F={
   c40_34_2:{ep:34, foe:{n:'ケイン', party:[cnHd(2051),...cnSub(1,1031,1030,1063,1034)]}, me:CN_T5, fuse:[FREX], board:'cnPort', look:'aegean', ai:{hpX:1.3,atkX:1}},   // 空から艦隊を見張るヤタクロウ。空の子(ディーグル・ピーグル・ヨルフク・ヘラツノ)
   c40_35_2:{ep:35, foe:{n:'北辰の軍', party:[cnHd(2044),...cnSub(1,1040,1039,1037,1049)]}, me:CN_T5, fuse:[FREX], board:'cnLink', look:'aegean', gim:{ice:1, fuseFree:1, sway:{mid:FREX, r0:5,r1:7,c0:3,c1:5, fall:[1039,1040,1037], x:1.5, atkX:0.7, hint:'ファイアレクスで まん中の つなぎ目を ふめば 甲板が ゆれる', msg:'甲板が 大きく ゆれた！'}}, ai:{hpX:1.3,atkX:1}},   // つないだ船の上(オーロフの氷で海が凍る・ロボット兵【仮】=ギラクワ・コクワッコ・アルマガネは ゆれで海へ落ちる・グレイスペンは残る)
   c40_36_2:{ep:36, foe:{n:'ワンのボディガード', party:[cnHd1(2005),...cnSub(1,1020,179,1040,1066)]}, me:CN_T5, fuse:[FREX], board:'cnDeck', look:'aegean', wind:{axis:'v',dir:-1}, ai:{hpX:1.9,atkX:1.1}},   // 燃える旗艦(フェニクの追い風=こちら→向こう)。ラドーグ・カマケン・ベルクマ・ギラクワ・コモリーナ
-  c40_37_2:{ep:37, foe:{n:'レオン', party:[cnHd1(2077),...cnSub(1,1040,1039,1037,1020)]}, me:[BYAK,KROK,TOMA], big:CN_BIG_BYAK, board:'cnPort', look:'aegean', gim:{cut:{turn:3,atkX:0.6,msg:'虎が せきこんだ…'}}, ai:{hpX:0.9,atkX:0.95}},   // 白虎対雷虎(3番目の番に虎がせきこむ)。オーナー12/19「一騎打ちとかもいらんよ」=レオンの虎に北辰の兵(ギラクワ・コクワッコ・アルマガネ・カマケン)、こちらは ビャクガ(頭)・クロッコ・トマのカマコロの3体(ヤマトとエリーは先に行く=フォルコン・ラプント・ピリポンはいない)
+  c40_37_2:{ep:37, foe:{n:'レオン', party:[cnHd1(2077),...cnSub(1,1040,1039,1037,1020)]}, me:[BYAK,KROK,TOMA], noPick:1, big:CN_BIG_BYAK, board:'cnPort', look:'aegean', gim:{cut:{turn:3,atkX:0.6,msg:'虎が せきこんだ…'}}, ai:{hpX:0.9,atkX:0.95}},   // 白虎対雷虎(3番目の番に虎がせきこむ)。オーナー12/19「一騎打ちとかもいらんよ」=レオンの虎に北辰の兵(ギラクワ・コクワッコ・アルマガネ・カマケン)、こちらは ビャクガ(頭)・クロッコ・トマのカマコロの3体(ヤマトとエリーは先に行く=フォルコン・ラプント・ピリポンはいない)
   c40_37_4:{ep:37, foe:{n:'北辰の陸の軍', party:[cnHd(1041),...cnSub(1,1040,1039,1037,1005)]}, me:[FALC,RAPT,KROK,PIRI,HOEL], fuse:[FREX], board:'cnWall', look:'aegean', gim:{fuseFree:1,ally:[HOEL]}, ai:{hpX:1,atkX:0.9}},   // 壁の前(ロボット兵【仮】)。リュウは1戦目でレオンを止めている=フォルコン・ラプントに クロッコ・ピリポン・メイのホエリオス(自分で動く)。始めから融合できる
   c40_38_2:{ep:38, anc:{mid:2030, tier:5, tune:{hp:3.2,atk:1.8}, minions:[199,1027,1040,1066]}, me:[FALC,RAPT,KROK,PIRI], fuse:[FREX], noPick:1, must:0, maxTurn:7, board:'cnTop', look:'aegean', wind:{axis:'v',dir:1}, gim:{crush:{turn:6,msg:'激しい雷に 押し切られた…'}}},   // テンリュウ1回目(完敗)。リュウは壁の下(台本)=こちら4体。ワンの軍の子(リュバーン・トールジン・ギラクワ・コモリーナ)
   c40_39_2:{ep:39, anc:{mid:2030, tier:5, tune:{hp:3.0,atk:1}, minions:[199,1027,1040,1066]}, me:[FALC,RAPT,BYAK,2076,2008], fuse:[FREX], big:CN_BIG_BYAK, board:'cnTop', look:'aegean', gim:{ally:[2076,2008],cut:{turn:4,atkX:0.6,msg:'水しぶき！ 首の傷が 見えた！'}} } };   // テンリュウ再戦(恐竜が来る=台本「グリザウルス！ ブラキオも」・4番目の番にセイリュウの水しぶき=首の古傷があらわに。中国編でいちばん強い)
 // 始めから融合できる勝負(gim.fuseFree): 台本でファイアレクスが出る話。17話からは隊が進化済みの姿で出るので、ふつうの決まり(戦いの中で進化した子がいる か 味方が1体倒れた)では融合のボタンが出ない。台本で出ない話(17・18・21・24・27・34)はそのまま
 const CN_FUSE_FREE=[19,20,22,23,25,26,28,29,30,31,33,35,36,37,38,39];
-{ let i=0; for(const k in CN_F){ const F=CN_F[k]; F.key=k; if(F.fuse&&F.fuse.length&&CN_FUSE_FREE.includes(F.ep)) F.gim=Object.assign({fuseFree:1},F.gim||{}); F.lv=F.lv0=cnLv(F.ep); F._ep=9000+(i++); if(F.must==null) F.must=1; if(F.noPick==null) F.noPick=1; if(F.foe) F.foe.noAdd=1;   // 40話版は隊を台本どおりに(旅に連れて歩くのは フォルコン・ティラチの系統・リュウの二体だけ)
+{ let i=0; for(const k in CN_F){ const F=CN_F[k]; F.key=k; if(F.fuse&&F.fuse.length&&CN_FUSE_FREE.includes(F.ep)) F.gim=Object.assign({fuseFree:1},F.gim||{}); F.lv=F.lv0=cnLv(F.ep); F._ep=9000+(i++); if(F.must==null) F.must=1; if(F.foe) F.foe.noAdd=1;   // 相手は表どおり(こちらに合わせて足さない)
   if(F.must===0){ F.maxTurn=F.maxTurn||5; if(F.foe) F.ai=Object.assign({},F.ai,{hpX:Math.max((F.ai&&F.ai.hpX)||1,10)}); if(F.anc) F.anc.tune=Object.assign({},F.anc.tune,{hp:Math.max(F.anc.tune.hp||1,30)}); }   // 負けて進む勝負は勝てない形: 決めた番で打ち切り(時間切れ=残りの体力の多い相手の勝ち)・相手の体力は倒しきれない
-  if(F.rounds) F.rounds=F.rounds.map(r=>Object.assign({},F,r,{rounds:null})); } }
+  if(F.rounds) F.rounds=F.rounds.map(r=>Object.assign({},F,r,{rounds:null}));
+  for(const G of [F].concat(F.rounds||[])) cnPickPlan(G); } }
 const cnFNow=s=>{ const F=s.F, R=F&&F.rounds; return R?R[Math.min(R.length-1,(GF()[s.id+'_r']||0))]:F; };   // 続けて戦う勝負(15話)の、今の戦い
 
 // ---- 段の表 ----
@@ -292,7 +307,7 @@ sc(40,2,SE,'*',{post:()=>{ flag('cn_dragon'); flag('c30'); }});   // c30=北欧�
 // ---- 仲間に入る(7話 ファイアレクスの融合の仕方)。もう持っていれば足さない ----
 function cnJoin(mid,quiet){ const Pg=window.Progress; if(!(Pg&&Pg.state&&Pg.state())) return; const to=CN_ELDER[mid]||mid, m=Pg.mon&&Pg.mon(to); if(!m) return;
   try{ if(m.role==='fusion'){ grLearn(to); } else if(!(Pg.hasLine(to)&&Pg.knowsForm(to))){ const L=Pg.leader&&Pg.leader(); Pg.obtain(to,(L&&L.lv)||cnLv(1),'story'); } if(SAVE&&Pg.lineOf){ SAVE.evoFx=SAVE.evoFx||{}; for(const id of Pg.lineOf(to)) SAVE.evoFx[id]=1; } if(Pg.save) Pg.save(); }catch(e){ console.warn('cnJoin',e&&e.message); }
-  followersSet(); if(!quiet) toast(monName(mid)+'が仲間になった！'); }
+  followersSet(); if(!quiet) toast(m.role==='fusion'?((Pg.fuseTag&&Pg.fuseTag(to))||(monName(to)+'の融合を覚えた！')):(monName(mid)+'が仲間になった！')); }   // 2026-12-21 融合の子は仲間に入らない(融合の仕方を覚えるだけ)
 // 2026-12-19 オーナー「ピリポンとクロッコを中国編に戻す」: 中国編の物語の間は、地図で連れの子のうしろに エリーのピリポン(70)・アレクのクロッコ(1011)もついて歩く。勝負では、その場面にいる話だけ 表(CN_F の me)に入れてある(2026-12-19 5対5)
 const CN_PALS=[1011];   /* 2026-12-19 オーナー「ピリポンはエリーの肩の上、クロッコはそれで」: ピリポンはエリーの肩にいるので地図では歩かせない。クロッコは今までどおり列について歩く */
 const cnPalsOn=()=>{ try{ return cnOn()&&!GF()[CN_END]; }catch(e){ return false; } };
@@ -479,7 +494,9 @@ function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==nul
   const _bo=grBattleOpt; grBattleOpt=function(e,opt){ _bo(e,opt); if(!storyOn()) return; const s=cnStepOf(e);
     if(s&&s.F){ const F=(e.gr&&e.gr.F)||s.F; if(F.wind) opt.wind=typeof F.wind==='object'?Object.assign({},F.wind):true; if(F.maxTurn){ opt.maxTurn=F.maxTurn; opt.quietTL=true; if(F.draw) opt.cutDraw=true; }   /* 打ち切りの番は画面に出さない(残りの番・決戦・時間切れの字)。draw=打ち切りは引き分け(22話) */ if(F.gim){ opt.gim=Object.assign({},F.gim); if(F.gim.phase) opt.gim.phase=Object.assign({},F.gim.phase,{grid:F.gim.phase.grid.map(r=>r.split('').map(c=>GR_BOARD_T[c]||'plain'))}); } if(F.special) opt.special=Object.assign({},F.special); if(F.size) opt.size=F.size;
       if(F.big) opt.bigMids=Object.assign({},F.big);   // こちらの大きい子(ビャクガ)
-      if(opt.player) opt.player.fusionKnown=(F.fuse||[]).slice();   // 2026-12-17 中国編の物語の勝負でできる融合は、表の fuse だけ(7話2戦目でサンドラタイガーが出ていた。ギリシャ編の同じ行は注釈の中で動いていない=そちらは変えない)
+      if(opt.player){ const fk=(F.fuse||[]).slice(), Pg=window.Progress, EX=(GR_TEAM&&GR_TEAM.F===F&&GR_TEAM.cards)||[];   // 2026-12-21 自分の仲間から足した子(EX)が材料の、覚えた融合もできる(オーナー「中国編に入ってグリフォと融合できない」)。表の子どうしの融合は今までどおり fuse だけ
+        if(EX.length&&Pg&&Pg.fusionKnownList&&Pg.baseOf&&Pg.mon){ const xb=new Set(EX.map(c=>+Pg.baseOf(+c.mid))); for(const id of Pg.fusionKnownList()){ const q=Pg.mon(id), mats=(q&&(q.recipe||q.fusion_from))||[]; if(mats.length===2&&mats.some(x=>xb.has(+Pg.baseOf(+x)))&&!fk.includes(+id)) fk.push(+id); } }
+        opt.player.fusionKnown=fk; if(fk.length) opt.fusionUnlocked=true; }   // 2026-12-17 中国編の物語の勝負でできる融合は、表の fuse だけ(7話2戦目でサンドラタイガーが出ていた。ギリシャ編の同じ行は注釈の中で動いていない=そちらは変えない)
       if(F.hold===false) opt.bossHold=false;
       if(F.anc&&opt.enemy&&opt.enemy.ancient&&(F.anc.minions||[]).length){ const A=opt.enemy.ancient; A.tune=Object.assign({},A.tune,{escort:F.anc.minions.length, escortMids:F.anc.minions.slice(), escortSt:1, escortX:F.anc.escX||0.5, minions:0}); A.minions=[]; } }   // 2026-12-19 5対5: 古代の minions は始めからそばに並べる(battle.js の escort。表の姿のまま=escortSt:1・体力と攻撃は escX 倍)。目覚めで呼び足しはしない(minions:0)
       // hold:false=古代が奥で待たずに始めから攻めてくる(19話)
@@ -507,6 +524,6 @@ function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==nul
   const _wo=warpOpen; warpOpen=async function(){ await _wo(); const el=$('wpList'); if(!el||!$('warp').classList.contains('on')) return;
     const h=document.createElement('h3'); h.textContent='中国編40話(物語)'; el.appendChild(h); const g=document.createElement('div'); g.className='wg'; el.appendChild(g);
     for(let ep=1;ep<=40;ep++){ const b=document.createElement('button'); b.textContent='第'+ep+'話'; b.onclick=()=>{ cnJump(ep).catch(e=>console.error(e)); }; g.appendChild(b); } };
-  window.CN_DBG={ simOpt:(k,ri)=>{ const F0=CN_F[k], s=CN_STEPS.find(x=>x.F===F0), F=(F0.rounds||[F0])[ri||0]; let e, enemy; if(F.anc){ const o={id:F.anc.mid, ancient:1, tier:F.anc.tier, lv:F.lv, h:1.6, size:9}; e={type:'wild', m:{o,stub:1}, gr:{s,F}, cn:s}; enemy={party:[{mid:o.id,lv:F.lv,fixed:true}], ancient:{tier:o.tier,minions:[]}}; } else { e={type:'trainer', n:{o:{n:F.foe.n}}, gr:{s,F}, cn:s}; enemy={name:F.foe.n, party:F.foe.party.map(x=>Object.assign({lv:F.lv},x))}; } const opt={kind:F.anc?'ancient':'trainer', size:9, terrainTheme:'plain', backdrop:'olive', player:{items:{}}, enemy}; Progress.prepare(opt,{area:MAP}); opt.fusionUnlocked=true; grBattleOpt(e,opt); return opt; }, loadBt:()=>window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261220a'),   /* 確かめ用(shots/_tool/sim5.py): 表の勝負の opt を組むだけ(AI同士のシム用) */ cur:()=>{ const s=cnCur(); return s&&{id:s.id,ep:s.ep,map:s.map,at:s.at,kind:s.kind,must:s.F?s.F.must:null,to:s.to,near:s.near,ride:s.ride,auto:s.auto}; }, goal:()=>{ const t=cnTarget(), s=cnCur(); return t&&Object.assign({hop:s&&s.kind==='go'?cnNextHop(MAP,s.to):null},t); }, route:cnRoute, rideHere:()=>{ const s=cnRideStep(); return !!(s&&cnRideHere(s)); }, steps:CN_STEPS, run:()=>cnRun(), here:()=>cnHere(cnCur()), obj:()=>cnObjText(GF()), retry:()=>CN_RETRY, fights:CN_F, art:CN_ART, join:cnJoin, jump:cnJump, talk:cnTalkLine, epNow:cnEpNow, npcs:()=>NPCS.map(n=>({n:n.o.n,m:n.o.m,x:n.x,z:n.z,c40:n.o.c40,vis:npcShown(n),rig:!!n.rig,line:cnTalkLine(n.o)})),
+  window.CN_DBG={ simOpt:(k,ri)=>{ const F0=CN_F[k], s=CN_STEPS.find(x=>x.F===F0), F=(F0.rounds||[F0])[ri||0]; let e, enemy; if(F.anc){ const o={id:F.anc.mid, ancient:1, tier:F.anc.tier, lv:F.lv, h:1.6, size:9}; e={type:'wild', m:{o,stub:1}, gr:{s,F}, cn:s}; enemy={party:[{mid:o.id,lv:F.lv,fixed:true}], ancient:{tier:o.tier,minions:[]}}; } else { e={type:'trainer', n:{o:{n:F.foe.n}}, gr:{s,F}, cn:s}; enemy={name:F.foe.n, party:F.foe.party.map(x=>Object.assign({lv:F.lv},x))}; } const opt={kind:F.anc?'ancient':'trainer', size:9, terrainTheme:'plain', backdrop:'olive', player:{items:{}}, enemy}; Progress.prepare(opt,{area:MAP}); opt.fusionUnlocked=true; grBattleOpt(e,opt); return opt; }, loadBt:()=>window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261221a'),   /* 確かめ用(shots/_tool/sim5.py): 表の勝負の opt を組むだけ(AI同士のシム用) */ cur:()=>{ const s=cnCur(); return s&&{id:s.id,ep:s.ep,map:s.map,at:s.at,kind:s.kind,must:s.F?s.F.must:null,to:s.to,near:s.near,ride:s.ride,auto:s.auto}; }, goal:()=>{ const t=cnTarget(), s=cnCur(); return t&&Object.assign({hop:s&&s.kind==='go'?cnNextHop(MAP,s.to):null},t); }, route:cnRoute, rideHere:()=>{ const s=cnRideStep(); return !!(s&&cnRideHere(s)); }, steps:CN_STEPS, run:()=>cnRun(), here:()=>cnHere(cnCur()), obj:()=>cnObjText(GF()), retry:()=>CN_RETRY, fights:CN_F, art:CN_ART, join:cnJoin, jump:cnJump, talk:cnTalkLine, epNow:cnEpNow, npcs:()=>NPCS.map(n=>({n:n.o.n,m:n.o.m,x:n.x,z:n.z,c40:n.o.c40,vis:npcShown(n),rig:!!n.rig,line:cnTalkLine(n.o)})),
     st:()=>({TRANS:!!TRANS,STORY:!!STORY,ENC:!!ENC,PAUSED:!!PAUSED,RUN:CN_RUN,RETRY:CN_RETRY,map:MAP,area:AREA,tod:TODN,hero:[+HERO.x.toFixed(1),+HERO.z.toFixed(1)]}), areas:()=>(D.areas||[]), zone:(x,z)=>zoneAt(x,z) }; }
 function cnStepOf(e){ if(!e) return null; if(e.cn) return e.cn; return null; }

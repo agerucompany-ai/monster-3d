@@ -79,7 +79,7 @@ function xBattleOpt(e,opt,R){ storyStage(opt); if(R.tune&&opt.enemy&&opt.enemy.a
   const party=opt.player&&opt.player.party; const own=new Set(opt.player.owned||[]);
   if(R.guests&&Array.isArray(party)&&party.length){
     const enju=party.find(p=>ENJU_LINE.includes(+p.mid))||party[0], own2=party.find(p=>CN_GRIF.includes(+p.mid)), own3=party.find(p=>OWN3.includes(+p.mid));
-    const L=[]; for(const g of R.guests){ if(g==='partner'){ if(enju&&!L.includes(enju)) L.push(enju); continue; } if(g==='own2'){ if(own2) L.push(own2); continue; } if(g==='own3'){ if(own3) L.push(own3); continue; } L.push({mid:+g,lv:enju.lv,guest:1}); }
+    const L=[]; for(const g of R.guests){ if(g==='partner'){ if(enju&&!L.includes(enju)) L.push(enju); continue; } if(g==='own2'){ if(own2) L.push(own2); continue; } if(g==='own3'){ if(own3) L.push(own3); continue; } { const Pg=window.Progress, q=Pg&&Pg.mon&&Pg.mon(+g), b=(q&&q.role!=='fusion'&&Pg.baseOf)?+Pg.baseOf(+g):+g; L.push({mid:b,lv:enju.lv,guest:1}); if(b!==+g&&Pg.lineOf) for(const id of Pg.lineOf(b)){ own.add(+id); if(+id===+g) break; } } }   /* 2026-12-21 借りる子も一段目で出て、勝負の中で表の姿まで進化できる(ギリシャ編・中国編の head:1 と同じ) */
     party.length=0; L.forEach(p=>party.push(p));
     for(const g of R.guests) if(typeof g==='number') own.add(g); }   // 借りる子は、その姿のまま(先の姿は持たない扱い)
   for(const k of (R.own||[])) own.add(k);   // その段の姿を持っている扱い(第12話のグリフォ)

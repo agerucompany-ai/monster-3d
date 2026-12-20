@@ -5989,7 +5989,7 @@ function wildStageDiff(kind){ if(kind!=='wild') return null; if(BT.solo) return 
 //   野生・古代テリオン・7×7・1段目/2段目(ギリシャ・中国・エジプト前半)は今のまま。startBattle/simulate の stageHuman:{…} で上書き・stageHuman:false で切る
 const STAGE_HUMAN={3:{dmgX:{9:1.7, 11:1.7, 13:1.7}, atkMP:20, push:{turn:3, ahead:0.5}, final:{left:5, step:0.3}}};
 function applyStartStage(opts){ BT.startStage=Math.max(1,Math.min(3,+(opts&&opts.startStage)||1));
-  { const pl=(opts&&opts.player)||{}; BT.stageFree=!!pl.stageFree; BT.holdForms=new Set((pl.holdForms||[]).map(Number)); }   // 2026-10-31 物語の借りる子・仲間: その戦いの開始の段まで 覚えていなくても上げて出す(holdForms=上げない姿・北欧のフォルコン)。戦いの中の進化は覚えた姿だけ
+  { const pl=(opts&&opts.player)||{}; BT.stageFree=!!pl.stageFree; BT.holdForms=new Set((pl.holdForms||[]).map(Number)); BT.plBase=!!pl.startBase; }   /* 2026-12-21 オーナー「デフォルトがみんな一段進化してるところからスタートしてるからフォルンとかで良い」: player.startBase=自分の子は開始の段(startStage)まで上げずに、持っている姿(一段目)のまま出す。進化は勝負の中でふつうに。相手は今までどおり */   // 2026-10-31 物語の借りる子・仲間: その戦いの開始の段まで 覚えていなくても上げて出す(holdForms=上げない姿・北欧のフォルコン)。戦いの中の進化は覚えた姿だけ
   // 2026-10-27 野生の1対1(群れが1体=自分も1体)は、群れの前の決まり(SIZE_RULES[7].solo)のまま
   BT.solo=!!(BT.kind==='wild' && BT.enemyParty.length===1 && BT.rules.solo); if(BT.solo){ BT.rules=Object.assign({}, BT.rules, BT.rules.solo); if(!(opts&&opts.rules&&opts.rules.dmgX!=null)) BT.dmgX=BT.rules.dmgX; }
   const SD=(BT.solo&&BT.rules.stageDmgX)||STAGE_DMGX;
@@ -6017,7 +6017,7 @@ function alignMinions(opts){ BT.minionSt=null; if(BT.kind==='wild') return; cons
 // 2026-10-27 野生の群れ: 自分が盤に出せる数(先頭から順に、その段の姿で出せるLv合計 SIZE_RULES.budget×startStage まで)。呼ぶ側(progress.js)が群れの数をこれに合わせる
 function packCount(mids, stage, owned, size){ const R=SIZE_RULES[+size||7]||SIZE_RULES[7]; const st=Math.max(1,Math.min(3,+stage||1)); const cap=R.budget*st; let used=0, n=0;
   for(const mid of (mids||[])){ const m=MID[stageForm(+mid, st, owned||null)]; if(!m) continue; const lv=m.level||1; if(n>0 && used+lv>cap) continue; used+=lv; n++; } return Math.max(1,n); }
-function playerStartMid(mid){ if(!(BT.startStage>1)) return +mid; if(BT.stageFree && !ONLINE) return stageForm(mid, BT.startStage, {includes:id=>!BT.holdForms.has(+id)}); return stageForm(mid, BT.startStage, ONLINE?null:STORY.owned); }   // 自分の子: その姿を持っている所まで(持っていなければ一番上の持っている姿)
+function playerStartMid(mid){ if(!(BT.startStage>1)) return +mid; if(BT.plBase && !ONLINE) return +mid; if(BT.stageFree && !ONLINE) return stageForm(mid, BT.startStage, {includes:id=>!BT.holdForms.has(+id)}); return stageForm(mid, BT.startStage, ONLINE?null:STORY.owned); }   // 自分の子: その姿を持っている所まで(持っていなければ一番上の持っている姿)
 
 function setBoardSize(n){
   if(!SIZE_RULES[n]) n=11;
