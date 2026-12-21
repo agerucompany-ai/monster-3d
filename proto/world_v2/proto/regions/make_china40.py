@@ -395,7 +395,7 @@ reuse('cn_fossil','グリザウルスの谷','禁区・グリザウルスの谷(
   areas={'骨の広場':'群れの広場','炎の崖':'赤い崖','化石の谷':'グリザウルスの谷'},
   drop=lambda i,o: o['t'] in ('scaffold','fbld','pylon','torch','railing','dais','signpost') or i==19,
   keep_npc=lambda n:False,entr=lambda e:False,
-  wild_=oldwild('cn_fossil'),anc=[(2028,0,-54,40),(2070,53,-33.5,42)],
+  wild_=oldwild('cn_fossil'),anc=[(2028,0,-54,40)],   # 2026-12-21 オーナー「スルヴァ消しといて」: スルヴァはダーインシャン火山のボスだけ
   exits=[ex([-3,63.5,3,70],'cn_lake','in_fossil'),ex([63.5,17,70,23],'cn_front','in_fossil')],
   arrive={'in_lake':[0,62,PI],'in_front':[60,20,-HPI]},spawn='in_lake',indent=1,
   big=lambda d: (grand(d,4651,intro=([0,46,122],[0,6,-60]),trees=0,cliff=30,north=40,bones=[(-30,20,70,30),(36,-6,-40,26),(-44,60,10,22)],vines=[(-66,-30,60),(66,-30,10)]),fossil_view(d)))
