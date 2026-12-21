@@ -65,12 +65,12 @@ const CSS=`
 #cmb .rbx{--F:.8;--Fe:clamp(calc(var(--F)*.72),calc((var(--k) + var(--L) + var(--R))/var(--w)),var(--F));--x:calc(var(--w)*var(--Fe) - var(--k));display:inline-block;position:relative;padding-top:calc(var(--F)*1.05em);line-height:1.2;text-indent:0;white-space:nowrap}#cmb .rbt{position:absolute;top:calc((var(--F)*1.02 - var(--Fe))*1em/var(--Fe));left:calc(-1em*min(var(--L),max(min(var(--L),var(--x)/2),var(--x) - var(--R)))/var(--Fe));font-size:calc(var(--Fe)*1em);line-height:1;white-space:nowrap;letter-spacing:0;font-weight:700;transform:scaleX(min(1,calc((var(--k) + var(--L) + var(--R))/(var(--w)*var(--Fe)))));transform-origin:0 0;pointer-events:none}.mvr .nm .rbt{color:var(--sub)}
 `;
 
-let EL=null, D=null, TAB='fuse', SEQ=0;   /* 2026-12-21 オーナー「合体技のムシって何なんか分からん・融合前の素材の合体攻撃って何なんか分からん」: 融合(素材2体→融合の子と技)だけを見せる。シリーズの合体攻撃の札はかくす */
+let EL=null, D=null, TAB='combo', SEQ=0;
 const IMG=id=>BASE+'img/'+id+'.webp';
 const UI=n=>BASE+'img/ui/'+n+'.webp';
 function build(){ if(EL) return; const st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st);
   EL=document.createElement('div'); EL.id='cmb';
-  EL.innerHTML='<div class="cTop"><div class="cTab"><button data-t="combo" style="display:none"><img src="'+UI('combo')+'" alt="">合体攻撃<span class="n" id="cmbN1"></span></button><button data-t="fuse"><img src="'+UI('fuse')+'" alt="">融合<span class="n" id="cmbN2"></span></button></div><button class="cCls" id="cmbCls"><img src="'+UI('cancel')+'" alt="">とじる</button></div><div class="cBody" id="cmbBody"></div>';
+  EL.innerHTML='<div class="cTop"><div class="cTab"><button data-t="combo"><img src="'+UI('combo')+'" alt="">合体攻撃<span class="n" id="cmbN1"></span></button><button data-t="fuse"><img src="'+UI('fuse')+'" alt="">融合<span class="n" id="cmbN2"></span></button></div><button class="cCls" id="cmbCls"><img src="'+UI('cancel')+'" alt="">とじる</button></div><div class="cBody" id="cmbBody"></div>';
   document.body.appendChild(EL);
   EL.querySelector('.cTab').addEventListener('click',ev=>{ const b=ev.target.closest('button'); if(!b) return; TAB=b.dataset.t; render(); EL.querySelector('#cmbBody').scrollTop=0; });
   EL.querySelector('#cmbCls').addEventListener('click',close);
@@ -155,7 +155,7 @@ function render(){ if(!EL) return; EL.querySelectorAll('.cTab button').forEach(b
   if(!D){ body.innerHTML='<div class="cMsg">…</div>'; return; }
   EL.querySelector('#cmbN1').textContent=D.series.reduce((a,s)=>a+s.combos.length,0); EL.querySelector('#cmbN2').textContent=D.fusions.length;
   body.innerHTML=TAB==='fuse'?fuseHtml():comboHtml(); }
-function open(tab){ build(); TAB='fuse'; D=null; EL.classList.add('on'); render(); const q=++SEQ;
+function open(tab){ build(); if(tab) TAB=tab; D=null; EL.classList.add('on'); render(); const q=++SEQ;
   return load().then(d=>{ if(q!==SEQ) return; D=d; render(); EL.querySelector('#cmbBody').scrollTop=0; }).catch(e=>{ console.error(e); if(q===SEQ) EL.querySelector('#cmbBody').innerHTML='<div class="cMsg">読みこめません</div>'; }); }
 function close(){ if(EL) EL.classList.remove('on'); SEQ++; }
 window.ComboPanel={open, close};
