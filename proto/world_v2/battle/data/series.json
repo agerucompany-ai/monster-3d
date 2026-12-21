@@ -1,82 +1,52 @@
 {
  "_meta": {
-  "about": "シリーズ(神話・言い伝えのつながり)と合体攻撃の表。戦術v3(2026-10-28 オーナー「特定のテリオン同士の合体攻撃・昆虫同士とかエジプト神同士とか北欧同士とか中国同士とかシリーズでくくる」)。ふるさとは world_v2/ピクシー地域分類.md・テリオン_編ごとの表.md",
+  "about": "シリーズ(神話・言い伝えのつながり)の表と、合体攻撃(pairs)。2026-12-21 オーナー: シリーズの「だれとでも」の合体攻撃をやめ、決まった2系統の組 30 本にした(combo_redesign.tsv / combo_names.tsv)。",
   "lines": "lines = 系統の1段目のid(その系統の2段目・3段目も入る)。fusions = 融合の子のid。types = そのタイプを持つ子を全部入れる(竜)",
-  "combo": "n=参加する数(呼んだ子を入れて) / need=入っていないといけない系統(1段目のid か 融合のid) / needAny={ids,k}=この中から k 体 / range=呼んだ子から相手まで / area=相手のまわり何マスまで当たるか / mult=倍率 / small=ちいさな力(1段目+20%・2段目+10%)を使うか / fx=おまけ(ail+chance・pierce=守りをむしする割合・heal=合わせたダメージのこの割合を参加した子で分けて回復・buff/debuff={stat,x,turns}・knock=おしだし)",
-  "rule": "参加する子 = 呼んだ子から2マス以内の味方で、同じシリーズ・まだ行動していない・潜っていない。同じ合体はその側で1戦1回。必ず当たる。参加した子は全員行動済み・闘気+15"
+  "field": "field=盤ぜんぶの地形を変える合体(forest 森に / ice 氷原・雪原に / flat 平原にもどす)。ダメージは token(相手みんなに最大体力のこの割合・倒れはしない)だけ。ねらう相手はいらない。組のどちらかが2段目以上(cond stage2)",
+  "pairs": "a・b=組む2系統の1段目のid(1〜3段目のどれでも。融合・古代は入らない) / mult=2体のいちばん強い技の平均に掛ける倍率 / range=[最小,最大] 呼んだ子からねらう相手まで / shape=当たる形(battle.js cmbCells) / fx=おまけ / cond=出せる条件(battle.js cmbCond) / 地形の働きは battle.js CMB_X[id]。shapeTx・terrTx・condTx・fxTx=画面に出す短い札。kari=名前が仮(Gemini の名前待ち)。1戦1回・2体が2マス以内・Lv15から"
  },
  "series": [
-  {"id":"insect", "name":"ムシ", "icon":"s_insect", "color":"#7cc040",
-   "lines":[1033,1019,1039], "fusions":[2061,2006,2063],
-   "combos":[
-    {"id":"tsunotsuno", "name":"クロスホーンブレイク", "n":2, "need":[1033,1039], "range":2, "area":0, "mult":1.3, "fx":{"pierce":0.5}, "tx":"カブトの角とクワガタのあごで はさむ"},
-    {"id":"kamarush", "name":"ブレードストーム", "n":2, "need":[1019], "range":2, "area":0, "mult":1.2, "fx":{"debuff":{"stat":"def","x":-0.25,"turns":2}}, "tx":"カマで守りを切りさく"},
-    {"id":"mushiparade", "name":"インセクトレギオン", "n":3, "range":3, "area":1, "mult":1.35, "fx":{"ail":"poison","chance":0.6}, "tx":"ムシのむれで おしよせる"}
-   ]},
-  {"id":"greek", "name":"ギリシャ", "icon":"s_greek", "color":"#e8c860",
-   "lines":[1001,1007,1030,1033,166,1053,1062], "fusions":[2061,2005,2014,2015,2017,2020,2045,2054,2055,2066,2067,2078,2080,2081,2082],
-   "combos":[
-    {"id":"athenawing", "name":"アテナウィング", "n":2, "need":[1062], "range":3, "area":0, "mult":1.2, "fx":{"debuff":{"stat":"def","x":-0.25,"turns":2}}, "tx":"知恵のフクロウが すきを見ぬく"},
-    {"id":"irisarch", "name":"イリスアーチ", "n":2, "need":[166], "range":3, "area":1, "mult":1.1, "fx":{"heal":0.35}, "tx":"にじの橋で なかまを回復"},
-    {"id":"heraklescharge", "name":"ヘラクレスホーン", "n":2, "need":[1033], "range":2, "area":0, "mult":1.3, "fx":{"knock":1}, "tx":"英雄の角で つき飛ばす"},
-    {"id":"olympusflare", "name":"オリンポスフレア", "n":3, "range":3, "area":1, "mult":1.35, "fx":{"ail":"burn","chance":0.4}, "tx":"神々の山の炎"}
-   ]},
-  {"id":"egypt", "off":true, "name":"エジプトの神", "icon":"s_egypt", "color":"#f0b040",
-   "lines":[1004,1011], "fusions":[2010,2011,2016,2032,2059,2068,2012],
-   "combos":[
-    {"id":"serketsting", "name":"セルケトスティング", "n":2, "need":[1004,1011], "range":2, "area":0, "mult":1.25, "fx":{"ail":"poison","chance":0.8,"pierce":0.3}, "tx":"サソリとワニの女神と神の ひと刺し"},
-    {"id":"niljudge", "name":"ナイルジャッジ", "n":2, "range":3, "area":0, "mult":1.2, "fx":{"ail":"para","chance":0.5}, "tx":"ナイルの神の さばき"},
-    {"id":"anubisgate", "name":"アヌビスゲート", "n":2, "need":[2068], "range":3, "area":1, "mult":1.15, "fx":{"debuff":{"stat":"atk","x":-0.25,"turns":2}}, "tx":"死者の門が 力をすいとる"},
-    {"id":"pyramidsun", "name":"ピラミッドサン", "n":3, "range":3, "area":1, "mult":1.35, "fx":{"ail":"burn","chance":0.5}, "tx":"ピラミッドの上の太陽"}
-   ]},
-  {"id":"norse", "name":"北欧", "icon":"s_norse", "color":"#8fb8ff",
-   "lines":[1026,178,1017,26,16,198,1048], "fusions":[2069,2064,2065,2027,2070,2062,2071,2035,2033,2044,2013,2047,1018],
-   "combos":[
-    {"id":"mjolnir", "name":"ミョルニルストーム", "n":2, "need":[1026], "range":3, "area":1, "mult":1.15, "fx":{"ail":"para","chance":0.5}, "tx":"雷の神のハンマーのあらし"},
-    {"id":"yggroots", "name":"ユグドラシルルーツ", "n":2, "need":[1017], "range":2, "area":0, "mult":1.15, "fx":{"heal":0.45}, "tx":"世界樹の根で すいとって回復"},
-    {"id":"berserk", "name":"ベルセルクラッシュ", "n":2, "need":[178], "range":2, "area":0, "mult":1.3, "fx":{"buff":{"stat":"atk","x":0.2,"turns":2}}, "tx":"熊の戦士の とっしん"},
-    {"id":"ragnahorn", "name":"ラグナロクホルン", "n":3, "range":3, "area":1, "mult":1.35, "fx":{}, "tx":"世界の終わりを告げる角笛"}
-   ]},
-  {"id":"china", "name":"中国・四神", "icon":"s_china", "color":"#e05a48",
-   "lines":[1022,195,1019,1045,1068], "fusions":[2004,2053,2025,2007,2009,2076,2049,2058,2077,2079,2039, 2083, 2084],
-   "combos":[
-    {"id":"ryukocross", "name":"リュウコクロス", "n":2, "need":[1022,195], "range":3, "area":0, "mult":1.3, "fx":{"pierce":0.4}, "tx":"雷の虎と青龍が 十字にかける"},
-    {"id":"shishin", "name":"シシンノジン", "n":3, "needAny":{"ids":[1022,195,2004,2053, 2083, 2084],"k":2}, "range":3, "area":1, "mult":1.4, "fx":{"buff":{"stat":"def","x":0.2,"turns":2}}, "tx":"東西南北の四神の じん"},
-    {"id":"tourouken", "name":"トウロウケン", "n":2, "need":[1019], "range":2, "area":0, "mult":1.2, "fx":{"debuff":{"stat":"def","x":-0.25,"turns":2}}, "tx":"かまきり拳の 型"},
-    {"id":"kunlun", "name":"コンロンブリザード", "n":2, "need":[1045], "range":3, "area":1, "mult":1.1, "fx":{"ail":"freeze","chance":0.4}, "tx":"雪の山の ふぶき"},
-    {"id":"dinostomp", "name":"ディノツインストンプ", "n":2, "needAny":{"ids":[1068,2007,2009,2076,2079],"k":1}, "range":2, "area":1, "mult":1.2, "fx":{"knock":1}, "tx":"恐竜の大きな足で ふみつける", "_note":"2026-12-21 恐竜(ティラチ系・プラテノ・トリケラス・グリザウルス・ファイアレクス)のどれか1体が入る合体攻撃。名前はGeminiの案(12/21)。演出は battle3d/fx.js の COMBO_M"}
-   ]},
-  {"id":"dragon", "name":"竜", "icon":"s_dragon", "color":"#b15ad6",
-   "lines":[1068,195,198], "types":["竜"],
-   "combos":[
-    {"id":"ryuoubreath", "name":"リュウオウブレス", "n":2, "range":3, "area":1, "mult":1.0, "small":false, "fx":{}, "tx":"竜どうしの いき"},
-    {"id":"haryujin", "name":"ハリュウジン", "n":3, "range":3, "area":1, "mult":1.15, "small":false, "fx":{}, "tx":"三つの竜の じん"}
-   ]},
-  {"id":"sea", "name":"海の子", "icon":"s_sea", "color":"#40a8e0",
-   "lines":[26,1011,1014,1048,16], "fusions":[2035,2033,2031,2018,2008,2082],
-   "combos":[
-    {"id":"uminari", "name":"ウミナリウェーブ", "n":2, "range":3, "area":1, "mult":1.15, "fx":{"knock":1}, "tx":"海なりの 大波"},
-    {"id":"kujirashower", "name":"クジラシャワー", "n":2, "need":[1014], "range":3, "area":1, "mult":1.1, "fx":{"heal":0.4}, "tx":"クジラの しおふき"},
-    {"id":"hyoukaislide", "name":"ヒョウカイスライド", "n":2, "need":[1048,16], "range":2, "area":0, "mult":1.25, "fx":{"ail":"freeze","chance":0.6}, "tx":"ペンギンとアザラシの こおりすべり"},
-    {"id":"ooshio", "name":"オオシオウズマキ", "n":3, "range":3, "area":1, "mult":1.35, "fx":{}, "tx":"大しおの うずまき"}
-   ]},
-  {"id":"yokai", "name":"言い伝え", "icon":"s_yokai", "color":"#9fd8ff",
-   "lines":[70,1059], "fusions":[2046,2051,2024,2028,2048,2036,2038,2063,2037,2039],
-   "combos":[
-    {"id":"narukami", "name":"ナルカミドン", "n":2, "need":[70], "range":3, "area":1, "mult":1.15, "fx":{"ail":"para","chance":0.5}, "tx":"かみなりさまの たいこ"},
-    {"id":"hyakki", "name":"ヨイヤミマツリ", "n":3, "range":3, "area":1, "mult":1.35, "fx":{"ail":"poison","chance":0.4}, "tx":"夜の大行進"}
-   ]},
-  {"id":"night", "name":"よるの子", "icon":"s_night", "color":"#8a6ad0",
-   "lines":[1062,1065,1059], "fusions":[2027,2035,2046,2051,2054,2059,2062,2063,2064,2068,2069,2080,2081,2082],
-   "combos":[
-    {"id":"tsukiyo", "name":"ツキヨノカゲ", "n":2, "range":3, "area":0, "mult":1.2, "fx":{"ail":"poison","chance":0.6,"pierce":0.3}, "tx":"月夜の かげから"},
-    {"id":"yominomant", "name":"ヨミノマント", "n":3, "range":3, "area":1, "mult":1.35, "fx":{"debuff":{"stat":"atk","x":-0.25,"turns":2}}, "tx":"やみのマントで つつむ"}
-   ]},
-  {"id":"earth", "name":"だいちの子", "icon":"s_earth", "color":"#c09050",
-   "lines":[1036,1042], "fusions":[2013,2043,2038,2032],
-   "combos":[
-    {"id":"ganesha", "name":"ガネーシャロード", "n":2, "need":[1042], "range":2, "area":0, "mult":1.3, "fx":{"buff":{"stat":"def","x":0.2,"turns":2}}, "tx":"ゾウの神の 大行進"},
-    {"id":"daichidrum", "name":"ダイチノドラム", "n":2, "range":2, "area":1, "mult":1.15, "fx":{"knock":1}, "tx":"大地を たたいて ゆらす"}
-   ]}
+  {"id":"insect","name":"ムシ","icon":"s_insect","color":"#7cc040","lines":[1033,1019,1039],"fusions":[2061,2006,2063]},
+  {"id":"greek","name":"ギリシャ","icon":"s_greek","color":"#e8c860","lines":[1001,1007,1030,1033,166,1053,1062],"fusions":[2061,2005,2014,2015,2017,2020,2045,2054,2055,2066,2067,2078,2080,2081,2082]},
+  {"id":"egypt","off":true,"name":"エジプトの神","icon":"s_egypt","color":"#f0b040","lines":[1004,1011],"fusions":[2010,2011,2016,2032,2059,2068,2012]},
+  {"id":"norse","name":"北欧","icon":"s_norse","color":"#8fb8ff","lines":[1026,178,1017,26,16,198,1048],"fusions":[2069,2064,2065,2027,2070,2062,2071,2035,2033,2044,2013,2047,1018]},
+  {"id":"china","name":"中国・四神","icon":"s_china","color":"#e05a48","lines":[1022,195,1019,1045,1068],"fusions":[2004,2053,2025,2007,2009,2076,2049,2058,2077,2079,2039,2083,2084]},
+  {"id":"dragon","name":"竜","icon":"s_dragon","color":"#b15ad6","lines":[1068,195,198],"types":["竜"]},
+  {"id":"sea","name":"海の子","icon":"s_sea","color":"#40a8e0","lines":[26,1011,1014,1048,16],"fusions":[2035,2033,2031,2018,2008,2082]},
+  {"id":"yokai","name":"言い伝え","icon":"s_yokai","color":"#9fd8ff","lines":[70,1059],"fusions":[2046,2051,2024,2028,2048,2036,2038,2063,2037,2039]},
+  {"id":"night","name":"よるの子","icon":"s_night","color":"#8a6ad0","lines":[1062,1065,1059],"fusions":[2027,2035,2046,2051,2054,2059,2062,2063,2064,2068,2069,2080,2081,2082]},
+  {"id":"earth","name":"だいちの子","icon":"s_earth","color":"#c09050","lines":[1036,1042],"fusions":[2013,2043,2038,2032]}
+ ],
+ "pairs": [
+  {"no":1,"id":"lionbolt","name":"炎獅轟雷撃","yomi":"ライオボルト","a":1001,"b":70,"mult":2.3,"range":[1,3],"shape":{"k":"blast","r":1},"fx":{"ail":[["burn",0.7],["para",0.5]],"healPair":0.15},"cond":{"k":"bothHit"},"shapeTx":"相手1体＋まわり1","terrTx":"森・平原が燃える／水の上の相手は必ずマヒ","condTx":"2体とも攻撃を受けたあと","fxTx":["やけど70%","マヒ50%","ペア回復15%"]},
+  {"no":2,"id":"steambite","name":"爆蒸双牙","yomi":"スチームバイト","a":1001,"b":1011,"mult":2.4,"range":[1,4],"shape":{"k":"line","len":4},"fx":{"pierce":0.5,"knock":1},"cond":{"k":"pairNear","terr":["water","sea"]},"shapeTx":"直線4マス","terrTx":"水のマスを蒸発させる(1マスごとに+10%)","condTx":"水辺・海のそば","fxTx":["守り無視50%","おしだし1"]},
+  {"no":3,"id":"blizzclaw","name":"氷雷虎豹裂","yomi":"ブリザードクロー","a":1022,"b":1045,"mult":2.2,"range":[1,3],"shape":{"k":"blast","r":1,"wide":["snow","ice"]},"fx":{"ail":[["freeze",0.6],["para",0.6]],"ailOne":true},"cond":{"k":"pairAil"},"shapeTx":"相手1体＋まわり1(雪・氷の上なら2)","terrTx":"水辺・海が凍る","condTx":"どちらかが状態異常","fxTx":["凍結60%","マヒ60%","どちらか必ず"]},
+  {"no":4,"id":"dohyo","name":"兜鍬土俵返","yomi":"ハサミウッチャリ","a":1033,"b":1039,"mult":2.3,"range":[1,2],"shape":{"k":"single"},"fx":{"pierce":0.7},"throw":2,"cond":{"k":"sandwich"},"shapeTx":"相手1体を投げる(向きを選ぶ)","terrTx":"盤の外・壁へ投げると+30%／低い所へ落とすと+20%","condTx":"相手1体をはさむ","fxTx":["守り無視70%","投げ2マス","ぶつかった相手に半分"]},
+  {"no":5,"id":"gorostomp","name":"太古震雷踏","yomi":"ゴロゴロストンプ","a":70,"b":1068,"mult":2.1,"range":[1,2],"shape":{"k":"cone","len":2},"fx":{"ail":[["para",0.6]],"debuff":{"stat":"mob","add":-1,"turns":1}},"cond":{"k":"allyDown","n":1},"shapeTx":"前方の扇(3→5マス幅)","terrTx":"当たった足もとがへこむ／森はたおれて平原に","condTx":"味方が1体倒れたあと","fxTx":["マヒ60%","移動−1"]},
+  {"no":6,"id":"splashedge","name":"潮吹鎌飛斬","yomi":"スプラッシュエッジ","a":1019,"b":1014,"mult":1.9,"range":[1,3],"shape":{"k":"blast","r":1},"fx":{"debuff":{"stat":"def","x":-0.3,"turns":2},"drainPair":0.3},"rangeUp":{"terr":["water","sea","forest"],"n":1},"cond":{"k":"downMore"},"shapeTx":"相手1体＋まわり1","terrTx":"しおふきで水辺ができる／水・森から撃つと射程+1","condTx":"倒れた数が相手より多い","fxTx":["守り−30%","ペア吸収30%"]},
+  {"no":7,"id":"kotouken","name":"虎蟷連環拳","yomi":"コトウレンゲキ","a":1022,"b":1019,"mult":2.2,"range":[1,1],"shape":{"k":"single"},"fx":{"ail":[["para",0.4]],"debuff":{"stat":"def","x":-0.3,"turns":2},"hits":2},"cond":{"k":"outnumbered"},"shapeTx":"となりの相手1体に2連撃","terrTx":"森・遺跡・瘴気から撃つと3連撃","condTx":"相手のほうが数が多い","fxTx":["守り−30%","2発目は急所","マヒ40%"]},
+  {"no":8,"id":"doubleroar","name":"獅虎双絶咆","yomi":"ダブルハウリング","a":1001,"b":1022,"mult":2.5,"range":[1,2],"shape":{"k":"both","r":2},"fx":{"ail":[["burn",0.5],["para",0.5]]},"cond":{"k":"lastTwo"},"shapeTx":"2体それぞれのまわり2マス","terrTx":"まわりの森が燃える／水の上の相手は必ずマヒ","condTx":"味方がこの2体だけ","fxTx":["やけど50%","マヒ50%","闘気満タン","次の番は休み"]},
+  {"no":9,"id":"ambush","name":"伏水隠鎌咬","yomi":"アンブッシュカット","a":1011,"b":1019,"mult":2,"range":[1,2],"shape":{"k":"single"},"fx":{"ail":[["poison",0.6]]},"rangeUp":{"terr":["water","sea","forest"],"n":1},"cond":{"k":"pairHit","n":1},"shapeTx":"相手1体","terrTx":"水・森にひそむ1体ごとに+20%・射程+1","condTx":"どちらかが攻撃を受けたあと","fxTx":["毒60%","攻撃してきた相手に+20%"]},
+  {"no":10,"id":"oceanshock","name":"閃海雷鳴波","yomi":"オーシャンショック","a":70,"b":1014,"mult":1.9,"range":[1,3],"shape":{"k":"blast","r":2},"fx":{"ail":[["para",0.7]]},"cond":{"k":"cluster","n":3,"d":2},"shapeTx":"相手のまわり2マス","terrTx":"まん中が水びたし／水の上の相手+20%・水づたいに感電","condTx":"相手3体がかたまっている","fxTx":["マヒ70%","水の上へ連鎖(半分)"]},
+  {"no":11,"id":"bellyslide","name":"流氷腹滑走","yomi":"ベリースライダー","a":1048,"b":16,"mult":2,"range":[1,5],"shape":{"k":"line","len":5,"slide":["ice","snow","water","sea"],"max":8},"fx":{"ail":[["freeze",0.6]]},"dash":true,"cond":{"k":"surrounded","n":2},"shapeTx":"直線5マスをすべる","terrTx":"氷・雪・水の上は止まらない(8マスまで)／通った水が凍る","condTx":"相手2体にとなり合われている","fxTx":["凍結60%","2体は終点へ移動"]},
+  {"no":12,"id":"icesplash","name":"氷海飛沫","yomi":"ヒョウカイスプラッシュ","a":26,"b":1048,"mult":1.9,"range":[1,3],"shape":{"k":"blast","r":1},"kari":true,"fx":{"ail":[["freeze",0.6]]},"cond":{"k":"pairOn","terr":["water","sea","ice","snow"]},"shapeTx":"相手1体＋まわり1","terrTx":"範囲が氷原になる／水・氷の上の相手は必ず凍結・+20%","condTx":"水辺・海・氷・雪に立つ","fxTx":["凍結60%"]},
+  {"no":13,"id":"magmafang","name":"火山小竜噛","yomi":"マグマファング","a":1068,"b":1007,"mult":2.1,"range":[1,2],"shape":{"k":"rect","len":2},"fx":{"ail":[["burn",0.7]],"pierce":0.3},"cond":{"k":"smallOrBig"},"shapeTx":"前方3マス幅×2","terrTx":"森・平原が燃える／荒地・溶岩から撃つと+20%","condTx":"2体とも1段目 か 相手に3段目・融合","fxTx":["やけど70%","守り無視30%"]},
+  {"no":14,"id":"goldendive","name":"輝翼十字降","yomi":"ゴールデンダイブ","a":1053,"b":1030,"mult":2.1,"range":[1,4],"shape":{"k":"cross","r":1,"side":0.5},"fx":{"pierce":0.5},"sky":true,"cond":{"k":"foeLeaderBack"},"shapeTx":"相手1体＋十字1(半分)","terrTx":"かげ・高さ・かくれをむし／平原・荒地の相手に+20%","condTx":"相手のリーダーが相手の陣にいる","fxTx":["守り無視50%","遠くまで届く"]},
+  {"no":15,"id":"irisbridge","name":"虹橋黄金翔","yomi":"イリスブリッジ","a":1053,"b":166,"mult":1.8,"range":[1,4],"shape":{"k":"line","len":4},"fx":{"debuff":{"stat":"atk","x":-0.3,"turns":2}},"cond":{"k":"allyAil","n":1},"shapeTx":"直線4マスの橋","terrTx":"橋の上の味方を治して回復／瘴気が晴れる／遺跡・雪原から回復2倍","condTx":"味方のだれかが状態異常","fxTx":["攻撃−30%","味方回復20%","状態異常を治す"]},
+  {"no":16,"id":"icefield","name":"氷原風雪陣","yomi":"アイスフィールド","a":1030,"b":1045,"mult":0,"range":[0,0],"shape":{"k":"field"},"field":"ice","token":0.05,"kari":true,"fx":{},"cond":{"k":"stage2"},"shapeTx":"盤ぜんぶ","terrTx":"水辺・海が氷原に、陸が雪原になる(溶岩・遺跡はそのまま)","condTx":"2段目以上がいる","fxTx":["盤の地形を変える","相手みんなに体力の5%"]},
+  {"no":17,"id":"desertsting","name":"灼砂紅毒針","yomi":"デザートスティング","a":1004,"b":1030,"mult":2.2,"range":[1,3],"shape":{"k":"blast","r":1},"fx":{"ail":[["burn",0.8]]},"cond":{"k":"adjGauge","g":50},"shapeTx":"相手のまわり1＋風下2マス","terrTx":"熱風で火が風下へ広がる／荒地の相手に毒60%","condTx":"となり合い・闘気50ずつ","fxTx":["やけど80%","やけど中に+30%"]},
+  {"no":18,"id":"nilejudge","name":"聖河双神裁","yomi":"ナイルジャッジ","a":1004,"b":1011,"mult":2.2,"range":[1,2],"shape":{"k":"single"},"fx":{"ail":[["poison",0.9]],"pierce":0.5},"cond":{"k":"allyDown","n":1},"shapeTx":"相手1体","terrTx":"となりの水へ引きずりこむ(次の番うごけない)／荒地の相手は必ず毒","condTx":"味方が1体倒れたあと","fxTx":["毒90%","守り無視50%","毒の相手から吸収30%"]},
+  {"no":19,"id":"berserk","name":"狂熊雷槌砕","yomi":"ベルセルクハンマー","a":1026,"b":178,"mult":2.4,"range":[1,1],"shape":{"k":"single"},"fx":{"ail":[["para",0.5]],"knock":2,"selfDebuff":{"stat":"def","x":-0.2,"turns":1}},"cond":{"k":"pairHitSum","n":3},"shapeTx":"となりの相手1体","terrTx":"地面がわれて穴になる／低い所へ落とすと+20%","condTx":"2体で3回攻撃を受けたあと","fxTx":["マヒ50%","おしだし2","ペア守り−20%"]},
+  {"no":20,"id":"kaminari","name":"東西雷神奏","yomi":"カミナリビート","a":1026,"b":70,"mult":2,"range":[1,3],"shape":{"k":"blast","r":1},"fx":{"ail":[["para",0.7]]},"chain":{"n":3,"d":3,"x":0.5,"terr":["water","sea","ruins"]},"cond":{"k":"foeFaster","n":2},"shapeTx":"相手のまわり1＋連鎖3回","terrTx":"水・遺跡の上の相手へは弱まらず連鎖","condTx":"速い相手が2体","fxTx":["マヒ70%","マヒ中は急所"]},
+  {"no":21,"id":"forestfield","name":"潤葉大樹海","yomi":"ジュカイフィールド","a":1017,"b":26,"mult":0,"range":[0,0],"shape":{"k":"field"},"field":"forest","token":0.05,"kari":true,"fx":{},"cond":{"k":"stage2"},"shapeTx":"盤ぜんぶ","terrTx":"陸のマスがぜんぶ森になる(水辺・海・溶岩・遺跡はそのまま)","condTx":"2段目以上がいる","fxTx":["盤の地形を変える","相手みんなに体力の5%"]},
+  {"no":22,"id":"dreamrex","name":"幻古双竜吼","yomi":"ドリームレックス","a":198,"b":1068,"mult":2.3,"range":[1,3],"shape":{"k":"twin","len":3,"ext":{"terr":["wasteland","lava"],"n":2}},"fx":{"pierce":0.4},"cond":{"k":"foeBigger"},"shapeTx":"2体それぞれから直線3マス","terrTx":"荒地・溶岩に立つ子の線は5マス","condTx":"相手に段の高い子がいる","fxTx":["守り無視40%","竜いがいに+20%"]},
+  {"no":23,"id":"trickboo","name":"肝試悪戯驚","yomi":"トリックブー","a":1059,"b":1065,"mult":1.9,"range":[1,3],"shape":{"k":"blast","r":1},"fx":{"debuff":{"stat":"atk","x":-0.25,"turns":2},"drainPair":0.5},"cond":{"k":"pairOn","terr":["forest","ruins","gloom"]},"shapeTx":"相手のまわり1","terrTx":"範囲が瘴気になる／相手は1マスにげる","condTx":"森・遺跡・瘴気に立つ","fxTx":["ペア吸収50%","攻撃−25%"]},
+  {"no":24,"id":"shadowsonar","name":"静羽闇音波","yomi":"シャドウソナー","a":1062,"b":1065,"mult":2,"range":[1,4],"shape":{"k":"single"},"fx":{},"sky":true,"cond":{"k":"unhitFewer"},"shapeTx":"相手1体","terrTx":"森・遺跡・瘴気から撃つと+25%／2体は1ターンかくれる","condTx":"2体とも無傷の番・数で負けている","fxTx":["必ず急所","遠くまで届く"]},
+  {"no":25,"id":"ironstrike","name":"鉄球象鼻投","yomi":"アイアンストライク","a":1036,"b":1042,"mult":2.2,"range":[1,4],"shape":{"k":"line","len":4,"down":2},"fx":{"knock":1,"selfBuff":{"stat":"def","x":0.3,"turns":2}},"cond":{"k":"pairHit","n":2,"one":true},"shapeTx":"直線4マスころがる","terrTx":"下り坂は+2マス／森をなぎたおして平原に","condTx":"どちらかが2回攻撃を受けたあと","fxTx":["おしだし1","ペア守り+30%"]},
+  {"no":26,"id":"beetlesaber","name":"夏森二刀揚","yomi":"ビートルセイバー","a":1019,"b":1033,"mult":2.1,"range":[1,2],"shape":{"k":"single"},"fx":{"ail":[["poison",0.5]],"pierce":0.5},"cond":{"k":"bigTarget"},"shapeTx":"相手1体","terrTx":"2体のまわりに森が育つ(味方のよけ+15%)／森から撃つと+20%","condTx":"リーダーか段の高い相手に","fxTx":["守り無視50%","毒50%"]},
+  {"no":27,"id":"magmacrack","name":"地割噴火","yomi":"マグマイラプション","a":1036,"b":1007,"mult":2.1,"range":[1,5],"shape":{"k":"line","len":5},"kari":true,"fx":{"ail":[["burn",0.7]]},"cond":{"k":"pairOn","terr":["wasteland","ruins","lava"]},"shapeTx":"直線5マスの地割れ＋両わき(半分)","terrTx":"地割れからマグマがふき出す(溶岩が3ターン残る・立つとダメージ)／相手を地割れの外へはじく(低い所へ落とすと+20%)","condTx":"荒地・遺跡・溶岩に立つ","fxTx":["やけど70%","はじき1"]},
+  {"no":28,"id":"icecrack","name":"北氷破穴撃","yomi":"アイスクラック","a":178,"b":16,"mult":2.2,"range":[1,2],"shape":{"k":"single"},"fx":{"ail":[["freeze",0.5]]},"cond":{"k":"foeOn","terr":["ice","snow","water","sea"]},"shapeTx":"相手1体","terrTx":"氷・雪・水の足もとがわれて海に(+30%)／ほかは穴になる","condTx":"相手が水・氷・雪の上","fxTx":["凍結50%","次の番うごけない"]},
+  {"no":29,"id":"flatfield","name":"大地均平陣","yomi":"グランドリセット","a":1039,"b":1042,"mult":0,"range":[0,0],"shape":{"k":"field"},"field":"flat","token":0.05,"kari":true,"fx":{},"cond":{"k":"stage2"},"shapeTx":"盤ぜんぶ","terrTx":"森・雪・氷・瘴気・溶岩・荒地・水辺が平原にもどる(海と遺跡はそのまま)／高さも平らになる","condTx":"2段目以上がいる","fxTx":["盤の地形を変える","相手みんなに体力の5%"]},
+  {"no":30,"id":"morningbloom","name":"朝露虹光芽","yomi":"モーニングブルーム","a":1017,"b":166,"mult":1.8,"range":[1,3],"shape":{"k":"blast","r":1},"fx":{"ail":[["poison",0.6]]},"cond":{"k":"allyDown","n":2},"shapeTx":"相手1体＋まわり1","terrTx":"瘴気が晴れる／平原・荒地に森が育つ(味方のよけ+15%)","condTx":"味方が2体倒れたあと","fxTx":["毒60%","倒れた味方を1体起こす(体力25%)","いなければペア回復30%"]}
  ]
 }

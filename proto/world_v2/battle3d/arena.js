@@ -43,13 +43,13 @@ const TYPE_UP={plain:0, forest:0.08, wasteland:0.3, ruins:0.18, snow:0.12, gloom
 SHAPES.flat=()=>0;
 SHAPES.glade=(x,z)=>Math.min(ST,SHAPES.roots(x,z));
 let HMAP=null, HKEY='';
-function buildHeights(){ const st=IN.state; if(!st||!st.terrain) return; const T=st.terrain; const key=T.map(r=>r.join(',')).join('|'); if(key===HKEY&&HMAP) return; HKEY=key;
+function buildHeights(){ const st=IN.state; if(!st||!st.terrain) return; const T=st.terrain; const CH=st.cmbH||null;   /* 2026-12-21 合体攻撃でへこんだ・盛りあがったマス(battle.js state.cmbH) */ const FL=!!st.cmbFlat;   /* 合体攻撃(大地均平陣)で 盤を平らにした */ const key=T.map(r=>r.join(',')).join('|')+(CH?JSON.stringify(CH):'')+(FL?'F':''); if(key===HKEY&&HMAP) return; HKEY=key;
   const TH=IN.TERR_H; const liq=[]; for(let r=0;r<NR;r++) for(let c=0;c<NC;c++) if(LIQ[T[r][c]]) liq.push([r,c]);
-  const F=SHAPES[P.shape]||SHAPES.pond, capK=(P.shape==='hill')?0.35:(P.shape==='crater'?0.4:ST), flat=P.shape==='flat';
+  const F=FL?SHAPES.flat:(SHAPES[P.shape]||SHAPES.pond), capK=(P.shape==='hill')?0.35:(P.shape==='crater'?0.4:ST), flat=FL||P.shape==='flat';
   HMAP=[]; for(let r=0;r<NR;r++){ const row=[]; for(let c=0;c<NC;c++){ const t=T[r][c]; if(LIQ[t]){ row.push((TH[t]||0)*1.5); continue; }
       let d=99; for(const k of liq) d=Math.min(d,Math.max(Math.abs(k[0]-r),Math.abs(k[1]-c)));
       let h=F(c-(NC-1)/2,r-(NR-1)/2,c,r,d); if(d<99&&P.shape!=='pond'&&P.shape!=='marsh') h=Math.min(h,d*capK);   // 水のとなりは高くしない
-      if(!flat) h+=TYPE_UP[t]||0; row.push(h); } HMAP.push(row); }
+      if(!flat) h+=TYPE_UP[t]||0; if(CH&&CH[r+','+c]) h+=CH[r+','+c]; row.push(h); } HMAP.push(row); }
   X.hmap=HMAP; slab(); }
 function cellHV(r,c){ if(!HMAP) buildHeights(); if(!HMAP) return IN.terrH(r,c); return HMAP[clamp(r,0,NR-1)][clamp(c,0,NC-1)]; }
 // 盤は土のかたまり(下の buildBlocks): マスごとに 上の面の高さ(HMAP)。
@@ -451,7 +451,7 @@ const MV=window.MonBattleView={ X,
       before(){ HKEY=''; HMAP=null; buildHeights(); },
       rebuilt(){ try{ cam=IN.camera; const R=IN.renderer; if(R){ wireTouch(R.domElement); if(!KEEP) KEEP={pr:R.getPixelRatio()}; if(QL==='low'&&R.getPixelRatio()>1) R.setPixelRatio(1); } if(FX&&FX.mount) FX.mount(IN.scene); R.localClippingEnabled=false; buildBlocks(); tidyDeco(); buildOverlay(); camBtn(); X.ready=true; }catch(e){ console.warn('b3d overlay',e&&e.message); } },
       quality(){ return QL; }, setQuality(v){ QL=B3D.setQuality(v); LOW=QL!=='high'; X.QL=QL; const R=IN.renderer; if(R&&KEEP){ const pr=QL==='low'?Math.min(1,KEEP.pr):KEEP.pr; if(R.getPixelRatio()!==pr) R.setPixelRatio(pr); } if(FX&&FX.patch) FX.patch(IN,X,{S:1,NR,NC,LOW,P,shotOrbit,shotSide,hLocal:(x,z)=>IN.heightAt(x,z)}); },   // 勝負のメニューの「画質」
-      attack(k){ return (FX&&FX.attack)?FX.attack(k):null; }, evolve(r,c,o){ if(FX&&FX.evolve) FX.evolve(r,c,o); }, fusion(r,c,a,b,o){ if(FX&&FX.fusion) FX.fusion(r,c,a,b,o); }, fusionEntry(mid){ return (FX&&FX.fusionEntry)?FX.fusionEntry(mid):0; },   /* 2026-12-21 o={mid,land}: 特別な登場(隕石) */
+      attack(k){ return (FX&&FX.attack)?FX.attack(k):null; }, combo(q){ return (FX&&FX.combo)?FX.combo(q):null; },   /* 2026-12-21 合体攻撃(30本)の演出 */ evolve(r,c,o){ if(FX&&FX.evolve) FX.evolve(r,c,o); }, fusion(r,c,a,b,o){ if(FX&&FX.fusion) FX.fusion(r,c,a,b,o); }, fusionEntry(mid){ return (FX&&FX.fusionEntry)?FX.fusionEntry(mid):0; },   /* 2026-12-21 o={mid,land}: 特別な登場(隕石) */
       // 体の大きさ: 古代・ボスは3Dの場で大きく見せる(四神・テンリュウ)。battle.js の決まった大きさ k に掛ける
       // 体の大きさ: 3Dの場では どの子も大きめに(2026-12-19 見本A=1体が1マスをほぼうめる)。古代・ボスは さらに大きく(四神・テンリュウ)。battle.js の決まった大きさ k に掛ける
       sizeK(u,k){ const b=B3D.BIG[+u.mid]; if(u.anc||u.isBoss) return k*Math.max(B3D.BIG_ANC,b||0)*UNIT_BIG; const m=B3D.bigMids&&B3D.bigMids[+u.mid]; if(m&&u.owner===0) return k*m*UNIT_BIG; return k*(UNIT_K-0.3*clamp((k-1)/0.75,0,1)); }   /* 小さい子ほど大きくする(1段目 0.9→1.35・2段目 1.0→1.5・3段目/融合 1.35→1.84・3体融合 1.75→2.1) */,   /* bigMids=こちらの大きい子(ビャクガ) */

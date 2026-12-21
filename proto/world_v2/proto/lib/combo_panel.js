@@ -1,5 +1,5 @@
 // タイトルの「合体技」の画面(2026-12-21 オーナー「合体攻撃ができるペアをイラスト付きで技名、ダメージ、射程とかをタイトル画面に表示させてよ」)
-// 開くたびにデータを読む(写さない): ../battle/data/series.json(合体攻撃)・monsters.json・moves.json・stats_v2.json、
+// 開くたびにデータを読む(写さない): ../battle/data/series.json の pairs(合体攻撃 30本・2026-12-21 決まった2系統の組)・monsters.json・moves.json・stats_v2.json、
 // 合体の決まりの数字(射程の下限・合計の倍率・Lv・闘気・集まるマス)とタイプの色は ../battle/battle.js の本文から取り出す。
 (function(){
 'use strict';
@@ -58,6 +58,17 @@ const CSS=`
 #cmb .cSt span i{font-style:normal;font-size:10.5px;font-weight:700;color:#9aa5c8}
 #cmb .cSt span img{width:14px;height:14px}
 #cmb .cSt span.fx{background:#152a3a}
+#cmb .cSl.cLn{max-width:150px}
+#cmb .cSl .im.ln{max-width:150px;width:100%;aspect-ratio:auto;height:58px;display:flex;gap:2px;padding:3px;background:#1a2450}
+#cmb .cSl .im.ln img{flex:1 1 0;min-width:0;width:auto;height:100%;object-fit:contain}
+#cmb .cNm .kari{font-size:12px;color:#9aa5c8;margin-right:4px}
+#cmb .cLine{display:flex;align-items:flex-start;gap:6px;margin:5px 2px 0;font-size:12.5px;font-weight:700;line-height:1.35;color:#dfe6fa}
+#cmb .cLine img{width:15px;height:15px;flex:none;margin-top:1px}
+#cmb .cLine i{flex:none;font-style:normal;font-size:10.5px;color:#9aa5c8;margin-top:1px}
+#cmb .cLine.cond span{color:#ffe9a8}
+#cmb .cSt.sub{margin-top:5px}
+#cmb .cSt.sub span{background:none;color:#9aa5c8;font-size:11.5px;padding:0 4px}
+#cmb .cSt span{white-space:normal}
 #cmb .tyb{display:inline-block;font-size:11px;font-weight:800;color:#fff;border-radius:4px;padding:0 5px;line-height:17px;text-shadow:0 1px 1px rgba(0,0,0,.35)}
 #cmb .cSt .tyb{margin-left:1px}
 @media (max-width:420px){ #cmb .cGrid{grid-template-columns:1fr} }
@@ -89,7 +100,7 @@ async function load(){ const o={cache:'no-cache'};
   const [mons, moves, stats, series, bjs]=await Promise.all([ j('data/monsters.json'), j('data/moves.json'), j('data/stats_v2.json'), j('data/series.json').catch(()=>({series:[]})), fetch(BASE+'battle.js',o).then(r=>r.ok?r.text():'').catch(()=>'') ]);
   const d={M:{}, no:{}, MV:(moves&&moves.moves)||moves||{}, S:(stats&&stats.creatures)||stats||{}, R:rules(bjs)};
   d.list=mons.filter(m=>!m.retired); d.list.forEach((m,i)=>{ d.M[m.id]=m; d.no[m.id]=i; });
-  d.series=((series&&series.series)||[]).filter(s=>!s.off && (s.combos||[]).length);
+  d.pairs=((series&&series.pairs)||[]).filter(c=>c && !c.off && d.M[+c.a] && d.M[+c.b]);
   d.fusions=d.list.filter(m=>m.model3d && (m.recipe||m.recipe3||[]).length>=2 && (m.recipe||m.recipe3).every(p=>d.M[p])).map(m=>({m, ps:(m.recipe||m.recipe3).slice()}));
   return d; }
 
@@ -116,26 +127,19 @@ const OP=c=>'<span class="cOp">'+c+'</span>';
 function rangeStr(mv){ if(!mv || !Array.isArray(mv.range)) return '—'; const [a,b]=mv.range; return a===b?String(b):a+'-'+b; }
 function areaStr(mv){ if(mv.target==='area') return '射程内の敵 全員'; if(mv.target==='single') return '1体'; if(mv.target==='map'){ const s=mv.shape; if(!s) return 'マップ'; const t=Array.isArray(s)?s:[s.type||s.kind||s.id, s.r!=null?s.r:(s.len!=null?s.len:'')]; const J={around:'まわり', cross:'十字', line:'直線', blast:'爆発'}; return (J[t[0]]||String(t[0]))+(t[1]!==''&&t[1]!=null?' '+t[1]:''); } return ''; }
 
-// ---- 合体攻撃(series.json) ----
-function comboCard(s, c){ const n=Math.max(2, c.n||2), R=D.R; const sl=[];
-  for(const nd of (c.need||[])){ const m=D.M[+nd]; if(!m) continue; if(m.role==='fusion') sl.push(slot(m.id, m.name)); else { const L=lineIds(m.id); sl.push(slot(L[L.length-1], D.M[L[0]].name+'系')); } }
-  if(c.needAny && c.needAny.ids){ const ids=c.needAny.ids.map(Number).filter(id=>D.M[id]).map(id=>D.M[id].role==='fusion'?id:lastOf(id)); sl.push(slotGrp(ids, c.needAny.k||1)); for(let i=1;i<(c.needAny.k||1) && sl.length<n-0; i++) sl.push(null); }
-  let cnt=sl.length; const out=sl.filter(Boolean); while(cnt<n){ out.push(slotAny(s)); cnt++; }
-  const mv=D.MV[c.move]||D.MV['combo_'+c.id]||null;   // 技の表に合体の技があれば その名前・数字
-  const nmO=mv?mv:c, pw=(c.power!=null?c.power:(mv&&mv.power!=null?mv.power:null));
-  const reach=Math.max(R.reach||0, c.range||0, mv&&Array.isArray(mv.range)?mv.range[1]:0);
-  const ty=mv?[mv.type,mv.type2,mv.type3]:[c.type,c.type2];
-  let h='<div class="cCard" data-c="'+esc(c.id)+'"><div class="cRow '+(out.length>2?'r3':'')+'">'+out.join(OP('+'))+'</div>';
-  h+='<div class="cNm">'+rubyH(nmO)+'</div>'; const tb=tybs(ty);
-  h+='<div class="cSt">'+(tb?stat('タイプ', tb):'')+stat('ダメージ', pw!=null?esc(pw):n+'体の技の合計×'+R.sumMin)+stat('射程', reach)+stat('範囲','射程内の敵 全員')+fxChips(Object.assign({}, mv&&mv.effect, c.fx))
-    +stat('Lv', R.lv+'〜')+stat('闘気', n>=3?R.cost3:R.cost2)+stat('なかま', R.gather+'マス以内')+'</div></div>';
+// ---- 合体攻撃(series.json の pairs) ----
+// 1つの系統: 1〜3段目の絵を小さく並べる(どの段でも組める)
+function lineSlot(base){ const L=lineIds(+base); const m0=D.M[L[0]]; return '<div class="cSl cLn"><div class="im ln">'+L.map(id=>'<img src="'+IMG(id)+'" loading="lazy" decoding="async" alt="" title="'+esc(D.M[id].name)+'">').join('')+'</div><div class="nm">'+esc(m0.name)+'系 '+tybs([m0.type,m0.type2])+'</div></div>'; }
+function comboCard(c){ const R=D.R; const rg=c.range||[1,1];
+  let h='<div class="cCard" data-c="'+esc(c.id)+'"><div class="cRow">'+lineSlot(c.a)+OP('+')+lineSlot(c.b)+'</div>';
+  h+='<div class="cNm">'+(c.kari?'<span class="kari">【仮】</span>':'')+rubyHTML([[String(c.name),String(c.yomi||'')]])+'</div>';
+  h+='<div class="cSt">'+(c.field?stat('ダメージ','ほぼなし'):stat('ダメージ','×'+esc(c.mult))+stat('射程', rg[0]===rg[1]?esc(rg[1]):esc(rg[0])+'-'+esc(rg[1])))+(c.shapeTx?stat('範囲', esc(c.shapeTx)):'')
+    +(c.fxTx||[]).map(t=>'<span class="fx">'+esc(t)+'</span>').join('')+'</div>';
+  if(c.terrTx) h+='<div class="cLine"><img src="'+UI('terrain')+'" alt=""><span>'+esc(c.terrTx)+'</span></div>';
+  h+='<div class="cLine cond"><i>条件</i><span>'+esc(c.condTx||'—')+'</span></div>';
+  h+='<div class="cSt sub">'+stat('', '1戦1回')+stat('Lv', R.lv+'〜')+stat('なかま', R.gather+'マス以内')+'</div></div>';
   return h; }
-function comboHtml(){ if(!D.series.length) return '<div class="cMsg">—</div>'; let h='';
-  for(const s of D.series){ const mem=[]; for(const b of (s.lines||[])) for(const id of lineIds(+b)) if(!mem.includes(id)) mem.push(id);
-    for(const f of (s.fusions||[])) if(D.M[+f] && !mem.includes(+f)) mem.push(+f);
-    if(Array.isArray(s.types)) for(const m of D.list) if(s.types.includes(m.type)||s.types.includes(m.type2)){ if(!mem.includes(m.id)) mem.push(m.id); }
-    h+='<section style="--sc:'+esc(s.color||'#2c3e66')+'"><h2><img src="'+UI(s.icon||'combo')+'" alt="">'+esc(s.name)+'<span class="n">'+mem.length+'</span></h2><div class="cMem">'+mem.map(id=>'<img src="'+IMG(id)+'" loading="lazy" alt="" title="'+esc(D.M[id].name)+'">').join('')+'</div><div class="cGrid">'+s.combos.map(c=>comboCard(s,c)).join('')+'</div></section>'; }
-  return h; }
+function comboHtml(){ if(!D.pairs.length) return '<div class="cMsg">—</div>'; return '<section><div class="cGrid">'+D.pairs.map(comboCard).join('')+'</div></section>'; }
 
 // ---- 融合の子の技(moves.json の fsig_<id>) ----
 function fuseMove(m){ let mv=D.MV['fsig_'+m.id]; if(mv && mv.enabled!==false) return mv; const L=(D.S[m.id]&&D.S[m.id].learnset)||[];
@@ -153,7 +157,7 @@ function fuseHtml(){ if(!D.fusions.length) return '<div class="cMsg">—</div>';
 
 function render(){ if(!EL) return; EL.querySelectorAll('.cTab button').forEach(b=>b.classList.toggle('on', b.dataset.t===TAB)); const body=EL.querySelector('#cmbBody');
   if(!D){ body.innerHTML='<div class="cMsg">…</div>'; return; }
-  EL.querySelector('#cmbN1').textContent=D.series.reduce((a,s)=>a+s.combos.length,0); EL.querySelector('#cmbN2').textContent=D.fusions.length;
+  EL.querySelector('#cmbN1').textContent=D.pairs.length; EL.querySelector('#cmbN2').textContent=D.fusions.length;
   body.innerHTML=TAB==='fuse'?fuseHtml():comboHtml(); }
 function open(tab){ build(); if(tab) TAB=tab; D=null; EL.classList.add('on'); render(); const q=++SEQ;
   return load().then(d=>{ if(q!==SEQ) return; D=d; render(); EL.querySelector('#cmbBody').scrollTop=0; }).catch(e=>{ console.error(e); if(q===SEQ) EL.querySelector('#cmbBody').innerHTML='<div class="cMsg">読みこめません</div>'; }); }
