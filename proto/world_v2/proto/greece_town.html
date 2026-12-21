@@ -4007,8 +4007,9 @@ const GR_PMID={P1:1001,P2:1002,P3:1003};
 //  足せる数 grTeamSlots(F)=4−表の数(1つは必ず)。足した子は1段目・Lv はその話の Lv まで・戦いの中では覚えた姿まで進化できる。
 //  相手の強さの埋め合わせ grTeamAdj(F, 足した数)=相手の体力・攻撃にかける倍率。F.tadj=枠いっぱいに足した時の倍率(話ごとに 人の手 naiveB で合わせる。上限2)。少なく足した時はその割合
 function grTeamMax(){ const P=window.Progress; const n=(P&&P.partyMax)?+P.partyMax():3; return Math.max(3, Math.min(6, n||3)); }   // 2026-11-21 オーナー「こちらのテリオン数を制限するような戦いはやめて。最初は3体、次は4体、5体、6体」: 物語の勝負は いつも 連れて歩ける数(序盤3・守り②のあと4・中国の大会で優勝したら5・北欧で6)まで出せる   // 2026-11-20 オーナー「こっち4体しか選べないのはおかしい。いつも通りに」: 物語の勝負も 連れて歩ける数(9話の守り②のあと5体)まで
-function grTeamSlots(F){ if(F&&F.noPick) return 0; if(F&&F.pickN!=null) return F.pickN;   /* 2026-12-21 中国編: 表の空き(5体まで)か、入れかえの1枠(story/cn_story.js の cnPickPlan) */ return Math.max(0, grTeamMax()-(F.me||[]).length); }
-function grTeamAdj(F, n){ return n>0?1+((F.tadj||1)-1)*Math.min(1,n/grTeamSlots(F)):1; }
+function grTeamCap(F){ if(F&&F.cap!=null) return F.cap; const n=(F.me||[]).length; return (F&&F.noPick)?n:Math.max(grTeamMax(), n); }   // 2026-12-21 その勝負に出せる数(noPick=表の数まで。中国編は F.cap=5)
+function grTeamSlots(F){ return Math.max(0, grTeamCap(F)-(F.me||[]).length); }   // 表の隊より多く出せる数(相手の強さの埋め合わせ grTeamAdj の分母)
+function grTeamAdj(F, n){ return (n>0&&grTeamSlots(F)>0)?1+((F.tadj||1)-1)*Math.min(1,n/grTeamSlots(F)):1; }
 
 // ============================================================================
 // ギリシャ編の物語のしかけ(2026-11-07 Windows・アニメの22話版に作り直し。23話版は gr_story.js.bak_pre_anime22_20261107・30話の版は .bak_pre_anime23_20261104)。
@@ -4763,7 +4764,7 @@ function grFightOpt(opt,F){ const lv=F.lv; if(!opt.player) opt.player={}; let pa
   const enju=party.find(p=>ENJU_LINE.includes(+p.mid))||null;
   const own=grOwnLv();   // 2026-11-17 オーナー「レベル上がったのに、バトルで反映されてない」: 自分の子は自分のLv(話のLvより低ければ話のLv)
   const heroLv=Math.max(lv, enju&&enju.uid?(+enju.lv||1):lv);   // 2026-11-20 オーナー「ライメイのステータスと攻撃力が低すぎる」: 借りる子(エリー・アレクの子)は話のLvのままでヤマトの子よりずっと弱かった → ヤマトの子のLvにそろえる
-  const ME=(GR_TEAM&&GR_TEAM.F===F&&GR_TEAM.drop!=null&&GR_TEAM.cards.length)?F.me.filter((m,i)=>i!==GR_TEAM.drop):F.me;   // 2026-12-21 中国編: 自分の仲間を足した分、表の隊の1体(F.swap)が休む(5体のまま)
+  const TM=(GR_TEAM&&GR_TEAM.F===F)?GR_TEAM:null; let ME=(TM&&Array.isArray(TM.me))?F.me.filter((m,i)=>TM.me.includes(i)):F.me; if(!ME.length&&!(TM&&TM.cards.length)) ME=F.me;   // 2026-12-21 オーナー「絶対仲間のテリオンを選ばないといけないことになってるが、別に自分で育ててるやつでも良いことにしてよ」: 表の隊も窓で外せる(grPickTeam の me=出す子の番号)。先頭に並んだ子がリーダー
   const L=ME.map(m=>{ if(typeof m==='string'){ const mid=GR_PMID[m]; return enju&&enju.uid?{uid:enju.uid, mid, lv:Math.max(+enju.lv||1, lv)}:{mid, lv, guest:1}; } const o=own(+m); return o?{uid:o.uid, mid:+m, lv:Math.max(+o.lv||1, heroLv)}:{mid:+m, lv:heroLv, guest:1}; });
   // 2026-11-06 自分の仲間から足した子(grPickTeam で選んだ・GR_TEAM)。1段目・Lv はその話の Lv まで・覚えた進化の仕方まで
   const EX=(GR_TEAM&&GR_TEAM.F===F?GR_TEAM.cards:[]).filter(c=>!(grGrifAway()&&GR_GRIF_LINE.includes(+c.mid))).map(c=>({uid:c.uid, mid:+c.mid, lv:Math.max(+c.lv||1, 1)}));   // 2026-11-17: 話のLvで頭打ちにしない(育てた分がそのまま効く)
@@ -4781,7 +4782,7 @@ function grFightOpt(opt,F){ const lv=F.lv; if(!opt.player) opt.player={}; let pa
     opt.script=sc; } }
   // 2026-11-19 オーナー「敵が弱いのはこちらが4体なのに敵は3とかやから。ある程度の話数いったら4でいい」: 13話(決勝のあと)からは 相手の数を こちらの数(4まで)にそろえる。足す子=その地図の野生の2段目(助っ人)。数がそろうので 足した数の埋め合わせ(tadj)はかけない
   const foeAdd=(!F.anc&&!F.foe.noAdd&&((+F._ep||0)>=GR_FOE4_EP||F.arena))?Math.max(0,Math.min(6,L.length+EX.length)-F.foe.party.length):0;   /* 2026-12-02 オーナー「闘技場の戦いは3対3か4対4に」: 大会(10〜12話)も相手の数をこちらにそろえる(決勝のレンはバジリク＋ヘラツノ＋助っ人) */   /* 2026-11-20 オーナー「相手も5〜6体に」: こちらの数(6まで)にそろえる */
-  const adj=foeAdd>0?1:grTeamAdj(F, EX.length);
+  const adj=foeAdd>0?1:grTeamAdj(F, Math.max(0, L.length+EX.length-F.me.length));
   const bd=grBoard(F.board,F.look); if(bd){ opt.terrainTheme=bd; opt.backdrop=undefined; }
   if(F.anc){ opt.kind='ancient'; opt.size=9; opt.enemy={party:[{mid:F.anc.mid, lv, fixed:true}], name:'古代テリオン '+monName(F.anc.mid), ancient:{tier:F.anc.tier, minions:(F.anc.minions||[]).slice(), tune:Object.assign({hp:F.anc.tune.hp*adj, atk:F.anc.tune.atk*adj}, F.anc.escortMids?{escort:Math.max(4,Math.min(5,L.length+EX.length-1)), escortMids:F.anc.escortMids.slice(), escortSt:2}:{})}, catchable:!!F.learn};   /* 2026-11-20 オーナー「ミノタスが弱すぎる。相手も5〜6体に」: escortMids がある古代は はじめから手下を こちらの数−1(4〜5体)そばに置く */
     opt.recruit=F.learn?(()=>grLearn(F.anc.mid)):(()=>null); }
@@ -4817,29 +4818,45 @@ let GR_TEAM=null;
 function grPickTeam(s){ const F=s.F; GR_TEAM=null;
   const P=window.Progress; if(!P||!P.roster||!P.baseOf||!P.mon) return Promise.resolve(null);   // 物語の最初の勝負では battle.js がまだ読まれていないので、Progress の表(monsters.json)を使う
   const base=mid=>+P.baseOf(+mid); const mon=mid=>P.mon(+mid)||null;
+  // 2026-12-21 オーナー「絶対仲間のテリオンを選ばないといけないことになってるが、別に自分で育ててるやつでも良いことにしてよ。条件満たさないと融合とかしないだけで良い」:
+  //  表の隊(F.me)は「はじめから選んである子」。窓でどの子も外せて、空いた分に自分の仲間を出せる(出せる数 grTeamCap まで・1体は必ず)。外した子が材料の台本の融合・進化は その勝負では起きないだけ。
+  //  外せないのは 自分で動く助っ人(F.gim.ally のホエリオス・恐竜)だけ=その場面にいる別の人の子で、盤の決まり(gim)が直に見ている。
+  //  前に外した子(SAVE.〜Off=系統)・前に選んだ仲間(SAVE.grTeam/cnTeam)を次の勝負でも はじめから同じにしておく
   const fixed=F.me.map(m=>typeof m==='string'?GR_PMID[m]:+m); const used=new Set(fixed.map(base));
-  for(const m of fixed){ const r=mon(m); if(r&&r.role==='fusion') for(const x of (r.recipe||r.fusion_from||[])) used.add(base(x)); }
-  const cand=P.roster().filter(c=>{ const r=mon(c.mid); return r&&r.role!=='fusion'&&!used.has(base(c.mid)); }).sort((a,b)=>(b.lv||1)-(a.lv||1));
+  const lock=new Set(((F.gim&&F.gim.ally)||[]).map(Number)); const recOf=m=>{ const r=mon(m); return (r&&r.role==='fusion')?(r.recipe||r.fusion_from||[]).map(base):[]; };
+  const away=c=>grGrifAway()&&GR_GRIF_LINE.includes(+c.mid);
+  const cand=P.roster().filter(c=>{ const r=mon(c.mid); return r&&r.role!=='fusion'&&!used.has(base(c.mid))&&!away(c); }).sort((a,b)=>(b.lv||1)-(a.lv||1));
   if(!cand.length) return Promise.resolve(null);
-  const n=grTeamSlots(F); if(n<=0) return Promise.resolve(null); const TK=F.pickN!=null?'cnTeam':'grTeam';   /* 中国編で選んだ子は別に覚える(ギリシャ編で選んだ子が、だまって表の隊と入れかわらないように) */ const prev=(SAVE&&Array.isArray(SAVE[TK])?SAVE[TK]:[]).filter(u=>cand.some(c=>c.uid===u)).slice(0,n);
-  const sel=new Set(prev); const img=mid=>'../battle/img/'+mid+'.webp'+MIMGV(mid);
+  const cap=grTeamCap(F); const TK=F.cap!=null?'cnTeam':'grTeam';   /* 中国編で選んだ子は別に覚える */
+  const off=new Set((SAVE&&Array.isArray(SAVE[TK+'Off'])?SAVE[TK+'Off']:[]).map(Number));
+  const tOn=new Set(); fixed.forEach((m,i)=>{ if(lock.has(+m)||!off.has(base(m))) tOn.add(i); });
+  const blocked=()=>{ const b=new Set(); for(const i of tOn) for(const x of recOf(fixed[i])) b.add(x); return b; };   // 表の融合の子(ビャクガ)を出す時は、その材料の系統の自分の子は出せない
+  const sel=new Set(); { const bl=blocked(); for(const u of (SAVE&&Array.isArray(SAVE[TK])?SAVE[TK]:[])){ const c=cand.find(x=>x.uid===u); if(c&&!bl.has(base(c.mid))&&tOn.size+sel.size<cap) sel.add(u); } }
+  if(!tOn.size&&!sel.size) fixed.forEach((m,i)=>tOn.add(i));
+  const img=mid=>'../battle/img/'+mid+'.webp'+MIMGV(mid);
   return new Promise(res=>{ const w=document.createElement('div'); w.id='grTeam';
     w.style.cssText='position:fixed;inset:0;z-index:80;background:rgba(14,20,36,.78);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;font-family:inherit';
     const b=document.createElement('div'); b.style.cssText='width:min(100%,520px);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;-webkit-overflow-scrolling:touch;background:rgba(255,250,240,.97);border-radius:18px;padding:14px 14px 16px;box-sizing:border-box;color:#2c3e66;box-shadow:0 8px 30px rgba(0,0,0,.4)';
     const h=(t)=>{ const d=document.createElement('div'); d.style.cssText='font-size:13px;font-weight:800;margin:4px 2px 8px;display:flex;justify-content:space-between'; d.textContent=t; return d; };
-    const card=(mid,lv,on,lock,rest)=>{ const d=document.createElement('div'); d.style.cssText='display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 7px;border-radius:12px;background:'+(lock?'#e9edf6':(on?'#2c3e66':'#fff'))+';color:'+(on&&!lock?'#fff':'#2c3e66')+';border:2px solid '+(rest?'rgba(44,62,102,.25)':(on||lock?'#2c3e66':'rgba(120,96,60,.18)'))+';cursor:'+(lock?'default':'pointer'); if(rest){ d.style.opacity='.45'; d.dataset.rest='1'; }
+    const card=(mid,lv,on,lock,dim)=>{ const d=document.createElement('div'); d.style.cssText='display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 7px;border-radius:12px;background:'+(lock?'#e9edf6':(on?'#2c3e66':'#fff'))+';color:'+(on&&!lock?'#fff':'#2c3e66')+';border:2px solid '+(on||lock?'#2c3e66':'rgba(120,96,60,.18)')+';cursor:'+(lock||dim?'default':'pointer'); if(dim) d.style.opacity='.4'; d.dataset.on=on?'1':'0'; d.dataset.mid=mid; if(lock) d.dataset.lock='1';
       const im=document.createElement('img'); im.src=img(mid); im.style.cssText='width:56px;height:56px;object-fit:contain'; im.onerror=()=>{ im.style.visibility='hidden'; };
       const nm=document.createElement('div'); nm.style.cssText='font-size:12px;font-weight:800;white-space:nowrap'; nm.textContent=monName(mid);
-      const l=document.createElement('div'); l.style.cssText='font-size:11px;opacity:.8'; l.textContent=rest?'おやすみ':'Lv'+lv; d.append(im,nm,l); return d; };
+      const l=document.createElement('div'); l.style.cssText='font-size:11px;opacity:.8'; l.textContent='Lv'+lv; d.append(im,nm,l); return d; };
     const grid=()=>{ const g=document.createElement('div'); g.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-bottom:12px'; return g; };
-    const draw=()=>{ b.textContent='';
-      b.appendChild(h('いっしょに出る子')); const g1=grid(); const ol=grOwnLv(); const SCh=GR_SCRIPT[+F._ep]||{head:1}, sh=m=>{ const r=mon(m); return (SCh.head&&!(SCh.nohead||[]).includes(+m)&&r&&r.role!=='fusion')?base(m):m; };   /* 2026-12-21 勝負は一段目(フォルン)から始まるので、窓にも その姿で出す */ fixed.forEach((m,i)=>{ const o=ol(m); g1.appendChild(card(sh(m),o?Math.max(+o.lv||1,F.lv):F.lv,false,true,F.swap===i&&sel.size>0)); }); b.appendChild(g1);
-      const hh=h('仲間'); const cnt=document.createElement('span'); cnt.textContent=sel.size+' / '+n; hh.appendChild(cnt); b.appendChild(hh);
-      const g2=grid(); for(const c of cand){ const on=sel.has(c.uid); const d=card(c.mid,c.lv||1,on,false);
-        d.onclick=e=>{ e.stopPropagation(); if(sel.has(c.uid)) sel.delete(c.uid); else { if(sel.size>=n){ if(n===1) sel.clear(); else return; } sel.add(c.uid); } draw(); }; g2.appendChild(d); }
+    const total=()=>tOn.size+sel.size;
+    const draw=()=>{ b.textContent=''; const bl=blocked(); for(const c of cand) if(sel.has(c.uid)&&bl.has(base(c.mid))) sel.delete(c.uid);
+      const h1=h('いっしょに出る子'); const cnt=document.createElement('span'); cnt.id='grTeamN'; cnt.textContent=total()+' / '+cap; h1.appendChild(cnt); b.appendChild(h1);
+      const g1=grid(); const ol=grOwnLv(); const SCh=GR_SCRIPT[+F._ep]||{head:1}, sh=m=>{ const r=mon(m); return (SCh.head&&!(SCh.nohead||[]).includes(+m)&&r&&r.role!=='fusion')?base(m):m; };   /* 勝負は一段目(フォルン)から始まるので、窓にも その姿で出す */
+      fixed.forEach((m,i)=>{ const o=ol(m), lk=lock.has(+m), on=tOn.has(i); const d=card(sh(m),o?Math.max(+o.lv||1,F.lv):F.lv,on,lk,false); d.dataset.t=i;
+        if(!lk) d.onclick=e=>{ e.stopPropagation(); if(tOn.has(i)){ if(total()<=1) return; tOn.delete(i); } else { if(total()>=cap) return; tOn.add(i); } draw(); }; g1.appendChild(d); }); b.appendChild(g1);
+      b.appendChild(h('仲間'));
+      const g2=grid(); for(const c of cand){ const on=sel.has(c.uid), dim=bl.has(base(c.mid)); const d=card(c.mid,c.lv||1,on,false,dim); d.dataset.u=c.uid;
+        if(!dim) d.onclick=e=>{ e.stopPropagation(); if(sel.has(c.uid)){ if(total()<=1) return; sel.delete(c.uid); } else { if(total()>=cap) return; sel.add(c.uid); } draw(); }; g2.appendChild(d); }
       b.appendChild(g2);
       const go=document.createElement('button'); go.textContent='勝負へ'; go.style.cssText='display:block;width:100%;padding:13px 0;border:0;border-radius:999px;background:#2c3e66;color:#fff;font-size:16px;font-weight:800;cursor:pointer;position:sticky;bottom:0;box-shadow:0 -10px 12px rgba(255,250,240,.97)';   /* 2026-12-09 仲間が多いと「勝負へ」が一覧のずっと下(画面の外)になり、送らないと見えなかった → いつも窓の下に出す */
-      go.onclick=e=>{ e.stopPropagation(); const cards=cand.filter(c=>sel.has(c.uid)); if(SAVE){ SAVE[TK]=cards.map(c=>c.uid); saveGame(); } w.remove(); res({F, cards, drop:(F.swap!=null&&F.swap>=0&&cards.length)?F.swap:null}); };
+      go.onclick=e=>{ e.stopPropagation(); const cards=cand.filter(c=>sel.has(c.uid)); const me=fixed.map((m,i)=>i).filter(i=>tOn.has(i));
+        if(SAVE){ SAVE[TK]=cards.map(c=>c.uid); const o=new Set((Array.isArray(SAVE[TK+'Off'])?SAVE[TK+'Off']:[]).map(Number)); fixed.forEach((m,i)=>{ if(lock.has(+m)) return; if(tOn.has(i)) o.delete(base(m)); else o.add(base(m)); }); SAVE[TK+'Off']=[...o]; saveGame(); }
+        w.remove(); res({F, cards, me}); };
       b.appendChild(go); };
     draw(); w.appendChild(b); for(const ev of ['pointerdown','touchstart','click']) w.addEventListener(ev,e=>e.stopPropagation()); document.body.appendChild(w); }); }
 // 古代を倒した → エリーの古代の言葉で仲間に(=その融合の仕方を必ず覚える。ゲームのふだんの古代は 約33%)
@@ -5260,20 +5277,12 @@ const PIRI=70, KROK=1011, HOEL=1016, TOMA=1019;   // エリーのピリポン・
 const CN_T5=[FALC,RAPT,RAIGA,LEPA,KROK];   // 17話からの旅の4体＋アレクのクロッコ
 const cnSub=(k,...mids)=>mids.map(m=>cnFx(m,{hpX:k,atkX:k}));   // 取り巻き(体力と攻撃に同じ倍率)
 const cnHd1=(mid,o)=>cnFx(mid,Object.assign({leader:true,hpX:0.5},o||{}));   // 前は1体だけだった頭
-// 2026-12-21 オーナー「中国編に入ってグリフォと融合できない」: 前は どの勝負も noPick(自分の仲間から足さない)で、できる融合も表の fuse(ファイアレクス)だけだった=自分で育てた子(コグリフ)を盤に出す道が無かった。
-//  → ギリシャ編と同じ「いっしょに出る子／仲間」の窓(grPickTeam)を中国編の勝負でも出す。両方5体のまま: 表が5体に足りない勝負(11話)は空きの数だけ足す。表が5体の勝負は、自分の仲間を1体えらぶと 表の1体(F.swap)が休む。
-//  休む子=その場にいる人の子(クロッコ・ピリポン・カマコロ)から。いなければ表のうしろの子。先頭(リーダー)・台本の融合(fuse)の材料・その話で育つ子(own)・自分で動く助っ人(gim.ally)・融合の子(ビャクガ・恐竜)は休ませない=休ませられる子がいない勝負(39話)は足せない。
-//  ヤマトがその場にいない勝負は、表に noPick:1 を書く(37話1戦目・38話)。えらばなければ 今までどおり台本の隊。足した子が材料の、覚えた融合(グリフォ＋フォルコン=ブレイグリオなど)は その勝負でできる(cnInit の fusionKnown)
-const CN_SIDE=5, CN_REST=[1011,70,1019];   // 休む順(うしろから見る): クロッコ・ピリポン・カマコロ
-const CN_LINE_OF={[FALC]:1001,[RAPT]:TIRA,[RAIGA]:BIRI,[LEPA]:SNOP}, CN_LINE=m=>CN_LINE_OF[m]||m, CN_FUSE_MAT={[FREX]:[FALC,RAPT]}, CN_FUSED=[BYAK,FREX,GENBU,2076,2008,2009];   // 表の子の系統の一段目・台本の融合の材料・融合の子
-function cnPickPlan(F){ if(F.noPick){ F.pickN=0; F.swap=-1; return; }
-  const room=Math.max(0,CN_SIDE-F.me.length); if(room>0){ F.pickN=room; F.swap=-1; return; }
-  const keep=new Set([F.me[0]].concat((F.gim&&F.gim.ally)||[])); const line=CN_LINE;
-  for(const fid of (F.fuse||[])) for(const x of (CN_FUSE_MAT[fid]||[])) keep.add(x);
-  for(const x of (F.own||[])) keep.add(x);
-  const kl=new Set([...keep].map(line)); const free=F.me.map((m,i)=>i).filter(i=>i>0&&!CN_FUSED.includes(F.me[i])&&!keep.has(F.me[i])&&!kl.has(line(F.me[i])));
-  let sw=-1; for(const i of free) if(CN_REST.includes(F.me[i])) sw=i; if(sw<0&&free.length) sw=free[free.length-1];
-  F.swap=sw; F.pickN=sw>=0?1:0; }
+// 2026-12-21 オーナー「中国編に入ってグリフォと融合できない」→ 同日「絶対仲間のテリオンを選ばないといけないことになってるが、別に自分で育ててるやつでも良いことにしてよ」:
+//  勝負の前に ギリシャ編と同じ「いっしょに出る子／仲間」の窓(grPickTeam)を出す。表の隊(me)は はじめから選んである子で、どの子も外せて 自分の仲間と入れかえられる(両方5体まで=F.cap・1体は必ず)。
+//  外せないのは 自分で動く助っ人(gim.ally のホエリオス・恐竜)だけ。noPick:1 の勝負(37話1戦目・38話)は 表の数まで(入れかえはできる)。えらばなければ今までどおり台本の隊。
+//  盤にいる子が材料の、覚えた融合(グリフォ＋フォルコン=ブレイグリオなど)はその勝負でできる(cnInit の fusionKnown)。材料がいない台本の融合(ファイアレクス)は起きないだけ
+const CN_SIDE=5;
+function cnPickPlan(F){ F.cap=F.noPick?F.me.length:Math.max(CN_SIDE,F.me.length); }
 const CN_F={
   // === 段1 禁区(1〜8話) ===
   c40_01_2:{ep:1,  foe:{n:'ドミニクの隊長', party:[cnHd(1004),...cnSub(1,1039,1036,1059,1042)]}, me:[FALC,BIRI,SNOP,PIRI,KROK], board:'cnVil', look:'grove', ai:{hpX:0.75,atkX:0.6}},   // 隊長(スコルン)とロボット兵(コクワッコ【仮】)・アルマド・オバケロ・パオッコ=台本「相手は五体だぞ」。リュウのビリトラとスノピ・エリーのピリポン・アレクのクロッコが並ぶ

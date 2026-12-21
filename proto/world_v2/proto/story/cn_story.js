@@ -85,20 +85,12 @@ const PIRI=70, KROK=1011, HOEL=1016, TOMA=1019;   // エリーのピリポン・
 const CN_T5=[FALC,RAPT,RAIGA,LEPA,KROK];   // 17話からの旅の4体＋アレクのクロッコ
 const cnSub=(k,...mids)=>mids.map(m=>cnFx(m,{hpX:k,atkX:k}));   // 取り巻き(体力と攻撃に同じ倍率)
 const cnHd1=(mid,o)=>cnFx(mid,Object.assign({leader:true,hpX:0.5},o||{}));   // 前は1体だけだった頭
-// 2026-12-21 オーナー「中国編に入ってグリフォと融合できない」: 前は どの勝負も noPick(自分の仲間から足さない)で、できる融合も表の fuse(ファイアレクス)だけだった=自分で育てた子(コグリフ)を盤に出す道が無かった。
-//  → ギリシャ編と同じ「いっしょに出る子／仲間」の窓(grPickTeam)を中国編の勝負でも出す。両方5体のまま: 表が5体に足りない勝負(11話)は空きの数だけ足す。表が5体の勝負は、自分の仲間を1体えらぶと 表の1体(F.swap)が休む。
-//  休む子=その場にいる人の子(クロッコ・ピリポン・カマコロ)から。いなければ表のうしろの子。先頭(リーダー)・台本の融合(fuse)の材料・その話で育つ子(own)・自分で動く助っ人(gim.ally)・融合の子(ビャクガ・恐竜)は休ませない=休ませられる子がいない勝負(39話)は足せない。
-//  ヤマトがその場にいない勝負は、表に noPick:1 を書く(37話1戦目・38話)。えらばなければ 今までどおり台本の隊。足した子が材料の、覚えた融合(グリフォ＋フォルコン=ブレイグリオなど)は その勝負でできる(cnInit の fusionKnown)
-const CN_SIDE=5, CN_REST=[1011,70,1019];   // 休む順(うしろから見る): クロッコ・ピリポン・カマコロ
-const CN_LINE_OF={[FALC]:1001,[RAPT]:TIRA,[RAIGA]:BIRI,[LEPA]:SNOP}, CN_LINE=m=>CN_LINE_OF[m]||m, CN_FUSE_MAT={[FREX]:[FALC,RAPT]}, CN_FUSED=[BYAK,FREX,GENBU,2076,2008,2009];   // 表の子の系統の一段目・台本の融合の材料・融合の子
-function cnPickPlan(F){ if(F.noPick){ F.pickN=0; F.swap=-1; return; }
-  const room=Math.max(0,CN_SIDE-F.me.length); if(room>0){ F.pickN=room; F.swap=-1; return; }
-  const keep=new Set([F.me[0]].concat((F.gim&&F.gim.ally)||[])); const line=CN_LINE;
-  for(const fid of (F.fuse||[])) for(const x of (CN_FUSE_MAT[fid]||[])) keep.add(x);
-  for(const x of (F.own||[])) keep.add(x);
-  const kl=new Set([...keep].map(line)); const free=F.me.map((m,i)=>i).filter(i=>i>0&&!CN_FUSED.includes(F.me[i])&&!keep.has(F.me[i])&&!kl.has(line(F.me[i])));
-  let sw=-1; for(const i of free) if(CN_REST.includes(F.me[i])) sw=i; if(sw<0&&free.length) sw=free[free.length-1];
-  F.swap=sw; F.pickN=sw>=0?1:0; }
+// 2026-12-21 オーナー「中国編に入ってグリフォと融合できない」→ 同日「絶対仲間のテリオンを選ばないといけないことになってるが、別に自分で育ててるやつでも良いことにしてよ」:
+//  勝負の前に ギリシャ編と同じ「いっしょに出る子／仲間」の窓(grPickTeam)を出す。表の隊(me)は はじめから選んである子で、どの子も外せて 自分の仲間と入れかえられる(両方5体まで=F.cap・1体は必ず)。
+//  外せないのは 自分で動く助っ人(gim.ally のホエリオス・恐竜)だけ。noPick:1 の勝負(37話1戦目・38話)は 表の数まで(入れかえはできる)。えらばなければ今までどおり台本の隊。
+//  盤にいる子が材料の、覚えた融合(グリフォ＋フォルコン=ブレイグリオなど)はその勝負でできる(cnInit の fusionKnown)。材料がいない台本の融合(ファイアレクス)は起きないだけ
+const CN_SIDE=5;
+function cnPickPlan(F){ F.cap=F.noPick?F.me.length:Math.max(CN_SIDE,F.me.length); }
 const CN_F={
   // === 段1 禁区(1〜8話) ===
   c40_01_2:{ep:1,  foe:{n:'ドミニクの隊長', party:[cnHd(1004),...cnSub(1,1039,1036,1059,1042)]}, me:[FALC,BIRI,SNOP,PIRI,KROK], board:'cnVil', look:'grove', ai:{hpX:0.75,atkX:0.6}},   // 隊長(スコルン)とロボット兵(コクワッコ【仮】)・アルマド・オバケロ・パオッコ=台本「相手は五体だぞ」。リュウのビリトラとスノピ・エリーのピリポン・アレクのクロッコが並ぶ
