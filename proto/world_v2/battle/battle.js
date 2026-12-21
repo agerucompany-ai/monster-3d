@@ -5473,8 +5473,8 @@ function preparePlaceList(){ placeList=BT.party.map(p=>({mid:playerStartMid(p.mi
 function canStart2(p){ if(!(ONLINE || (BT.opts&&BT.opts.start2))) return false; const b=MID[p.base]; return !!(b && b.level===1 && b.evolves_to!=null && MID[b.evolves_to] && (ONLINE || STORY.owned.includes(b.evolves_to))); }
 function toggleStart2(i){ const p=placeList[i]; if(!canStart2(p)) return;
   const up=p.mid===p.base; const nm=up?MID[p.base].evolves_to:p.base;
-  const delta=MID[nm].level-MID[p.mid].level; if(p.placed && placedLevel()+delta>BT.budget){ toast(`Lv合計${BT.budget}まで`); return; }
-  if(!p.placed && up && placedLevel()+MID[nm].level>BT.budget){ toast(`Lv合計${BT.budget}まで`); return; }
+  const delta=costLv(nm)-costLv(p.mid); if(p.placed && placedLevel()+delta>BT.budget){ toast(`Lv合計${BT.budget}まで`); return; }
+  if(!p.placed && up && placedLevel()+costLv(nm)>BT.budget){ toast(`Lv合計${BT.budget}まで`); return; }
   if(p.placed){ const pu=placedUnit(i); const r=pu.r, c=pu.c; unplace(i); p.mid=nm; placeOne(i,r,c); syncUnits(); } else p.mid=nm;
   renderPlaceRow(); drawPlaceHL(); }
 function enterPlace(){   // world_v2: 編成と配置を1画面に(パーティの札をタップ→黄色のマス)。Lv合計が盤の上限まで
@@ -5492,8 +5492,10 @@ function enterPlace(){   // world_v2: 編成と配置を1画面に(パーティ�
 }
 let placePick=null;
 function placedUnit(i){ return Object.values(state.units).find(x=>x.owner===0&&x._pl===i)||null; }
-function placedLevel(){ return placeList.reduce((s,p)=>s+(p.placed?MID[p.mid].level:0),0); }
-function fitsBudget(i){ const p=placeList[i]; return p && (p.placed || placedLevel()+MID[p.mid].level<=BT.budget); }
+// 2026-12-22 こちらは2段目から始まる(stage2Of)ので、盤に出す重さは「段-1」(2段目=1・3段目=2)。前の決まりの数(1段目=1)と同じ体の数が出せる
+function costLv(mid){ const l=(MID[+mid]||{}).level||1; return Math.max(1, l-1); }
+function placedLevel(){ return placeList.reduce((s,p)=>s+(p.placed?costLv(p.mid):0),0); }
+function fitsBudget(i){ const p=placeList[i]; return p && (p.placed || placedLevel()+costLv(p.mid)<=BT.budget); }
 // 2026-11-21 オーナー「牧場システムはなくていい。どこでも戦闘時に入れ替えられるように」: 並べる画面で、選んだ子を控え(opts.player.bench)と入れかえる。入れかえはセーブのパーティにも残す(opts.player.swap)
 function benchList(){ const P=BT.opts&&BT.opts.player; if(!P||!Array.isArray(P.bench)||ONLINE||(BT.opts&&BT.opts.script)) return []; return P.bench; }
 function benchOpen(){ const B=benchList(); if(!B.length||state.phase!=='place') return; const i=placePick!=null?placePick:0; const cur=placeList[i]; if(!cur) return;
@@ -6108,12 +6110,12 @@ function ancientEscort(){ const A=BT.anc; if(!A) return; const n=+(A.T.escort||0
   const lv=Math.max(1,(b.lv||1)-ANCIENT.minionLvDown);
   for(let k=0;k<n&&k<cells.length;k++){ const [r,c]=cells[k]; const top=enemyStageForm(pool[k%pool.length], A.T.escortSt||BT.startStage);   /* 2026-11-20 escortSt=手下の段(物語の勝負は startStage 1 で1段目ばかりになり弱かった) */ const mid=(BT.minionSt&&!A.T.escortSt)?enemyStageForm(baseFormId(top), Math.min(BT.minionSt, lvStage(top))):top; if(mid!==top){ const eo=BT.enemyOwned||(BT.enemyOwned=new Set()); let q=MID[mid], g=0; while(q&&q.evolves_to!=null&&q.id!==top&&g++<4){ eo.add(q.evolves_to); q=MID[q.evolves_to]; } } const nu=addUnit(1,mid,r,c); unitMul(nu, lvRank(lv), A.T.escortX||1, A.T.escortX||1); nu.lv=lv; nu.src=[]; nu.mid0=mid; nu.summoned=true; nu.hmp=0; nu.hmpMax=0; nu.hg=0; } }
 // 2026-10-27 野生は群れの数まで(自分が出せる数=群れの数・盤の budget が上限)。人は今まで(budget×段)
-function baseBudget(){ const n=BT.kind==='wild'?Math.max(1,Math.min(BT.rules.budget, BT.enemyParty.length)):BT.rules.budget; let b=n*Math.max(BT.startStage||1, 2);   /* 2026-12-22 2段目から始まるので、出せる体の数が減らないように Lv合計の上限も×2 */
+function baseBudget(){ const n=BT.kind==='wild'?Math.max(1,Math.min(BT.rules.budget, BT.enemyParty.length)):BT.rules.budget; let b=n*BT.startStage;
   // 2026-11-18 オーナー「おまかせ配置ができない」: 進化した子(フォルレオン=3段)がリーダーだと、野生1体の時 Lv合計1 に入らず誰も置けず「バトル開始」も押せなかった。
   //  野生は「出せる体の数=群れの数」なので、並び順の先頭から n 体の段の合計まで、人の勝負もリーダーの段までは必ず出せるようにする
-  try{ const lv=p=>(MID[playerStartMid(p.mid)]||{}).level||1; const P=BT.party||[]; if(BT.kind==='wild') b=Math.max(b, P.slice(0,n).reduce((a,p)=>a+lv(p),0)); if(P[0]) b=Math.max(b, lv(P[0])); }catch(e){}
+  try{ const lv=p=>costLv(playerStartMid(p.mid)); const P=BT.party||[]; if(BT.kind==='wild') b=Math.max(b, P.slice(0,n).reduce((a,p)=>a+lv(p),0)); if(P[0]) b=Math.max(b, lv(P[0])); }catch(e){}
   return b; }
-function ancientBudget(){ return Math.max(1, BT.party.reduce((s,p)=>s+((MID[playerStartMid(p.mid)]||{}).level||1),0)); }   // 全パーティがその段で出せる
+function ancientBudget(){ return Math.max(1, BT.party.reduce((s,p)=>s+costLv(playerStartMid(p.mid)),0)); }   // 全パーティがその段で出せる
 // 2026-10-31 挑む側の段 = 隊の段の「平均の強さ」(各自の段の stageRef の平均)。前=隊でいちばん上の段(3段目の相棒＋1段目4体でも 3段目の隊と同じ強さの古代が出ていた)。隊が同じ段なら前と同じ
 function ancRef(k){ const R=ANCIENT.stageRef[k]; const P=BT.party||[]; if(!P.length) return R[BT.anc.pst]; let s=0; for(const p of P) s+=R[Math.min(3,lvStage(playerStartMid(p.mid)))]; return s/P.length; }
 function ancientApply(u){ const A=BT.anc, T=A.T, m=mon(u), R=ANCIENT.stageRef, s=A.pst;
