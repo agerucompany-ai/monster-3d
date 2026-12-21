@@ -385,9 +385,11 @@ function cnTrials(){ if(!cnOn()||!MONS) return; const f=GF(); for(const m of MON
 //  地図を移る段(kind:'go')は、ギリシャ編(2026-11-17)と同じに、ヤマトが自分で歩いて出口を通る。遠い地図へは、出口のつながり(CN_LINKS・regions/cn_*.json の exits と同じ)をたどった次の地図への出口を目的にする。
 //  道すじの出口は、物語の旗(need:c40_40)がまだでも通れる(本体の grExitOk が grGoStep・grNextHop を見る=cnInit でつなぐ)。出口の上の黄色の印も本体の grGoMarkTick。
 //  歩く道の無い所(海をこえる)は ride: 乗り場(場所の名前)まで歩くと「乗る」のボタンが出て、押した時だけ移る。壁の内の町 cn_bund・古い都 cn_capital・壁の上の柵の向こう(広東の港↔防潮堤)は道すじに入れない
-const CN_LINKS={cn_bamboo:['cn_border','cn_front'], cn_border:['cn_bamboo','cn_oasis'], cn_oasis:['cn_border','cn_plateau'], cn_plateau:['cn_oasis','cn_deepwood'], cn_deepwood:['cn_plateau','cn_thunder'], cn_thunder:['cn_deepwood','cn_lake'], cn_lake:['cn_thunder','cn_fossil'], cn_fossil:['cn_lake','cn_front'],
+const CN_LINKS={cn_bamboo:['cn_border','cn_front'], cn_border:['cn_bamboo','cn_oasis'], cn_oasis:['cn_border','cn_plateau'], cn_plateau:['cn_oasis','cn_deepwood'], cn_deepwood:['cn_plateau','cn_thunder'], cn_thunder:['cn_deepwood','cn_lake','cn_volcano'], cn_volcano:['cn_thunder'],   /* 2026-12-21 黒い火山(雷の岩場の東・寄り道。物語では通らない) */
+  cn_lake:['cn_thunder','cn_fossil'], cn_fossil:['cn_lake','cn_front'],
   cn_front:['cn_fossil','cn_bamboo','cn_kunlun'], cn_kunlun:['cn_front','cn_pillars'], cn_pillars:['cn_kunlun','cn_pass'], cn_pass:['cn_pillars','cn_gorges'], cn_gorges:['cn_pass','cn_outer','cn_north'], cn_outer:['cn_gorges','cn_sea','cn_factory','cn_wall'], cn_sea:['cn_outer'],
   cn_factory:['cn_outer','cn_karst'], cn_karst:['cn_factory','cn_fleet'], cn_north:['cn_gorges','cn_baiyun'], cn_baiyun:['cn_north','cn_fleet'], cn_fleet:['cn_baiyun','cn_karst'], cn_wall:['cn_outer']};
+const CN_SIDEMAP=['cn_volcano'];   // 寄り道の地図(物語では通らない。出口に旗なし・入っても物語の地図へ戻されない)
 function cnRoute(from,to){ if(!from||!to||!CN_LINKS[from]) return null; const prev={[from]:from}, q=[from];
   while(q.length){ const c=q.shift(); if(c===to) break; for(const n of CN_LINKS[c]||[]) if(!(n in prev)){ prev[n]=c; q.push(n); } }
   if(!(to in prev)) return null; const R=[to]; while(R[0]!==from) R.unshift(prev[R[0]]); return R; }   // [from, …, to]
@@ -416,7 +418,7 @@ function cnWalkTick(){ try{ if(!SAVE||!HERO||!D) return; const s=cnOn()?cnCur():
   if(!idle) CN_IDLE=0; else if(!CN_IDLE) CN_IDLE=performance.now(); else if(performance.now()-CN_IDLE>(s.near?250:1500)){ CN_IDLE=0; cnRun(); } }catch(e){ console.warn('cnWalk',e&&e.message); } }
 
 // ---- 目的の表示 ----
-const CN_MAPJ={cn_bamboo:'四川の村',cn_border:'四川の村はずれ',cn_oasis:'霧の湿地',cn_plateau:'空の群れの谷',cn_deepwood:'角の森',cn_thunder:'雷の岩場',cn_lake:'研究所の跡',cn_fossil:'グリザウルスの谷',cn_front:'前線の谷',cn_kunlun:'凍った山道',cn_pillars:'吊り橋と封印の岩',cn_pass:'四川の鉱山',cn_gorges:'四川のダム',
+const CN_MAPJ={cn_bamboo:'四川の村',cn_border:'四川の村はずれ',cn_oasis:'霧の湿地',cn_plateau:'空の群れの谷',cn_deepwood:'角の森',cn_thunder:'雷の岩場',cn_volcano:'黒い火山',cn_lake:'研究所の跡',cn_fossil:'グリザウルスの谷',cn_front:'前線の谷',cn_kunlun:'凍った山道',cn_pillars:'吊り橋と封印の岩',cn_pass:'四川の鉱山',cn_gorges:'四川のダム',
   cn_outer:'海門・壁の外の町',cn_bund:'海門・壁の内の町',cn_sea:'海門の港',cn_factory:'南嶺・無人の工場の森',cn_karst:'南嶺',cn_north:'北の荒野',cn_baiyun:'白雲の鉱山',cn_fleet:'広東の港',cn_wall:'海門・防潮堤の上',cn_capital:'古い都'};
 function cnObjText(f){ const s=cnCur(); if(!s) return null; if(CN_RETRY&&s.kind==='battle') return 'もう一度、勝負する';
   if(s.kind==='go'&&!s.auto&&!(s.ride&&MAP!==s.map)){ if(s.ride) return s.obj||(CN_MAPJ[s.to]+'へ'); const h=cnNextHop(MAP,s.to), t=s.obj||(CN_MAPJ[s.to]+'へ'); return (h&&h!==s.to)?(CN_MAPJ[s.to]+'へ（'+CN_MAPJ[h]+'を通って）'):t; }
@@ -496,6 +498,7 @@ function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==nul
   const _ab=grAfterBattle; grAfterBattle=function(e,win){ const s=storyOn()&&cnStepOf(e); if(s){ SAVE.flags[s.id+'_b']=win?2:1; return {after:null,next:()=>cnRun(),keep:true}; } return _ab(e,win); };
   // 着いた時: 再戦の印・地図を移る段は道すじの出口を歩いて通る(2026-12-20)。道すじの外にいる時・ほかの段で地図がずれている時だけ、今の段の地図へ移す
   const _ar=grArrive; grArrive=function(){ cnTrials(); _ar();
+    if(CN_SIDEMAP.includes(MAP)) return;   // 2026-12-21 寄り道の地図(黒い火山)にいる間は、物語の地図へ移さない(自分で歩いて戻る)
     if(cnOn()&&!TESTMODE&&MAP&&MAP.startsWith('cn_')){ const s=cnCur(); if(!s||s===CN_STEPS[0]) return;
       if(s.kind==='go'&&!s.auto&&!s.ride){ if(MAP===s.to){ setTimeout(()=>cnRun(),50); return; } const R=cnRoute(s.map,s.to); if(R&&R.includes(MAP)&&grExitTo(s.to)) return;   /* 道すじの上=歩いて行く */
         setTimeout(()=>{ if(!STORY&&!ENC&&!TRANS&&cnCur()===s&&MAP!==s.to) goMap(s.to,s.toAt).then(()=>cnRun()); },600); return; }   // 道すじの外にいる(古いセーブ)時だけ、前のように移す
