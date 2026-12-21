@@ -355,7 +355,11 @@ function typePenaltyT(at, dm){ return monTypes(dm).some(d=>(WEAK[at]||[]).includ
 const STAGE_SPD={1:1, 2:1.6, 3:2.2};   // 素早さの段の倍率(stats_v2 と同じ)。古代テリオンは挑む側の段に合わせて目覚める(体力・攻撃の stageRef と同じ考え)
 function spdOf(u){ const m=mon(u); let v=(m.spd||20)*rankX(u.rank||1); if(u.anc && BT.anc) v*=(STAGE_SPD[BT.anc.pst]||2.2)/2.2; return Math.max(1,v); }
 function spdE(att, def){ const a=spdOf(att), d=spdOf(def); return (d-a)/(d+a); }
-function hitChance(att, def, mv, area){ if(!mv || mv.target==='map') return 1; const E=V2.EVADE; let ev=Math.max(E.min, Math.min(E.max, E.base+E.k*spdE(att,def)))+(terrFx(mon(def), state.terrain[def.r][def.c], 'evade')?TERR_FX.evade:0)+((T3()&&def.blur&&(state.ht||0)<def.blur)?TACT.charge.windEvade:0); if(area) ev*=E.areaX;   // 森(森)・闇(遺跡・瘴気)はよけやすい
+// 2026-12-21 オーナー「射程が遠くなればなるほど命中率さがり、接近戦だと上がるようにして。これは全部共通」: 相手までのマス数で命中を変える(となり+10%・2マス そのまま・3マス-10%・4マス-18%・5マス以上-25%。いちばん低くて40%)
+const HIT_DIST=[0, 0.10, 0, -0.10, -0.18, -0.25];
+function hitDist(att, def){ if(!att||!def||att.r==null||def.r==null) return 0; const d=Math.max(Math.abs(att.r-def.r), Math.abs(att.c-def.c)); return HIT_DIST[Math.min(d, HIT_DIST.length-1)]||0; }
+function hitChance(att, def, mv, area){ const h=hitChance0(att, def, mv, area); if(!mv || mv.target==='self' || mv.target==='ally' || mv.target==='ally_all' || mv.category==='heal') return h; return Math.max(0.4, Math.min(1, h+hitDist(att, def))); }
+function hitChance0(att, def, mv, area){ if(!mv || mv.target==='map') return 1; const E=V2.EVADE; let ev=Math.max(E.min, Math.min(E.max, E.base+E.k*spdE(att,def)))+(terrFx(mon(def), state.terrain[def.r][def.c], 'evade')?TERR_FX.evade:0)+((T3()&&def.blur&&(state.ht||0)<def.blur)?TACT.charge.windEvade:0); if(area) ev*=E.areaX;   // 森(森)・闇(遺跡・瘴気)はよけやすい
   return Math.max(V2.minHit, Math.min(1,((mv.hit!=null?mv.hit:100)/100)*(1-ev))); }
 function critChance(att, def, mv){ if(!mv) return 0; return Math.max(0, ((mv.crit||0)+V2.CRIT.base)/100*Math.max(0.5, Math.min(1.5, 1-spdE(att,def)))); }
 // 2026-11-15 段のちがいの補正: 進化した子は体力・攻撃とも約3倍なので、そのままだと進化前の子を1回でたおす(ダメージを4回で倒れるくらいにそろえたあと)。
