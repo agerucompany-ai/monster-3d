@@ -1401,7 +1401,7 @@ function tryFusion(a, b, r, c){
   (state.stats||(state.stats={evo:[0,0],fuse:[0,0]})).fuse[nu.owner]++;
   (state.stats.ev||(state.stats.ev=[])).push({k:'fuse', o:nu.owner, sh:hpShare(nu.owner), t:state.turn});
   firstFormShow('fuse',nu.owner,[am,bm],fid);
-  fusionFx(r,c,ca,cb);
+  fusionFx(r,c,ca,cb,fid);
   nu.spReady=true; nu.fz=true;   // 融合した子の次の攻撃=必殺技(いちばん豪華なカットイン)
   if(!BT.headless){ showBanner('融合！ '+MID[fid].name); screenFlash('#ffffff',0.55); addShake(0.35); fxRing(r,c,0xffffff,{max:6.5,dur:900,y:0.07}); setTimeout(()=>{ fxPillar(r,c,0xffe0ff,{dur:1300}); fxRing(r,c,0xc080ff,{max:5,dur:900}); },220); }
   setTimeout(()=>{ if(state.units[nu.uid]) animUnit(nu.uid,'cast',{dur:900,flash:true}); },0);
@@ -1429,7 +1429,7 @@ function tryTriple(a, b, c, r, cc){
   (state.stats||(state.stats={evo:[0,0],fuse:[0,0]})).fuse[nu.owner]++;
   (state.stats.ev||(state.stats.ev=[])).push({k:'fuse', n:3, o:nu.owner, sh:hpShare(nu.owner), t:state.turn});
   firstFormShow('fuse',nu.owner,[a.mid,b.mid,c.mid],fid);
-  fusionFx(r,cc,ca,cb);
+  fusionFx(r,cc,ca,cb,fid);
   nu.spReady=true; nu.fz=true;
   if(!BT.headless){ showBanner('3体融合！ '+MID[fid].name); screenFlash('#ffffff',0.7); addShake(0.5); fxRing(r,cc,0xffffff,{max:8,dur:1100,y:0.07}); setTimeout(()=>{ fxPillar(r,cc,0xffe0ff,{dur:1600}); fxRing(r,cc,0xc080ff,{max:6.5,dur:1000}); },220); }
   setTimeout(()=>{ if(state.units[nu.uid]) animUnit(nu.uid,'cast',{dur:900,flash:true}); },0);
@@ -4053,7 +4053,7 @@ function tfxSkyBolt(B,a,wait){ const R=0.85+0.15*Math.min(2,a), G={x:B.x,y:B.y-0
     ring3(G.x,G.y,G.z,0xfff2b0,1.7*R,360,{thin:true}); ring3(G.x,G.y,G.z,0xbfdcff,2.5*R,480,{thin:true,delay:60,op:0.6});
     for(let i=0,n=tfxN(16);i<n;i++){ const an=Math.random()*6.28, sp=_rn(2,4.6); tp({x:G.x,y:G.y+0.12,z:G.z,vx:Math.cos(an)*sp,vy:_rn(0.8,3.4),vz:Math.sin(an)*sp,g:9,life:_rn(180,360),s0:0.09,s1:0.02,k:TFXK.spark,c:[0xffffff,0xfff0a0,0x9fc8ff],st:2}); } });   // 落ちた瞬間: 白い光・地面の輪・火花・小さなゆれ
   return wait+40; }
-function tfxAttack(mode, ty, a, ar,ac, cells, mapAim, mapCells, onHit, lungeMs){ if(VIEW&&VIEW.attack){ try{ const r=VIEW.attack({mode,ty,a,ar,ac,cells,mapAim,mapCells,onHit,lungeMs,att:unitAt(ar,ac)}); if(r!=null) return r; }catch(e){ console.error('view3d fx',e); } } const T=tfxT(ty)||TFX_T['光']; const cap=TFX.shotCap*TFX.q; const sky=_tfxSky; _tfxSky=0;
+function tfxAttack(mode, ty, a, ar,ac, cells, mapAim, mapCells, onHit, lungeMs){ if(VIEW&&VIEW.attack){ try{ const r=VIEW.attack({mode,ty,a,ar,ac,cells,mapAim,mapCells,onHit,lungeMs,att:unitAt(ar,ac),mv:_tfxMv});   /* 2026-12-21 mv=技(技ごとの型・2つめのタイプの色) */ if(r!=null) return r; }catch(e){ console.error('view3d fx',e); } } const T=tfxT(ty)||TFX_T['光']; const cap=TFX.shotCap*TFX.q; const sky=_tfxSky; _tfxSky=0;
   const at=(r,c,h)=>{ const w=cell2world(r,c); return {x:w.x, y:cellH(r,c)+h, z:w.z}; };
   const A=at(ar,ac,0.7); const S0={left:cap*0.25};
   T.muzzle(A,a,S0);
@@ -4162,6 +4162,7 @@ function spreadFx(sp0, ar, ac, cells, a, useT, sp){ const ty=sp0.ty, T=useT?(TFX
   list.forEach(([r,c])=>{ if(has[r+','+c]) return; const d=Math.max(Math.abs(r-ar),Math.abs(c-ac)); const dl=120+d*85;
     if(T){ const w=cell2world(r,c); tfxAt(dl, ()=>{ _tfxLite=TFX.q<0.6; try{ T.hit({x:w.x, y:cellH(r,c), z:w.z}, a*0.4, {left:cap+12}, {small:true}); } finally{ _tfxLite=false; } }); }
     else setTimeout(()=>fxTerrain(r,c,0.7), dl/sp); }); }
+let _tfxMv=null;   // 2026-12-21 いま撃っている技(3Dの演出 fx.js が 技ごとの型を選ぶ)
 let _fxCamAdd=null;   // 2026-11-01 合体: カメラに入れるマス(範囲の角)
 function attackFx(att, targets, def, move){ if(BT.headless) return;
   if(att && move && move.id==='starter_enou'){ const tg=(def&&def.r!=null)?def:(Array.isArray(targets)?targets.find(t=>t&&t.r!=null):(targets&&targets.r!=null?targets:null)); fxFalcon(att, tg); }   // 2026-11-19 ファルコンフレイム
@@ -4211,7 +4212,7 @@ function attackFx(att, targets, def, move){ if(BT.headless) return;
     let last=0;
     if(spread && spread.cells.length) spreadFx(spread, ar, ac, cells, amt, useT, sp);   // 2026-10-30: 地形で広がったマス全部に そのタイプの演出
     if(useT && move && move.sun && mode==='map') last=tfxSun(amt, ar, ac, cells, mapAim, mapCells, onHit, auid);   // 2026-11-01 サンリーフバスター
-    else if(useT){ _tfxSky=((mode!=='map'&&SKY_BOLT[+att.mid])||0)*((BT.auto&&BT.fast)?2:1);   /* Attack の動きは倍速にならないので、演出の倍速ぶんを戻す */ last=tfxAttack(mode, tyFx, amt, ar, ac, cells, mapAim, mapCells, onHit, lungeMs); }
+    else if(useT){ _tfxSky=((mode!=='map'&&SKY_BOLT[+att.mid])||0)*((BT.auto&&BT.fast)?2:1);   /* Attack の動きは倍速にならないので、演出の倍速ぶんを戻す */ _tfxMv=move||null; try{ last=tfxAttack(mode, tyFx, amt, ar, ac, cells, mapAim, mapCells, onHit, lungeMs); } finally{ _tfxMv=null; } }
     else if(mode==='map') last=map3(ty, mapAim, mapCells, cells, tier, S, onHit);
     else if(mode==='area') last=area3(ty, ar, ac, cells, tier, S, onHit);
     else if(mode==='melee' && t0) last=melee3(ty, ar, ac, t0.r, t0.c, tier, S, ()=>onHit(t0), lungeMs);
@@ -4447,8 +4448,10 @@ function evolveFx2D(r,c){ if(BT.headless) return; const u=unitAt(r,c); const s=u
   }, T);
 }
 // ---- 融合(FX2版): 素材の子が渦を巻いて中央へ吸い込まれ → 光が弾けて新しい子が現れる(3体はもっと大きく) ----
-function fusionFx(r,c,ca,cb){ fusionFxB(r,c,ca,cb); if(VIEW&&VIEW.fusion&&!BT.headless){ try{ VIEW.fusion(r,c,ca,cb); }catch(e){ console.error('view3d fx',e); } } }
-function fusionFxB(r,c,ca,cb){ if(BT.headless) return; camShow([{r,c}],{pad:1.8, hold:2600/SPD()}); const w=cell2world(r,c), h=cellH(r,c); const sp=SPD();
+// 2026-12-21 オーナー「ファイアレクスの融合エフェクト。宇宙までいって、隕石のようにまた参上する」: 3Dの場で 特別な登場のある子(fx.js の ENTRY)は、光が弾けたあと 姿と名前の帯を 落ちてくる時まで待つ(_fuseLand を fx.js が呼ぶ。呼ばれなくても 5秒で出す)
+let _fuseLand=null;
+function fusionFx(r,c,ca,cb,fid){ let ent=0; if(VIEW&&VIEW.fusionEntry&&!BT.headless){ try{ ent=+VIEW.fusionEntry(fid)||0; }catch(e){ ent=0; } } fusionFxB(r,c,ca,cb,ent); if(VIEW&&VIEW.fusion&&!BT.headless){ try{ VIEW.fusion(r,c,ca,cb,{mid:fid, land:ent?()=>{ const f=_fuseLand; _fuseLand=null; if(f) f(); }:null}); }catch(e){ console.error('view3d fx',e); const f=_fuseLand; _fuseLand=null; if(f) f(); } } }
+function fusionFxB(r,c,ca,cb,ent){ if(BT.headless) return; if(ent) BT.fxUntil=Math.max(BT.fxUntil||0, performance.now()+ent+900); camShow([{r,c}],{pad:1.8, hold:2600/SPD()}); const w=cell2world(r,c), h=cellH(r,c); const sp=SPD();
   const src=Object.keys(sprites).filter(uid=>!state.units[uid] && !_hold[uid]);   // いま消えた素材の子(tryFusion が units から外した直後)
   const n3=src.length>=3; try{ if(window.W2BGM){ const fu=unitAt(r,c); W2BGM.cue(n3?'fuse3':'fuse2', {owner:fu?fu.owner:-1}); } }catch(e){}   // 2026-11-05 曲: 融合の短い曲。11-06: だれの融合か(劣勢→逆転の曲)
   const T=(n3?820:640)/sp; const cols=[ca||0xffffff, cb||0xc080ff, 0xff80c0];
@@ -4475,9 +4478,9 @@ function fusionFxB(r,c,ca,cb){ if(BT.headless) return; camShow([{r,c}],{pad:1.8,
     if(uu && !s2.m3d && k<24 && RENDER3D && M3D.has(uu.mid)){ s2.grp.visible=false; setTimeout(()=>reveal(k+1),50); return; }   // 新しい姿の3Dを待つ(最大1.2秒)
     s2.grp.visible=true; if(s2.m3d){ s2.m3d.hc=(s2.m3d.h||1.25)*0.4; s2.m3d.root.scale.setScalar(s2.m3d.hc); } else { s2.sc=(s2.scT||1.2)*0.4; }
     if(uu) animUnit(nuid,'cast',{dur:900,flash:true}); };
-  setTimeout(()=>{ reveal(0);
+  setTimeout(()=>{ if(ent){ const st0=state; const fn=()=>{ if(state!==st0) return; reveal(0); if(!state||state.phase==='end') return; const nm=nuid!=null&&state.units[nuid]?MID[state.units[nuid].mid]:null; if(nm) nameBand(r,c,nm.name,n3?'3体融合！':'融合！',nm.type); SFX.play('meteorHit'); }; _fuseLand=fn; setTimeout(()=>{ if(_fuseLand===fn){ _fuseLand=null; fn(); } }, 5000); } else reveal(0);
     if(!state||state.phase==='end') return;
-    { const nm=nuid!=null&&state.units[nuid]?MID[state.units[nuid].mid]:null; if(nm) nameBand(r,c,nm.name,n3?'3体融合！':'融合！',nm.type); const ww=cell2world(r,c); glow3(ww.x,h+0.9,ww.z,0xf0e0ff,0.5,(n3?3.0:2.3),420,{op:0.55}); debris3(ww.x,h+1.0,ww.z,IS_MOBILE?10:16,'oct',0xe6c8ff,{size:0.1,sp:2.8,up:3.4,grav:3,spin:8}); }
+    { const nm=nuid!=null&&state.units[nuid]?MID[state.units[nuid].mid]:null; if(nm&&!ent) nameBand(r,c,nm.name,n3?'3体融合！':'融合！',nm.type); const ww=cell2world(r,c); glow3(ww.x,h+0.9,ww.z,0xf0e0ff,0.5,(n3?3.0:2.3),420,{op:0.55}); debris3(ww.x,h+1.0,ww.z,IS_MOBILE?10:16,'oct',0xe6c8ff,{size:0.1,sp:2.8,up:3.4,grav:3,spin:8}); }
     const K=n3?1.5:1;
     fxBeam(r,c,0xe6c8ff,{rad:0.16*K,grow:3.0*K,rays:true}); fxPillar(r,c,0xc890ff,{dur:950*K});
     fxRing(r,c,0xffffff,{max:5*K,dur:600,y:0.06}); fxRing(r,c,0xc080ff,{max:3.4*K,dur:840}); fxFlash(r,c,0xe6c8ff); fxShock(r,c,0xffffff,{max:4.6*K,dur:460,y:0.9}); fxShock(r,c,cols[0],{max:3.2*K,dur:420,y:0.9}); fxHitStar(r,c,0xe6c8ff,2.6*K,true);
@@ -4520,6 +4523,9 @@ const SFX={ _ctx:null, _noise:null,
       case 'evoBurst': this.tone(500,1400,0.5,'sawtooth',0.12,t); this.tone(1047,1047,0.6,'sine',0.14,t+0.05); this.tone(1319,1319,0.6,'sine',0.1,t+0.1); this.tone(1568,1568,0.7,'sine',0.1,t+0.15); this.noise(0.4,0.3,t,3000,0.4); break;
       case 'fuseCharge': case 'fuseCharge3': { const o=c.createOscillator(); o.type='sawtooth'; o.frequency.setValueAtTime(120,t); o.frequency.exponentialRampToValueAtTime(kind==='fuseCharge3'?1400:900,t+0.6); const g=c.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.12,t+0.1); g.gain.exponentialRampToValueAtTime(0.0001,t+0.65); const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1800; o.connect(lp); lp.connect(g); g.connect(this.master); o.start(t); o.stop(t+0.7); } break;
       case 'fuseBurst': case 'fuseBurst3': this.tone(90,30,0.7,'sine',0.8,t); this.noise(0.5,0.5,t,1800,0.4); this.tone(1319,1319,0.6,'sine',0.12,t+0.05); this.tone(1976,1976,0.7,'sine',0.1,t+0.12); if(kind==='fuseBurst3') this.tone(2637,2637,0.8,'sine',0.1,t+0.2); break;
+      case 'meteorUp': this.tone(160,1800,0.55,'sawtooth',0.1,t); this.noise(0.55,0.2,t,1800,0.6); break;   /* 2026-12-21 隕石の登場: 打ち上がる・落ちてくる・地面に当たる */
+      case 'meteorFall': this.tone(1700,110,0.65,'sawtooth',0.1,t); this.noise(0.65,0.25,t,900,0.5); break;
+      case 'meteorHit': this.tone(90,26,0.9,'sine',0.9,t); this.noise(0.7,0.7,t,700,0.5); this.tone(60,40,0.8,'sawtooth',0.3,t); break;
       case 'boss': this.tone(70,38,0.9,'sawtooth',0.35,t); this.noise(0.8,0.25,t,300,0.4); this.tone(55,55,0.9,'sine',0.5,t); break;
     } }catch(e){} } };
 // ---- ダメージ数字の見た目(タイプ色・大技は大きく) ----
@@ -5775,7 +5781,7 @@ function doComboV3(u, c, t){
     if(pickE){ const R=comboReach(c); const box=[{r:Math.max(0,u.r-R),c:Math.max(0,u.c-R)},{r:Math.min(NR-1,u.r+R),c:Math.min(NC-1,u.c+R)}];   // カメラ=範囲(中心±R)が入るように
       // 参加した子それぞれ: 当たる敵を「その子が撃つ技」ごとに分けて その技のタイプの演出。子ごと・技ごとに 少しずらす
       let k=0; team.forEach((x,i)=>{ const grp=new Map(); hits.forEach((e,hi)=>{ const p=pickE[hi][i]; const key=p.base?'_b':p.mv.id; if(!grp.has(key)) grp.set(key,{p,es:[]}); grp.get(key).es.push(e); });
-        for(const {p,es} of grp.values()){ const first=k===0; const mvF=Object.assign({}, p.mv, {name:first?c.name:comboMvLabel(p), yomi:first||p.base?'':p.mv.yomi, ruby:first||p.base?null:p.mv.ruby, role:'combo_part', target:es.length>1?'area':'single', tier:3, big:first});   /* 大技の名前は合体の名前(1回だけ) */
+        for(const {p,es} of grp.values()){ const first=k===0; const mvF=Object.assign({}, p.mv, {name:first?c.name:comboMvLabel(p), yomi:first||p.base?'':p.mv.yomi, ruby:first||p.base?null:p.mv.ruby, role:'combo_part', target:es.length>1?'area':'single', tier:3, big:first, _cfx:first?c.id:null});   /* 大技の名前は合体の名前(1回だけ) */
           const main=es.includes(t)?t:es[0];
           const go=()=>{ if(!state||!state.units[x.uid]) return; const live=es.filter(e=>state.units[e.uid]); _fxCamAdd=box; try{ attackFx(x, live.length?live:es.map(e=>({r:e.r,c:e.c})), state.units[main.uid]?main:{r:main.r,c:main.c}, mvF); } finally{ _fxCamAdd=null; } };
           if(first) go(); else setTimeout(go, k*240/SPD()); k++; } }); }
@@ -6188,7 +6194,7 @@ function init(o){
     return (_loadP=Promise.resolve(true)); }
   const gj=(f)=>fetch(CFG.base+f).then(r=>{ if(!r.ok) throw new Error(f+' '+r.status); return r.json(); });
   _loadP=gj(CFG.data+'?v=20261217o').then(list=>{ setMonsters(list); return Promise.all([gj(CFG.stats+'?v=20261217o'),gj(CFG.moves+'?v=20261217o')]).then(([st,mv])=>applyV2Data(st,mv)).catch(e=>{ console.warn('技 v2 のデータが読めない',e); V2DATA=false; }); })
-    .then(()=>gj(CFG.series+'?v=20261217o').then(applySeries).catch(e=>{ console.warn('シリーズの表が読めない',e); applySeries(null); }))   // 戦術v3
+    .then(()=>gj(CFG.series+'?v=20261221fx').then(applySeries).catch(e=>{ console.warn('シリーズの表が読めない',e); applySeries(null); }))   // 戦術v3
     .then(()=>true);   // 2026-10-27 技 v2
   return _loadP;
 }
@@ -7149,7 +7155,7 @@ const VIEW_IN={ get NR(){ return NR; }, get NC(){ return NC; }, get state(){ ret
   get CAMV(){ return CAMV; }, get TERR_H(){ return TERR_H; }, get baseH(){ return _baseH; }, get lights(){ return {hemi:hemiLight, amb:ambLight, sun:sunLight, fill:fillLight}; }, get skyDome(){ return skyDome; }, get cloudLayer(){ return cloudLayer; },
   get tileGroup(){ return tileGroup; }, get decoGroup(){ return decoGroup; }, get farGroup(){ return farGroup; }, terrPal:(t,th)=>terrPal(t,th), get gridGroup(){ return gridGroup; }, get structGroup(){ return structGroup; }, get HR(){ return HR; }, get IS_MOBILE(){ return IS_MOBILE; },
   heightAt:(x,z)=>heightAt(x,z), terrH:(r,c)=>TERR_H[terrAt(r,c)]||0, unitAt:(r,c)=>unitAt(r,c), lookOf:(k)=>lookOf(k), boardThemeNow:()=>boardThemeNow(), treeMesh:(t,s,k)=>treeMesh(t,s,k), rockMesh:(z,c,s)=>rockMesh(z,c,s), mergeStatic:(g,k)=>mergeStatic(g,k),
-  m3dPlay:(I,n,f)=>m3dPlay(I,n,f), addShake:(a)=>addShake(a), hitStop:(ms)=>hitStop(ms), noLongPress(){ clearTimeout(_lpTimer); _lpTimer=0; }, mon:(u)=>mon(u), hasType:(m,t)=>hasType(m,t), rebuild(){ buildTerrain(); syncUnits(); } };
+  m3dPlay:(I,n,f)=>m3dPlay(I,n,f), addShake:(a)=>addShake(a), hitStop:(ms)=>hitStop(ms), sfx:(k)=>SFX.play(k), MID:(id)=>MID[+id], noLongPress(){ clearTimeout(_lpTimer); _lpTimer=0; }, mon:(u)=>mon(u), hasType:(m,t)=>hasType(m,t), rebuild(){ buildTerrain(); syncUnits(); } };
 function viewEnd(){ if(VIEW){ try{ VIEW.end&&VIEW.end(); }catch(e){} } VIEW=null; }
 function viewSet(opts){ viewEnd(); HR.n={range:[0,0],up:[0,0]}; if(IS_NODE||!opts||!opts.view3d||opts.headless||opts.special) return;   // 専用の盤(かくれんぼ等)は確かめていないので2Dのまま
   const MV=root.MonBattleView; if(!MV||!MV.begin) return; try{ VIEW=MV.begin(opts.view3d, VIEW_IN)||null; }catch(e){ console.error('view3d',e); VIEW=null; } }
@@ -7165,7 +7171,7 @@ const API={ init, startBattle, get view3dOn(){ return !!VIEW; }, get viewIn(){ r
     selCells(){ return sel?{move:((selMoves&&selMoves.move)||[]).filter(p=>!(p[0]===sel.r&&p[1]===sel.c)), fuse:(selMoves&&selMoves.fuse)||[]}:null; },   // 2026-10-30 確認用: 選んだ子の動ける・融合のマス
     selInfo(){ return sel?{uid:sel.uid, mode:selMode, move:selMove&&selMove.id, name:mvName(selMove), range:selMove&&moveRange(sel,selMove), aim:selAim, targets:(selAtks||[]).map(e=>[e.r,e.c])}:null; }, get BT(){ return BT; }, sprites, M3D, aiSide:(o)=>{ aiSide(o); return state.phase; }, endTurn:()=>endTurn(), killLeader(o){ const L=leaderOf(o); if(!L) return false; L.hp=0; killUnit(L); afterAction(); return state.phase; },
     gauge(uid,v){ const u=state.units[uid]; if(u&&v!=null){ u.g=v; syncUnits(); updateUI(); } return u?u.g:null; }, put(uid,r,c){ const u=state.units[uid]; if(!u||unitAt(r,c)) return false; state.board[u.r][u.c]=null; u.r=r; u.c=c; state.board[r][c]=u.uid; syncUnits(); return true; },
-    evolve(uid){ const u=state.units[uid]; return u?evolveUnit(u,true):false; },
+    evolve(uid){ const u=state.units[uid]; return u?evolveUnit(u,true):false; }, combo(uid,cid){ const u=state.units[uid]; const L=u?comboReady(u):[]; const it=L.find(x=>!cid||x.c.id===cid); if(!it) return {ready:L.map(x=>x.c.id)}; const t=comboBestT(u,it.c); return t?doComboV3(u,it.c,t):null; },   /* 2026-12-21 確認用: 合体攻撃を撃つ */
     ptag(a,b,id){ const A=state.units[a], B=state.units[b], mv=MV2[id]; if(!A||!B||!mv) return null; const p=previewTag(A,B,mv); return p?{text:p.text.replace(/<[^>]*>/g,''), kind:p.kind}:{text:'',kind:''}; },   // 2026-10-30 確認用: 当てる前の印(弱点・いまひとつ)
     moves(uid){ const u=state.units[uid]; return u?movesV2(u).map(m=>({id:m.id,name:mvName(m),type:m.type,role:m.role,target:m.target,range:moveRange(u,m),shape:m.shape})):[]; },   // 2026-10-29 確認用: 技を指定して撃つ
     atkMv(a,b,id,aim){ const A=state.units[a], B=b!=null?state.units[b]:null; const mv=MV2[id]; if(!A||!mv) return false; A.acted=false; A.moved=false; A.amp=null; A.mp={}; A.dug=0; if(mv.target==='map') doMapAttack(A,mv,aim||null); else doAttackV2(A,B,mv); return true; },
