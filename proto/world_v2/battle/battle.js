@@ -6108,7 +6108,7 @@ function ancientEscort(){ const A=BT.anc; if(!A) return; const n=+(A.T.escort||0
   const lv=Math.max(1,(b.lv||1)-ANCIENT.minionLvDown);
   for(let k=0;k<n&&k<cells.length;k++){ const [r,c]=cells[k]; const top=enemyStageForm(pool[k%pool.length], A.T.escortSt||BT.startStage);   /* 2026-11-20 escortSt=手下の段(物語の勝負は startStage 1 で1段目ばかりになり弱かった) */ const mid=(BT.minionSt&&!A.T.escortSt)?enemyStageForm(baseFormId(top), Math.min(BT.minionSt, lvStage(top))):top; if(mid!==top){ const eo=BT.enemyOwned||(BT.enemyOwned=new Set()); let q=MID[mid], g=0; while(q&&q.evolves_to!=null&&q.id!==top&&g++<4){ eo.add(q.evolves_to); q=MID[q.evolves_to]; } } const nu=addUnit(1,mid,r,c); unitMul(nu, lvRank(lv), A.T.escortX||1, A.T.escortX||1); nu.lv=lv; nu.src=[]; nu.mid0=mid; nu.summoned=true; nu.hmp=0; nu.hmpMax=0; nu.hg=0; } }
 // 2026-10-27 野生は群れの数まで(自分が出せる数=群れの数・盤の budget が上限)。人は今まで(budget×段)
-function baseBudget(){ const n=BT.kind==='wild'?Math.max(1,Math.min(BT.rules.budget, BT.enemyParty.length)):BT.rules.budget; let b=n*BT.startStage;
+function baseBudget(){ const n=BT.kind==='wild'?Math.max(1,Math.min(BT.rules.budget, BT.enemyParty.length)):BT.rules.budget; let b=n*Math.max(BT.startStage||1, 2);   /* 2026-12-22 2段目から始まるので、出せる体の数が減らないように Lv合計の上限も×2 */
   // 2026-11-18 オーナー「おまかせ配置ができない」: 進化した子(フォルレオン=3段)がリーダーだと、野生1体の時 Lv合計1 に入らず誰も置けず「バトル開始」も押せなかった。
   //  野生は「出せる体の数=群れの数」なので、並び順の先頭から n 体の段の合計まで、人の勝負もリーダーの段までは必ず出せるようにする
   try{ const lv=p=>(MID[playerStartMid(p.mid)]||{}).level||1; const P=BT.party||[]; if(BT.kind==='wild') b=Math.max(b, P.slice(0,n).reduce((a,p)=>a+lv(p),0)); if(P[0]) b=Math.max(b, lv(P[0])); }catch(e){}
