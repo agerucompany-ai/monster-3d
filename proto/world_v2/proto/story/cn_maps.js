@@ -292,7 +292,7 @@ OB.bigleaf=(o)=>{ const R=rng(((o.x*37+o.z*11)|0)+1021), s=(o.s||1)*(0.85+R()*0.
   P_(cyl(0.16,0.24,2.2,7),0x8a9a52,MM(M,T(0,1.1,0)),{ao:y,vary:0.08});
   for(let i=0;i<n;i++){ const a=i/n*6.283+R()*0.5, up=0.5+R()*0.5, c=c24(LG,R); P_(rbox(0.95,0.04,2.7,0.02,1),c,MM(M,T(Math.sin(a)*0.9,2.4+up*0.5,Math.cos(a)*0.9,a,1,1,1,-up,0)),{leaf:1,sway:0.4,nc}); P_(rbox(0.7,0.04,1.3,0.02,1),c,MM(M,T(Math.sin(a)*2.4,2.2+up*1.1,Math.cos(a)*2.4,a,1,1,1,0.5,0)),{leaf:1,sway:0.6,nc}); } };
 // ============================================================================
-// 黒い火山(cn_volcano 2026-12-21 オーナー「火山のマップもつくってメテオラ、マグマヤモラもだしてよ」)の置き物: 溶岩の池・溶岩の流れ・湯気の吹き出し口・黒い溶岩の岩
+// ダーインシャン火山(前の名前=黒い火山。cn_volcano 2026-12-21 オーナー「火山のマップもつくってメテオラ、マグマヤモラもだしてよ」)の置き物: 溶岩の池・溶岩の流れ・湯気の吹き出し口・黒い溶岩の岩
 //  溶岩は光る面(MAT.glow)を 赤→だいだい→黄 と重ね、ふちに黒い岩。池と流れは入れない(当たりあり)。
 // ============================================================================
 const CVO={ rock:['#3d3836','#4a4340','#35302e','#564c46','#2e2a29'], rockL:['#6a625c','#5e5650','#746c64'], edge:0xb8320f, hot:0xff6a28, core:0xffc040 };
@@ -302,19 +302,22 @@ OB.lavapool=(o)=>{ const R=rng(((o.x*13+o.z*19)|0)+1151), rx=o.rx||8, rz=o.rz||6
   CUR.B.add(cyl(1,1,0.06,30),MAT.glow,T(o.x,y+0.02,o.z,0,rx,1,rz),{col:CVO.edge,shadow:false});
   CUR.B.add(cyl(1,1,0.06,26),MAT.glow,T(o.x+rx*0.04,y+0.04,o.z-rz*0.03,0,rx*0.82,1,rz*0.82),{col:CVO.hot,shadow:false});
   CUR.B.add(cyl(1,1,0.06,20),MAT.glow,T(o.x-rx*0.08,y+0.06,o.z+rz*0.05,0,rx*0.46,1,rz*0.46),{col:CVO.core,shadow:false});
+  CUR.extra.push(lavaDisc(o.x,y+0.1,o.z,rx*0.8,rz*0.8));   // 光るもようが ゆっくり回る(lavaTick)
   for(let i=0;i<8;i++){ const a=R()*6.28, d=0.25+R()*0.6, s=0.5+R()*0.9; P_(cyl(1,1,0.05,7),c24(CVO.rock,R),T(o.x+Math.cos(a)*d*rx,y+0.09,o.z+Math.sin(a)*d*rz,R()*6,s,1,s*(0.5+R()*0.4)),{shadow:false,vary:0.08}); }   // 冷えて固まった黒い皮
   const n=Math.round((rx+rz)*1.2); for(let i=0;i<n;i++){ const a=i/n*6.283+R()*0.2, k=1.02+R()*0.14, x=o.x+Math.cos(a)*rx*k, z=o.z+Math.sin(a)*rz*k, s=0.7+R()*1.1; P_(blob(i,0.35,9,6),c24(CVO.rock,R),T(x,G(x,z)+s*0.22,z,R()*6,s,s*0.65,s*0.9),{vary:0.12,ao:y}); }   // ふちの黒い岩
   const m=Math.max(1,Math.ceil(Math.max(rx,rz)/Math.min(rx,rz))), rr=Math.min(rx,rz)*0.96; for(let i=0;i<m*2-1;i++){ const t=m>1?(i/(m*2-2))*2-1:0, dl=Math.max(rx,rz)-rr; addCol({t:'c',x:o.x+(rx>=rz?t*dl:0),z:o.z+(rx>=rz?0:t*dl),r:rr}); } };
 // 溶岩の流れ(斜面をくだる光る帯)。{t:'lavaflow',pts,w}
-OB.lavaflow=(o)=>{ const R=rng(((o.pts[0][0]*7+o.pts[0][1]*13)|0)+1153), w=o.w||3;
+OB.lavaflow=(o)=>{ const R=rng(((o.pts[0][0]*7+o.pts[0][1]*13)|0)+1153), w=o.w||3; const RV=[], RU=[], RI=[]; let acc=0;   // RV/RU/RI=光るもようの帯(流れの上に重ねる・もようが下へ流れる lavaTick)
   for(let k=0;k<o.pts.length-1;k++){ const [ax,az]=o.pts[k],[bx,bz]=o.pts[k+1], L=Math.hypot(bx-ax,bz-az), ry=Math.atan2(bx-ax,bz-az), px=Math.cos(ry), pz=-Math.sin(ry), n=Math.max(1,Math.ceil(L/1.6)), sl=L/n;
     for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=lerp(ax,bx,t), z=lerp(az,bz,t), h0=G(lerp(ax,bx,i/n),lerp(az,bz,i/n)), h1=G(lerp(ax,bx,(i+1)/n),lerp(az,bz,(i+1)/n)), y=Math.max(G(x,z),(h0+h1)/2)+0.05, pit=-Math.atan2(h1-h0,sl), len=Math.hypot(sl,h1-h0)+0.25, ww=w*(0.85+R()*0.3);
       P_(U1(),c24(CVO.rock,R),T(x,y-0.03,z,ry,ww*1.3,0.08,len,pit),{shadow:false,vary:0.06});
       CUR.B.add(U1(),MAT.glow,T(x,y+0.02,z,ry,ww,0.08,len,pit),{col:CVO.edge,shadow:false});
       CUR.B.add(U1(),MAT.glow,T(x+px*(R()-0.5)*ww*0.15,y+0.04,z+pz*(R()-0.5)*ww*0.15,ry,ww*0.62,0.08,len,pit),{col:CVO.hot,shadow:false});
       CUR.B.add(U1(),MAT.glow,T(x,y+0.06,z,ry,ww*0.24,0.08,len,pit),{col:CVO.core,shadow:false});
+      { const sx=Math.sin(ry)*sl/2, sz=Math.cos(ry)*sl/2, hw=ww*0.4, dy=(h1-h0)/2, b=RV.length/3, u0=acc/6, u1=(acc+sl)/6; RV.push(x-sx-px*hw,y+0.13-dy,z-sz-pz*hw, x-sx+px*hw,y+0.13-dy,z-sz+pz*hw, x+sx-px*hw,y+0.13+dy,z+sz-pz*hw, x+sx+px*hw,y+0.13+dy,z+sz+pz*hw); RU.push(0,-u0,1,-u0,0,-u1,1,-u1); RI.push(b,b+1,b+2,b+1,b+3,b+2); acc+=sl; }
       for(const s of [-1,1]){ if(R()<0.8){ const e=ww*0.62+R()*0.4, xx=x+px*s*e, zz=z+pz*s*e, q=0.45+R()*0.7; P_(blob(i+k,0.35,8,6),c24(CVO.rock,R),T(xx,G(xx,zz)+q*0.2,zz,R()*6,q,q*0.6,q*0.9),{vary:0.12}); } }
-      addCol({t:'b',x,z,hw:ww/2+0.15,hd:sl/2+0.15,rot:ry,top:y+1.2}); } } };
+      addCol({t:'b',x,z,hw:ww/2+0.15,hd:sl/2+0.15,rot:ry,top:y+1.2}); } }
+  { const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(RV,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(RU,2)); g.setIndex(RI); const m=new THREE.Mesh(g,lavaMat(0)); m.renderOrder=2; m.castShadow=m.receiveShadow=false; CUR.extra.push(m); } };
 // 湯気の吹き出し口(黒い岩の輪・底の赤い光・立ちのぼる白い湯気。湯気は強くなったり弱くなったりする)。{t:'steamvent',x,z,s}
 OB.steamvent=(o)=>{ const R=rng(((o.x*17+o.z*7)|0)+1157), s=o.s||1, y=G(o.x,o.z);
   for(let i=0;i<7;i++){ const a=i/7*6.283+R()*0.4, q=(0.35+R()*0.3)*s; P_(blob(i,0.35,8,6),c24(CVO.rock,R),T(o.x+Math.cos(a)*0.9*s,y+q*0.25,o.z+Math.sin(a)*0.9*s,R()*6,q,q*0.7,q),{vary:0.12,ao:y}); }
@@ -329,3 +332,69 @@ OB.lavarock=(o)=>{ const R=rng(((o.x*23+o.z*31)|0)+1163), r=o.r||2, h=o.h||r*1.6
     if(o.glow&&i<2) CUR.B.add(U1(),MAT.glow,T(x+Math.cos(a+1)*rr*0.5,y+hh*0.3,z+Math.sin(a+1)*rr*0.5,-a,0.08,hh*0.5,0.14,0,(R()-0.5)*0.5),{col:CVO.hot,shadow:false}); }
   for(let i=0;i<4;i++){ const a=R()*6.28, q=r*(0.2+R()*0.18); P_(blob(i,0.35,8,6),c24(CVO.rock,R),T(o.x+Math.cos(a)*r*0.95,G(o.x+Math.cos(a)*r*0.95,o.z+Math.sin(a)*r*0.95)+q*0.3,o.z+Math.sin(a)*r*0.95,R()*6,q,q*0.7,q),{vary:0.12}); }
   addCol({t:'c',x:o.x,z:o.z,r:r*0.85,top:y+h}); };
+// ============================================================================
+// ダーインシャン火山の噴火(2026-12-21 オーナー「アシクレ火山が常に噴火している状態にしよ！」)。地図の erupt={x,z,r}(火口のまん中と半径)がある地図で、いつも噴火している。
+//  ・火口: 溶岩の噴き上げ(光る粒と光の柱)・立ちのぼる煙・火口の上の赤い照り返し。8〜15秒ごとに大きく噴く(低い地鳴り=曲と同じ音量のつまみ。新しい音のファイルは無し)
+//  ・火の粉と火山弾: 火口から飛んで山のまわりに落ち、地面で光って消える。地図のどこにいても、大きく噴いた時は主人公のまわりにも降ってくる(見た目だけ・当たらない・痛くない)
+//  ・画面の赤い照り返し: 上から見るカメラで空は映らないので、火口のある向きの画面のふちを赤くする(大きく噴いた時に強く)
+//  ・溶岩の流れと池: 光るもようが流れる・ゆっくり明るくなったり暗くなったりする(lavaMat・lavaTick)
+//  カメラは動かさない(ゆらさない)。スマホは粒と煙を少なくする。区画の読みこみと別(地図ごとに1つ・eruptInit/eruptClear/eruptTick は本体の loadMap・clearMap・毎コマから)
+// ============================================================================
+let ERUPT=null;
+function eruptDotTex(){ if(eruptDotTex.t) return eruptDotTex.t; const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d'), g=x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(0.3,'rgba(255,255,255,0.75)'); g.addColorStop(0.65,'rgba(255,255,255,0.18)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,64,64); return eruptDotTex.t=new THREE.CanvasTexture(c); }
+// 溶岩の光るもよう(たてに つながる。黒い所は足されない=下の溶岩の色のまま)
+function lavaTex(){ if(lavaTex.t) return lavaTex.t; const c=document.createElement('canvas'); c.width=64; c.height=256; const x=c.getContext('2d'), R=rng(5309); x.fillStyle='#000'; x.fillRect(0,0,64,256);
+  for(let i=0;i<34;i++){ const px=8+R()*48, py=R()*256, rw=3+R()*7, rh=14+R()*34, a=0.35+R()*0.5; for(const oy of [-256,0,256]){ const g=x.createRadialGradient(px,py+oy,0,px,py+oy,rh); g.addColorStop(0,'rgba(255,'+((190+R()*50)|0)+',90,'+a.toFixed(2)+')'); g.addColorStop(1,'rgba(255,120,30,0)'); x.save(); x.translate(px,py+oy); x.scale(rw/rh,1); x.translate(-px,-(py+oy)); x.fillStyle=g; x.fillRect(px-rh,py+oy-rh,rh*2,rh*2); x.restore(); } }
+  const e=x.createLinearGradient(0,0,64,0); e.addColorStop(0,'rgba(0,0,0,1)'); e.addColorStop(0.22,'rgba(0,0,0,0)'); e.addColorStop(0.78,'rgba(0,0,0,0)'); e.addColorStop(1,'rgba(0,0,0,1)'); x.fillStyle=e; x.fillRect(0,0,64,256);
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; return lavaTex.t=t; }
+// k=0 流れ(もようが下へ流れる)・k=1 池と火口(もようが ゆっくり回る)。どの区画も同じ材料を使う(区画を消す時に捨てない)
+function lavaMat(k){ const M=lavaMat.m||(lavaMat.m=[]); if(M[k]) return M[k]; let t=lavaTex(); if(k){ t=t.clone(); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.center.set(0.5,0.5); t.repeat.set(2.2,0.55); t.needsUpdate=true; }
+  return M[k]=new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:0.7,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}); }
+function lavaDisc(x,y,z,rx,rz){ const g=cached('lavadisc',()=>new THREE.CircleGeometry(1,28)), m=new THREE.Mesh(g,lavaMat(1)); m.rotation.x=-Math.PI/2; m.position.set(x,y,z); m.scale.set(rx,rz,1); m.renderOrder=2; m.castShadow=m.receiveShadow=false; return m; }
+function lavaTick(now,b){ const M=lavaMat.m; if(!M) return; if(M[0]){ M[0].map.offset.y=(now*0.00014)%1; M[0].opacity=Math.min(1,0.62+0.2*Math.sin(now*0.0021)+b*0.3); } if(M[1]){ M[1].map.rotation=now*0.00005; M[1].map.offset.set(Math.sin(now*0.00021)*0.08,Math.cos(now*0.00017)*0.08); M[1].opacity=Math.min(1,0.5+0.2*Math.sin(now*0.0016+1)+b*0.35); } }
+function eruptPts(n,size){ const pos=new Float32Array(n*3), col=new Float32Array(n*3); for(let i=0;i<n;i++) pos[i*3+1]=-999; const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const m=new THREE.Points(g,new THREE.PointsMaterial({size,map:eruptDotTex(),vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true,fog:false})); m.frustumCulled=false; m.renderOrder=6;
+  return {m,g,pos,col,n,v:new Float32Array(n*3),life:new Float32Array(n),max:new Float32Array(n),st:new Uint8Array(n),i:0}; }
+function eruptPut(P,x,y,z,vx,vy,vz,st,max){ let i=-1; for(let k=0;k<P.n;k++){ const j=(P.i+k)%P.n; if(!P.st[j]){ i=j; break; } } if(i<0) return; P.i=(i+1)%P.n; P.pos[i*3]=x; P.pos[i*3+1]=y; P.pos[i*3+2]=z; P.v[i*3]=vx; P.v[i*3+1]=vy; P.v[i*3+2]=vz; P.st[i]=st; P.life[i]=0; P.max[i]=max; }
+function eruptClear(){ if(!ERUPT) return; const E=ERUPT; ERUPT=null; scene.remove(E.g); for(const P of [E.F,E.B]){ P.g.dispose(); P.m.material.dispose(); } for(const s of E.sm.concat(E.jet,[E.glow])) s.material.dispose(); if(E.el&&E.el.parentNode) E.el.parentNode.removeChild(E.el); }
+function eruptInit(){ eruptClear(); const e=D&&D.erupt; if(!e) return; const cx=e.x, cz=e.z, r=e.r||7.6, y0=groundAt(cx,cz)-0.2, g=new THREE.Group(), mob=IS_MOBILE;
+  const F=eruptPts(mob?70:130,1.2), B=eruptPts(mob?80:130,1.35); g.add(F.m); g.add(B.m);
+  const sp=(col,op,add)=>{ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:add?eruptDotTex():mistTex(),color:col,transparent:true,opacity:op,depthWrite:false,fog:!add,blending:add?THREE.AdditiveBlending:THREE.NormalBlending})); s.renderOrder=add?5:4; g.add(s); return s; };
+  const jet=[sp(0xff7a20,0.6,1),sp(0xffd890,0.5,1)]; for(const s of jet){ s.center.set(0.5,0.1); s.position.set(cx,y0,cz); }
+  const glow=sp(0xff4a18,0.3,1); glow.position.set(cx,y0+5,cz); glow.scale.set(r*6,r*4.4,1);
+  const sm=[]; for(let i=0,n=mob?6:9;i<n;i++){ const s=sp(0x3a3232,0,0); s.material.rotation=i*2.4; s.userData.ph=i/n; s.userData.w=((i*7)%5-2)*0.6; sm.push(s); }
+  g.add(lavaDisc(cx,y0+0.03,cz,r*0.8,r*0.8));
+  const el=document.createElement('div'); el.id='eruptGlow'; el.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0;'; document.body.appendChild(el);
+  scene.add(g); ERUPT={g,F,B,jet,glow,sm,el,cx,cz,r,y0,burst:0,nb:0,next:performance.now()+3500+Math.random()*3000,af:0,ac:0,ar:0,qc:0,qr:0,fr:0,bg:'',mob};
+  if(window.WORLD){ WORLD.eruptSt=()=>ERUPT&&{burst:+ERUPT.burst.toFixed(2),n:ERUPT.nb,f:ERUPT.F.st.reduce((a,b)=>a+(b?1:0),0),b:ERUPT.B.st.reduce((a,b)=>a+(b?1:0),0),land:ERUPT.B.st.reduce((a,b)=>a+(b===2?1:0),0)}; WORLD.eruptNow=()=>{ if(ERUPT) ERUPT.next=0; }; } }
+// 地鳴り(大きく噴いた時)。曲の音の出口(BGM.ctx)で、作った低い雑音を鳴らす。音量は「曲」のつまみと同じ(なし=鳴らない)
+function eruptRumble(v){ try{ const C=BGM.ctx; if(!C||!BGM.unlocked||C.state!=='running'||document.hidden) return; const vol=BGM_VOL[BGM.k]*BGM_MASTER*v; if(!(vol>0.005)) return;
+  if(!eruptRumble.b){ const n=Math.floor(C.sampleRate*2.6), b=C.createBuffer(1,n,C.sampleRate), d=b.getChannelData(0); let l=0; for(let i=0;i<n;i++){ l=(l+0.03*(Math.random()*2-1))/1.03; d[i]=l*9; } eruptRumble.b=b; }
+  const s=C.createBufferSource(); s.buffer=eruptRumble.b; s.playbackRate.value=0.8+Math.random()*0.3; const f=C.createBiquadFilter(); f.type='lowpass'; f.frequency.value=340; const gn=C.createGain(), t=C.currentTime;
+  gn.gain.setValueAtTime(0.0001,t); gn.gain.linearRampToValueAtTime(vol,t+0.15); gn.gain.exponentialRampToValueAtTime(0.0008,t+2.4); s.connect(f); f.connect(gn); gn.connect(C.destination); s.start(t); s.stop(t+2.5); }catch(err){} }
+function eruptTick(dt,now){ lavaTick(now,ERUPT?ERUPT.burst:0); const E=ERUPT; if(!E) return; dt=Math.min(dt,0.05); E.fr++;
+  const hd=Math.hypot(HERO.x-E.cx,HERO.z-E.cz), quiet=!!(ENC||TRANS);
+  if(now>=E.next){ E.next=now+8000+Math.random()*7000; E.burst=1; E.nb++; E.qc+=E.mob?20:36; E.qr+=E.mob?12:20; if(!quiet&&!STORY&&!PAUSED) eruptRumble(Math.max(0.3,Math.min(1,1.2-hd/110))); }
+  E.burst=Math.max(0,E.burst-dt/2.6); const b=E.burst, G9=9.5, R=Math.random;
+  // 溶岩の噴き上げ(火口の中から上がって落ちる)
+  { const P=E.F; E.af+=dt*(P.n/2.3)*(1+b*0.8); while(E.af>=1){ E.af-=1; const a=R()*6.283, d=R()*E.r*0.3, vh=0.4+R()*1.6+b*1.4, vy=(8.5+R()*5.5)*(1+b*0.75); eruptPut(P,E.cx+Math.cos(a)*d,E.y0,E.cz+Math.sin(a)*d,Math.cos(a)*vh,vy,Math.sin(a)*vh,1,2*vy/G9); }
+    for(let i=0;i<P.n;i++){ if(!P.st[i]) continue; const j=i*3; P.v[j+1]-=G9*dt; P.pos[j]+=P.v[j]*dt; P.pos[j+1]+=P.v[j+1]*dt; P.pos[j+2]+=P.v[j+2]*dt; P.life[i]+=dt; const k=P.life[i]/P.max[i];
+      if(k>=1||P.pos[j+1]<E.y0-0.4){ P.st[i]=0; P.pos[j+1]=-999; P.col[j]=P.col[j+1]=P.col[j+2]=0; continue; } const h=k<0.5?1:1-(k-0.5)*1.2; P.col[j]=h; P.col[j+1]=(0.8-k*0.62)*h; P.col[j+2]=(0.4-k*0.6>0?0.4-k*0.6:0)*h; }
+    P.g.attributes.position.needsUpdate=true; P.g.attributes.color.needsUpdate=true; }
+  // 火の粉と火山弾(st 1=火口から飛ぶ・3=主人公のまわりへ降ってくる・2=地面で光って消える)
+  { const P=E.B; E.ac+=dt/(E.mob?0.32:0.2); E.ar+=dt/(E.mob?0.45:0.28); const rel=Math.min(E.qc,Math.ceil(dt*30)); E.qc-=rel; E.ac+=rel; const rr=Math.min(E.qr,Math.ceil(dt*8)); E.qr-=rr; E.ar+=rr;
+    while(E.ac>=1){ E.ac-=1; const a=R()*6.283, vh=2.5+R()*6+b*3, vy=10+R()*7+b*5; eruptPut(P,E.cx,E.y0+0.5,E.cz,Math.cos(a)*vh,vy,Math.sin(a)*vh,1,0); }
+    while(E.ar>=1){ E.ar-=1; if(hd<26||quiet) continue; const tx=HERO.x+(R()-0.5)*38, tz=HERO.z-18+R()*30; if(Math.hypot(tx-HERO.x,tz-HERO.z)<2.5) continue; const dx=tx-E.cx, dz=tz-E.cz, L=Math.hypot(dx,dz)||1, vy=-(12+R()*6), H=24+R()*8, t=H/-vy, vx=dx/L*4, vz=dz/L*4; eruptPut(P,tx-vx*t,groundAt(tx,tz)+H,tz-vz*t,vx,vy,vz,3,0); }
+    for(let i=0;i<P.n;i++){ const s=P.st[i]; if(!s) continue; const j=i*3; P.life[i]+=dt;
+      if(s===2){ const k=P.life[i]/P.max[i]; if(k>=1){ P.st[i]=0; P.pos[j+1]=-999; P.col[j]=P.col[j+1]=P.col[j+2]=0; } else { const h=1-k*k*k; P.col[j]=h; P.col[j+1]=0.42*h; P.col[j+2]=0.08*h; } continue; }
+      if(s===1) P.v[j+1]-=G9*dt; P.pos[j]+=P.v[j]*dt; P.pos[j+1]+=P.v[j+1]*dt; P.pos[j+2]+=P.v[j+2]*dt; P.col[j]=1; P.col[j+1]=0.62; P.col[j+2]=0.2;
+      if(P.life[i]>14){ P.st[i]=0; P.pos[j+1]=-999; P.col[j]=P.col[j+1]=P.col[j+2]=0; continue; }
+      if(P.v[j+1]<0&&((i+E.fr)&1)){ const gy=groundAt(P.pos[j],P.pos[j+2]); if(P.pos[j+1]<=gy+0.15){ P.pos[j+1]=gy+0.15; P.st[i]=2; P.life[i]=0; P.max[i]=3+R()*2; } } }
+    P.g.attributes.position.needsUpdate=true; P.g.attributes.color.needsUpdate=true; }
+  // 光の柱・照り返し・煙
+  { const fl=0.9+0.12*Math.sin(now*0.013)+0.08*Math.sin(now*0.031); E.jet[0].scale.set(E.r*(0.9+b*0.3),(11+b*13)*fl,1); E.jet[1].scale.set(E.r*(0.36+b*0.12),(7+b*9)*fl,1); E.glow.material.opacity=0.22+0.05*Math.sin(now*0.004)+b*0.2; const gs=1+b*0.5; E.glow.scale.set(E.r*6*gs,E.r*4.4*gs,1);
+    for(const s of E.sm){ const t=(now/9500+s.userData.ph)%1, w=s.userData.w, sc=5+t*17, q=t<0.12?t/0.12:(t>0.5?Math.max(0,1-(t-0.5)/0.5):1), c=Math.min(1,t*3.2); s.position.set(E.cx+t*t*17+w*(0.5+t*3),E.y0+2.5+t*30,E.cz-t*t*11+w*t*2); s.scale.set(sc,sc,1); s.material.opacity=0.5*q; s.material.color.setRGB(0.78-c*0.55+b*0.2*(1-c),0.36-c*0.16+b*0.1*(1-c),0.2-c*0.0); } }
+  // 画面のふちの赤い照り返し(火口のある向き)
+  { const el=E.el; if(quiet){ if(el.style.display!=='none') el.style.display='none'; } else { if(el.style.display==='none') el.style.display=''; _v.set(E.cx,E.y0+9,E.cz).project(camera); let sx=_v.x, sy=_v.y; if(_v.z>1){ sx=-sx; sy=-sy; } const m=Math.max(Math.abs(sx)/1.15,Math.abs(sy)/1.15,1); sx/=m; sy/=m;
+      const bg='radial-gradient(circle at '+Math.round((sx*0.5+0.5)*100)+'% '+Math.round((-sy*0.5+0.5)*100)+'%, rgba(255,96,32,0.7) 0%, rgba(255,64,20,0.3) 24%, rgba(255,40,10,0) 60%)'; if(bg!==E.bg){ E.bg=bg; el.style.background=bg; }
+      el.style.opacity=((0.42+0.06*Math.sin(now*0.003)+b*0.5)*Math.max(0.6,Math.min(1,1.25-hd/130))).toFixed(3); } } }

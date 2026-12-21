@@ -15,7 +15,7 @@ const POOL={
   cn_plateau:{1030:3,1031:2,1068:3,1069:2,1042:2,1043:1,1033:1,178:1,1039:1},                    // 空の群れの谷: ピーグル・ディーグル・ティラチ・ラプント・パオッコ・パオドン・カブッコ・クマッパ・コクワッコ
   cn_deepwood:{1068:3,1069:3,1042:2,1019:2,178:2,1033:1,185:1,1017:1},                           // 角の森: ティラチ・ラプント・パオッコ・カマコロ・クマッパ・カブッコ・アロガルド・アロピコ
   cn_thunder:{1022:3,1068:3,1069:2,1036:2,1037:1,1039:1,1030:1,1007:2,1043:1},                   // 雷の岩場: ビリトラ・ティラチ・ラプント・アルマド・アルマガネ・コクワッコ・ピーグル・スミヤモ・パオドン
-  cn_volcano:{1007:2,1008:2,1009:3,1004:2,1005:2,1006:3,1036:1,1068:1},                                  // 黒い火山(2026-12-21 寄り道): スミヤモ・オキヤモ・マグヤモラ・スコルン・スコルピオ・メテオラ・アルマド・ティラチ(炎タイプが中心)
+  cn_volcano:{1007:2,1008:2,1009:3,1004:2,1005:2,1006:3},                                  // ダーインシャン火山(前の名前=黒い火山。2026-12-21 寄り道。ボスのスルヴァは make_china40.py の VBOSS。野生は炎タイプだけ=オーナー12/21): スミヤモ・オキヤモ・マグヤモラ・スコルン・スコルピオ・メテオラ(炎タイプだけ)
   cn_lake:{1068:3,1069:2,1011:3,1012:1,1017:2,1033:1,1042:1,166:1},                              // 研究所の跡: ティラチ・ラプント・クロッコ・クロベク・アロピコ・カブッコ・パオッコ・ニジッコ
   cn_fossil:{1068:5,1069:4,1070:2,1007:2,1008:1,1005:1,1036:1,1043:1,1022:1},                    // グリザウルスの谷: ティラチ・ラプント・ティラノス・スミヤモ・オキヤモ・スコルピオ・アルマド・パオドン・ビリトラ
   cn_front:{1019:2,1020:1,1039:2,1040:1,1036:2,1030:2,1022:2,178:1,1033:1,1068:1},               // 前線の谷: カマコロ・カマケン・コクワッコ・ギラクワ・アルマド・ピーグル・ビリトラ・クマッパ・カブッコ・ティラチ(禁区から出てきた子)
@@ -49,7 +49,7 @@ const STEP=26, FILL=30;   // 道のわきは26mおき・そのほかは30m以上
     const starts=Object.values(D.arrive).concat([D.spawn]); const q=[];
     for(const s of [D.spawn]){ let c0=cell(s[0],s[1]); for(let r=1;r<5&&(c0<0||!pass[c0]);r++) for(let a=0;a<8;a++){ const cc=cell(s[0]+Math.cos(a*0.785)*r,s[1]+Math.sin(a*0.785)*r); if(cc>=0&&pass[cc]){ c0=cc; break; } } if(c0>=0&&pass[c0]&&!seen[c0]){ seen[c0]=1; q.push(c0); } }
     while(q.length){ const c=q.pop(), i=c%nx, j=(c-i)/nx; for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){ const a=i+di, b=j+dj; if(a<0||b<0||a>=nx||b>=nz) continue; const k=b*nx+a; if(pass[k]&&!seen[k]&&Math.abs(T.G(w[0]+a,w[1]+b)-T.G(w[0]+i,w[1]+j))<=1.5){ seen[k]=1; q.push(k); } } }
-    const inRect=(x,z,r)=>x>=r[0]&&x<=r[2]&&z>=r[1]&&z<=r[3]; const anc=D.wild.filter(o=>o.ancient||o.boss);
+    const inRect=(x,z,r)=>x>=r[0]&&x<=r[2]&&z>=r[1]&&z<=r[3]; const anc=D.wild.filter(o=>o.ancient||o.boss||o.fuse);
     const quiet=(x,z)=>(D.quiet||[]).some(r=>inRect(x,z,[r[0]-1.5,r[1]-1.5,r[2]+1.5,r[3]+1.5]));
     const ok=(x,z)=>{ const c=cell(x,z); if(c<0||!seen[c]) return false; if(x<w[0]+3||x>w[2]-3||z<w[1]+3||z>w[3]-3) return false; if(quiet(x,z)) return false; if(starts.some(s=>Math.hypot(x-s[0],z-s[1])<9)) return false;
       if(D.exits.some(e=>inRect(x,z,[e.r[0]-4,e.r[1]-4,e.r[2]+4,e.r[3]+4]))) return false; if(D.npcs.some(n=>Math.hypot(x-n.x,z-n.z)<4)) return false; if(anc.some(m=>Math.hypot(x-m.x,z-m.z)<7)) return false;
@@ -69,7 +69,7 @@ const STEP=26, FILL=30;   // 道のわきは26mおき・そのほかは30m以上
         let dp=1e9; for(const p of pts){ const dd=Math.hypot(p[0]-x,p[1]-z); if(dd<dp) dp=dd; } if(dp<14) continue; const s=Math.min(dp,60)+rnd()*6; if(s>bs){ bs=s; best=[x,z]; } } }
       if(best){ pts.push(best); nRoute++; } else if(process.env.DBG) console.log("  道のわきに置けない",rx,rz,cand.filter(([x,z])=>{ const d=Math.hypot(x-rx,z-rz); return d>=4&&d<=8; }).length); }
     // 2) そのほかの歩ける所へ まんべんなく(いちばん空いている所から)
-    const area=seen.reduce((a,b)=>a+b,0), old=D.wild.filter(o=>!(o.ancient||o.boss)).length, want=Math.max(old, Math.min(18, Math.round(area/1500)), nRoute+2);
+    const area=seen.reduce((a,b)=>a+b,0), old=D.wild.filter(o=>!(o.ancient||o.boss||o.fuse)).length, want=Math.max(old, Math.min(18, Math.round(area/1500)), nRoute+2);
     while(pts.length<want){ let best=null, bs=-1; for(const [x,z] of cand){ let dp=1e9; for(const p of pts){ const dd=Math.hypot(p[0]-x,p[1]-z); if(dd<dp) dp=dd; } if(dp===1e9) dp=40+rnd()*40; if(dp>bs){ bs=dp; best=[x,z]; } } if(!best||bs<(pts.length<old?13:(cand.length<4000?16:FILL))) break; pts.push(best); }
     // 3) 種類: 出やすさの数だけ札を作ってまぜ、どの種類も1体は出るように先頭に1枚ずつ
     const pool=POOL[id], ids=Object.keys(pool).map(Number); const sh=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
