@@ -110,7 +110,7 @@ function fxChips(fx, kind){ fx=fx||{}; const o=[]; const ic=n=>'<img src="'+UI(n
 const stat=(lb,v)=>'<span><i>'+lb+'</i>'+v+'</span>';
 function slot(id, nm, cls){ return '<div class="cSl '+(cls||'')+'"><div class="im"><img src="'+IMG(id)+'" loading="lazy" decoding="async" alt=""></div><div class="nm">'+esc(nm)+'</div></div>'; }
 function slotAny(s){ return '<div class="cSl"><div class="im any"><img src="'+UI(s.icon||'combo')+'" alt=""></div><div class="nm">'+esc(s.name)+'</div></div>'; }
-function slotGrp(ids, k){ return '<div class="cSl"><div class="im grp">'+ids.slice(0,9).map(id=>'<img src="'+IMG(id)+'" loading="lazy" alt="">').join('')+'</div><div class="nm">'+k+'体</div></div>'; }
+function slotGrp(ids, k){ return '<div class="cSl"><div class="im grp">'+ids.slice(0,9).map(id=>'<img src="'+IMG(id)+'" loading="lazy" alt="">').join('')+'</div><div class="nm">'+esc(ids.slice(0,9).map(id=>D.M[id]?D.M[id].name:'').filter(Boolean).join('・'))+(ids.length>9?' ほか':'')+'</div><div class="nm">どれか'+k+'体</div></div>'; }   /* 2026-12-21 オーナー「ムシって何なんか分からん」: グループの名前でなく、入れる子の名前を出す */
 const OP=c=>'<span class="cOp">'+c+'</span>';
 
 function rangeStr(mv){ if(!mv || !Array.isArray(mv.range)) return '—'; const [a,b]=mv.range; return a===b?String(b):a+'-'+b; }
@@ -118,9 +118,9 @@ function areaStr(mv){ if(mv.target==='area') return '射程内の敵 全員'; if
 
 // ---- 合体攻撃(series.json) ----
 function comboCard(s, c){ const n=Math.max(2, c.n||2), R=D.R; const sl=[];
-  for(const nd of (c.need||[])){ const m=D.M[+nd]; if(!m) continue; if(m.role==='fusion') sl.push(slot(m.id, m.name)); else { const L=lineIds(m.id); sl.push(slot(L[L.length-1], D.M[L[0]].name+'系')); } }
+  for(const nd of (c.need||[])){ const m=D.M[+nd]; if(!m) continue; if(m.role==='fusion') sl.push(slot(m.id, m.name)); else { const L=lineIds(m.id); sl.push(slot(L[L.length-1], L.map(id=>D.M[id]?D.M[id].name:'').filter(Boolean).join('・'))); } }   /* 「〜系」でなく その系統の全部の段の名前 */
   if(c.needAny && c.needAny.ids){ const ids=c.needAny.ids.map(Number).filter(id=>D.M[id]).map(id=>D.M[id].role==='fusion'?id:lastOf(id)); sl.push(slotGrp(ids, c.needAny.k||1)); for(let i=1;i<(c.needAny.k||1) && sl.length<n-0; i++) sl.push(null); }
-  let cnt=sl.length; const out=sl.filter(Boolean); while(cnt<n){ out.push(slotAny(s)); cnt++; }
+  let cnt=sl.length; const out=sl.filter(Boolean); while(cnt<n){ out.push(s._mem&&s._mem.length?slotGrp(s._mem,1):slotAny(s)); cnt++; }
   const mv=D.MV[c.move]||D.MV['combo_'+c.id]||null;   // 技の表に合体の技があれば その名前・数字
   const nmO=mv?mv:c, pw=(c.power!=null?c.power:(mv&&mv.power!=null?mv.power:null));
   const reach=Math.max(R.reach||0, c.range||0, mv&&Array.isArray(mv.range)?mv.range[1]:0);
@@ -133,6 +133,7 @@ function comboCard(s, c){ const n=Math.max(2, c.n||2), R=D.R; const sl=[];
 function comboHtml(){ if(!D.series.length) return '<div class="cMsg">—</div>'; let h='';
   for(const s of D.series){ const mem=[]; for(const b of (s.lines||[])) for(const id of lineIds(+b)) if(!mem.includes(id)) mem.push(id);
     for(const f of (s.fusions||[])) if(D.M[+f] && !mem.includes(+f)) mem.push(+f);
+    s._mem=mem;
     if(Array.isArray(s.types)) for(const m of D.list) if(s.types.includes(m.type)||s.types.includes(m.type2)){ if(!mem.includes(m.id)) mem.push(m.id); }
     h+='<section style="--sc:'+esc(s.color||'#2c3e66')+'"><h2><img src="'+UI(s.icon||'combo')+'" alt="">'+esc(s.name)+'<span class="n">'+mem.length+'</span></h2><div class="cMem">'+mem.map(id=>'<img src="'+IMG(id)+'" loading="lazy" alt="" title="'+esc(D.M[id].name)+'">').join('')+'</div><div class="cGrid">'+s.combos.map(c=>comboCard(s,c)).join('')+'</div></section>'; }
   return h; }
