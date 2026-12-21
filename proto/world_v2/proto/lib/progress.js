@@ -216,7 +216,7 @@ function caughtOf(o, p){ const pg=prog(), c=o.gave; const r={isNew:true, p, form
 P.learnBoss=function(lead){ const pg=prog(); const mid=+(lead&&lead.mid); const m=mon(mid); if(!pg||!m) return null; const fus=m.role==='fusion';
   const knew=fus&&!!(pg.fusions&&pg.fusions[mid]);
   if(fus?knew:(P.knowsForm(mid)&&P.hasLine(mid))) return null;
-  const p=CFG.bossLearn; if(!(Math.random()<p)) return {isNew:false, miss:true, p, tag:'覚えられなかった'};
+  const p=fus?1:CFG.bossLearn; if(!(Math.random()<p)) return {isNew:false, miss:true, p, tag:'覚えられなかった'};
   if(fus){ pg.fusions=pg.fusions||{}; pg.fusions[mid]=1; return {isNew:true, p, learned:mid, tag:fuseTag(mid)}; }   // 2026-12-21 オーナー「ミノタスは融合でできるやつなのに、パーティにいる。あくまで仲間になるのではなく、融合を覚えるという感じ」: 融合の子は仲間(パーティ・牧場)に入らない。融合の仕方を覚えるだけ(11/21・12/11 の「その姿の子が仲間に入る」は取りやめ)
   return caughtOf(obtain(mid, lead.lv||1, 'boss'), p); };
 P.recruitBoss=P.learnBoss;   // 前の名前

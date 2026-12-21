@@ -31,7 +31,7 @@ try{ { const src=m[1]; const i=src.lastIndexOf('})();'); vm.runInContext(src.sli
 module.exports=ctx;
 
 const T=ctx.__T; const REG=__dirname+'/';
-const IDS=['cn_bamboo','cn_border','cn_oasis','cn_plateau','cn_deepwood','cn_thunder','cn_lake','cn_fossil','cn_front','cn_kunlun','cn_pillars','cn_pass','cn_gorges','cn_outer','cn_bund','cn_sea','cn_factory','cn_karst','cn_north','cn_baiyun','cn_fleet','cn_wall'];
+const IDS=['cn_bamboo','cn_border','cn_oasis','cn_plateau','cn_deepwood','cn_thunder','cn_volcano','cn_lake','cn_fossil','cn_front','cn_kunlun','cn_pillars','cn_pass','cn_gorges','cn_outer','cn_bund','cn_sea','cn_factory','cn_karst','cn_north','cn_baiyun','cn_fleet','cn_wall'];
 const args=process.argv.slice(2), only=args.filter(a=>!a.startsWith('--')), MAPF=args.includes('--map'), MOVES=args.includes('--moves');
 const R=id=>JSON.parse(fs.readFileSync(REG+id+'.json','utf8'));
 (async()=>{ if(!T){ console.log('本体のスクリプトが読めない'); process.exit(1); } let bad=0; const moves={}; const say=(id,s)=>{ bad++; console.log('  ×',id,s); };

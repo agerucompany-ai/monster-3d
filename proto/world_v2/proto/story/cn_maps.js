@@ -60,7 +60,7 @@ OB.sstairs=(o)=>{ const R=rng(((o.x0*13+o.z0*7)|0)+751), dx=o.x1-o.x0, dz=o.z1-o
         if(i<m2){ const t2=(i+0.5)/m2, x2=o.x0+dx*t2+px*s*(w/2-0.12), z2=o.z0+dz*t2+pz*s*(w/2-0.12), y2=lerp(h0,h1,t2)+0.1, sl=Math.hypot(L/m2,(h1-h0)/m2), pit=-Math.atan2((h1-h0)/m2,L/m2); P_(U1(),0xf2f3f5,T(x2,y2+1.0,z2,ry,0.07,0.07,sl,pit)); CUR.B.add(U1(),MAT.glow,T(x2,y2+0.86,z2,ry,0.04,0.04,sl,pit),{col:C24.band,shadow:false}); } } } } };
 // 水の上の霧(透ける)。{t:'mist',x,z,r,y,op} まるい うすい白い霧を3枚ずらして重ねる。歩きの当たり・床にはならない
 function mistTex(){ if(mistTex.t) return mistTex.t; const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'), R=rng(4711); for(let i=0;i<26;i++){ const a=R()*6.283, d=Math.sqrt(R())*34, px=64+Math.cos(a)*d, py=64+Math.sin(a)*d, r=16+R()*14, g=x.createRadialGradient(px,py,0,px,py,r); g.addColorStop(0,'rgba(255,255,255,0.22)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,128,128); } return mistTex.t=new THREE.CanvasTexture(c); }
-OB.mist=(o)=>{ const R=rng(((o.x*11+o.z*5)|0)+997), op=Math.round((o.op||0.6)*20)/20, ms=mistTex.m||(mistTex.m={}), mt=ms[op]||(ms[op]=new THREE.MeshBasicMaterial({map:mistTex(),transparent:true,opacity:op,depthWrite:false,color:0xf4f8fb}));
+OB.mist=(o)=>{ const R=rng(((o.x*11+o.z*5)|0)+997), op=Math.round((o.op||0.6)*20)/20, ms=mistTex.m||(mistTex.m={}), mk=op+(o.col||''), mt=ms[mk]||(ms[mk]=new THREE.MeshBasicMaterial({map:mistTex(),transparent:true,opacity:op,depthWrite:false,color:o.col?col3(o.col).getHex():0xf4f8fb}));   /* col=霧の色(火山の灰の煙 2026-12-21) */
   for(let i=0;i<3;i++){ const m=new THREE.Mesh(cached('mistpl',()=>new THREE.PlaneGeometry(2,2)),mt), k=0.75+R()*0.4; m.rotation.set(-Math.PI/2,0,R()*6.283); m.position.set(o.x+(R()-0.5)*o.r*0.7,(o.y||1)+i*0.35,o.z+(R()-0.5)*o.r*0.5); m.scale.set(o.r*k,o.r*k*0.8,1); m.renderOrder=4; m.castShadow=m.receiveShadow=false; CUR.extra.push(m); } };
 // 空中の板(字なし・うすい水色)。{t:'holoboard',x,z,rot,w,h,y}
 OB.holoboard=(o)=>{ const y=G(o.x,o.z)+(o.y||1.5), M=T(o.x,y,o.z,(o.rot||0)*DEG), w=o.w||1.8, h=o.h||1.1; CUR.B.add(U1(),MAT.holo,local(M,0,0,0,0,w,h,0.03),{col:0x8fe4ff,shadow:false}); for(const s of [-1,1]){ CUR.B.add(U1(),MAT.glow,local(M,0,s*h/2,0,0,w,0.03,0.03),{col:0xbdf0ff,shadow:false}); CUR.B.add(U1(),MAT.glow,local(M,s*w/2,0,0,0,0.03,h,0.03),{col:0xbdf0ff,shadow:false}); } };
@@ -291,3 +291,41 @@ OB.karstrock=(o)=>{ const R=rng(((o.x*29+o.z*17)|0)+1019), s=o.s||1, r=(o.r||3.2
 OB.bigleaf=(o)=>{ const R=rng(((o.x*37+o.z*11)|0)+1021), s=(o.s||1)*(0.85+R()*0.4), y=G(o.x,o.z)-0.05, M=T(o.x,y,o.z,R()*6.28,s), n=IS_MOBILE?5:7, LG=['#5fa043','#6fb04c','#4f9040','#7dba55']; _v.set(0,2,0).applyMatrix4(M); const nc=[_v.x,_v.y,_v.z,2.6*s];
   P_(cyl(0.16,0.24,2.2,7),0x8a9a52,MM(M,T(0,1.1,0)),{ao:y,vary:0.08});
   for(let i=0;i<n;i++){ const a=i/n*6.283+R()*0.5, up=0.5+R()*0.5, c=c24(LG,R); P_(rbox(0.95,0.04,2.7,0.02,1),c,MM(M,T(Math.sin(a)*0.9,2.4+up*0.5,Math.cos(a)*0.9,a,1,1,1,-up,0)),{leaf:1,sway:0.4,nc}); P_(rbox(0.7,0.04,1.3,0.02,1),c,MM(M,T(Math.sin(a)*2.4,2.2+up*1.1,Math.cos(a)*2.4,a,1,1,1,0.5,0)),{leaf:1,sway:0.6,nc}); } };
+// ============================================================================
+// 黒い火山(cn_volcano 2026-12-21 オーナー「火山のマップもつくってメテオラ、マグマヤモラもだしてよ」)の置き物: 溶岩の池・溶岩の流れ・湯気の吹き出し口・黒い溶岩の岩
+//  溶岩は光る面(MAT.glow)を 赤→だいだい→黄 と重ね、ふちに黒い岩。池と流れは入れない(当たりあり)。
+// ============================================================================
+const CVO={ rock:['#3d3836','#4a4340','#35302e','#564c46','#2e2a29'], rockL:['#6a625c','#5e5650','#746c64'], edge:0xb8320f, hot:0xff6a28, core:0xffc040 };
+// 溶岩の池。{t:'lavapool',x,z,rx,rz}
+OB.lavapool=(o)=>{ const R=rng(((o.x*13+o.z*19)|0)+1151), rx=o.rx||8, rz=o.rz||6, y=G(o.x,o.z)+0.05;
+  P_(cyl(1,1,0.06,30),c24(CVO.rock,R),T(o.x,y-0.02,o.z,0,rx*1.14,1,rz*1.14),{shadow:false,vary:0.06});
+  CUR.B.add(cyl(1,1,0.06,30),MAT.glow,T(o.x,y+0.02,o.z,0,rx,1,rz),{col:CVO.edge,shadow:false});
+  CUR.B.add(cyl(1,1,0.06,26),MAT.glow,T(o.x+rx*0.04,y+0.04,o.z-rz*0.03,0,rx*0.82,1,rz*0.82),{col:CVO.hot,shadow:false});
+  CUR.B.add(cyl(1,1,0.06,20),MAT.glow,T(o.x-rx*0.08,y+0.06,o.z+rz*0.05,0,rx*0.46,1,rz*0.46),{col:CVO.core,shadow:false});
+  for(let i=0;i<8;i++){ const a=R()*6.28, d=0.25+R()*0.6, s=0.5+R()*0.9; P_(cyl(1,1,0.05,7),c24(CVO.rock,R),T(o.x+Math.cos(a)*d*rx,y+0.09,o.z+Math.sin(a)*d*rz,R()*6,s,1,s*(0.5+R()*0.4)),{shadow:false,vary:0.08}); }   // 冷えて固まった黒い皮
+  const n=Math.round((rx+rz)*1.2); for(let i=0;i<n;i++){ const a=i/n*6.283+R()*0.2, k=1.02+R()*0.14, x=o.x+Math.cos(a)*rx*k, z=o.z+Math.sin(a)*rz*k, s=0.7+R()*1.1; P_(blob(i,0.35,9,6),c24(CVO.rock,R),T(x,G(x,z)+s*0.22,z,R()*6,s,s*0.65,s*0.9),{vary:0.12,ao:y}); }   // ふちの黒い岩
+  const m=Math.max(1,Math.ceil(Math.max(rx,rz)/Math.min(rx,rz))), rr=Math.min(rx,rz)*0.96; for(let i=0;i<m*2-1;i++){ const t=m>1?(i/(m*2-2))*2-1:0, dl=Math.max(rx,rz)-rr; addCol({t:'c',x:o.x+(rx>=rz?t*dl:0),z:o.z+(rx>=rz?0:t*dl),r:rr}); } };
+// 溶岩の流れ(斜面をくだる光る帯)。{t:'lavaflow',pts,w}
+OB.lavaflow=(o)=>{ const R=rng(((o.pts[0][0]*7+o.pts[0][1]*13)|0)+1153), w=o.w||3;
+  for(let k=0;k<o.pts.length-1;k++){ const [ax,az]=o.pts[k],[bx,bz]=o.pts[k+1], L=Math.hypot(bx-ax,bz-az), ry=Math.atan2(bx-ax,bz-az), px=Math.cos(ry), pz=-Math.sin(ry), n=Math.max(1,Math.ceil(L/1.6)), sl=L/n;
+    for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=lerp(ax,bx,t), z=lerp(az,bz,t), h0=G(lerp(ax,bx,i/n),lerp(az,bz,i/n)), h1=G(lerp(ax,bx,(i+1)/n),lerp(az,bz,(i+1)/n)), y=Math.max(G(x,z),(h0+h1)/2)+0.05, pit=-Math.atan2(h1-h0,sl), len=Math.hypot(sl,h1-h0)+0.25, ww=w*(0.85+R()*0.3);
+      P_(U1(),c24(CVO.rock,R),T(x,y-0.03,z,ry,ww*1.3,0.08,len,pit),{shadow:false,vary:0.06});
+      CUR.B.add(U1(),MAT.glow,T(x,y+0.02,z,ry,ww,0.08,len,pit),{col:CVO.edge,shadow:false});
+      CUR.B.add(U1(),MAT.glow,T(x+px*(R()-0.5)*ww*0.15,y+0.04,z+pz*(R()-0.5)*ww*0.15,ry,ww*0.62,0.08,len,pit),{col:CVO.hot,shadow:false});
+      CUR.B.add(U1(),MAT.glow,T(x,y+0.06,z,ry,ww*0.24,0.08,len,pit),{col:CVO.core,shadow:false});
+      for(const s of [-1,1]){ if(R()<0.8){ const e=ww*0.62+R()*0.4, xx=x+px*s*e, zz=z+pz*s*e, q=0.45+R()*0.7; P_(blob(i+k,0.35,8,6),c24(CVO.rock,R),T(xx,G(xx,zz)+q*0.2,zz,R()*6,q,q*0.6,q*0.9),{vary:0.12}); } }
+      addCol({t:'b',x,z,hw:ww/2+0.15,hd:sl/2+0.15,rot:ry,top:y+1.2}); } } };
+// 湯気の吹き出し口(黒い岩の輪・底の赤い光・立ちのぼる白い湯気。湯気は強くなったり弱くなったりする)。{t:'steamvent',x,z,s}
+OB.steamvent=(o)=>{ const R=rng(((o.x*17+o.z*7)|0)+1157), s=o.s||1, y=G(o.x,o.z);
+  for(let i=0;i<7;i++){ const a=i/7*6.283+R()*0.4, q=(0.35+R()*0.3)*s; P_(blob(i,0.35,8,6),c24(CVO.rock,R),T(o.x+Math.cos(a)*0.9*s,y+q*0.25,o.z+Math.sin(a)*0.9*s,R()*6,q,q*0.7,q),{vary:0.12,ao:y}); }
+  CUR.B.add(cyl(1,1,0.05,12),MAT.glow,T(o.x,y+0.06,o.z,0,0.6*s,1,0.6*s),{col:CVO.hot,shadow:false});
+  for(let i=0;i<3;i++) CUR.B.add(sph(1,8,6),MAT.holo,T(o.x+(R()-0.5)*0.3,y+0.5+i*0.55,o.z+(R()-0.5)*0.3,0,(0.4+i*0.16)*s,0.5*s,(0.4+i*0.16)*s),{col:0x9aa0a4,shadow:false});
+  const B=new Builder(), save=CUR.B; CUR.B=B; for(let i=0;i<6;i++) B.add(sph(1,10,8),MAT.holo,T((R()-0.5)*0.5+i*0.18,0.6+i*0.8,(R()-0.5)*0.5,0,(0.4+i*0.18)*s,0.55*s,(0.4+i*0.18)*s),{col:0x9aa0a4,shadow:false});
+  CUR.B=save; const g=new THREE.Group(); B.build(g); g.position.set(o.x,y+1.4,o.z); CUR.extra.push(g); CUR.dyn.push({k:'steam',g,ph:(o.x*0.37+o.z*0.11)}); addCol({t:'c',x:o.x,z:o.z,r:1.0*s}); };
+// 黒い溶岩の岩(とがった岩。glow=1 で割れ目が赤く光る)。{t:'lavarock',x,z,r,h,glow}
+OB.lavarock=(o)=>{ const R=rng(((o.x*23+o.z*31)|0)+1163), r=o.r||2, h=o.h||r*1.6, y=G(o.x,o.z)-0.3, ry=R()*6.28, n=3+((R()*3)|0);
+  for(let i=0;i<n;i++){ const a=i/n*6.283+R(), d=i?r*(0.3+R()*0.35):0, rr=r*(i?0.4+R()*0.25:0.7), hh=h*(i?0.4+R()*0.45:1), x=o.x+Math.cos(a)*d, z=o.z+Math.sin(a)*d;
+    P_(cyl(0.35,1,1,6,2),c24(i%2?CVO.rock:CVO.rockL,R,i%2?1:0.8),T(x,y+hh/2,z,ry+R(),rr,hh,rr*(0.8+R()*0.3),(R()-0.5)*0.2,(R()-0.5)*0.2),{ao:y,aoH:2,vary:0.1});
+    if(o.glow&&i<2) CUR.B.add(U1(),MAT.glow,T(x+Math.cos(a+1)*rr*0.5,y+hh*0.3,z+Math.sin(a+1)*rr*0.5,-a,0.08,hh*0.5,0.14,0,(R()-0.5)*0.5),{col:CVO.hot,shadow:false}); }
+  for(let i=0;i<4;i++){ const a=R()*6.28, q=r*(0.2+R()*0.18); P_(blob(i,0.35,8,6),c24(CVO.rock,R),T(o.x+Math.cos(a)*r*0.95,G(o.x+Math.cos(a)*r*0.95,o.z+Math.sin(a)*r*0.95)+q*0.3,o.z+Math.sin(a)*r*0.95,R()*6,q,q*0.7,q),{vary:0.12}); }
+  addCol({t:'c',x:o.x,z:o.z,r:r*0.85,top:y+h}); };
