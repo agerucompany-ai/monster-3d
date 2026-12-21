@@ -244,7 +244,7 @@ const MOT={
   eclipse:{ pre(A,T,T2,S,ms){ dim(0.5,ms+900); },   // 日蝕: 黒い太陽と金の輪 → 光と闇の柱
     hit(A,P,T,T2,S){ const sun=V(P.x,P.y+3.4*S,P.z); glow(sun,0xffe890,3.4*S,900,{op:0.9,hold:true}); dome(sun,0x05020a,1.05*S,900,{dark:true,op:1,ro:19}); after(160,()=>{ beam(sun,V(P.x,P.y+0.05,P.z),T.c,0.34*S,620); beam(sun,V(P.x,P.y+0.05,P.z),0xa050ff,0.16*S,620,{delay:60}); });
       after(260,()=>{ dome(V(P.x,P.y+0.6,P.z),0x12041e,1.7*S,520,{dark:true,op:0.85}); for(let i=0;i<2;i++) ring(P,i?0xa050ff:0xfff2a0,0.3,(2.2+i*0.9)*S,700,{delay:i*120}); burst(V(P.x,P.y+0.5,P.z),40,{c0:0xffffff,c1:0xa050ff,v0:2,v1:6,drag:1.6,l0:500,l1:1000,s0:0.12,s1:0.26}); }); } },
-  // 合体攻撃 ダイノスタンプ: 大きな足が 2回 ふみつける(足あとが残る)
+  // 合体攻撃 ディノツインストンプ(12/21 Geminiの案): 大きな足が 2回 ふみつける(足あとが残る)
   dinostomp:{ pre(A,T,T2,S,ms){ ring(A,0xffe080,0.3,2.6*S,ms+200,{op:0.8}); ring(A,0xff60c0,0.3,3.6*S,ms+300,{delay:120,op:0.6}); },
     hit(A,P,T,T2,S){ for(let i=0;i<2;i++) after(i*260,()=>{ const q=V(P.x+(i?0.35:-0.3)*S,0,P.z+(i?-0.25:0.2)*S); q.y=E.hLocal(q.x,q.z); const top=V(q.x,q.y+6,q.z); glow(top,0xffe080,2.2*S,200,{op:0.5,follow:(()=>{ const t0=now(); return ()=>top.set(q.x,q.y+6*Math.max(0,1-(now()-t0)/150),q.z); })()}); pillar(q,0xffe0a0,0.8*S,5,240,{op:0.75,rise:0.05});
         after(150,()=>{ decal(q,texFoot(),0x000000,2.3*S,3400,{dark:true,op:0.8,hold:0.65}); for(let j=0;j<2;j++) ring(q,j?0xff60c0:0xffe0a0,0.3,(2.4+j)*S,700,{delay:j*100}); spikes(q,8,0x8a6a44,0.6*S,1100,{w:0.24,r:0.95,glow:0.05}); burst(V(q.x,q.y+0.1,q.z),36,{c0:0xd8c8a8,c1:0x504030,v0:2,v1:5.5,e0:0,e1:0.6,drag:1.6,l0:500,l1:1000,s0:0.3,s1:0.6,se:0.8,a:0.4}); shake(0.6); stopMs(50); }); }); } },
