@@ -165,7 +165,7 @@ body:has(#st[style*="display: block"] #stBox[style*="display: block"]) #toast{bo
 .stBtn.sub{background:var(--ui-sub);color:var(--ui-sub-tx);border-color:rgba(255,255,255,.75)}
 .stBtn:disabled{background:#6f7480;color:#e2e4ea;border-color:rgba(255,255,255,.35);box-shadow:none;cursor:default}
 /* 2026-10-27 確認用: タイトルの小さいボタン(全部ためす・CPU対戦)・テストの印・ワープ */
-.stMini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;justify-content:center;width:min(340px,92vw)}   /* 2026-10-27: 2×2(全部ためす・CPU対戦・テリオン表・融合表) */
+.stMini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;justify-content:center;width:min(440px,94vw)}   /* 2026-12-21 「合体技」を足して4つ並び(前は3つ・340px) */   /* 2026-10-27: 2×2(全部ためす・CPU対戦・テリオン表・融合表) */
 .stMini button,.stMini a{border:1px solid rgba(255,255,255,.7);border-radius:999px;background:rgba(20,30,60,.55);color:#fff;font:inherit;font-weight:800;font-size:13px;padding:9px 16px;min-height:40px;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
 .stMini button,.stMini a{justify-content:center;padding:0 8px;white-space:nowrap;height:40px;min-height:0;font-size:13px;box-sizing:border-box}
 .stMini #btTest{display:none}
@@ -260,7 +260,7 @@ button,a{-webkit-tap-highlight-color:transparent}
   <img class="stP off" id="stR2" alt=""><img class="stP off" id="stL" alt=""><img class="stP off" id="stR" alt=""><div id="stPh"><img alt=""></div>
   <div id="stPick"></div>
   <div id="stBox"><span id="stFc"></span><b></b><p></p><i></i></div>
-  <div id="stTitle"><h1><img src="ui/logo.webp" alt="テリオンモンスター"></h1><button class="stBtn" id="btNew">はじめから</button><button class="stBtn sub" id="btCont">つづきから</button><div class="stMini"><button id="btTest">全部ためす</button><a id="btVs" href="../battle/vs.html">CPU対戦</a><a id="btDex" href="../battle/dex.html">テリオン表</a><a id="btFuse" href="../battle/fusion.html">融合表</a></div><button id="btXfer" class="stXfer">機種変更の引き継ぎ</button><button id="btBgmT">曲 大</button></div>
+  <div id="stTitle"><h1><img src="ui/logo.webp" alt="テリオンモンスター"></h1><button class="stBtn" id="btNew">はじめから</button><button class="stBtn sub" id="btCont">つづきから</button><div class="stMini"><button id="btTest">全部ためす</button><a id="btVs" href="../battle/vs.html">CPU対戦</a><a id="btDex" href="../battle/dex.html">テリオン表</a><a id="btFuse" href="../battle/fusion.html">融合表</a><button id="btCombo">合体技</button></div><button id="btXfer" class="stXfer">機種変更の引き継ぎ</button><button id="btBgmT">曲 大</button></div>
   <button id="stSkip">スキップ</button><button id="stFF">早送り</button><button id="stVc">声 大</button><button id="stBgm">曲 大</button>
 </div>
 <script src="../../three.min.js"></script>
@@ -272,6 +272,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 <script src="../v3/chars/char_v3.js"></script>
 <script src="lib/progress.js?v=20261221a"></script>
 <script src="lib/pay.js"></script>
+<script src="lib/combo_panel.js?v=20261221a"></script>
 <script>
 (function(){
 'use strict';
@@ -7543,7 +7544,7 @@ function titleScreen(){ BGM.sc=null; if(TESTMODE){ saveGame(); SAVE=null; } SKEY
   stShow('full'); titleBgSet(); ST.bg.style.opacity=1; ST.el.classList.add('ttl'); ST.title.style.display='flex'; bgmTryAuto(); const any=SLOT_KEYS.some(k=>slotRead(k)); const bc=$('btCont'); bc.disabled=!any; bc.classList.toggle('sub',!any); $('btNew').classList.toggle('sub',!!any);
   const off=()=>{ ST.el.classList.remove('ttl'); ST.bg.style.backgroundPosition=''; };
   $('btNew').onclick=()=>{ vcUnlock(); slotOpen('new',k=>{ off(); newGame().catch(e=>console.error(e)); }); }; bc.onclick=()=>{ if(!any) return; vcUnlock(); slotOpen('cont',(k,sv)=>{ cload(true); off(); contGame(sv).catch(e=>console.error(e)); }); };
-  $('btTest').onclick=()=>{ off(); testGame().catch(e=>console.error(e)); }; $('btXfer').onclick=()=>xferOpen(); }
+  $('btTest').onclick=()=>{ off(); testGame().catch(e=>console.error(e)); }; $('btXfer').onclick=()=>xferOpen(); $('btCombo').onclick=()=>{ if(window.ComboPanel) ComboPanel.open(); };   /* 2026-12-21 合体技の画面(lib/combo_panel.js) */ }
 
 // ---------------------------------------------------------------- 起動
 const bar=document.querySelector('#bar i'); const READY={scene:false,hero:false};
