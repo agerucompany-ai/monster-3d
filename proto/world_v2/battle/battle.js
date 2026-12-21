@@ -6218,7 +6218,9 @@ function alignMinions(opts){ BT.minionSt=null; if(BT.kind==='wild') return; cons
 // 2026-10-27 野生の群れ: 自分が盤に出せる数(先頭から順に、その段の姿で出せるLv合計 SIZE_RULES.budget×startStage まで)。呼ぶ側(progress.js)が群れの数をこれに合わせる
 function packCount(mids, stage, owned, size){ const R=SIZE_RULES[+size||7]||SIZE_RULES[7]; const st=Math.max(1,Math.min(3,+stage||1)); const cap=R.budget*st; let used=0, n=0;
   for(const mid of (mids||[])){ const m=MID[stageForm(+mid, st, owned||null)]; if(!m) continue; const lv=m.level||1; if(n>0 && used+lv>cap) continue; used+=lv; n++; } return Math.max(1,n); }
-function playerStartMid(mid){ if(!(BT.startStage>1)) return +mid; if(BT.plBase && !ONLINE) return +mid; if(BT.stageFree && !ONLINE) return stageForm(mid, BT.startStage, {includes:id=>!BT.holdForms.has(+id)}); return stageForm(mid, BT.startStage, ONLINE?null:STORY.owned); }   // 自分の子: その姿を持っている所まで(持っていなければ一番上の持っている姿)
+// 2026-12-22 オーナー「せめてフォルコンとか1段進化からにして」: こちらの子は 2段目(一段進化した姿)から始まる(融合でない系統で2段目がある時)。3段目は勝負の中で
+function stage2Of(mid){ let m=MID[+mid]; if(!m||m.role==='fusion'||m.anc) return +mid; let g=0; while(m.evolves_from!=null&&MID[m.evolves_from]&&g++<4) m=MID[m.evolves_from]; const n=m.evolves_to!=null?MID[m.evolves_to]:null; return (n&&n.role!=='fusion')?n.id:m.id; }
+function playerStartMid(mid){ if(!ONLINE) return stage2Of(mid); if(!(BT.startStage>1)) return +mid; if(BT.plBase && !ONLINE) return +mid; if(BT.stageFree && !ONLINE) return stageForm(mid, BT.startStage, {includes:id=>!BT.holdForms.has(+id)}); return stageForm(mid, BT.startStage, ONLINE?null:STORY.owned); }   // 自分の子: その姿を持っている所まで(持っていなければ一番上の持っている姿)
 
 function setBoardSize(n){
   if(!SIZE_RULES[n]) n=11;
