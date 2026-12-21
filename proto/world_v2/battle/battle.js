@@ -160,13 +160,13 @@ function onWet(u){ try{ return !!(u && state && state.terrain && WET_T[state.ter
 // 2026-11-29 オーナー「潜水のバグ。一生終わらん。地中に潜るも潜水も1ターン潜ったあとに移動ができ、その後自分のターンがきたら地上にあがり、その次のターンは再びもぐれないように」:
 //   潜った手番はそこで終わり → 次の自分の手番は潜ったまま動ける → その次の自分の手番の始めに上がる。上がった手番と次の手番は潜れない(u.noHide)
 const HIDE_COOL=2;
-function hideCoolTick(u){ if(u.noHide>0) u.noHide--; if(u.dug>0){ u.dug--; if(u.dug<=0){ u.hideK=null; u.noHide=HIDE_COOL; floatText(u.r,u.c,IC('dig')+'浮上','#e0c060'); } else { floatText(u.r,u.c,`${IC('dig')}潜行(残${u.dug})`,'#c9a24a'); } } }
+function hideCoolTick(u){ u.hideMove=0; if(u.noHide>0) u.noHide--; if(u.dug>0){ u.dug--; if(u.dug<=0){ u.hideK=null; u.noHide=HIDE_COOL; floatText(u.r,u.c,IC('dig')+'浮上','#e0c060'); } else { floatText(u.r,u.c,`${IC('dig')}潜行(残${u.dug})`,'#c9a24a'); } } }
 function canDive(u){ return !!u && !!hideKind(u) && !(u.dug>0) && !(u.noHide>0) && !u.acted && !u.wait && !u.anc; }
 function hidFrom(t, att, mv){ if(t&&t.gwatch) return true; if(!(t&&t.dug>0)) return false; const H=HIDE_T[t.hideK]; if(!H) return true;
   const tys=mv?mvTypes(mv):(att?monTypes(mon(att)):[]); if(tys.includes(H.hit)) return false;
   if(att && uHasType(att,t.hideK) && hideCell(t.hideK,att.r,att.c)) return false; return true; }   // 同じ地形の中の同じタイプには見える
 function hideOut(u){ if(u&&u.dug>0&&u.hideK&&!hideCell(u.hideK,u.r,u.c)){ u._hk=u.hideK; u.dug=0; u.noHide=HIDE_COOL; const H=HIDE_T[u.hideK]; u.hideK=null; floatText(u.r,u.c,'見つかった！','#ffd24a'); if(!BT.headless) toast(`${mon(u).name}が${u._hk==='水'?'水':u._hk==='森'?'森':'闇'}から出て、見つかった！`); } }
-function doDive(u){ const k=hideKind(u); if(!k||!canDive(u)) return; const H=HIDE_T[k]; u.dug=H.turns; u.hideK=k; u.acted=true; healFx(u.r,u.c); floatText(u.r,u.c,H.nm+'！',H.c);
+function doDive(u){ const k=hideKind(u); if(!k||!canDive(u)) return; const H=HIDE_T[k]; u.dug=H.turns; u.hideK=k; u.acted=!!u.moved; if(!u.moved) u.hideMove=1; healFx(u.r,u.c); floatText(u.r,u.c,H.nm+'！',H.c);   /* 2026-12-21 オーナー「森に隠れるって押して移動できないバグ。森に隠れてそのターン移動できるように」: まだ動いていなければ、かくれたあと その番に移動できる(攻撃はできない・地形の外へ出たら見つかる) */
   toast(`${mon(u).name}が${H.nm}！ ${H.turns}ターン ${H.hit}の技しか当たらない(外へ出たら見つかる)`); syncUnits(); afterAction(); }
 const LIGHT_HEAL_RANGE = 4;     // 光の回復魔法の射程
 const LIGHT_HEAL_ALL = 400;     // 全体回復＝射程内の味方全員をHP+400(固定)
@@ -1342,7 +1342,7 @@ function moveUnit(u, r, c, pref){   // pref: 'triple'|'pair'|undefined(=プレ�
     tryFusion(u,occ,r,c); return; }
   const fr=u.r, fc=u.c;
   { const r0=r, c0=c; if(state.gim){ const L=gimLand(u,r,c); r=L[0]; c=L[1]; }   // 2026-12-15 氷の上で止まると もう1マスすべる
-  state.board[u.r][u.c]=null; u.r=r; u.c=c; state.board[r][c]=u.uid; u.moved=true; if(state.gim){ gimSlid(u,r0,c0); gimTurnPil(u,fr); gimSway(u); } } hideOut(u);   // 2026-11-20 かくれた地形の外へ出たら見つかる
+  state.board[u.r][u.c]=null; u.r=r; u.c=c; state.board[r][c]=u.uid; u.moved=true; if(state.gim){ gimSlid(u,r0,c0); gimTurnPil(u,fr); gimSway(u); } } hideOut(u); if(u.hideMove){ u.hideMove=0; u.acted=true; }   // 2026-11-20 かくれた地形の外へ出たら見つかる
   zoneEvolve(u, fr, fc);   // 2026-10-29: 進化のマスに入ったら必ず進化
   if(u.away>0 && u.acted){ u.away=0; }   // 下がったら終わり
   if(T3()){ if(hasType(mon(u),'風') && chargeSteps(u)>=TACT.charge.min) u.blur=(state.ht||0)+2; }   // 戦術v3: 風は動くとよけやすい
@@ -1686,7 +1686,7 @@ function aiCanEvo(u){ return canEverEvolve(u.owner, u.mid, !!u.isBoss); }   // 2
 // 進化できる子 = 進化先がある かつ 闘気が貯まる(自軍=進化先を知っている / 敵=進化の残り回数>0・闘気の溜まりやすさ>0・ボスの進化禁止でない)
 function canEverEvolve(owner, mid, isBoss){ const m=MID[mid]; if(!m||m.evolves_to==null) return false;
   if(ONLINE) return true;
-  if(owner===0) return STORY.owned.includes(m.evolves_to);                 // 自分の子: 進化先を持っていれば
+  if(owner===0){ if(BT.plBase){ const nx=MID[m.evolves_to]; return !!(nx&&nx.role!=='fusion'); } return STORY.owned.includes(m.evolves_to); }   /* 2026-12-21 オーナー「真ん中に行ってるのに進化しないバグ」: どの勝負も一段目から始まる(plBase)ので、連れてきた子は条件(マス・闘気)がそろえば進化できる。持っている姿の表(owned)で止めない */                 // 自分の子: 進化先を持っていれば
   if(BT.kind==='wild'){ const D=storyDiff()||{}; if(!D.wildEvo) return false; const nx=MID[m.evolves_to]; if(!nx||nx.role==='fusion'||(BT.noWild&&BT.noWild.has(nx.id))) return false; return enemyEvoLeft()>0; }   // 野生: 進化しない。2026-11-20 オーナー「グリズガルドとかにガンガン進化して欲しい」: enemy.ai.wildEvo の時は 回数(evo)まで進化する
   if(!(BT.enemyOwned && BT.enemyOwned.has(m.evolves_to))) return false;    // 人: その人が進化先を持っている時だけ(enemy.owned / party の evo:true)
   const D=storyDiff()||{}; if(D.eg!=null && !(D.eg>0)) return false; if(D.bossEvo===false && isBoss) return false; return enemyEvoLeft()>0; }
