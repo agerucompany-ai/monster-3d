@@ -2745,7 +2745,7 @@ const TOD={   // 光と色(post: 露出・にじみ・光の色・陰の色・�
   // アークの中心(氷の研究所の中): 空は見えない。白と青の明るい光(怖くしない)
   arklab:{top:'#10223a',mid:'#173050',hor:'#22466a',sunD:[0.25,0.9,0.35],sunC:'#e6f6ff',sunI:0.66,hS:'#b4d2ee',hG:'#44566a',hI:0.62,fog:'#132a40',cL:'#20385a',cS:'#10203a',deep:'#1d3a52',shal:'#2b5a6a',foam:'#c0e0f0',glow:1.0,win:0.7,cloud:0.0,mot:'#9fe8ff',
     expo:0.9,bloom:0.26,bT:0.74,gain:[0.95,1.0,1.07],lift:[0.02,0.03,0.05],sat:1.02,vig:0.36,hazeK:0.45} };
-// 火山の灰の空(中国編の黒い火山 2026-12-21): 黒っぽい茶の空・地平は溶岩の赤い照り返し・低い赤い光・重い霞
+// 火山の灰の空(中国編のダーインシャン火山 2026-12-21): 黒っぽい茶の空・地平は溶岩の赤い照り返し・低い赤い光・重い霞
 TOD.ash={top:'#3a2f30',mid:'#6e4c42',hor:'#d87a46',sunD:[-0.5,0.62,0.6],sunC:'#ffb48a',sunI:0.82,hS:'#b09690',hG:'#5a4640',hI:0.62,fog:'#7a564a',cL:'#7a5a50',cS:'#2e2424',deep:'#3a2a2a',shal:'#6a4a40',foam:'#d8b0a0',glow:1.0,win:0.5,cloud:0.55,mot:'#ffb070',
     expo:1.14,bloom:0.34,bT:0.7,gain:[1.08,0.97,0.9],lift:[0.04,0.025,0.03],sat:1.02,vig:0.32,hazeK:0.4};
 let TODC=null, TODT=null, TODK=0, TODN='noon', TODP=null, TODPREV=null;
@@ -2862,13 +2862,13 @@ function inTown(x,z){ if(!D) return true; if(D.quiet) return D.quiet.some(r=>x>r
 // 2026-11-18 オーナー「進まない・バトルでまた動かなくなった」: 物語の段の合間(grRun)・調べる場所・演出(進化/仲間/融合)・物語の行き先に着いた所では勝負を始めない(物語と勝負が重なって止まっていた)
 function encBusy(){ if(GR_RUN||SPOT_BUSY||EVOFX||PAUSED||document.getElementById('crewFx')||document.getElementById('evoFx')||document.getElementById('fuseFx')) return true; try{ const s=grCur(); if(s&&s.map===MAP&&s.at&&s.at!=='*'&&grHere(s)) return true; }catch(e){} return false; }
 function encounterCheck(dt){ encCool-=dt; if(WORLD.noEnc||ENC||STORY||TRANS||BRIEF||encCool>0||!READY.hero||encBusy()) return; const town=inTown(HERO.x,HERO.z);
-  if(!town) for(const m of MONS){ if(!m.wild||!m.inst||m.gone||m.rematch||!grShown(m.o)||(!(m.o.ancient||m.o.boss)&&(!grWildOk()||!encFar()))) continue; if(Math.hypot(m.x-HERO.x,m.z-HERO.z)<(m.swim?(+m.o.hit||SWIM_HIT)+(m.st==='chase'&&m.blk>1?5:0):(m.o.ancient||m.o.boss?2.8:1.5))){ startEncounter({type:'wild',m}); return; } }
+  if(!town) for(const m of MONS){ if(!m.wild||!m.inst||m.gone||m.rematch||!grShown(m.o)||(!(m.o.ancient||m.o.boss)&&(!grWildOk()||!encFar()))) continue; if(Math.hypot(m.x-HERO.x,m.z-HERO.z)<(m.swim?(+m.o.hit||SWIM_HIT)+(m.st==='chase'&&m.blk>1?5:0):(m.o.ancient||m.o.boss?2.8:(+m.o.hit||1.5)))){ startEncounter({type:'wild',m}); return; } }
   /* 2026-11-30 オーナー「なんで2回戦うん？意味がない」: 道の人は近づいただけでは勝負しない(話しかけた時だけ) */ }   // ---- 物語(gr_story.js): TRAINER_RULE・負けたら一度はなれるまで勝負しない
 async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false; bgmMoodReset(); AUTO=null; IN.active=false; IN.sx=IN.sy=0; stick.style.display='none'; enterEl.classList.remove('on');
   const who=e.m?e.m:e.n; const P=new THREE.Vector3(who.x,(e.m&&e.m.swim?e.m.o.h*0.2:groundAt(who.x,who.z))+(e.m?e.m.o.h+0.3:1.9),who.z).project(camera); if(e.m&&e.m.bang&&e.m.bang.parent) scene.remove(e.m.bang);
   bangEl.style.left=((P.x*0.5+0.5)*innerWidth)+'px'; bangEl.style.top=((-P.y*0.5+0.5)*innerHeight)+'px'; bangEl.style.display='block';
   if(e.n){ HERO.yaw=Math.atan2(e.n.x-HERO.x,e.n.z-HERO.z); e.n.yaw=Math.atan2(HERO.x-e.n.x,HERO.z-e.n.z); talkTo(e.n,e.n.o.n+'が勝負をしかけてきた！'); { const sc0=grTrainerScene(e.n); if(sc0&&SC[sc0]&&!(SAVE&&SAVE.flags['seen_'+sc0])){ await sleep(500); bangEl.style.display='none'; talkClose(); await grScene(sc0,e.n); if(SAVE) SAVE.flags['seen_'+sc0]=1; } } }
-  if(e.m) toast(e.m.swim?(e.m.o.fuse?'湖のぬし・'+monName(e.m.o.id)+'が、水の中から現れた！':monName(e.m.o.id)+'が、岸に寄ってきた！'):e.m.o.ancient?'古代テリオン・'+monName(e.m.o.id)+'が、こちらを見た！':(e.m.o.boss?monName(e.m.o.id)+'が、嵐の中から現れた！':'野生の'+monName(e.m.o.id)+'が飛び出してきた！'));
+  if(e.m) toast(e.m.o.toast?e.m.o.toast:e.m.swim?(e.m.o.fuse?'湖のぬし・'+monName(e.m.o.id)+'が、水の中から現れた！':monName(e.m.o.id)+'が、岸に寄ってきた！'):e.m.o.ancient?'古代テリオン・'+monName(e.m.o.id)+'が、こちらを見た！':(e.m.o.boss?monName(e.m.o.id)+'が、嵐の中から現れた！':'野生の'+monName(e.m.o.id)+'が飛び出してきた！'));
   if(e.m&&e.m.o.scene&&SC[e.m.o.scene]&&!(SAVE&&SAVE.flags['seen_'+e.m.o.scene])){ await sleep(500); bangEl.style.display='none'; await storyField(e.m.o.scene); if(SAVE) SAVE.flags['seen_'+e.m.o.scene]=1; }   // 古代テリオン(守り)・ボスに会う場面
   const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261221fx');
   await new Promise(r=>setTimeout(r,e.n?1300:700)); bangEl.style.display='none'; talkClose();
@@ -2879,9 +2879,9 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   const area=MAP, anc=!!(e.m&&e.m.o.ancient), boss=!!(e.m&&e.m.o.boss);
   const lvOf=(x,dflt)=>x.lv!=null?+x.lv:(x.rank!=null?Progress.rankLv(x.rank):dflt);
   let enemy;
-  if(e.m){ const o=e.m.o; enemy={ party:[(anc||boss)?{mid:o.id, lv:Math.max(lvOf(o,0),Progress.wildLvW(area)+6), fixed:true}:(o.fuse?Object.assign(Progress.wildEnemy(o.id,area),{hpX:0.3,atkX:0.8}):Progress.wildEnemy(o.id,area))],   /* 2026-11-21 野生の融合は体力を抑える(群れのぬし) */ name:anc?'古代テリオン '+monName(o.id):(boss?monName(o.id):undefined) }; if(anc||boss){ enemy.ancient={tier:+o.tier||1, minions:[...new Set((D.wild||[]).filter(w=>!w.ancient&&!w.boss).map(w=>+w.id))]}; if(o.tune) enemy.ancient.tune=o.tune; enemy.catchable=!!(boss&&!anc); } }   // tune=中国編(2026-10-26)の tier の上書き(マップの wild[].tune)   // 古代テリオン・ボス=kind:'ancient'(battle.js の ANCIENT・tier はマップの wild[].tier・子分はそのマップの野生)。野生のボス(トールガ)だけ仲間の判定あり
+  if(e.m){ const o=e.m.o; enemy={ party:[(anc||boss)?{mid:o.id, lv:Math.max(lvOf(o,0),Progress.wildLvW(area)+6), fixed:true}:(o.fuse?Object.assign(Progress.wildEnemy(o.id,area),{hpX:0.3,atkX:0.8}):Progress.wildEnemy(o.id,area))],   /* 2026-11-21 野生の融合は体力を抑える(群れのぬし) */ name:o.bossName||(anc?'古代テリオン '+monName(o.id):(boss?monName(o.id):undefined)) };   /* bossName=地図のボスの呼び名(ダーインシャン火山のスルヴァ 2026-12-21) */ if(anc||boss){ enemy.ancient={tier:+o.tier||1, minions:[...new Set((D.wild||[]).filter(w=>!w.ancient&&!w.boss&&!w.fuse).map(w=>+w.id))]}; if(o.tune) enemy.ancient.tune=o.tune; enemy.catchable=!!(boss&&!anc); } }   // tune=中国編(2026-10-26)の tier の上書き(マップの wild[].tune)   // 古代テリオン・ボス=kind:'ancient'(battle.js の ANCIENT・tier はマップの wild[].tier・子分はそのマップの野生)。野生のボス(トールガ)だけ仲間の判定あり
   else { const o=e.n.o, bump=o.master?3:1; enemy={ name:o.n, zeroday:!!o.zeroday, party:(o.party||[{mid:1059},{mid:1037}]).map(x=>{ const c={mid:+x.mid, lv:Math.max(lvOf(x,0),Progress.wildLvW(area)+bump)};   /* 2026-11-19 オーナー「後半の敵が弱すぎる」: 町の人は wildLv(編の帯=ギリシャは2〜4)のままだった→野生と同じ話数の帯+1(使い手+3)。地図に書いたLvより下げない */ if(x.fixed||x.stage!=null) c.fixed=true; if(x.evo) c.evo=true; if(x.leader) c.leader=true; if(x.boss){ c.boss=true; c.fixed=true; } if(x.circle) c.circle=true; return c; }) }; }   // evo=その子は戦いの中で進化できる(町いちばんの使い手)・leader=先頭でなくてもリーダー
-  if(e.m&&!(anc||boss)) enemy.pack=e.m.swim?[...new Set((D.swim||[]).filter(w=>!w.fuse).map(w=>+w.id).concat(D.swimPack||[]))]:[...new Set((D.wild||[]).filter(w=>!w.ancient&&!w.boss&&!grGrifLocked(w.id)&&grShown(w)).map(w=>+w.id))];   /* 泳ぐ子の群れは水の子(地図の swim と swimPack) */   // 野生の群れ(2026-10-27): 触った子がリーダー+このマップの野生から。数は progress.js(編の pack と自分の出せる数)
+  if(e.m&&!(anc||boss)) enemy.pack=e.m.swim?[...new Set((D.swim||[]).filter(w=>!w.fuse).map(w=>+w.id).concat(D.swimPack||[]))]:[...new Set((D.wild||[]).filter(w=>!w.ancient&&!w.boss&&!w.fuse&&!grGrifLocked(w.id)&&grShown(w)).map(w=>+w.id))];   /* fuse=ぬし(融合の姿)は ほかの野生の群れに入れない(2026-12-21) */   /* 泳ぐ子の群れは水の子(地図の swim と swimPack) */   // 野生の群れ(2026-10-27): 触った子がリーダー+このマップの野生から。数は progress.js(編の pack と自分の出せる数)
   const opt={ kind:e.m?((anc||boss)?'ancient':'wild'):(e.n.o.master?'master':'trainer'), size:e.m?((anc||boss)?(+e.m.o.size||9):7):(+e.n.o.size||(e.n.o.master?11:9)), terrainTheme:place, backdrop:place==='seaside'?'aegean':'olive', player:{items:ITEMS}, enemy };
   try{ Progress.prepare(opt,{area, zeroday:enemy.zeroday}); }catch(err){ console.warn('progress.prepare',err&&err.message); opt.player={party:PARTY,items:ITEMS,box:BOX,rankCap:10,owned:ownedList()}; }
   if(e.m&&e.m.o.fuse&&!(anc||boss)){ const r0=opt.recruit; opt.recruit=l=>{ const q=Progress.mon(+l.mid); return q&&q.role==='fusion'?Progress.learnBoss(l):(r0?r0(l):null); }; }   // 2026-12-21 湖のぬし(融合の姿の野生): 仲間には入らず、勝つと古代テリオンと同じ決まり(bossLearn)でその融合を覚える
@@ -3135,7 +3135,8 @@ function frame(now){ requestAnimationFrame(frame); if(PAUSED){ LAST=now; return;
   const _t2=performance.now(); for(const m of MONS) monUpdate(m,dt,now); partnerUpdate(dt); const _t3=performance.now();
   for(const dr of DRONES){ const d=dr.d; dr.g.visible=grShown(d); if(!dr.g.visible) continue; const t=now/1000*d.sp+dr.ph; let x,z,yaw;   /* 2026-12-14 need/until のドローン(22話の見物のドローン) */ if(d.c){ x=d.c[0]+Math.cos(t*6.28)*d.r; z=d.c[1]+Math.sin(t*6.28)*d.r; yaw=-t*6.28; } else { const k=0.5-0.5*Math.cos(t*6.28); x=lerp(d.line[0][0],d.line[1][0],k); z=lerp(d.line[0][1],d.line[1][1],k); yaw=Math.atan2(d.line[1][0]-d.line[0][0],d.line[1][1]-d.line[0][1]); }
     const gy2=G(x,z); dr.g.position.set(x,gy2+Math.min(d.y,4.2)+Math.sin(now*0.003+dr.ph)*0.15,z); dr.g.rotation.set(Math.sin(now*0.002)*0.06,yaw,0); if(Math.hypot(x-HERO.x,z-HERO.z)<40) blobAt(x,gy2,z,0.7); }
-  for(const c of CHUNKS.values()){ if(c.state!==2) continue; for(const o of c.dyn){ if(o.k==='boat'){ o.g.position.y=Math.sin(now*0.0012+o.ph)*0.06; o.g.rotation.z=Math.sin(now*0.0009+o.ph)*0.04; } else if(o.k==='sail') o.g.rotation.z=-now*0.0004; else if(o.k==='hover') o.g.position.y=o.y+Math.sin(now*0.0015)*0.08; else if(o.k==='crowd'){ if(now-o.t>500){ o.t=now; o.g.visible=arenaCrowdOn(); } if(o.g.visible){ _v.copy(o.c).project(camera); const cx=_v.z>1?-_v.x:_v.x; for(const c of o.l){ c.sp.position.y=c.y+Math.max(0,Math.sin(now*c.w+c.ph))*c.a; if(c.side){ _v.copy(c.sp.position).project(camera); c.sp.scale.x=cx>_v.x?-c.sw:c.sw; } } } }   /* 2026-12-03 オーナー「手前の観客が逆を向いてる。中央みないと」: 横向きの絵は左を向いている。一人ずつ画面の上で床のまん中が右にあれば反転 */ else if(o.k==='geyser'){ const k=Math.max(0,Math.sin(now*0.0011+o.ph)); o.g.scale.y=0.05+Math.pow(k,8); o.g.visible=o.g.scale.y>0.07; } else if(o.k==='steam'){ const k=0.5+0.5*Math.sin(now*0.0009+o.ph); o.g.scale.y=0.55+0.6*k; o.g.rotation.y=now*0.0002+o.ph; }   /* 火山の湯気(2026-12-21) */ else if(o.k==='spin') o.g.rotation.y=now*0.0005*(o.sp||1); } }   // geyser/spin=北欧編(2026-10-27)
+  for(const c of CHUNKS.values()){ if(c.state!==2) continue; for(const o of c.dyn){ if(o.k==='boat'){ o.g.position.y=Math.sin(now*0.0012+o.ph)*0.06; o.g.rotation.z=Math.sin(now*0.0009+o.ph)*0.04; } else if(o.k==='sail') o.g.rotation.z=-now*0.0004; else if(o.k==='hover') o.g.position.y=o.y+Math.sin(now*0.0015)*0.08; else if(o.k==='crowd'){ if(now-o.t>500){ o.t=now; o.g.visible=arenaCrowdOn(); } if(o.g.visible){ _v.copy(o.c).project(camera); const cx=_v.z>1?-_v.x:_v.x; for(const c of o.l){ c.sp.position.y=c.y+Math.max(0,Math.sin(now*c.w+c.ph))*c.a; if(c.side){ _v.copy(c.sp.position).project(camera); c.sp.scale.x=cx>_v.x?-c.sw:c.sw; } } } }   /* 2026-12-03 オーナー「手前の観客が逆を向いてる。中央みないと」: 横向きの絵は左を向いている。一人ずつ画面の上で床のまん中が右にあれば反転 */ else if(o.k==='geyser'){ const k=Math.max(0,Math.sin(now*0.0011+o.ph)); o.g.scale.y=0.05+Math.pow(k,8); o.g.visible=o.g.scale.y>0.07; } else if(o.k==='steam'){ const k=0.5+0.5*Math.sin(now*0.0009+o.ph); o.g.scale.y=0.55+0.6*k; o.g.rotation.y=now*0.0002+o.ph; }   /* 火山の湯気(2026-12-21) */ else if(o.k==='spin') o.g.rotation.y=now*0.0005*(o.sp||1); } }
+  if(typeof eruptTick==='function') eruptTick(dt,now);   // ダーインシャン火山の噴火と溶岩のもよう(2026-12-21)   // geyser/spin=北欧編(2026-10-27)
   if(AIR){ const t=now*0.000004; AIR.position.set(-260+((t*1000)%1)*520,62,-190); AIR.rotation.y=0; }
   for(let i=blobI;i<BLOBN;i++){ _bm.makeScale(0,0,0); blobs.setMatrixAt(i,_bm); } blobs.instanceMatrix.needsUpdate=true;
   // 粒の中心
@@ -3155,7 +3156,7 @@ function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false
 addEventListener('resize',resize);
 
 // ---------------------------------------------------------------- マップ(街と自然を分けて、そのマップの分だけ読む。出入口で暗転して切り替え)
-const REG_VER='20261221lake';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
+const REG_VER='20261221ashi';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fadeEl=document.getElementById('fade'), objEl=document.getElementById('obj');
 /* 2026-12-18 点検: 地図を出る時に外す町の人・野生の子・仲間の体の、骨の動きの絵(体ごとに1枚)を捨てる(前は残り、地図を出入りするたびに増えた)。形と材質は使い回すので残す */
@@ -3171,6 +3172,7 @@ function clearMap(){
   for(const m of MONS){ if(m.inst){ if(m.inst.root.parent) scene.remove(m.inst.root); skFree(m.inst.root); } m.dead=true; } MONS.length=0;
   for(const d of DRONES){ scene.remove(d.g); d.g.traverse(o=>{ if(o.geometry&&!o.geometry._cached) o.geometry.dispose(); }); } DRONES.length=0;
   for(const ic of ICONS){ scene.remove(ic.sp); ic.sp.material.map.dispose(); ic.sp.material.dispose(); } ICONS.length=0;
+  if(typeof eruptClear==='function') eruptClear();
   talkClose(); ENTER=null; enterEl.classList.remove('on'); AREA=''; }
 async function loadMap(id,at,pos){ const t0=performance.now();
   const nd=MAPC[id]||(MAPC[id]=await fetch('regions/'+id+'.json?v='+REG_VER).then(r=>r.json()));
@@ -3183,7 +3185,7 @@ async function loadMap(id,at,pos){ const t0=performance.now();
   // 地下(迷宮)は暗い時間帯 tod:'cave' に固定して朝昼夕のボタンを隠す。外へ出たら元の時間帯へ
   if(D.tod0===undefined) D.tod0=D.tod||null; { const tr=storyOn()&&MAP_TOD_RULE[MAP]&&MAP_TOD_RULE[MAP](SAVE.flags); D.tod=tr||D.tod0; }   // ---- 物語(gr_story.js): 地図の時間を旗で(MAP_TOD_RULE)
   { const todEl=document.getElementById('tod'); if(D.tod){ if(!TODPREV) TODPREV=(!['morning','noon','evening'].includes(TODN)?'noon':TODN); setTime(D.tod,true); todEl.style.display='none'; } else { if(TODPREV||!TOD[TODN]||TODN==='cave'){ setTime(TODPREV||'noon',true); TODPREV=null; } todEl.style.display=''; }   /* 2026-12-14 プレイ係「話は夜明け前・夜なのに、丘やため池への道が真昼」: 時間の決まっていない地図へ移ると、夜・夜明けを昼に戻していた → 迷宮(cave)から出た時だけ元の時間へ戻す。話ごとの時間は各話の頭(tod)と場面(tods)で決まる */ if(PETALS) PETALS.visible=!D.tod; }
-  TER=makeTerrain(D); initChunks(); buildWaters(); buildClouds(); if(!AIR) buildFar(); initActors(); tfInit();   // 2026-11-18 オーナー「案内役の人もいらない」: 出口の手前の「案内」の人(briefGuides)は置かない。土地の案内は地図の「盤」から
+  TER=makeTerrain(D); initChunks(); buildWaters(); buildClouds(); if(!AIR) buildFar(); initActors(); tfInit(); if(typeof eruptInit==='function') eruptInit();   /* ダーインシャン火山の噴火(地図の erupt。story/cn_maps.js) */   // 2026-11-18 オーナー「案内役の人もいらない」: 出口の手前の「案内」の人(briefGuides)は置かない。土地の案内は地図の「盤」から
   for(const n of NPCS) if(SAVE&&(SAVE.flags[npcKey(n)]||SAVE.flags['beat_'+n.o.n])){ n.beaten=true; if(n.o.lineAfter) n.o.line=n.o.lineAfter; }
   const p=pos||(D.arrive&&D.arrive[at])||D.spawn; HERO.x=p[0]; HERO.z=p[1]; HERO.yaw=p[2]; HERO.speed=0; HERO.dir=null; CAM.tx=HERO.x; CAM.tz=HERO.z;
   for(const c of CHUNKS.values()){ if(c.state===0&&chunkDist(c,HERO.x,HERO.z)<22){ const it=buildChunk(c); while(!it.next().done){} } }
@@ -3213,7 +3215,7 @@ function exitCheck(){ if(TRANS||STORY||ENC||BRIEF||!D||!D.exits) return; for(con
     // todo=まだ作っていない土地(道しるべだけ)。need=物語の旗が立つまで通れない(迷路の入口はアレクに勝つまで)。手前へ押し戻す
     { const g4=(MAP==='oliva_town'&&storyOn()&&!TESTMODE)?grEp4():null; if(g4){ if(!(exitCheck.t>NOW-2500)){ exitCheck.t=NOW; toast(g4.head?'アナのホテルへ行こう':'マルコが、アナのホテルの前で待っている'); }
       const dz=HERO.z-(r[1]+r[3])/2; moveHero(HERO.x,HERO.z+(dz<0?-0.5:0.5)); return; } }   // 2026-11-30 オーナー「どこにマルコおんねん」: 4話の間は村を出られない(出ると話が進まず、マルコがどこにもいなかった)
-    if(e.todo||(e.need&&!TESTMODE&&!(SAVE&&SAVE.flags[e.need])&&!grExitOk(e))){ if(!(exitCheck.t>NOW-2500)){ exitCheck.t=NOW; toast(e.todo?e.todo+'へ。（まだ作っていない）':(e.lock||'まだ進めない')); }
+    if(e.todo||(e.need&&!TESTMODE&&!(SAVE&&SAVE.flags[e.need])&&!grExitOk(e))||(e.side&&typeof cnSideExitOk==='function'&&!cnSideExitOk(e))){   /* side=寄り道の地図(ダーインシャン火山)の出口: 物語で今いるはずの地図でない方へは出さない(2026-12-21) */ if(!(exitCheck.t>NOW-2500)){ exitCheck.t=NOW; toast(e.todo?e.todo+'へ。（まだ作っていない）':(e.lock||'まだ進めない')); }
       const cx=(r[0]+r[2])/2, cz=(r[1]+r[3])/2; const dx=HERO.x-cx, dz=HERO.z-cz, L=Math.hypot(dx,dz)||1; moveHero(HERO.x+dx/L*0.5,HERO.z+dz/L*0.5); return; }
     if(briefNeed(e)){ briefAsk(e); return; }   // 初めての土地: 地図の案内(行く/もどる)
     goMap(e.to,e.at); return; } } }
@@ -5605,13 +5607,17 @@ function cnTrials(){ if(!cnOn()||!MONS) return; const f=GF(); for(const m of MON
 //  地図を移る段(kind:'go')は、ギリシャ編(2026-11-17)と同じに、ヤマトが自分で歩いて出口を通る。遠い地図へは、出口のつながり(CN_LINKS・regions/cn_*.json の exits と同じ)をたどった次の地図への出口を目的にする。
 //  道すじの出口は、物語の旗(need:c40_40)がまだでも通れる(本体の grExitOk が grGoStep・grNextHop を見る=cnInit でつなぐ)。出口の上の黄色の印も本体の grGoMarkTick。
 //  歩く道の無い所(海をこえる)は ride: 乗り場(場所の名前)まで歩くと「乗る」のボタンが出て、押した時だけ移る。壁の内の町 cn_bund・古い都 cn_capital・壁の上の柵の向こう(広東の港↔防潮堤)は道すじに入れない
-const CN_LINKS={cn_bamboo:['cn_border','cn_front'], cn_border:['cn_bamboo','cn_oasis'], cn_oasis:['cn_border','cn_plateau'], cn_plateau:['cn_oasis','cn_deepwood'], cn_deepwood:['cn_plateau','cn_thunder'], cn_thunder:['cn_deepwood','cn_lake','cn_volcano'], cn_volcano:['cn_thunder'],   /* 2026-12-21 黒い火山(雷の岩場の東・寄り道。物語では通らない) */
+const CN_LINKS={cn_bamboo:['cn_border','cn_front'], cn_border:['cn_bamboo','cn_oasis'], cn_oasis:['cn_border','cn_plateau'], cn_plateau:['cn_oasis','cn_deepwood'], cn_deepwood:['cn_plateau','cn_thunder'], cn_thunder:['cn_deepwood','cn_lake','cn_volcano'], cn_volcano:['cn_thunder','cn_north'],   /* 2026-12-21 ダーインシャン火山(前の名前=黒い火山。雷の岩場の東と 北の荒野の東・寄り道。物語では通らない) */
   cn_lake:['cn_thunder','cn_fossil'], cn_fossil:['cn_lake','cn_front'],
   cn_front:['cn_fossil','cn_bamboo','cn_kunlun'], cn_kunlun:['cn_front','cn_pillars'], cn_pillars:['cn_kunlun','cn_pass'], cn_pass:['cn_pillars','cn_gorges'], cn_gorges:['cn_pass','cn_outer','cn_north'], cn_outer:['cn_gorges','cn_sea','cn_factory','cn_wall'], cn_sea:['cn_outer'],
-  cn_factory:['cn_outer','cn_karst'], cn_karst:['cn_factory','cn_fleet'], cn_north:['cn_gorges','cn_baiyun'], cn_baiyun:['cn_north','cn_fleet'], cn_fleet:['cn_baiyun','cn_karst'], cn_wall:['cn_outer']};
-const CN_SIDEMAP=['cn_volcano'];   // 寄り道の地図(物語では通らない。出口に旗なし・入っても物語の地図へ戻されない)
+  cn_factory:['cn_outer','cn_karst'], cn_karst:['cn_factory','cn_fleet'], cn_north:['cn_gorges','cn_baiyun','cn_volcano'], cn_baiyun:['cn_north','cn_fleet'], cn_fleet:['cn_baiyun','cn_karst'], cn_wall:['cn_outer']};
+const CN_SIDEMAP=['cn_volcano'];   // 寄り道の地図(物語では通らない。出口に旗なし・入っても物語の地図へ戻されない)。物語の道すじ(cnRoute)は寄り道の地図を通りぬけない(雷の岩場→火山→北の荒野 の近道を道すじにしない)
+// 寄り道の地図の出口(地図の exits[].side): 出た先が「物語で今いるはずの地図」でない時は通さない(出ると すぐ物語の地図へ戻されてしまうので)。物語が終わったあと・試しの遊びは どちらへも出られる。どの出口も通れない時(古いセーブ)は全部通す
+function cnSideExitOk(e){ try{ if(TESTMODE||!cnOn()||!SAVE||SAVE.flags.c40_40) return true; const s=cnCur(); if(!s||s===CN_STEPS[0]) return true;
+  const ok=to=>{ if(s.kind==='go'&&!s.auto&&!s.ride){ const R=cnRoute(s.map,s.to); return !!(R&&R.includes(to)); } return s.map===to||(s.kind==='go'&&s.to===to); };
+  return ok(e.to)||!(D.exits||[]).some(x=>ok(x.to)); }catch(err){ return true; } }
 function cnRoute(from,to){ if(!from||!to||!CN_LINKS[from]) return null; const prev={[from]:from}, q=[from];
-  while(q.length){ const c=q.shift(); if(c===to) break; for(const n of CN_LINKS[c]||[]) if(!(n in prev)){ prev[n]=c; q.push(n); } }
+  while(q.length){ const c=q.shift(); if(c===to) break; for(const n of CN_LINKS[c]||[]) if(!(n in prev)&&(n===to||!CN_SIDEMAP.includes(n))){ prev[n]=c; q.push(n); } }
   if(!(to in prev)) return null; const R=[to]; while(R[0]!==from) R.unshift(prev[R[0]]); return R; }   // [from, …, to]
 function cnNextHop(from,to){ if(from===to) return null; const R=cnRoute(from,to); return R?R[1]:null; }
 function cnGoStep(){ const s=cnOn()?cnCur():null; return s&&s.kind==='go'&&!s.auto&&!s.ride&&MAP!==s.to?s:null; }   // 歩いて地図を移る段(今ここ)
@@ -5638,7 +5644,7 @@ function cnWalkTick(){ try{ if(!SAVE||!HERO||!D) return; const s=cnOn()?cnCur():
   if(!idle) CN_IDLE=0; else if(!CN_IDLE) CN_IDLE=performance.now(); else if(performance.now()-CN_IDLE>(s.near?250:1500)){ CN_IDLE=0; cnRun(); } }catch(e){ console.warn('cnWalk',e&&e.message); } }
 
 // ---- 目的の表示 ----
-const CN_MAPJ={cn_bamboo:'四川の村',cn_border:'四川の村はずれ',cn_oasis:'霧の湿地',cn_plateau:'空の群れの谷',cn_deepwood:'角の森',cn_thunder:'雷の岩場',cn_volcano:'黒い火山',cn_lake:'研究所の跡',cn_fossil:'グリザウルスの谷',cn_front:'前線の谷',cn_kunlun:'凍った山道',cn_pillars:'吊り橋と封印の岩',cn_pass:'四川の鉱山',cn_gorges:'四川のダム',
+const CN_MAPJ={cn_bamboo:'四川の村',cn_border:'四川の村はずれ',cn_oasis:'霧の湿地',cn_plateau:'空の群れの谷',cn_deepwood:'角の森',cn_thunder:'雷の岩場',cn_volcano:'ダーインシャン火山',cn_lake:'研究所の跡',cn_fossil:'グリザウルスの谷',cn_front:'前線の谷',cn_kunlun:'凍った山道',cn_pillars:'吊り橋と封印の岩',cn_pass:'四川の鉱山',cn_gorges:'四川のダム',
   cn_outer:'海門・壁の外の町',cn_bund:'海門・壁の内の町',cn_sea:'海門の港',cn_factory:'南嶺・無人の工場の森',cn_karst:'南嶺',cn_north:'北の荒野',cn_baiyun:'白雲の鉱山',cn_fleet:'広東の港',cn_wall:'海門・防潮堤の上',cn_capital:'古い都'};
 function cnObjText(f){ const s=cnCur(); if(!s) return null; if(CN_RETRY&&s.kind==='battle') return 'もう一度、勝負する';
   if(s.kind==='go'&&!s.auto&&!(s.ride&&MAP!==s.map)){ if(s.ride) return s.obj||(CN_MAPJ[s.to]+'へ'); const h=cnNextHop(MAP,s.to), t=s.obj||(CN_MAPJ[s.to]+'へ'); return (h&&h!==s.to)?(CN_MAPJ[s.to]+'へ（'+CN_MAPJ[h]+'を通って）'):t; }
@@ -5718,7 +5724,7 @@ function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==nul
   const _ab=grAfterBattle; grAfterBattle=function(e,win){ const s=storyOn()&&cnStepOf(e); if(s){ SAVE.flags[s.id+'_b']=win?2:1; return {after:null,next:()=>cnRun(),keep:true}; } return _ab(e,win); };
   // 着いた時: 再戦の印・地図を移る段は道すじの出口を歩いて通る(2026-12-20)。道すじの外にいる時・ほかの段で地図がずれている時だけ、今の段の地図へ移す
   const _ar=grArrive; grArrive=function(){ cnTrials(); _ar();
-    if(CN_SIDEMAP.includes(MAP)) return;   // 2026-12-21 寄り道の地図(黒い火山)にいる間は、物語の地図へ移さない(自分で歩いて戻る)
+    if(CN_SIDEMAP.includes(MAP)) return;   // 2026-12-21 寄り道の地図(ダーインシャン火山)にいる間は、物語の地図へ移さない(自分で歩いて戻る)
     if(cnOn()&&!TESTMODE&&MAP&&MAP.startsWith('cn_')){ const s=cnCur(); if(!s||s===CN_STEPS[0]) return;
       if(s.kind==='go'&&!s.auto&&!s.ride){ if(MAP===s.to){ setTimeout(()=>cnRun(),50); return; } const R=cnRoute(s.map,s.to); if(R&&R.includes(MAP)&&grExitTo(s.to)) return;   /* 道すじの上=歩いて行く */
         setTimeout(()=>{ if(!STORY&&!ENC&&!TRANS&&cnCur()===s&&MAP!==s.to) goMap(s.to,s.toAt).then(()=>cnRun()); },600); return; }   // 道すじの外にいる(古いセーブ)時だけ、前のように移す
@@ -6037,7 +6043,7 @@ OB.bigleaf=(o)=>{ const R=rng(((o.x*37+o.z*11)|0)+1021), s=(o.s||1)*(0.85+R()*0.
   P_(cyl(0.16,0.24,2.2,7),0x8a9a52,MM(M,T(0,1.1,0)),{ao:y,vary:0.08});
   for(let i=0;i<n;i++){ const a=i/n*6.283+R()*0.5, up=0.5+R()*0.5, c=c24(LG,R); P_(rbox(0.95,0.04,2.7,0.02,1),c,MM(M,T(Math.sin(a)*0.9,2.4+up*0.5,Math.cos(a)*0.9,a,1,1,1,-up,0)),{leaf:1,sway:0.4,nc}); P_(rbox(0.7,0.04,1.3,0.02,1),c,MM(M,T(Math.sin(a)*2.4,2.2+up*1.1,Math.cos(a)*2.4,a,1,1,1,0.5,0)),{leaf:1,sway:0.6,nc}); } };
 // ============================================================================
-// 黒い火山(cn_volcano 2026-12-21 オーナー「火山のマップもつくってメテオラ、マグマヤモラもだしてよ」)の置き物: 溶岩の池・溶岩の流れ・湯気の吹き出し口・黒い溶岩の岩
+// ダーインシャン火山(前の名前=黒い火山。cn_volcano 2026-12-21 オーナー「火山のマップもつくってメテオラ、マグマヤモラもだしてよ」)の置き物: 溶岩の池・溶岩の流れ・湯気の吹き出し口・黒い溶岩の岩
 //  溶岩は光る面(MAT.glow)を 赤→だいだい→黄 と重ね、ふちに黒い岩。池と流れは入れない(当たりあり)。
 // ============================================================================
 const CVO={ rock:['#3d3836','#4a4340','#35302e','#564c46','#2e2a29'], rockL:['#6a625c','#5e5650','#746c64'], edge:0xb8320f, hot:0xff6a28, core:0xffc040 };
@@ -6047,19 +6053,22 @@ OB.lavapool=(o)=>{ const R=rng(((o.x*13+o.z*19)|0)+1151), rx=o.rx||8, rz=o.rz||6
   CUR.B.add(cyl(1,1,0.06,30),MAT.glow,T(o.x,y+0.02,o.z,0,rx,1,rz),{col:CVO.edge,shadow:false});
   CUR.B.add(cyl(1,1,0.06,26),MAT.glow,T(o.x+rx*0.04,y+0.04,o.z-rz*0.03,0,rx*0.82,1,rz*0.82),{col:CVO.hot,shadow:false});
   CUR.B.add(cyl(1,1,0.06,20),MAT.glow,T(o.x-rx*0.08,y+0.06,o.z+rz*0.05,0,rx*0.46,1,rz*0.46),{col:CVO.core,shadow:false});
+  CUR.extra.push(lavaDisc(o.x,y+0.1,o.z,rx*0.8,rz*0.8));   // 光るもようが ゆっくり回る(lavaTick)
   for(let i=0;i<8;i++){ const a=R()*6.28, d=0.25+R()*0.6, s=0.5+R()*0.9; P_(cyl(1,1,0.05,7),c24(CVO.rock,R),T(o.x+Math.cos(a)*d*rx,y+0.09,o.z+Math.sin(a)*d*rz,R()*6,s,1,s*(0.5+R()*0.4)),{shadow:false,vary:0.08}); }   // 冷えて固まった黒い皮
   const n=Math.round((rx+rz)*1.2); for(let i=0;i<n;i++){ const a=i/n*6.283+R()*0.2, k=1.02+R()*0.14, x=o.x+Math.cos(a)*rx*k, z=o.z+Math.sin(a)*rz*k, s=0.7+R()*1.1; P_(blob(i,0.35,9,6),c24(CVO.rock,R),T(x,G(x,z)+s*0.22,z,R()*6,s,s*0.65,s*0.9),{vary:0.12,ao:y}); }   // ふちの黒い岩
   const m=Math.max(1,Math.ceil(Math.max(rx,rz)/Math.min(rx,rz))), rr=Math.min(rx,rz)*0.96; for(let i=0;i<m*2-1;i++){ const t=m>1?(i/(m*2-2))*2-1:0, dl=Math.max(rx,rz)-rr; addCol({t:'c',x:o.x+(rx>=rz?t*dl:0),z:o.z+(rx>=rz?0:t*dl),r:rr}); } };
 // 溶岩の流れ(斜面をくだる光る帯)。{t:'lavaflow',pts,w}
-OB.lavaflow=(o)=>{ const R=rng(((o.pts[0][0]*7+o.pts[0][1]*13)|0)+1153), w=o.w||3;
+OB.lavaflow=(o)=>{ const R=rng(((o.pts[0][0]*7+o.pts[0][1]*13)|0)+1153), w=o.w||3; const RV=[], RU=[], RI=[]; let acc=0;   // RV/RU/RI=光るもようの帯(流れの上に重ねる・もようが下へ流れる lavaTick)
   for(let k=0;k<o.pts.length-1;k++){ const [ax,az]=o.pts[k],[bx,bz]=o.pts[k+1], L=Math.hypot(bx-ax,bz-az), ry=Math.atan2(bx-ax,bz-az), px=Math.cos(ry), pz=-Math.sin(ry), n=Math.max(1,Math.ceil(L/1.6)), sl=L/n;
     for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=lerp(ax,bx,t), z=lerp(az,bz,t), h0=G(lerp(ax,bx,i/n),lerp(az,bz,i/n)), h1=G(lerp(ax,bx,(i+1)/n),lerp(az,bz,(i+1)/n)), y=Math.max(G(x,z),(h0+h1)/2)+0.05, pit=-Math.atan2(h1-h0,sl), len=Math.hypot(sl,h1-h0)+0.25, ww=w*(0.85+R()*0.3);
       P_(U1(),c24(CVO.rock,R),T(x,y-0.03,z,ry,ww*1.3,0.08,len,pit),{shadow:false,vary:0.06});
       CUR.B.add(U1(),MAT.glow,T(x,y+0.02,z,ry,ww,0.08,len,pit),{col:CVO.edge,shadow:false});
       CUR.B.add(U1(),MAT.glow,T(x+px*(R()-0.5)*ww*0.15,y+0.04,z+pz*(R()-0.5)*ww*0.15,ry,ww*0.62,0.08,len,pit),{col:CVO.hot,shadow:false});
       CUR.B.add(U1(),MAT.glow,T(x,y+0.06,z,ry,ww*0.24,0.08,len,pit),{col:CVO.core,shadow:false});
+      { const sx=Math.sin(ry)*sl/2, sz=Math.cos(ry)*sl/2, hw=ww*0.4, dy=(h1-h0)/2, b=RV.length/3, u0=acc/6, u1=(acc+sl)/6; RV.push(x-sx-px*hw,y+0.13-dy,z-sz-pz*hw, x-sx+px*hw,y+0.13-dy,z-sz+pz*hw, x+sx-px*hw,y+0.13+dy,z+sz-pz*hw, x+sx+px*hw,y+0.13+dy,z+sz+pz*hw); RU.push(0,-u0,1,-u0,0,-u1,1,-u1); RI.push(b,b+1,b+2,b+1,b+3,b+2); acc+=sl; }
       for(const s of [-1,1]){ if(R()<0.8){ const e=ww*0.62+R()*0.4, xx=x+px*s*e, zz=z+pz*s*e, q=0.45+R()*0.7; P_(blob(i+k,0.35,8,6),c24(CVO.rock,R),T(xx,G(xx,zz)+q*0.2,zz,R()*6,q,q*0.6,q*0.9),{vary:0.12}); } }
-      addCol({t:'b',x,z,hw:ww/2+0.15,hd:sl/2+0.15,rot:ry,top:y+1.2}); } } };
+      addCol({t:'b',x,z,hw:ww/2+0.15,hd:sl/2+0.15,rot:ry,top:y+1.2}); } }
+  { const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(RV,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(RU,2)); g.setIndex(RI); const m=new THREE.Mesh(g,lavaMat(0)); m.renderOrder=2; m.castShadow=m.receiveShadow=false; CUR.extra.push(m); } };
 // 湯気の吹き出し口(黒い岩の輪・底の赤い光・立ちのぼる白い湯気。湯気は強くなったり弱くなったりする)。{t:'steamvent',x,z,s}
 OB.steamvent=(o)=>{ const R=rng(((o.x*17+o.z*7)|0)+1157), s=o.s||1, y=G(o.x,o.z);
   for(let i=0;i<7;i++){ const a=i/7*6.283+R()*0.4, q=(0.35+R()*0.3)*s; P_(blob(i,0.35,8,6),c24(CVO.rock,R),T(o.x+Math.cos(a)*0.9*s,y+q*0.25,o.z+Math.sin(a)*0.9*s,R()*6,q,q*0.7,q),{vary:0.12,ao:y}); }
@@ -6074,6 +6083,72 @@ OB.lavarock=(o)=>{ const R=rng(((o.x*23+o.z*31)|0)+1163), r=o.r||2, h=o.h||r*1.6
     if(o.glow&&i<2) CUR.B.add(U1(),MAT.glow,T(x+Math.cos(a+1)*rr*0.5,y+hh*0.3,z+Math.sin(a+1)*rr*0.5,-a,0.08,hh*0.5,0.14,0,(R()-0.5)*0.5),{col:CVO.hot,shadow:false}); }
   for(let i=0;i<4;i++){ const a=R()*6.28, q=r*(0.2+R()*0.18); P_(blob(i,0.35,8,6),c24(CVO.rock,R),T(o.x+Math.cos(a)*r*0.95,G(o.x+Math.cos(a)*r*0.95,o.z+Math.sin(a)*r*0.95)+q*0.3,o.z+Math.sin(a)*r*0.95,R()*6,q,q*0.7,q),{vary:0.12}); }
   addCol({t:'c',x:o.x,z:o.z,r:r*0.85,top:y+h}); };
+// ============================================================================
+// ダーインシャン火山の噴火(2026-12-21 オーナー「アシクレ火山が常に噴火している状態にしよ！」)。地図の erupt={x,z,r}(火口のまん中と半径)がある地図で、いつも噴火している。
+//  ・火口: 溶岩の噴き上げ(光る粒と光の柱)・立ちのぼる煙・火口の上の赤い照り返し。8〜15秒ごとに大きく噴く(低い地鳴り=曲と同じ音量のつまみ。新しい音のファイルは無し)
+//  ・火の粉と火山弾: 火口から飛んで山のまわりに落ち、地面で光って消える。地図のどこにいても、大きく噴いた時は主人公のまわりにも降ってくる(見た目だけ・当たらない・痛くない)
+//  ・画面の赤い照り返し: 上から見るカメラで空は映らないので、火口のある向きの画面のふちを赤くする(大きく噴いた時に強く)
+//  ・溶岩の流れと池: 光るもようが流れる・ゆっくり明るくなったり暗くなったりする(lavaMat・lavaTick)
+//  カメラは動かさない(ゆらさない)。スマホは粒と煙を少なくする。区画の読みこみと別(地図ごとに1つ・eruptInit/eruptClear/eruptTick は本体の loadMap・clearMap・毎コマから)
+// ============================================================================
+let ERUPT=null;
+function eruptDotTex(){ if(eruptDotTex.t) return eruptDotTex.t; const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d'), g=x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(0.3,'rgba(255,255,255,0.75)'); g.addColorStop(0.65,'rgba(255,255,255,0.18)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,64,64); return eruptDotTex.t=new THREE.CanvasTexture(c); }
+// 溶岩の光るもよう(たてに つながる。黒い所は足されない=下の溶岩の色のまま)
+function lavaTex(){ if(lavaTex.t) return lavaTex.t; const c=document.createElement('canvas'); c.width=64; c.height=256; const x=c.getContext('2d'), R=rng(5309); x.fillStyle='#000'; x.fillRect(0,0,64,256);
+  for(let i=0;i<34;i++){ const px=8+R()*48, py=R()*256, rw=3+R()*7, rh=14+R()*34, a=0.35+R()*0.5; for(const oy of [-256,0,256]){ const g=x.createRadialGradient(px,py+oy,0,px,py+oy,rh); g.addColorStop(0,'rgba(255,'+((190+R()*50)|0)+',90,'+a.toFixed(2)+')'); g.addColorStop(1,'rgba(255,120,30,0)'); x.save(); x.translate(px,py+oy); x.scale(rw/rh,1); x.translate(-px,-(py+oy)); x.fillStyle=g; x.fillRect(px-rh,py+oy-rh,rh*2,rh*2); x.restore(); } }
+  const e=x.createLinearGradient(0,0,64,0); e.addColorStop(0,'rgba(0,0,0,1)'); e.addColorStop(0.22,'rgba(0,0,0,0)'); e.addColorStop(0.78,'rgba(0,0,0,0)'); e.addColorStop(1,'rgba(0,0,0,1)'); x.fillStyle=e; x.fillRect(0,0,64,256);
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; return lavaTex.t=t; }
+// k=0 流れ(もようが下へ流れる)・k=1 池と火口(もようが ゆっくり回る)。どの区画も同じ材料を使う(区画を消す時に捨てない)
+function lavaMat(k){ const M=lavaMat.m||(lavaMat.m=[]); if(M[k]) return M[k]; let t=lavaTex(); if(k){ t=t.clone(); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.center.set(0.5,0.5); t.repeat.set(2.2,0.55); t.needsUpdate=true; }
+  return M[k]=new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:0.7,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}); }
+function lavaDisc(x,y,z,rx,rz){ const g=cached('lavadisc',()=>new THREE.CircleGeometry(1,28)), m=new THREE.Mesh(g,lavaMat(1)); m.rotation.x=-Math.PI/2; m.position.set(x,y,z); m.scale.set(rx,rz,1); m.renderOrder=2; m.castShadow=m.receiveShadow=false; return m; }
+function lavaTick(now,b){ const M=lavaMat.m; if(!M) return; if(M[0]){ M[0].map.offset.y=(now*0.00014)%1; M[0].opacity=Math.min(1,0.62+0.2*Math.sin(now*0.0021)+b*0.3); } if(M[1]){ M[1].map.rotation=now*0.00005; M[1].map.offset.set(Math.sin(now*0.00021)*0.08,Math.cos(now*0.00017)*0.08); M[1].opacity=Math.min(1,0.5+0.2*Math.sin(now*0.0016+1)+b*0.35); } }
+function eruptPts(n,size){ const pos=new Float32Array(n*3), col=new Float32Array(n*3); for(let i=0;i<n;i++) pos[i*3+1]=-999; const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const m=new THREE.Points(g,new THREE.PointsMaterial({size,map:eruptDotTex(),vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true,fog:false})); m.frustumCulled=false; m.renderOrder=6;
+  return {m,g,pos,col,n,v:new Float32Array(n*3),life:new Float32Array(n),max:new Float32Array(n),st:new Uint8Array(n),i:0}; }
+function eruptPut(P,x,y,z,vx,vy,vz,st,max){ let i=-1; for(let k=0;k<P.n;k++){ const j=(P.i+k)%P.n; if(!P.st[j]){ i=j; break; } } if(i<0) return; P.i=(i+1)%P.n; P.pos[i*3]=x; P.pos[i*3+1]=y; P.pos[i*3+2]=z; P.v[i*3]=vx; P.v[i*3+1]=vy; P.v[i*3+2]=vz; P.st[i]=st; P.life[i]=0; P.max[i]=max; }
+function eruptClear(){ if(!ERUPT) return; const E=ERUPT; ERUPT=null; scene.remove(E.g); for(const P of [E.F,E.B]){ P.g.dispose(); P.m.material.dispose(); } for(const s of E.sm.concat(E.jet,[E.glow])) s.material.dispose(); if(E.el&&E.el.parentNode) E.el.parentNode.removeChild(E.el); }
+function eruptInit(){ eruptClear(); const e=D&&D.erupt; if(!e) return; const cx=e.x, cz=e.z, r=e.r||7.6, y0=groundAt(cx,cz)-0.2, g=new THREE.Group(), mob=IS_MOBILE;
+  const F=eruptPts(mob?70:130,1.2), B=eruptPts(mob?80:130,1.35); g.add(F.m); g.add(B.m);
+  const sp=(col,op,add)=>{ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:add?eruptDotTex():mistTex(),color:col,transparent:true,opacity:op,depthWrite:false,fog:!add,blending:add?THREE.AdditiveBlending:THREE.NormalBlending})); s.renderOrder=add?5:4; g.add(s); return s; };
+  const jet=[sp(0xff7a20,0.6,1),sp(0xffd890,0.5,1)]; for(const s of jet){ s.center.set(0.5,0.1); s.position.set(cx,y0,cz); }
+  const glow=sp(0xff4a18,0.3,1); glow.position.set(cx,y0+5,cz); glow.scale.set(r*6,r*4.4,1);
+  const sm=[]; for(let i=0,n=mob?6:9;i<n;i++){ const s=sp(0x3a3232,0,0); s.material.rotation=i*2.4; s.userData.ph=i/n; s.userData.w=((i*7)%5-2)*0.6; sm.push(s); }
+  g.add(lavaDisc(cx,y0+0.03,cz,r*0.8,r*0.8));
+  const el=document.createElement('div'); el.id='eruptGlow'; el.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0;'; document.body.appendChild(el);
+  scene.add(g); ERUPT={g,F,B,jet,glow,sm,el,cx,cz,r,y0,burst:0,nb:0,next:performance.now()+3500+Math.random()*3000,af:0,ac:0,ar:0,qc:0,qr:0,fr:0,bg:'',mob};
+  if(window.WORLD){ WORLD.eruptSt=()=>ERUPT&&{burst:+ERUPT.burst.toFixed(2),n:ERUPT.nb,f:ERUPT.F.st.reduce((a,b)=>a+(b?1:0),0),b:ERUPT.B.st.reduce((a,b)=>a+(b?1:0),0),land:ERUPT.B.st.reduce((a,b)=>a+(b===2?1:0),0)}; WORLD.eruptNow=()=>{ if(ERUPT) ERUPT.next=0; }; } }
+// 地鳴り(大きく噴いた時)。曲の音の出口(BGM.ctx)で、作った低い雑音を鳴らす。音量は「曲」のつまみと同じ(なし=鳴らない)
+function eruptRumble(v){ try{ const C=BGM.ctx; if(!C||!BGM.unlocked||C.state!=='running'||document.hidden) return; const vol=BGM_VOL[BGM.k]*BGM_MASTER*v; if(!(vol>0.005)) return;
+  if(!eruptRumble.b){ const n=Math.floor(C.sampleRate*2.6), b=C.createBuffer(1,n,C.sampleRate), d=b.getChannelData(0); let l=0; for(let i=0;i<n;i++){ l=(l+0.03*(Math.random()*2-1))/1.03; d[i]=l*9; } eruptRumble.b=b; }
+  const s=C.createBufferSource(); s.buffer=eruptRumble.b; s.playbackRate.value=0.8+Math.random()*0.3; const f=C.createBiquadFilter(); f.type='lowpass'; f.frequency.value=340; const gn=C.createGain(), t=C.currentTime;
+  gn.gain.setValueAtTime(0.0001,t); gn.gain.linearRampToValueAtTime(vol,t+0.15); gn.gain.exponentialRampToValueAtTime(0.0008,t+2.4); s.connect(f); f.connect(gn); gn.connect(C.destination); s.start(t); s.stop(t+2.5); }catch(err){} }
+function eruptTick(dt,now){ lavaTick(now,ERUPT?ERUPT.burst:0); const E=ERUPT; if(!E) return; dt=Math.min(dt,0.05); E.fr++;
+  const hd=Math.hypot(HERO.x-E.cx,HERO.z-E.cz), quiet=!!(ENC||TRANS);
+  if(now>=E.next){ E.next=now+8000+Math.random()*7000; E.burst=1; E.nb++; E.qc+=E.mob?20:36; E.qr+=E.mob?12:20; if(!quiet&&!STORY&&!PAUSED) eruptRumble(Math.max(0.3,Math.min(1,1.2-hd/110))); }
+  E.burst=Math.max(0,E.burst-dt/2.6); const b=E.burst, G9=9.5, R=Math.random;
+  // 溶岩の噴き上げ(火口の中から上がって落ちる)
+  { const P=E.F; E.af+=dt*(P.n/2.3)*(1+b*0.8); while(E.af>=1){ E.af-=1; const a=R()*6.283, d=R()*E.r*0.3, vh=0.4+R()*1.6+b*1.4, vy=(8.5+R()*5.5)*(1+b*0.75); eruptPut(P,E.cx+Math.cos(a)*d,E.y0,E.cz+Math.sin(a)*d,Math.cos(a)*vh,vy,Math.sin(a)*vh,1,2*vy/G9); }
+    for(let i=0;i<P.n;i++){ if(!P.st[i]) continue; const j=i*3; P.v[j+1]-=G9*dt; P.pos[j]+=P.v[j]*dt; P.pos[j+1]+=P.v[j+1]*dt; P.pos[j+2]+=P.v[j+2]*dt; P.life[i]+=dt; const k=P.life[i]/P.max[i];
+      if(k>=1||P.pos[j+1]<E.y0-0.4){ P.st[i]=0; P.pos[j+1]=-999; P.col[j]=P.col[j+1]=P.col[j+2]=0; continue; } const h=k<0.5?1:1-(k-0.5)*1.2; P.col[j]=h; P.col[j+1]=(0.8-k*0.62)*h; P.col[j+2]=(0.4-k*0.6>0?0.4-k*0.6:0)*h; }
+    P.g.attributes.position.needsUpdate=true; P.g.attributes.color.needsUpdate=true; }
+  // 火の粉と火山弾(st 1=火口から飛ぶ・3=主人公のまわりへ降ってくる・2=地面で光って消える)
+  { const P=E.B; E.ac+=dt/(E.mob?0.32:0.2); E.ar+=dt/(E.mob?0.45:0.28); const rel=Math.min(E.qc,Math.ceil(dt*30)); E.qc-=rel; E.ac+=rel; const rr=Math.min(E.qr,Math.ceil(dt*8)); E.qr-=rr; E.ar+=rr;
+    while(E.ac>=1){ E.ac-=1; const a=R()*6.283, vh=2.5+R()*6+b*3, vy=10+R()*7+b*5; eruptPut(P,E.cx,E.y0+0.5,E.cz,Math.cos(a)*vh,vy,Math.sin(a)*vh,1,0); }
+    while(E.ar>=1){ E.ar-=1; if(hd<26||quiet) continue; const tx=HERO.x+(R()-0.5)*38, tz=HERO.z-18+R()*30; if(Math.hypot(tx-HERO.x,tz-HERO.z)<2.5) continue; const dx=tx-E.cx, dz=tz-E.cz, L=Math.hypot(dx,dz)||1, vy=-(12+R()*6), H=24+R()*8, t=H/-vy, vx=dx/L*4, vz=dz/L*4; eruptPut(P,tx-vx*t,groundAt(tx,tz)+H,tz-vz*t,vx,vy,vz,3,0); }
+    for(let i=0;i<P.n;i++){ const s=P.st[i]; if(!s) continue; const j=i*3; P.life[i]+=dt;
+      if(s===2){ const k=P.life[i]/P.max[i]; if(k>=1){ P.st[i]=0; P.pos[j+1]=-999; P.col[j]=P.col[j+1]=P.col[j+2]=0; } else { const h=1-k*k*k; P.col[j]=h; P.col[j+1]=0.42*h; P.col[j+2]=0.08*h; } continue; }
+      if(s===1) P.v[j+1]-=G9*dt; P.pos[j]+=P.v[j]*dt; P.pos[j+1]+=P.v[j+1]*dt; P.pos[j+2]+=P.v[j+2]*dt; P.col[j]=1; P.col[j+1]=0.62; P.col[j+2]=0.2;
+      if(P.life[i]>14){ P.st[i]=0; P.pos[j+1]=-999; P.col[j]=P.col[j+1]=P.col[j+2]=0; continue; }
+      if(P.v[j+1]<0&&((i+E.fr)&1)){ const gy=groundAt(P.pos[j],P.pos[j+2]); if(P.pos[j+1]<=gy+0.15){ P.pos[j+1]=gy+0.15; P.st[i]=2; P.life[i]=0; P.max[i]=3+R()*2; } } }
+    P.g.attributes.position.needsUpdate=true; P.g.attributes.color.needsUpdate=true; }
+  // 光の柱・照り返し・煙
+  { const fl=0.9+0.12*Math.sin(now*0.013)+0.08*Math.sin(now*0.031); E.jet[0].scale.set(E.r*(0.9+b*0.3),(11+b*13)*fl,1); E.jet[1].scale.set(E.r*(0.36+b*0.12),(7+b*9)*fl,1); E.glow.material.opacity=0.22+0.05*Math.sin(now*0.004)+b*0.2; const gs=1+b*0.5; E.glow.scale.set(E.r*6*gs,E.r*4.4*gs,1);
+    for(const s of E.sm){ const t=(now/9500+s.userData.ph)%1, w=s.userData.w, sc=5+t*17, q=t<0.12?t/0.12:(t>0.5?Math.max(0,1-(t-0.5)/0.5):1), c=Math.min(1,t*3.2); s.position.set(E.cx+t*t*17+w*(0.5+t*3),E.y0+2.5+t*30,E.cz-t*t*11+w*t*2); s.scale.set(sc,sc,1); s.material.opacity=0.5*q; s.material.color.setRGB(0.78-c*0.55+b*0.2*(1-c),0.36-c*0.16+b*0.1*(1-c),0.2-c*0.0); } }
+  // 画面のふちの赤い照り返し(火口のある向き)
+  { const el=E.el; if(quiet){ if(el.style.display!=='none') el.style.display='none'; } else { if(el.style.display==='none') el.style.display=''; _v.set(E.cx,E.y0+9,E.cz).project(camera); let sx=_v.x, sy=_v.y; if(_v.z>1){ sx=-sx; sy=-sy; } const m=Math.max(Math.abs(sx)/1.15,Math.abs(sy)/1.15,1); sx/=m; sy/=m;
+      const bg='radial-gradient(circle at '+Math.round((sx*0.5+0.5)*100)+'% '+Math.round((-sy*0.5+0.5)*100)+'%, rgba(255,96,32,0.7) 0%, rgba(255,64,20,0.3) 24%, rgba(255,40,10,0) 60%)'; if(bg!==E.bg){ E.bg=bg; el.style.background=bg; }
+      el.style.opacity=((0.42+0.06*Math.sin(now*0.003)+b*0.5)*Math.max(0.6,Math.min(1,1.25-hd/130))).toFixed(3); } } }
 
 // 中国編の会話の場面(40話版・2026-12-17。story/cn40_build.js が cn40_src/epNN.json から作る。ここは直接直さない)
 const CN_SC={}, CN_DIR={}, CN_TOD={"c40_01_1":"noon","c40_01_3":"night","c40_02_1":"noon","c40_02_3":"noon","c40_03_1":"night","c40_03_3":"morning","c40_04_1":"noon","c40_04_3":"evening","c40_05_1":"noon","c40_05_3":"night","c40_05_5":"noon","c40_06_1":"evening","c40_06_3":"night","c40_07_1":"noon","c40_07_3":"evening","c40_07_5":"evening","c40_08_1":"night","c40_08_2":"dawn","c40_09_1":"dawn","c40_09_3":"evening","c40_10_1":"noon","c40_10_3":"evening","c40_11_1":"evening","c40_11_3":"dawn","c40_12_1":"noon","c40_12_2":"noon","c40_13_1":"noon","c40_13_3":"evening","c40_14_1":"noon","c40_14_3":"night","c40_15_1":"dawn","c40_15_3":"evening","c40_16_1":"noon","c40_16_3":"night","c40_17_1":"night","c40_17_3":"noon","c40_18_1":"noon","c40_18_3":"noon","c40_19_1":"night","c40_19_3":"dawn","c40_20_1":"morning","c40_20_3":"morning","c40_21_1":"noon","c40_21_3":"evening","c40_22_1":"noon","c40_22_3":"noon","c40_22_5":"noon","c40_23_1":"morning","c40_23_3":"morning","c40_23_5":"noon","c40_24_1":"evening","c40_24_3":"night","c40_25_1":"noon","c40_25_3":"night","c40_26_1":"dawn","c40_26_3":"morning","c40_27_1":"noon","c40_27_3":"evening","c40_28_1":"noon","c40_28_3":"noon","c40_29_1":"noon","c40_29_3":"evening","c40_30_1":"noon","c40_30_3":"noon","c40_30_5":"evening","c40_31_1":"noon","c40_31_3":"evening","c40_32_1":"dawn","c40_32_2":"morning","c40_33_1":"night","c40_33_3":"night","c40_34_1":"noon","c40_34_3":"evening","c40_35_1":"night","c40_35_3":"night","c40_36_1":"night","c40_36_3":"night","c40_37_1":"noon","c40_37_3":"noon","c40_37_5":"noon","c40_38_1":"evening","c40_38_3":"night","c40_39_1":"night","c40_39_3":"morning","c40_40_1":"morning","c40_40_2":"morning"};
