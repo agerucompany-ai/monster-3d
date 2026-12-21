@@ -872,7 +872,7 @@ function fusionResult(a,b){
   if(!a||!b||a.uid===b.uid||a.owner!==b.owner) return null;
   if(BT._forceEvo) return fusePair(a.mid,b.mid);   // 2026-11-20 台本どおりの融合(opts.script.fuse)
   if(!fuseWindow(a.owner)) return null;
-  if(!(a.evo||b.evo) && !fuseRelaxed(a.owner)) return null;   // 少なくとも片方は戦闘中に進化したLv2(味方が倒されていれば不要)
+  if(a.owner!==0 && !(a.evo||b.evo) && !fuseRelaxed(a.owner)) return null;   // 少なくとも片方は戦闘中に進化したLv2(味方が倒されていれば不要)。2026-12-22 オーナー「ゴッドヘラクになれん・ファイアレクスには負けてなれた」「素材を持ってたら融合できる」: こちらの子はこの決まりなし(敵だけ)
 
   const fid=fusePair(a.mid,b.mid);   // 2段目か3段目どうし・決まった組(recipe)だけ
   if(fid!=null && !fuseKnownOk(a.owner, fid)) return null;   // 2026-10-28: 自分は覚えた融合の仕方だけ(player.fusionKnown)
@@ -881,7 +881,7 @@ function fusionResult(a,b){
 // 2026-10-28 オーナー「融合の仕方を覚える」: player.fusionKnown(融合体idの配列)を渡した時、自分の子はその融合だけ。渡さない(CPU対戦など)=全部・敵(AI)は今まで通り
 // 2026-10-30 バグ直し: ふつうの人(kind:'trainer')は融合しない(enemy.ai.fuse:true の時だけ)。エジプト後半の人の2体が1手目に融合して 体力1万の子になり、勝率3〜13%(tune_v4)になっていた。使い手(master)・古代・ボスはそのまま
 function fuseHintOf(fid){ try{ const P=(typeof window!=='undefined')&&window.Progress; const t=P&&P.fuseHint?P.fuseHint(fid):''; return t?'：'+t:''; }catch(e){ return ''; } }   // 2026-11-19 覚え方を出す
-function fuseKnownOk(owner, fid){ if(owner===1 && BT.opts && BT.opts.enemyNoFuse) return false; if(owner===1 && BT.kind==='trainer' && !(BT.diff&&BT.diff.fuse)) return false; return owner!==0 || ONLINE || !BT.fuseKnown || BT.fuseKnown.has(+fid); }   // 2026-10-28 物語: enemyNoFuse=敵の融合はエジプト11まで無し
+function fuseKnownOk(owner, fid){ if(owner===1 && BT.opts && BT.opts.enemyNoFuse) return false; if(owner===1 && BT.kind==='trainer' && !(BT.diff&&BT.diff.fuse)) return false; return true; }   /* 2026-12-22 オーナー「素材を持ってたら融合できる」: 覚えた融合の仕方(fusionKnown)で止めない。素材の2体(2段目以上)がそろえば融合できる */   // 2026-10-28 物語: enemyNoFuse=敵の融合はエジプト11まで無し
 function attackTargets(u, range){
   if(V2ON()) return attackTargetsV2(u, (range&&typeof range==='object')?range:null);   // 技 v2: 2つめは技
   if(!canAttack(u)) return [];
