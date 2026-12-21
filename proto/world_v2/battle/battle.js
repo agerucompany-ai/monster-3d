@@ -359,7 +359,7 @@ function spdE(att, def){ const a=spdOf(att), d=spdOf(def); return (d-a)/(d+a); }
 const HIT_DIST=[0, 0.10, 0, -0.10, -0.18, -0.25];
 function hitDist(att, def){ if(!att||!def||att.r==null||def.r==null) return 0; const d=Math.max(Math.abs(att.r-def.r), Math.abs(att.c-def.c)); return HIT_DIST[Math.min(d, HIT_DIST.length-1)]||0; }
 function hitChance(att, def, mv, area){ const h=hitChance0(att, def, mv, area); if(!mv || mv.target==='self' || mv.target==='ally' || mv.target==='ally_all' || mv.category==='heal') return h; return Math.max(0.4, Math.min(1, h+hitDist(att, def))); }
-function hitChance0(att, def, mv, area){ if(!mv || mv.target==='map') return 1; const E=V2.EVADE; let ev=Math.max(E.min, Math.min(E.max, E.base+E.k*spdE(att,def)))+(terrFx(mon(def), state.terrain[def.r][def.c], 'evade')?TERR_FX.evade:0)+((T3()&&def.blur&&(state.ht||0)<def.blur)?TACT.charge.windEvade:0); if(area) ev*=E.areaX;   // 森(森)・闇(遺跡・瘴気)はよけやすい
+function hitChance0(att, def, mv, area){ if(!mv || mv.target==='map') return 1; const E=V2.EVADE; let ev=Math.max(E.min, Math.min(E.max, E.base+E.k*spdE(att,def)))+(terrFx(mon(def), state.terrain[def.r][def.c], 'evade')?TERR_FX.evade:0)+((T3()&&def.blur&&(state.ht||0)<def.blur)?TACT.charge.windEvade:0)+((state.cmbGrove&&state.cmbGrove[def.r+','+def.c]===def.owner)?(TACT.combo.grove||0.15):0);   /* 合体攻撃で育てた森: 育てた側のよけ+ */ if(area) ev*=E.areaX;   // 森(森)・闇(遺跡・瘴気)はよけやすい
   return Math.max(V2.minHit, Math.min(1,((mv.hit!=null?mv.hit:100)/100)*(1-ev))); }
 function critChance(att, def, mv){ if(!mv) return 0; return Math.max(0, ((mv.crit||0)+V2.CRIT.base)/100*Math.max(0.5, Math.min(1.5, 1-spdE(att,def)))); }
 // 2026-11-15 段のちがいの補正: 進化した子は体力・攻撃とも約3倍なので、そのままだと進化前の子を1回でたおす(ダメージを4回で倒れるくらいにそろえたあと)。
@@ -903,7 +903,7 @@ function canAttack(u){
   if(!V2ON() && !canAtkMP(u)) return false;        // 攻撃MP切れ（ボスは無限）。技 v2 は技ごとの回数(moveUsable)
   return true;
 }
-function canMove(u){ if(u.wait) return false; return (!u.moved && !u.acted) || (u.away>0 && u.acted); }  // 攻撃/進化/融合後は移動できない(戦術v3: 風は攻撃のあと away マスまで下がれる)
+function canMove(u){ if(u.wait||u.cRoot) return false; return (!u.moved && !u.acted) || (u.away>0 && u.acted); }  // 攻撃/進化/融合後は移動できない(戦術v3: 風は攻撃のあと away マスまで下がれる)
 function castleAdjacent(u){ return false; }   // 城は廃止
 
 function typeBonus(at,dt){ return (STRONG[at]||[]).includes(dt)?0.2:0; }
@@ -1015,6 +1015,7 @@ function hitOne(att, t, mv, area, sure){   // 1体に当てる。戻り値 {dmg,
     else if(KO_CAP && !att.anc && !t.anc && !t.isBoss) dmg=Math.min(dmg, Math.ceil((t.maxhp||1)*KO_CAP)); }   // 2026-11-15 1回の技で 最大体力の KO_CAP まで(会心・連続技・段のちがいでも 1回では倒れない=いちばん速くて2回)
   if(crit && state.stats){ const s=state.stats.crit||(state.stats.crit=[0,0]); s[att.owner]++; }
   const adv=isFoe && mvBonusT(mv,mon(t))>0, res=isFoe && mvPenaltyT(mv,mon(t))<0;
+  if(isFoe){ t.cHitC=(t.cHitC||0)+1; att.cAtk=1; }   /* 合体攻撃の条件 */
   if(dmg>0){ t.hp-=dmg; floatText(t.r,t.c,`-${dmg}`, adv?'#ffd24a':(res?'#aab4c0':(t.owner===0?'#ff7a5a':'#ffb0a0')), adv?'num weak':(res?'num res':'num')); if(crit) floatText(t.r,t.c,'会心!','#fff07a','tag'); if(isFoe) gimWallHit(t); }
   let kill=false;
   if(t.hp<=0){ const wasLeader=!!t.leader; if(killUnit(t)){ kill=true; if(t.owner===1) state.killLv=(state.killLv||0)+mon(t).level; toast(`${wasLeader?'リーダーの ':''}${mon(t).name} を撃破！`); } }
@@ -1508,10 +1509,11 @@ function startTurn(side){
   if(side===0 && !BT.headless){ const d=$id('ovDetail'); if(d) d.style.display='none'; }
   repairBoard();   // ターン開始ごとに盤を健全化(重なり/ゴースト/盤外を修復)
   state.cur=side; state.ht=(state.ht||0)+1; if(side===0) windTick();   // 2026-11-29 風の決まり(交互の順番)   // 技 v2: 半ターンの数(強化・弱体が切れる時)
+  cmbFireTick(alive(side), side===0);
   for(const u of alive(side)){ u.moved=false; u.acted=false; if(u.ancTired) u.ancTired=false;   // 古代テリオンの「隙」は自分の手番の始めまで
     hideCoolTick(u);
   }
-  for(const u of alive(side).slice()){ applyStatusTick(u); }   // 状態異常の解決（撃破あり得る）
+  cmbRoll(alive(side), false);   /* 合体攻撃の条件(攻撃を受けた回数)・休み・足止め */ for(const u of alive(side).slice()){ applyStatusTick(u); }   // 状態異常の解決（撃破あり得る）
   if(state.sp) spTurnStart(side);   // 2026-10-31 専用の盤(水が上がる)
   if(T3()){ for(const u of alive(side)){ u.sr=u.r; u.sc=u.c; u.away=0; } }   // 戦術v3: 突進の起点
   if(T3()){ const tot=Object.values(state.units).reduce((a,x)=>a+Math.max(0,x.hp),0)+Object.keys(state.units).length*1e6; state.idle=(state._idleHp===tot)?(state.idle||0)+1:0; state._idleHp=tot; }   // 戦術v3: 体力が動かない手番の数
@@ -1607,7 +1609,7 @@ function spdQueue(n){ const S=state.spd, out=[]; const cu=state.units[S.cur]; if
 function spdRowHTML(){ return '<div class="qrow">'+spdQueue(10).map(x=>x.sep?'<i class="qs"></i>':`<img class="${x.u.owner===0?'me':'foe'}${x.cur?' cur':''}" src="${IMG[x.u.mid]}" alt="">`).join('')+'</div>'; }
 function spdBegin(){ state.spd={cur:null, tie:0, n:0, last:null}; state.ht=(state.ht||0)-1; spdRound(true); spdNext(); }
 function spdRound(first){ const S=state.spd; if(!first) S.tie=1-S.tie; state.ht=(state.ht||0)+2;   // 強化・弱体は「半ターン」で数えている → 1ラウンド=2
-  for(const u of Object.values(state.units)){ u.sdone=false; u.wait=true; u.moved=false; u.acted=false; }
+  for(const u of Object.values(state.units)){ u.sdone=false; u.wait=true; u.moved=false; u.acted=false; }  if(!first) cmbFireTick(Object.values(state.units), true); cmbRoll(Object.values(state.units), true);   // 合体攻撃: 燃えているマス・攻撃を受けた回数・休み・足止め
   if(state.sp) spTurnStart(0);   // 水の盤: ラウンドごとに水位
   if(T3()){ const tot=Object.values(state.units).reduce((a,x)=>a+Math.max(0,x.hp),0)+Object.keys(state.units).length*1e6; state.idle=(state._idleHp===tot)?(state.idle||0)+2:0; state._idleHp=tot; }   // 交互の2手番ぶん
   if(!BT.headless){ const fx=finalX(); if(fx>1&&!BT.quietTL){ showBanner(`${IC('warn')}決戦 ダメージ+${Math.round((fx-1)*100)}%`); if(state.turn===finalStart()) toast(`決戦！ 残り${MAX_TURN-state.turn+1}ターン・ダメージが上がる`); } }
@@ -1872,7 +1874,7 @@ function aiOneUnit(u){
   // 合体攻撃: トリオが揃い射程内に敵がいれば放つ
   if(!T3() && comboFor(u) && alive(foe).some(e=>e.dug<=0 && cheby(e,u)<=4)){ if(doCombo(u)) return; }
   if(!aiGaugeEvo(u) && canAwaken(u)) doAwaken(u);
-  if(T3()){ const cp=aiComboPlan(u); if(cp){ doComboV3(u, cp.c, cp.t); return; } }   // 戦術v3: シリーズの合体攻撃(動く前)
+  if(T3()){ const cp=aiComboPlan(u); if(cp){ doPairCombo(u, cp.c, cp.t); return; } }   // 合体攻撃(動く前)
   // 融合: 届く/隣のLv2と組めるなら融合してから攻撃
   const fz=aiFuseCell(u);
   if(fz){ moveUnit(u,fz[0],fz[1]); const nu=unitAt(fz[0],fz[1]); if(nu && nu.owner===me && state.phase!=='end') aiStrike(nu); return; }
@@ -1891,7 +1893,7 @@ function aiOneUnit(u){
   if(best && (best[0]!==u.r || best[1]!==u.c)){ moveUnit(u,best[0],best[1]); }
   const u2=state.units[u.uid]; if(!u2 || state.phase==='end') return;
   if(!aiGaugeEvo(u2) && canAwaken(u2)) doAwaken(u2);
-  if(T3()){ const cp=aiComboPlan(u2); if(cp){ doComboV3(u2, cp.c, cp.t); return; } }   // 戦術v3: 動いた後に仲間がそろえば合体
+  if(T3()){ const cp=aiComboPlan(u2); if(cp){ doPairCombo(u2, cp.c, cp.t); return; } }   // 戦術v3: 動いた後に仲間がそろえば合体
   aiStrike(u2);
   if(T3()) aiAway(u2);   // 戦術v3: 風のヒット＆アウェイ
 }
@@ -5077,12 +5079,12 @@ function feedUnit(a, t, k){ if(!a||!t||!MEAT[k]||!((STORY.items[k]||0)>0)||a.act
   if(!(STORY.items[k]>0)) BT.meatSel=MEAT_KEYS.find(x=>(STORY.items[x]||0)>0); clearSel(); return true; }
 // ---- 待った（1手戻す）----
 let undoStack=[];
-function snapshot(){ return JSON.stringify({units:state.units, board:state.board, energy:state.energy, flags:state.flags, items:state.items, castleHP:state.castleHP, killLv:state.killLv||0, uidSeq, fed:Object.assign({},BT.fed||{}), sp:spSnap(), gim:state.gim||null, terr:state.gim?state.terrain:null, spd:state.spd?state.spd.cur:null}); }
+function snapshot(){ return JSON.stringify({units:state.units, board:state.board, energy:state.energy, flags:state.flags, items:state.items, castleHP:state.castleHP, killLv:state.killLv||0, uidSeq, fed:Object.assign({},BT.fed||{}), sp:spSnap(), gim:state.gim||null, terr:state.terrain, cmb:{used:state.comboUsed||null, lava:state.cmbLava||null, flat:state.cmbFlat||0, fire:state.cmbFire||null, grove:state.cmbGrove||null, h:state.cmbH||null, t:state.cmbT||0, fallen:state.fallen||null, koN:state.koN||null}, spd:state.spd?state.spd.cur:null}); }
 function pushUndo(){ if(state.cur!==0||state.phase!=='battle')return; undoStack.push(snapshot()); if(undoStack.length>40)undoStack.shift(); }
 function doUndo(){
   if(!undoStack.length){ toast('待ったできる手がない'); return; }
   const s=JSON.parse(undoStack.pop());
-  state.units=s.units; state.board=s.board; state.energy=s.energy; state.flags=s.flags; state.items=s.items; state.castleHP=s.castleHP; state.killLv=s.killLv||0; uidSeq=s.uidSeq; if(s.fed) BT.fed=s.fed; if(s.sp) state.sp=s.sp; if(s.gim){ state.gim=s.gim; if(s.terr&&JSON.stringify(s.terr)!==JSON.stringify(state.terrain)){ state.terrain=s.terr; gimRedraw(); } } if(state.spd&&s.spd!=null) state.spd.cur=s.spd;
+  state.units=s.units; state.board=s.board; state.energy=s.energy; state.flags=s.flags; state.items=s.items; state.castleHP=s.castleHP; state.killLv=s.killLv||0; uidSeq=s.uidSeq; if(s.fed) BT.fed=s.fed; if(s.sp) state.sp=s.sp; if(s.gim) state.gim=s.gim; if(s.cmb){ const hk=JSON.stringify(state.cmbH||null)+(state.cmbFlat||0); state.comboUsed=s.cmb.used||[{},{}]; state.cmbFire=s.cmb.fire||undefined; state.cmbLava=s.cmb.lava||undefined; state.cmbGrove=s.cmb.grove||undefined; state.cmbH=s.cmb.h||undefined; state.cmbFlat=s.cmb.flat||0; state.cmbT=s.cmb.t; if(s.cmb.fallen) state.fallen=s.cmb.fallen; if(s.cmb.koN) state.koN=s.cmb.koN; if(hk!==JSON.stringify(state.cmbH||null)+(state.cmbFlat||0)) gimRedraw(); cmbMarks(); } if(s.terr&&JSON.stringify(s.terr)!==JSON.stringify(state.terrain)){ state.terrain=s.terr; gimRedraw(); } if(state.spd&&s.spd!=null) state.spd.cur=s.spd;
   sel=null; selMode='none'; selMoves=null; selAtks=null; selMove=null; clearHL();
   buildStructures(); syncUnits(); updateUI(); if(state.spd){ const cu=state.units[state.spd.cur]; if(cu&&cu.owner===0) selectUnit(cu); }
   toast('待った（1手戻した）');
@@ -5195,9 +5197,7 @@ function updateUI(){ if(BT.headless) return;
       ac.appendChild(row);
       ac.appendChild(mkbt(IC('cancel')+'もどる','',true,()=>{ selMode=canMove(sel)?'move':'attack'; recompute(); drawSelHL(); updateUI(); }));
     } else if(T3() && selMode==='combo' && selCombo){   // 戦術v3: 合体攻撃のねらい(相手をタップ)
-      const c=selCombo.c, team=comboTeam(sel,c)||[]; const row=document.createElement('div'); row.className='tinfo'; row.innerHTML=`<b>${icTag('combo')}${icTag(c._s.icon||'combo')}${escH(c.name)}</b>`+team.map(x=>`<img src="${IMG[x.mid]}" style="width:28px;height:28px;border-radius:6px;object-fit:cover;vertical-align:middle">`).join('')+`<span class="ex">${V2ON()?`${icTag('area')}${comboReach(c)}マス・敵${comboTargets(sel,c).length}体`:`${icTag('single')}${c.range}${c.area?'・'+icTag('area')+c.area:''}`}・闘気-${comboCost(c)}</span>`; ac.appendChild(row);
-      if(V2ON()){ const bt=comboBestT(sel,c); ac.appendChild(mkbt(`${IC('combo')}撃つ`,'go', !!bt, ()=>{ const t=comboBestT(sel,c); if(!t) return; pushUndo(); const ok=doComboV3(sel, c, t); if(!ok) undoStack.pop(); selCombo=null; reselectAfter(); })); }
-      ac.appendChild(mkbt(IC('cancel')+'解除','',true,()=>{ selCombo=null; selMode=canMove(sel)?'move':'attack'; recompute(); drawSelHL(); updateUI(); }));
+      comboAimUI(ac);
     } else if(V2ON() && selMode==='attack'){
       if(selMove && !sel.acted && (selMove.target==='map' || noAimMove(selMove))){ const okU = selMove.target==='map' ? (moveUsable(sel,selMove) && mapUnits(sel,selMove,selAim).some(x=>x.owner!==sel.owner)) : supportReady(sel,selMove);
         ac.appendChild(mkbt(`${IC(selMove.target==='map'?'map':'atk')}${mvNameR(selMove)}`,'go', !!okU, ()=>{ useSelMoveV2(); })); }
@@ -5598,7 +5598,7 @@ const TACT={ on:true,
   first:{mode:null, turns:1, gauge:{1:0, 2:0, 3:0}, guard:{1:0, 2:0, 3:0}, skip:['wild','ancient']},   // 2026-10-31 オーナー「先手が絶対有利・後手が有利はあり得ない」: 後手を助ける決まり(後手の闘気50/30・3段目の守り+50%)はなくした(前＝mode:'guard+gauge' gauge{1:50,2:30} guard{3:0.5})。'noatk'(先手の1ターン目攻撃なし)も使わない。   // 段ごと(BT.startStage): 1段目=闘気50・2段目=闘気30(2026-10-29 進化の2段構えで 闘気でどこでも進化できるので 70→30・40→50。sim_tactics3 A 150試合で先手 53/46/48%)・3段目=最初の相手の手番だけ守り+50%   // 先手と後手(sim_tactics3.js A で決めた 2026-10-28): 後手(相手)の子は闘気40から(3段目から始まる戦いはなし=もとから後手が少し有利)。'noatk'=先手は1ターン目攻撃なし / 'guard'=後手は turns 回目の手番まで守り+guard / 'guard+gauge' / null=なし
   behind:{share:0.45, gaugeMax:1.8, gaugeK:3.0, healX:1.3, evoHeal:0.45, evoAtk:0.2, evoTurns:2, selfHp:0.5},   // 背水・土壇場進化
   healGauge:10,                                           // 回復の技を使った子の闘気
-  combo:{k:1.0, sumMin:1.2, minX:1.0,   /* 2026-11-20 オーナー「合体攻撃の攻撃力も弱そう」: k 0.55→0.85・下限 1.1→1.5(2体の合体=単独の約2倍・3体=約3.4倍。前は2体で単独の1.2〜1.5倍=2体が別々に打つより弱かった) */ reach:3, gather:2, power:100, mult2:1.15, mult3:1.35, small:{1:0.2, 2:0.1}, gauge:0, cost:{2:35, 3:25}},   /* 2026-12-13 オーナー「敵の合体攻撃の攻撃力が高すぎる」→「上限とかじゃなくて、他の技とのバランス」: 式を作り直した(comboDmgP)。前は 参加した子のいちばん強い技の合計×1.2以上が 範囲の相手ひとりひとりに入り(同じLv・同じ隊どうしで1体あたり最大体力の84〜148%・ふつうの技は20%・大技は34%)、ふつうの技の「1回の技で最大体力の55%まで」も掛かっていなかった。今は 合計×倍率を 当たる相手の数で分ける・下は いちばん強い1つ(minX 1.5→1.0)。足す1発ずつは ふつうの技と同じ55%まで・倍率は1.2。相手もこちらも同じ式(相手だけの上限 foeCap は外した) */   // cost=参加する子それぞれが使う闘気(2体の合体/3体の合体)
+  combo:{k:1.0, sumMin:1.2, minX:1.0,   /* 2026-11-20 オーナー「合体攻撃の攻撃力も弱そう」: k 0.55→0.85・下限 1.1→1.5(2体の合体=単独の約2倍・3体=約3.4倍。前は2体で単独の1.2〜1.5倍=2体が別々に打つより弱かった) */ reach:3, gather:2, power:100, mult2:1.15, mult3:1.35, small:{1:0.2, 2:0.1}, gauge:0, cost:{2:0, 3:0}, side:0.7, bonusMax:1.5, grove:0.15},   /* 2026-12-13 オーナー「敵の合体攻撃の攻撃力が高すぎる」→「上限とかじゃなくて、他の技とのバランス」: 式を作り直した(comboDmgP)。前は 参加した子のいちばん強い技の合計×1.2以上が 範囲の相手ひとりひとりに入り(同じLv・同じ隊どうしで1体あたり最大体力の84〜148%・ふつうの技は20%・大技は34%)、ふつうの技の「1回の技で最大体力の55%まで」も掛かっていなかった。今は 合計×倍率を 当たる相手の数で分ける・下は いちばん強い1つ(minX 1.5→1.0)。足す1発ずつは ふつうの技と同じ55%まで・倍率は1.2。相手もこちらも同じ式(相手だけの上限 foeCap は外した) */   // cost=参加する子それぞれが使う闘気(2体の合体/3体の合体)
   bal:{光:{atk:1.15,def:1.05}, 水:{atk:0.9,def:0.97}, 氷:{atk:1.45,def:1.12}, 森:{atk:1.45,def:1.08}, 地:{atk:1.25,def:1.05}, 闇:{atk:1.3,def:1.05}, 竜:{atk:1.2,def:1.03}, 炎:{atk:0.95}, 雷:{atk:1.25}, 風:{atk:1.2,def:1.05}},   // 2026-11-01 夕 真ん中に水を必ず置いたあと 水0.8/0.92→0.9/0.97(study_types 水 M 34→48%)。2026-11-01 盤に水を足したあと 水1.45/1.12→0.8/0.92・雷1.04→1.25(study_types 海の盤・水の少ない盤・ぜんぶ)。2026-11-01 光・風・水の決まりのあと study_types で 光1/1→1.15/1.05・風1.03→1.2/1.05・森1.28/1.06→1.45/1.08   // タイプごとの {atk, def} の倍率(バランスのつまみ)。2026-10-30 タイプ相性の作り直しのあと sim/study_types.js(タイプだけの隊)で合わせた。2つのタイプの子は 両方を掛ける。2026-10-31 オーナー「光 弱すぎちゃう？」: 光は atk0.7/def0.88→1/1(体の数の攻撃×0.92も戻した)
   ai:{formation:20, cover:8, healLeader:0.75, zoneEvo:600, fusePull:45, fuseAdj:350, comboVsSolo:0.6, placeCombo:90, placeFuse:160},   // 2026-11-19 オーナー「オートは融合と合体攻撃を積極的に・初期配置も・敵も同じ」: formation 10→40・融合の引き寄せ 25→45・隣 160→350・合体は単独の6割の点でも撃つ・配置で合体/融合の相手のそば   // zoneEvo=進化のマスに入る点(2026-10-29 進化の2段構え)
   final:{left:8, step:0.35},
@@ -5722,96 +5722,280 @@ function firstSetup(){ if(!T3()) return; const F=TACT.first, md=String(F.mode||'
 function behindOf(o){ return T3() && !!state && state.phase==='battle' && hpShare(o)<TACT.behind.share; }
 // ---- シリーズと合体攻撃(data/series.json) ----
 let SERIES=[]; const SERIES_OF={};
-function applySeries(data){ SERIES=((data&&data.series)||[]).filter(s=>!s.off);   /* 2026-12-17 オーナー「エジプトはなくす」: series.json で "off":true のシリーズ(エジプトの神と合体攻撃4つ)は読まない(データは残す) */ for(const k in SERIES_OF) delete SERIES_OF[k];
+function applySeries(data){ applyPairs(data); SERIES=((data&&data.series)||[]).filter(s=>!s.off);   /* 2026-12-17 オーナー「エジプトはなくす」: series.json で "off":true のシリーズ(エジプトの神と合体攻撃4つ)は読まない(データは残す) */ for(const k in SERIES_OF) delete SERIES_OF[k];
   for(const s of SERIES){ const ids=new Set(); for(const b of (s.lines||[])) for(const id of lineUpIds(+b)) ids.add(id); for(const f of (s.fusions||[])) if(MID[+f]) ids.add(+f);
     if(Array.isArray(s.types)) for(const m of MONSTERS) if(s.types.some(ty=>hasType(m,ty))) ids.add(m.id);
-    s._ids=ids; for(const id of ids) (SERIES_OF[id]||(SERIES_OF[id]=[])).push(s); for(const c of (s.combos||[])) c._s=s; } }
+    s._ids=ids; for(const id of ids) (SERIES_OF[id]||(SERIES_OF[id]=[])).push(s); } }
 function seriesOf(mid){ return SERIES_OF[mid]||[]; }
 function lineKey(mid){ const m=MID[mid]; return (m&&m.role==='fusion')?m.id:baseFormId(mid); }
+// ---- 合体攻撃(2026-12-21 オーナー: 決まった2系統の組 30本。data/series.json の pairs・名前は Gemini) ----
+//   組む2体 = 表の a系統 と b系統(1〜3段目のどれでも。融合・古代は入らない)。2体が TACT.combo.gather マス以内・どちらもまだ行動していない・Lv15 から・その側で1戦1回。
+//   出せる条件(cond)は cmbCond、当たる形(shape)は cmbCells、技ごとの地形の働きは CMB_X。闘気は使わない(条件が代わり)。
+//   強さ = 2体それぞれが その相手にいちばん効く技のダメージ(1発ずつは ふつうの技と同じ「最大体力の55%まで」)の平均 × 表の倍率 × 地形のおまけ(合わせて1.5倍まで)。範囲の技で ねらった相手いがいは ×TACT.combo.side
+let PAIRS=[]; const PAIR_OF={};
+function applyPairs(data){ PAIRS=((data&&data.pairs)||[]).filter(c=>c&&!c.off&&MID[+c.a]&&MID[+c.b]); for(const k in PAIR_OF) delete PAIR_OF[k];
+  for(const c of PAIRS){ c.a=+c.a; c.b=+c.b; c.fx=c.fx||{}; c.shape=c.shape||{k:'single'}; c.range=c.range||[1,2]; for(const b of [c.a,c.b]) for(const id of lineUpIds(b)){ const L=PAIR_OF[id]||(PAIR_OF[id]=[]); if(!L.includes(c)) L.push(c); } } }
+function pairsOf(mid){ const m=MID[mid]; return (m&&m.role!=='fusion'&&PAIR_OF[mid])||[]; }
 function comboUsed(o, c){ return !!(state && state.comboUsed && state.comboUsed[o] && state.comboUsed[o][c.id]); }
 // 2026-11-29 オーナー「合体攻撃ができるレベルも設定しないと。序盤でされたらきつい」: 合体に入れるのは Lv15 から(敵も味方も)。覚えた時は progress.js が勝負のあとに出す
 const COMBO_LV=15; window.COMBO_LV=COMBO_LV;
 function comboOk(x){ return !!x && !x.acted && !(x.dug>0) && !x.anc && !(x.freeze>0) && !firstNoAtk(x) && lvOf(x)>=COMBO_LV; }
-// 合体の組(呼んだ子 u ＋ 2マス以内の同じシリーズの仲間)。need/needAny を満たす組の中で攻撃の合計がいちばん大きい物
-function comboCost(c){ const n=Math.max(2,c.n||2); return (TACT.combo.cost&&TACT.combo.cost[n>=3?3:2])||0; }
-function comboTeam(u, c){ const s=c._s; if(!s || !s._ids.has(u.mid) || !comboOk(u)) return null; const n=Math.max(2,c.n||2); const cost=comboCost(c); if(gaugeOf(u)<cost) return null;
-  const P=alive(u.owner).filter(a=>a.uid!==u.uid && comboOk(a) && s._ids.has(a.mid) && cheby(a,u)<=TACT.combo.gather && gaugeOf(a)>=cost);
-  if(P.length<n-1) return null; let best=null, bs=-1;
-  const test=(mem)=>{ const ks=mem.map(x=>lineKey(x.mid)); const used=new Set();
-    for(const nd of (c.need||[])){ const i=ks.findIndex((k,j)=>k===+nd && !used.has(j)); if(i<0) return; used.add(i); }
-    if(c.needAny){ const ids=c.needAny.ids.map(Number); if(new Set(ks.filter(k=>ids.includes(k))).size<(c.needAny.k||1)) return; }
-    const sc=mem.reduce((a,x)=>a+mon(x).atk*(x.atkX||1),0); if(sc>bs){ bs=sc; best=mem.slice(); } };
-  const rec=(st, mem)=>{ if(mem.length===n){ test(mem); return; } for(let i=st;i<P.length;i++){ mem.push(P[i]); rec(i+1,mem); mem.pop(); } };
-  rec(0,[u]); return best; }
-// 2026-11-01 オーナー「合体攻撃は複数攻撃にして。射程最低3くらい」: 合体を始めた子(中心)から comboReach マス以内(盤のマス・ななめも1)の 敵みんなに当たる(味方には当たらない)
-function comboReach(c){ return V2ON()?Math.max(TACT.combo.reach||3, c.range||0):c.range; }
-function comboTargets(u, c){ const R=comboReach(c); return alive(1-u.owner).filter(e=>!(e.dug>0) && cheby(e,u)<=R); }
-function comboHits(u, c, t){ if(V2ON()) return comboTargets(u,c); if(!c.area) return [t]; return alive(1-u.owner).filter(e=>!(e.dug>0) && cheby(e,t)<=c.area); }
-function comboMult(c, team){ let m=c.mult!=null?c.mult:((c.n||2)>=3?TACT.combo.mult3:TACT.combo.mult2);
-  if(c.small!==false) for(const x of team){ const mm=mon(x); if(mm.role!=='fusion') m+=(TACT.combo.small[mm.level]||0); } m*=((TACT.combo.seriesX&&TACT.combo.seriesX[c._s.id])||1); return V2ON()?m*(TACT.combo.k!=null?TACT.combo.k:1):m; }   // 2026-11-01 k=全体のつまみ。下げても 敵ごとに「参加した子の一番効く単独の技×minX」より下にはしない(comboDmgP)=合体は 単独より必ず強い   // seriesX=シリーズごとのつまみ
-// 2026-11-01 オーナー「合体攻撃は 全員の1番強い攻撃を同時に打ち込むもの。タイプもそれぞれの技のタイプ」:
-//   参加した子それぞれが その相手に一番ダメージの大きい攻撃の技(回数が残っている・マップの技も含む・射程は合体の決まりで当たる前提)を撃ち、
-//   技のタイプ(2つのタイプの技はよく効く方)・その子の攻撃力で calcDamageV2 → 足して 合体の倍率(comboMult)を掛ける。前は 1体あたり威力100・その子のタイプ だった
+function cmbWant(u, c){ if(!u||u.anc||mon(u).role==='fusion') return null; const k=lineKey(u.mid); return k===c.a?c.b:(k===c.b?c.a:null); }
+function cmbMate(a, u, want){ return a.uid!==u.uid && !a.anc && mon(a).role!=='fusion' && lineKey(a.mid)===want; }
+// 組の相手(今すぐ撃てる子: 2マス以内・まだ行動していない)。いなければ null
+function cmbPartner(u, c){ const want=cmbWant(u,c); if(want==null||!comboOk(u)) return null; let best=null; for(const a of alive(u.owner)){ if(!cmbMate(a,u,want)||!comboOk(a)||cheby(a,u)>TACT.combo.gather) continue; if(!best||cheby(a,u)<cheby(best,u)) best=a; } return best; }
+// 組の相手が盤にいるか(条件・行動済みは見ない=灰色のボタン用)
+function cmbPresent(u, c){ const want=cmbWant(u,c); if(want==null) return null; let best=null; for(const a of alive(u.owner)){ if(!cmbMate(a,u,want)) continue; if(!best||cheby(a,u)<cheby(best,u)) best=a; } return best; }
+const CMB_WET=['water','sea'], CMB_COLD=['snow','ice'], CMB_COVER=['forest','ruins','gloom'], CMB_LAND=['plain','wasteland'];
+function cmbT(x){ return state.terrain[x.r][x.c]; }
+function cmbOn(x, L){ return L.includes(state.terrain[x.r][x.c]); }
+function cmbHitN(x){ return (x.cHitC||0)+(x.cHitP||0); }   // 前の相手の番から今までに攻撃を受けた回数(cmbRoll で1つ前へ送る)
+function cmbStage(e){ return (e.anc||mon(e).role==='fusion')?4:(mon(e).level||1); }
+function cmbBuffed(e){ return !!e.buf && ['atk','def'].some(k=>bufOn(e.buf[k]) && ((e.buf[k].x!=null?e.buf[k].x:(e.buf[k].add||0))>0)); }
+function cmbBig(e, u, p){ return !!e.leader || cmbStage(e)>Math.max(mon(u).level||1, mon(p).level||1); }
+// 手番の始め(交互=その側 / 素早さ順=ラウンドの頭に全員): 攻撃を受けた回数・攻撃したかを1つ前へ送る。休み(cRest)・足止め(cRoot)もここで数える
+function cmbRoll(us, spd){ for(const u of us){ u.cHitP=u.cHitC||0; u.cHitC=0; u.cAtkP=u.cAtk||0; u.cAtk=0;
+    if(u.cRoot===2) delete u.cRoot; else if(u.cRoot===1) u.cRoot=2;
+    if(u.cRest){ delete u.cRest; u.acted=true; u.moved=true; if(spd) u.sdone=true; if(!BT.headless) floatText(u.r,u.c,'休み','#cfd6ee','tag'); } } }
+function cmbRoot(e){ if(!state.units[e.uid]||e.anc) return; e.cRoot=(state.spd&&!e.sdone)?2:1; floatText(e.r,e.c,'足止め','#cfe0ff','tag'); }
+// 出せる条件(series.json の cond)。体力の条件は使わない(オーナー12/21「体力の条件省こうか」)
+function cmbCond(c, u, p){ const K=c.cond||{}, o=u.owner, me=alive(o), foe=alive(1-o), pr=[u,p], ko=(x)=>((state.koN&&state.koN[x])||0);
+  switch(K.k){
+    case 'bothHit': return pr.every(x=>cmbHitN(x)>0);
+    case 'stage2': return pr.some(x=>(mon(x).level||1)>=2);
+    case 'pairHit': return pr.some(x=>cmbHitN(x)>=(K.n||1));
+    case 'pairHitSum': return cmbHitN(u)+cmbHitN(p)>=(K.n||1);
+    case 'pairNear': return pr.some(x=>K.terr.some(t=>nearTerrain(x,t)));
+    case 'pairOn': return pr.some(x=>cmbOn(x,K.terr));
+    case 'pairAil': return pr.some(hasAnyStatus);
+    case 'allyAil': return me.filter(hasAnyStatus).length>=(K.n||1);
+    case 'allyDown': return ko(o)>=(K.n||1);
+    case 'downMore': return ko(o)>ko(1-o);
+    case 'outnumbered': return foe.length>me.length;
+    case 'lastTwo': return me.length===2;
+    case 'sandwich': return foe.some(e=>cheby(e,u)<=1&&cheby(e,p)<=1);
+    case 'cluster': return foe.some(a=>foe.some(b=>b!==a&&cheby(a,b)<=K.d&&foe.some(x=>x!==a&&x!==b&&cheby(x,a)<=K.d&&cheby(x,b)<=K.d)));
+    case 'surrounded': return pr.some(x=>foe.filter(e=>cheby(e,x)<=1).length>=(K.n||2));
+    case 'smallOrBig': return pr.every(x=>mon(x).level===1) || foe.some(e=>cmbStage(e)>=3);
+    case 'foeLeaderBack': { const L=leaderOf(1-o); return !!L && inCampRow(1-o,L.r); }
+    case 'foeBuffed': return foe.some(cmbBuffed);
+    case 'adjGauge': return cheby(u,p)<=1 && pr.every(x=>gaugeOf(x)>=(K.g||GAUGE_MAX));
+    case 'foeFaster': { const s=Math.max(spdOf(u),spdOf(p)); return foe.filter(e=>spdOf(e)>s).length>=Math.min(K.n||2, Math.max(1,foe.length)); }
+    case 'foeBigger': { const s=Math.max(mon(u).level||1,mon(p).level||1); return foe.some(e=>cmbStage(e)>s); }
+    case 'unhitFewer': return pr.every(x=>cmbHitN(x)===0) && me.length<foe.length;
+    case 'bigTarget': return foe.some(e=>cmbBig(e,u,p));
+    case 'foeOn': return foe.some(e=>cmbOn(e,K.terr));
+    case 'foeGauge': return foe.some(e=>gaugeOf(e)>=(K.g||GAUGE_MAX));
+  } return true; }
+function cmbTgtOk(c, u, p, e){ const k=(c.cond||{}).k; if(k==='sandwich') return cheby(e,u)<=1&&cheby(e,p)<=1; if(k==='bigTarget') return cmbBig(e,u,p); return true; }
+function cmbRange(c, u, p){ let hi=c.range[1]; if(c.rangeUp && [u,p].some(x=>cmbOn(x,c.rangeUp.terr))) hi+=c.rangeUp.n||1; return [c.range[0]||1, hi]; }
+function cmbDir(u, t){ return [Math.sign(t.r-u.r), Math.sign(t.c-u.c)]; }
+function cmbInB(r,c){ return r>=0&&c>=0&&r<NR&&c<NC; }
+// 当たるマス。t=ねらう相手(か {r,c})。line・twin・cone・rect は 呼んだ子から相手の向き(8方向)
+function cmbCells(c, u, p, t){ const S=c.shape, out=[], seen={}; const add=(r,cc)=>{ if(!cmbInB(r,cc)) return false; const k=r+','+cc; if(!seen[k]){ seen[k]=1; out.push([r,cc]); } return true; };
+  const d=cmbDir(u,t), k=S.k;
+  if(k==='single') add(t.r,t.c);
+  else if(k==='blast'){ const R=(S.r||1)+((S.wide&&S.wide.includes(state.terrain[t.r][t.c]))?1:0); for(let r=t.r-R;r<=t.r+R;r++) for(let cc=t.c-R;cc<=t.c+R;cc++) add(r,cc); }
+  else if(k==='cross'){ add(t.r,t.c); for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]) for(let i=1;i<=(S.r||1);i++) add(t.r+a*i,t.c+b*i); }
+  else if(k==='both'){ for(const x of [u,p]) for(let r=x.r-S.r;r<=x.r+S.r;r++) for(let cc=x.c-S.r;cc<=x.c+S.r;cc++) if(!(r===u.r&&cc===u.c)&&!(r===p.r&&cc===p.c)) add(r,cc); }
+  else if(k==='line'||k==='twin'){ if(!d[0]&&!d[1]) return out;
+    for(const x of (k==='twin'?[u,p]:[u])){ let len=S.len||3; if(S.ext&&cmbOn(x,S.ext.terr)) len+=S.ext.n||0; if(S.down&&(cellH(x.r,x.c)-cellH(t.r,t.c))>=HR.STEP) len+=S.down;
+      for(let i=1;;i++){ const r=x.r+d[0]*i, cc=x.c+d[1]*i; if(!cmbInB(r,cc)||spBlk(r,cc)) break; if(i>len){ if(!(S.slide&&i<=(S.max||len)&&S.slide.includes(state.terrain[r][cc]))) break; } add(r,cc); } } }
+  else if(k==='cone'||k==='rect'){ const L=S.len||2; if(!d[0]&&!d[1]) return out;
+    for(let a=-L;a<=L;a++) for(let b=-L;b<=L;b++){ if(!a&&!b) continue; let ok;
+      if(d[0]&&d[1]) ok=a*d[0]>=0&&b*d[1]>=0&&(a*d[0]>0||b*d[1]>0);
+      else { const f=d[0]?a*d[0]:b*d[1], s=Math.abs(d[0]?b:a); ok=f>=1&&f<=L&&s<=(k==='cone'?f:1); }
+      if(ok) add(u.r+a,u.c+b); } }
+  const X=CMB_X[c.id]; if(X&&X.more) for(const q of X.more(c,u,p,t,d)) add(q[0],q[1]);
+  return out; }
+function cmbSeen(c, e){ if(!e||e.gwatch) return false; return !!c.sky || (!(e.dug>0) && !isHidden(e)); }
+// ねらえる相手
+function cmbTargets(c, u, p){ const rg=cmbRange(c,u,p), k=c.shape.k, pt=(k==='single'||k==='blast'||k==='cross'); const out=[];
+  for(const e of alive(1-u.owner)){ if(!cmbSeen(c,e)||!cmbTgtOk(c,u,p,e)) continue;
+    if(pt){ const dd=cheby(e,u); if(dd<rg[0]||dd>rg[1]) continue; out.push(e); }
+    else if(cmbCells(c,u,p,e).some(q=>q[0]===e.r&&q[1]===e.c)) out.push(e); }
+  return out; }
+function cmbHits(c, u, p, t, cells){ const out=[]; for(const [r,cc] of cells){ const e=unitAt(r,cc); if(e&&e.owner!==u.owner&&(e===t||(!(e.dug>0)&&!e.gwatch))&&!out.includes(e)) out.push(e); } if(t.uid!=null&&!out.includes(t)) out.unshift(t); return out; }
 function comboMvDmg(x, t, mv, c){ const pc=(c&&c.fx&&c.fx.pierce)||0, ef=mv.effect||{};
   const m2=Object.assign({}, mv, {_combo:true, hit:100, effect:Object.assign({}, ef, {pierce:Math.max(pc, ef.pierce||0)})});
-  return calcDamageV2(x,t,m2)*(ef.hits||1)*(1+chargeX(x,mv)); }   // _combo=かげ・突進の判定を外す(突進はその子の技として足す)
+  return calcDamageV2(x,t,m2)*(ef.hits||1); }   // _combo=かげ・突進の判定を外す
 function comboPick(x, t, c){ let best=null;
-  for(const mv of movesV2(x)){ if(!isOffense(mv) || !(mv.power>0) || usesLeft(x,mv)<1) continue; const d=comboMvDmg(x,t,mv,c); if(!best||d>best.d) best={x, mv, d}; }
-  if(best) return best; const mv={id:'_combo', power:TACT.combo.power, type:mon(x).type, hit:100, effect:{}}; return {x, mv, d:comboMvDmg(x,t,mv,c), base:true}; }   // 攻撃の技がない子(回復役など)は 前の決まり(威力100・その子のタイプ)
-function comboPicks(team, t, c){ return team.map(x=>comboPick(x,t,c)); }
-function comboDmg(c, team, t, main){ if(!V2ON()){ const mult=comboMult(c,team); let d=0; for(const x of team){ const mv={power:TACT.combo.power, type:mon(x).type, hit:100, effect:{pierce:(c.fx&&c.fx.pierce)||0}, _combo:true}; d+=calcDamage(x,t,mv); } return Math.max(1,Math.round(d*mult)); }
-  return comboDmgP(c, team, t, comboPicks(team, main||t, c)); }
-// 2026-12-13 合体攻撃の強さ(相手もこちらも同じ): 参加した子それぞれのいちばん強い技のダメージを足して倍率(1.2以上)を掛け、当たる相手の数 n で分ける(1体だけに当たる時=別々に撃つ合計の1.2倍・2体なら半分ずつ)。
-//   下は「参加した子のいちばん強い技1つぶん」(範囲の全員に大技1つ)。足す1発ずつに ふつうの技と同じ「最大体力の55%まで」(KO_CAP)を掛ける(相手の攻撃の倍率込み)=「別々に撃った合計の1.2倍」。合体ぜんたいには上限を掛けない: 1体だけに当たる時は 2体で最大132%・3体で198%(満タンから倒れることがある)。倍率は どの合体も1.2(表の mult・小さい子の上乗せは ダメージには使わない)
-function comboDmgP(c, team, t, picks, n){ const mult=TACT.combo.sumMin||1.2;   /* 2026-11-20 オーナー「合計値の1.2倍は欲しい」 */ const cap=(KO_CAP && t && !t.anc && !t.isBoss)?Math.ceil((t.maxhp||1)*KO_CAP):Infinity; let d=0, top=0; for(const p of picks){ const v=Math.min(cap, comboMvDmg(p.x,t,p.mv,c)); d+=v; if(v>top) top=v; } const k=Math.max(1, n||comboTargets(team[0],c).length||1); return Math.max(1,Math.round(Math.max(d*mult/k, top*(TACT.combo.minX||1)))); }   // 合計(1発ずつは ふつうの技と同じ55%まで)×1.2÷当たる数・下は いちばん強い1発ぶん
-function comboMvLabel(p){ return p.base?'体当たり':mvName(p.mv); }
-function comboMvLabelR(p){ return p.base?'体当たり':mvNameR(p.mv); }
-// 今 u が呼べる合体の一覧 [{c, team, tg}]
+  for(const mv of movesV2(x)){ if(!isOffense(mv) || !(mv.power>0)) continue; const d=comboMvDmg(x,t,mv,c); if(!best||d>best.d) best={x, mv, d}; }
+  if(best) return best; const mv={id:'_combo', power:TACT.combo.power, type:mon(x).type, hit:100, effect:{}}; return {x, mv, d:comboMvDmg(x,t,mv,c), base:true}; }   // 攻撃の技がない子(回復役など)は 威力100・その子のタイプ
+function cmbDmg(ctx, e, x){ const c=ctx.c, cap=(KO_CAP && !e.anc && !e.isBoss)?Math.ceil((e.maxhp||1)*KO_CAP):Infinity; let d=0; for(const m of ctx.team) d+=Math.min(cap, comboPick(m,e,c).d);
+  const X=CMB_X[c.id]||{}; let k=X.mul?X.mul(ctx,e):1; k=Math.min(TACT.combo.bonusMax||1.5, k); const S=c.shape; let side=1; if(e!==ctx.t){ if(S.side!=null) side=S.side; else if(S.k==='blast'||S.k==='cross'||S.k==='both') side=TACT.combo.side||0.7; }
+  return Math.max(1,Math.round(d/2*c.mult*k*side*(x||1))); }
+function cmbCtx(u, c, p, t, aim){ const cells=cmbCells(c,u,p,t); return {c, u, p, team:[u,p], t, o:u.owner, cells, hits:cmbHits(c,u,p,t,cells), aim:aim||null, dir:cmbDir(u,t), dealt:0, tch:[], t0:{r:t.r,c:t.c}, was:{}, mv:[]}; }
+// ---- 地形を変える・高さを変える・燃やす・森を育てる(state.cmbFire / cmbGrove / cmbH。待ったで戻る) ----
+function cmbKey(r,c){ return r+','+c; }
+function cmbSetT(ctx, r, c, t, kind){ if(!cmbInB(r,c)||state.terrain[r][c]===t) return false; state.cmbT=1; const k=cmbKey(r,c); if(state.cmbFire) delete state.cmbFire[k]; if(state.cmbLava) delete state.cmbLava[k]; if(state.cmbGrove&&t!=='forest') delete state.cmbGrove[k]; gimSetTerr(r,c,t); if(ctx) ctx.tch.push({r,c,k:kind||t}); return true; }
+function cmbBurn(ctx, cells, turns){ const F=state.cmbFire||(state.cmbFire={}); for(const [r,c] of cells){ const t=state.terrain[r][c]; if(t!=='forest'&&t!=='plain') continue; F[cmbKey(r,c)]=Math.max(F[cmbKey(r,c)]||0, turns||2); state.cmbT=1; if(ctx) ctx.tch.push({r,c,k:'burn'}); } }
+function cmbGrow(ctx, cells){ const G=state.cmbGrove||(state.cmbGrove={}); for(const [r,c] of cells){ if(!cmbInB(r,c)) continue; const t=state.terrain[r][c]; if(t!=='forest'&&!CMB_LAND.includes(t)) continue; if(t!=='forest') cmbSetT(null,r,c,'forest'); G[cmbKey(r,c)]=ctx.o; state.cmbT=1; ctx.tch.push({r,c,k:'grow'}); } }
+function cmbAround(us, R){ const out=[], seen={}; for(const x of us) for(let r=x.r-R;r<=x.r+R;r++) for(let c=x.c-R;c<=x.c+R;c++){ if(!cmbInB(r,c)||seen[r+','+c]) continue; seen[r+','+c]=1; out.push([r,c]); } return out; }
+const CMB_STEP=0.3;   // 1段(HR.STEP=0.25 より少し大きい)
+function cmbDH(r,c){ const H=state&&state.cmbH; return (H&&H[r+','+c])||0; }
+function cmbPit(ctx, r, c, n){ if(!cmbInB(r,c)||CMB_WET.includes(state.terrain[r][c])||state.terrain[r][c]==='lava') return; const H=state.cmbH||(state.cmbH={}); const k=cmbKey(r,c); H[k]=Math.max(-2*CMB_STEP, Math.min(2*CMB_STEP, (H[k]||0)+(n||-1)*CMB_STEP)); state.cmbT=1; if(state.terrain[r][c]==='forest'||state.terrain[r][c]==='plain') cmbSetT(null,r,c,'wasteland'); ctx.tch.push({r,c,k:(n||-1)<0?'pit':'raise'}); gimRedraw(); }
+// 手番の始め: 燃えているマスに立つ子は やけどのダメージ(炎の子は平気・これで倒れはしない)。燃えつきた森は荒地に
+function cmbFireTick(us, burnDown){ const F=state.cmbFire; if(!F) return; for(const u of us){ if(!state.units[u.uid]||u.dug>0||!F[cmbKey(u.r,u.c)]||uHasType(u,'炎')) continue; const d=Math.min(u.hp-1, Math.max(1,Math.round(u.maxhp*BURN_FRAC))); if(d>0){ u.hp-=d; floatText(u.r,u.c,`火-${d}`,'#ff8a40'); } }
+  if(burnDown){ let ch=false; for(const k in F){ if(--F[k]<=0){ delete F[k]; const [r,c]=k.split(',').map(Number); if(state.terrain[r][c]==='forest'){ state.terrain[r][c]='wasteland'; if(state.cmbGrove) delete state.cmbGrove[k]; ch=true; } else if(state.terrain[r][c]==='lava'&&state.cmbLava&&state.cmbLava[k]){ state.terrain[r][c]=state.cmbLava[k]; delete state.cmbLava[k]; ch=true; }   /* 地割噴火の溶岩は 冷えて元の地面(森・水は荒地)に */ } } if(ch) gimRedraw(); cmbMarks(); } }
+// 燃えているマスの印(盤の上の小さな火。2Dの盤・3Dの盤とも)
+let _cmbG=null, _cmbTex=null;
+function cmbMarks(){ if(BT.headless||typeof THREE==='undefined'||!scene) return; const F=(state&&state.cmbFire)||{};
+  if(!_cmbG||_cmbG.parent!==scene){ _cmbG=new THREE.Group(); scene.add(_cmbG); }
+  while(_cmbG.children.length){ const m=_cmbG.children[0]; _cmbG.remove(m); if(m.material) m.material.dispose(); }
+  if(!Object.keys(F).length) return;
+  if(!_cmbTex){ const cv=document.createElement('canvas'); cv.width=cv.height=64; const x=cv.getContext('2d'); const g=x.createRadialGradient(32,40,2,32,36,30); g.addColorStop(0,'rgba(255,250,200,1)'); g.addColorStop(0.35,'rgba(255,170,40,0.9)'); g.addColorStop(0.7,'rgba(230,60,10,0.45)'); g.addColorStop(1,'rgba(200,30,0,0)'); x.fillStyle=g; x.beginPath(); x.moveTo(32,2); x.bezierCurveTo(52,26,58,40,50,54); x.bezierCurveTo(44,64,20,64,14,54); x.bezierCurveTo(6,40,14,26,32,2); x.fill(); _cmbTex=new THREE.CanvasTexture(cv); }
+  for(const k in F){ const [r,c]=k.split(',').map(Number); for(const [dx,dz,s] of [[-0.22,0.1,0.55],[0.2,-0.12,0.7],[0.02,0.24,0.45]]){ const m=new THREE.SpriteMaterial({map:_cmbTex, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending}); m.toneMapped=false; const sp=new THREE.Sprite(m); const w=cell2world(r,c); sp.position.set(w.x+dx, cellH(r,c)+s*0.42, w.z+dz); sp.scale.set(s,s,1); sp.renderOrder=6; _cmbG.add(sp); } } }
+// 相手を動かす(おしだし・投げ・引きこみ)。戻り値 {n=動いたマス, hit=ぶつかった子, edge=盤の外・壁で止まった, fell=低い所へ落ちた}
+function cmbPush(e, dr, dc, n){ const res={n:0, hit:null, edge:false, fell:false}; if(!state.units[e.uid]||e.hp<=0||e.anc||(!dr&&!dc)) return res; const h0=cellH(e.r,e.c); let r=e.r, c=e.c;
+  for(let i=0;i<n;i++){ const rr=r+dr, cc=c+dc; if(!cmbInB(rr,cc)||spBlk(rr,cc)){ res.edge=true; break; } const x=unitAt(rr,cc); if(x){ res.hit=x; break; } r=rr; c=cc; res.n++; }
+  if(res.n){ state.board[e.r][e.c]=null; e.r=r; e.c=c; state.board[r][c]=e.uid; hideOut(e); res.fell=(h0-cellH(r,c))>=HR.STEP; }
+  return res; }
+function cmbPlace(x, r, c){ if(!cmbInB(r,c)||unitAt(r,c)||spBlk(r,c)) return false; state.board[x.r][x.c]=null; x.r=r; x.c=c; state.board[r][c]=x.uid; hideOut(x); return true; }
+function cmbAil(ctx, e, ail, ch){ if(state.units[e.uid]&&e.hp>0) inflictStatusV2(ctx.u, e, {effect:{ail, chance:ch==null?1:ch}}); }
+function cmbHurt(ctx, e, d, cls){ if(!state.units[e.uid]||!(d>0)) return 0; d=Math.max(1,Math.round(d)); e.hp-=d; const got=Math.min(d, d+Math.min(0,e.hp)); ctx.dealt+=got; e.cHitC=(e.cHitC||0)+1; floatText(e.r,e.c,`-${d}`,'#ffd24a',cls||'num weak');
+  if(e.hp<=0){ const wasLeader=!!e.leader; if(killUnit(e)){ ctx.kills=(ctx.kills||0)+1; if(e.owner===1) state.killLv=(state.killLv||0)+mon(e).level; toast(`${wasLeader?'リーダーの ':''}${mon(e).name} を撃破！`); } }
+  else addGauge(e,(e.hp<=e.maxhp/2)?GAUGE_TAKEN_LOW:GAUGE_TAKEN);
+  return got; }
+function cmbHeal(x, h){ if(!state.units[x.uid]) return 0; h=Math.min(x.maxhp-x.hp, Math.round(h)); if(h>0){ x.hp+=h; healFx(x.r,x.c); floatText(x.r,x.c,`+${h}`,'#7be0a0'); } return Math.max(0,h); }
+function cmbCure(x){ if(!state.units[x.uid]||!hasAnyStatus(x)) return; x.poison=0; x.burn=0; x.freeze=0; x.para=0; floatText(x.r,x.c,IC('cure')+'浄化','#bfffe0'); }
+// 投げる向き(兜鍬土俵返): 盤の外・壁＞ほかの相手にぶつける＞低い所へ落とす＞呼んだ子から遠くへ
+function cmbThrowOpts(ctx, e){ const out=[]; for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){ if(!dr&&!dc) continue; let r=e.r, c=e.c, n=0, edge=false, hit=null; for(let i=0;i<(ctx.c.throw||2);i++){ const rr=r+dr, cc=c+dc; if(!cmbInB(rr,cc)||spBlk(rr,cc)){ edge=true; break; } const x=unitAt(rr,cc); if(x){ hit=x; break; } r=rr; c=cc; n++; }
+    const fell=n>0&&(cellH(e.r,e.c)-cellH(r,c))>=HR.STEP; const away=(dr===Math.sign(e.r-ctx.u.r)&&dc===Math.sign(e.c-ctx.u.c))?0.3:0; out.push({d:[dr,dc], r, c, n, edge, hit, fell, sc:(edge?3:0)+((hit&&hit.owner!==ctx.o)?2:0)+(fell?1.5:0)+away+n*0.01}); } return out; }
+// ---- 技ごとの地形の働き(id = series.json の pairs の id)。mul=ダメージのおまけ(地形を変える前に数える) / more=当たるマスを足す / extra=範囲の外への連鎖 / each=当たった相手ごと(生きている時) / knocked=おしだしたあと / post=さいご(地形を変える) ----
+const CMB_X={
+  lionbolt:{ each(x,e){ if(CMB_WET.includes(x.was[e.uid].t)) cmbAil(x,e,'para'); }, post(x){ cmbBurn(x,x.cells,2); } },
+  steambite:{ mul(x){ return 1+0.1*Math.min(3, x.cells.filter(q=>CMB_WET.includes(state.terrain[q[0]][q[1]])).length); }, post(x){ for(const [r,c] of x.cells){ const t=state.terrain[r][c]; if(t==='water') cmbSetT(x,r,c,'wasteland','dry'); else if(t==='sea') cmbSetT(x,r,c,'water','dry'); } } },
+  blizzclaw:{ post(x){ for(const [r,c] of x.cells) if(CMB_WET.includes(state.terrain[r][c])) cmbSetT(x,r,c,'ice','ice'); } },
+  dohyo:{ each(x,e,got){ const O=cmbThrowOpts(x,e); let pick=x.aim?O.find(o=>o.d[0]===x.aim[0]&&o.d[1]===x.aim[1]):null; if(!pick) pick=O.reduce((a,b)=>b.sc>a.sc?b:a); const r0={r:e.r,c:e.c}; const res=cmbPush(e,pick.d[0],pick.d[1],x.c.throw||2); x.mv.push({uid:e.uid,from:r0,to:{r:e.r,c:e.c}}); floatText(e.r,e.c,'投げ','#cfe0ff','tag'); x.thrown=res;
+      if(res.hit&&res.hit.owner!==x.o) cmbHurt(x,res.hit,got*0.5);
+      if(res.edge){ floatText(e.r,e.c,'土俵の外 +30%','#ffe680','tag'); cmbHurt(x,e,got*0.3); } else if(res.fell){ floatText(e.r,e.c,'落下 +20%','#ffe680','tag'); cmbHurt(x,e,got*0.2); } } },
+  gorostomp:{ each(x,e){ cmbPit(x,e.r,e.c,-1); }, post(x){ for(const [r,c] of x.cells) if(state.terrain[r][c]==='forest'&&!(state.cmbGrove&&state.cmbGrove[cmbKey(r,c)]!=null)) cmbSetT(x,r,c,'plain','flat'); } },
+  splashedge:{ post(x){ for(const [a,b] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){ const r=x.t0.r+a, c=x.t0.c+b; if(cmbInB(r,c)&&CMB_LAND.includes(state.terrain[r][c])) cmbSetT(x,r,c,'water','water'); } } },
+  kotouken:{ mul(x){ return x.team.some(m=>cmbOn(m,CMB_COVER))?1.3:1; }, each(x,e){ floatText(e.r,e.c,x.team.some(m=>cmbOn(m,CMB_COVER))?'3連撃':'2連撃','#fff07a','tag'); } },
+  doubleroar:{ each(x,e){ if(CMB_WET.includes(x.was[e.uid].t)) cmbAil(x,e,'para'); }, post(x){ cmbBurn(x,x.cells.filter(q=>state.terrain[q[0]][q[1]]==='forest'),3); for(const m of x.team) if(state.units[m.uid]){ m.g=GAUGE_MAX; m.cRest=1; } } },
+  ambush:{ mul(x,e){ return ((e.cAtk||e.cAtkP)?1.2:1)*(1+0.2*x.team.filter(m=>cmbOn(m,['water','sea','forest'])).length); } },
+  oceanshock:{ mul(x,e){ return cmbOn(e,CMB_WET)?1.2:1; }, extra(x){ return alive(1-x.o).filter(e=>!x.hits.includes(e)&&!(e.dug>0)&&!e.gwatch&&cmbOn(e,CMB_WET)&&cheby(e,x.t0)<=4).map(e=>({e, x:0.5})); },
+    post(x){ for(const [r,c] of cmbAround([x.t0],1)) if(CMB_LAND.includes(state.terrain[r][c])) cmbSetT(x,r,c,'water','water'); } },
+  bellyslide:{ post(x){ for(const [r,c] of x.cells) if(CMB_WET.includes(state.terrain[r][c])) cmbSetT(x,r,c,'ice','ice');
+      const free=x.cells.filter(q=>!unitAt(q[0],q[1])&&!spBlk(q[0],q[1])); const end=free[free.length-1]; if(end&&state.units[x.u.uid]){ const f0={r:x.u.r,c:x.u.c}; if(cmbPlace(x.u,end[0],end[1])) x.mv.push({uid:x.u.uid,from:f0,to:{r:end[0],c:end[1]}}); }
+      const nx=free[free.length-2]; if(nx&&state.units[x.p.uid]){ const f0={r:x.p.r,c:x.p.c}; if(cmbPlace(x.p,nx[0],nx[1])) x.mv.push({uid:x.p.uid,from:f0,to:{r:nx[0],c:nx[1]}}); } } },
+  icesplash:{ mul(x,e){ return cmbOn(e,['water','sea','ice','snow'])?1.2:1; }, each(x,e){ if(['water','sea','ice','snow'].includes(x.was[e.uid].t)) cmbAil(x,e,'freeze'); }, post(x){ for(const [r,c] of x.cells) if(['plain','wasteland','water','sea','snow'].includes(state.terrain[r][c])) cmbSetT(x,r,c,'ice','ice'); } },
+  magmafang:{ mul(x){ return cmbOn(x.u,['wasteland','lava'])?1.2:1; }, post(x){ cmbBurn(x,x.cells,3); } },
+  goldendive:{ mul(x,e){ return CMB_LAND.includes(cmbT(e))?1.2:1; } },
+  irisbridge:{ post(x){ const hx=cmbOn(x.u,['ruins','snow'])?2:1; for(const [r,c] of x.cells){ if(state.terrain[r][c]==='gloom') cmbSetT(x,r,c,'plain','clear'); const a=unitAt(r,c); if(a&&a.owner===x.o){ cmbCure(a); cmbHeal(a,a.maxhp*0.2*hx*sustainX()); } } for(const m of x.team){ cmbCure(m); cmbHeal(m,m.maxhp*0.1*hx*sustainX()); } } },
+  desertsting:{ more(c,u,p,t,d){ return (d[0]||d[1])?[[t.r+d[0]*2,t.c+d[1]*2],[t.r+d[0]*3,t.c+d[1]*3]]:[]; }, mul(x,e){ return e.burn>0?1.3:1; }, each(x,e){ if(x.was[e.uid].t==='wasteland') cmbAil(x,e,'poison',0.6); }, post(x){ cmbBurn(x,x.cells,3); } },
+  nilejudge:{ each(x,e,got){ const w=x.was[e.uid]; if(w.t==='wasteland') cmbAil(x,e,'poison'); if(w.poison&&got>0){ const sh=got*0.3*sustainX()/2; for(const m of x.team) cmbHeal(m,sh); }
+      let best=null; for(const [r,c] of cmbAround([e],1)){ if(unitAt(r,c)||spBlk(r,c)||!CMB_WET.includes(state.terrain[r][c])) continue; const dd=Math.max(Math.abs(r-x.u.r),Math.abs(c-x.u.c)); if(!best||dd<best.d) best={r,c,d:dd}; }
+      if(best&&!e.anc){ const f0={r:e.r,c:e.c}; if(cmbPlace(e,best.r,best.c)){ x.mv.push({uid:e.uid,from:f0,to:{r:best.r,c:best.c}}); floatText(e.r,e.c,'引きこみ','#a0d8ff','tag'); cmbRoot(e); } } } },
+  berserk:{ knocked(x,e,res,got,from){ cmbPit(x,from.r,from.c,-1); x.pitDone=1; if(res.fell&&state.units[e.uid]){ floatText(e.r,e.c,'落下 +20%','#ffe680','tag'); cmbHurt(x,e,got*0.2); } }, post(x){ if(!x.pitDone) cmbPit(x,x.t0.r,x.t0.c,-1); } },
+  kaminari:{ mul(x,e){ return e.para>0?1.5:1; } },
+  dreamrex:{ mul(x,e){ return uHasType(e,'竜')?1:1.2; } },
+  trickboo:{ each(x,e){ let dr=Math.sign(e.r-x.t0.r), dc=Math.sign(e.c-x.t0.c); if(!dr&&!dc){ dr=Math.sign(e.r-x.u.r); dc=Math.sign(e.c-x.u.c); } const f0={r:e.r,c:e.c}; if(cmbPush(e,dr,dc,1).n){ x.mv.push({uid:e.uid,from:f0,to:{r:e.r,c:e.c}}); floatText(e.r,e.c,'にげた','#c8b0ff','tag'); } },
+    post(x){ for(const [r,c] of x.cells) if(['plain','wasteland','ruins','snow'].includes(state.terrain[r][c])) cmbSetT(x,r,c,'gloom','gloom'); } },
+  shadowsonar:{ mul(x){ return 1.2*(x.team.some(m=>cmbOn(m,CMB_COVER))?1.25:1); }, each(x,e){ floatText(e.r,e.c,'会心!','#fff07a','tag'); }, post(x){ for(const m of x.team) if(state.units[m.uid]){ setBuf(m,'buf',{stat:'hide',x:1,turns:1},false); floatText(m.r,m.c,'かくれた','#c8b0ff','tag'); } } },
+  ironstrike:{ post(x){ for(const [r,c] of x.cells) if(state.terrain[r][c]==='forest') cmbSetT(x,r,c,'plain','flat'); } },
+  beetlesaber:{ mul(x){ return cmbOn(x.u,['forest'])?1.2:1; }, post(x){ cmbGrow(x,cmbAround(x.team.filter(m=>state.units[m.uid]),1)); } },
+  magmacrack:{ mul(x,e){ return cmbOn(e,['wasteland','ruins'])?1.1:1; },   // 地割れ(直線)の上の相手=そのまま・両わきの相手=半分
+    extra(x){ const on={}; for(const q of x.cells) on[q[0]+','+q[1]]=1; return alive(1-x.o).filter(e=>!x.hits.includes(e)&&!(e.dug>0)&&!e.gwatch&&!on[e.r+','+e.c]&&x.cells.some(q=>Math.abs(q[0]-e.r)+Math.abs(q[1]-e.c)===1)).map(e=>({e, x:0.5})); },
+    each(x,e,got){ if(!x.cells.some(q=>q[0]===e.r&&q[1]===e.c)) return; const d=x.dir, sides=(d[0]&&d[1])?[[d[0],0],[0,d[1]]]:[[d[1],d[0]],[-d[1],-d[0]]]; let best=null; for(const sd of sides){ const r=e.r+sd[0], c=e.c+sd[1]; if(!cmbInB(r,c)||unitAt(r,c)||spBlk(r,c)) continue; const drop=cellH(e.r,e.c)-cellH(r,c); if(!best||drop>best.drop) best={sd,drop}; }
+      if(best){ const f0={r:e.r,c:e.c}; const res=cmbPush(e,best.sd[0],best.sd[1],1); if(res.n){ x.mv.push({uid:e.uid,from:f0,to:{r:e.r,c:e.c}}); floatText(e.r,e.c,'はじかれた','#ffb060','tag'); if(res.fell){ floatText(e.r,e.c,'落下 +20%','#ffe680','tag'); cmbHurt(x,e,got*0.2); } } } },
+    post(x){ const F=state.cmbFire||(state.cmbFire={}), LV=state.cmbLava||(state.cmbLava={}); for(const [r,c] of x.cells){ const t=state.terrain[r][c]; if(t==='sea'){ cmbSetT(x,r,c,'water','dry'); continue; } if(t==='lava') continue; const k=cmbKey(r,c); cmbSetT(x,r,c,'lava','lava'); LV[k]=(t==='water'||t==='ice')?'wasteland':(t==='forest'?'wasteland':t); F[k]=3; } } },
+  icecrack:{ mul(x,e){ return cmbOn(e,['ice','snow','water','sea'])?1.3:1; }, each(x,e){ cmbRoot(e); }, post(x){ const t=state.terrain[x.t0.r][x.t0.c]; if(['ice','snow','water'].includes(t)) cmbSetT(x,x.t0.r,x.t0.c,'sea','crack'); else if(t!=='sea') cmbPit(x,x.t0.r,x.t0.c,-1); } },
+  morningbloom:{ post(x){ for(const [r,c] of x.cells) if(state.terrain[r][c]==='gloom') cmbSetT(x,r,c,'plain','clear'); cmbGrow(x,x.cells);
+      const fl=(state.fallen&&state.fallen[x.o])||[]; let cl=null; if(fl.length) for(const [r,c] of cmbAround(x.team.filter(m=>state.units[m.uid]),1)){ if(!unitAt(r,c)&&!spBlk(r,c)){ cl=[r,c]; break; } }
+      if(fl.length&&cl){ const f=fl.shift(); const baseId=baseFormId(f.mid); const nu=addUnit(x.o,baseId,cl[0],cl[1]); unitMul(nu, f.rank, x.o===1&&BT.diff?BT.diff.hpX:1, x.o===1&&BT.diff?BT.diff.atkX:1); if(f.lv) nu.lv=f.lv; nu.src=(f.src||[]).slice(); nu.mid0=baseId; nu.hp=Math.max(1,Math.round(nu.maxhp*0.25)); nu.acted=true; nu.moved=true; if(state.spd){ nu.sdone=true; nu.wait=true; } healFx(cl[0],cl[1]); floatText(cl[0],cl[1],IC('revive')+'蘇生','#ffe6a0'); x.revived=baseId; }
+      else for(const m of x.team) cmbHeal(m,m.maxhp*0.3*sustainX()); } },
+};
+function cmbNameR(c){ return (c.kari?'【仮】':'')+'\u0003'+c.name+'\u0004'+(c.yomi||'')+'\u0005'; }
+// 今 u が呼べる合体の一覧 [{c, p, team, tg}]
 function comboReady(u){ if(!T3() || !u || !comboOk(u)) return []; const out=[];
-  for(const s of seriesOf(u.mid)) for(const c of (s.combos||[])){ if(comboUsed(u.owner,c)) continue; const team=comboTeam(u,c); if(!team) continue; const tg=comboTargets(u,c); if(!tg.length) continue; out.push({c, team, tg}); }
+  for(const c of pairsOf(u.mid)){ if(comboUsed(u.owner,c)) continue; const p=cmbPartner(u,c); if(!p||!cmbCond(c,u,p)) continue; const tg=c.field?[]:cmbTargets(c,u,p); if(!c.field&&!tg.length) continue; out.push({c, p, team:[u,p], tg}); }
   return out; }
-function doComboV3(u, c, t){
-  const team=comboTeam(u,c); if(!team || !t || !state.units[t.uid] || cheby(t,u)>comboReach(c) || comboUsed(u.owner,c)){ if(u.owner===0) toast('合体できない'); return false; }
-  const hits=comboHits(u,c,t); const o=u.owner, fx=c.fx||{};
-  const picks=V2ON()?comboPicks(team,t,c):null;   // picks=ねらった相手(t)への技(帯の名前)
-  const pickE=V2ON()?hits.map(e=>comboPicks(team,e,c)):null;   // 2026-11-01 敵ごとに 参加した子それぞれが その敵に一番効く技
-  const dmgs=hits.map((e,i)=>pickE?comboDmgP(c,team,e,pickE[i],hits.length):comboDmg(c,team,e));   // 回数を使う前に きめる
-  (state.comboUsed||(state.comboUsed=[{},{}]))[o][c.id]=true;
-  if(pickE){ const sp=new Set(); for(const ps of pickE) for(const p of ps){ if(p.base) continue; const k=p.x.uid+':'+p.mv.id; if(sp.has(k)) continue; sp.add(k); spendMove(p.x, p.mv); } }   // 回数は 使った技から1つずつ(同じ技を何体に撃っても1つ)
-  const cost=comboCost(c); for(const x of team){ x.acted=true; x.moved=true; x.g=Math.max(0,gaugeOf(x)-cost); if(state.spd) x.sdone=true; }   // 闘気を分けあって使う
-  if(!BT.headless){ try{ if(window.W2BGM) W2BGM.cue('combo',{owner:o, id:c.id}); }catch(e){} }   // 2026-11-19 合体攻撃の曲
-  const st=state.stats; if(st){ (st.combo||(st.combo=[0,0]))[o]++; const cb=st.comboBy||(st.comboBy={}); cb[c.name]=(cb[c.name]||0)+1; if(st.atk) st.atk[o]++; }
-  if(!BT.headless){ comboFx(u, team); const sp=u.spReady; u.spReady=false;
-    if(pickE){ const R=comboReach(c); const box=[{r:Math.max(0,u.r-R),c:Math.max(0,u.c-R)},{r:Math.min(NR-1,u.r+R),c:Math.min(NC-1,u.c+R)}];   // カメラ=範囲(中心±R)が入るように
-      // 参加した子それぞれ: 当たる敵を「その子が撃つ技」ごとに分けて その技のタイプの演出。子ごと・技ごとに 少しずらす
-      let k=0; team.forEach((x,i)=>{ const grp=new Map(); hits.forEach((e,hi)=>{ const p=pickE[hi][i]; const key=p.base?'_b':p.mv.id; if(!grp.has(key)) grp.set(key,{p,es:[]}); grp.get(key).es.push(e); });
-        for(const {p,es} of grp.values()){ const first=k===0; const mvF=Object.assign({}, p.mv, {name:first?c.name:comboMvLabel(p), yomi:first||p.base?'':p.mv.yomi, ruby:first||p.base?null:p.mv.ruby, role:'combo_part', target:es.length>1?'area':'single', tier:3, big:first, _cfx:first?c.id:null});   /* 大技の名前は合体の名前(1回だけ) */
-          const main=es.includes(t)?t:es[0];
-          const go=()=>{ if(!state||!state.units[x.uid]) return; const live=es.filter(e=>state.units[e.uid]); _fxCamAdd=box; try{ attackFx(x, live.length?live:es.map(e=>({r:e.r,c:e.c})), state.units[main.uid]?main:{r:main.r,c:main.c}, mvF); } finally{ _fxCamAdd=null; } };
-          if(first) go(); else setTimeout(go, k*240/SPD()); k++; } }); }
-    else attackFx(u, hits, t, {name:c.name, power:TACT.combo.power, type:mon(u).type, tier:3, big:true});   /* 2026-10-29: カットインをやめ 盤の上の大技(bigIntro) */
-    u.spReady=sp; showBanner(`${IC('combo')}${IC(c._s.icon||'combo')}${c.name}`+(picks?`　${picks.map(p=>comboMvLabelR(p)).join('＋')}`:'')+(hits.length>1?`　敵${hits.length}体`:'')); }
-  let dealt=0, kills=0;
-  for(let hi=0; hi<hits.length; hi++){ const e=hits[hi]; if(!state.units[e.uid]) continue; const dmg=dmgs[hi]; e.hp-=dmg; dealt+=Math.min(dmg, dmg+Math.min(0,e.hp)); floatText(e.r,e.c,`-${dmg}`,'#ffd24a','num weak');
-    if(e.hp<=0){ const wasLeader=!!e.leader; if(killUnit(e)){ kills++; if(e.owner===1) state.killLv=(state.killLv||0)+mon(e).level; toast(`${wasLeader?'リーダーの ':''}${mon(e).name} を撃破！`); } }
-    else { addGauge(e,(e.hp<=e.maxhp/2)?GAUGE_TAKEN_LOW:GAUGE_TAKEN);
-      if(fx.ail) inflictStatusV2(u, e, {effect:{ail:fx.ail, chance:fx.chance!=null?fx.chance:0.5}});
-      if(fx.debuff){ setBuf(e,'dbf',fx.debuff,true); floatText(e.r,e.c,'弱体','#c8b0ff','tag'); }
-      if(fx.knock) knockBack(u, e, fx.knock); } }
-  if(fx.heal && dealt>0){ const share=Math.round(dealt*fx.heal*sustainX()/team.length); for(const x of team){ if(!state.units[x.uid]) continue; const h=Math.min(x.maxhp-x.hp, share); if(h>0){ x.hp+=h; healFx(x.r,x.c); floatText(x.r,x.c,`+${h}`,'#7be0a0'); } } }
-  if(fx.buff) for(const x of team){ if(state.units[x.uid]){ setBuf(x,'buf',fx.buff,false); floatText(x.r,x.c,'強化','#ffe680','tag'); } }
-  if(TACT.combo.gauge) for(const x of team) addGauge(x, TACT.combo.gauge);
-  toast(`${IC('combo')}${c.name}！ 合体：${picks?picks.map(p=>`${comboMvLabelR(p)}(${(p.base?[p.mv.type]:mvTypes(p.mv)).join('・')})`).join('＋'):team.map(x=>mon(x).name).join('＋')}${hits.length>1?` 敵${hits.length}体`:''}`);
+// 灰色のボタンの札(組は盤にいるが 今は撃てない わけ)。撃てる時は null・組がいない時は ''
+function cmbWhy(u, c){ const p0=cmbPresent(u,c); if(!p0) return ''; if(lvOf(u)<COMBO_LV||lvOf(p0)<COMBO_LV) return 'Lv'+COMBO_LV+'から'; const p=cmbPartner(u,c);
+  if(!p){ if(cheby(p0,u)>TACT.combo.gather) return TACT.combo.gather+'マス以内に'; if(firstNoAtk(u)) return '次の番から'; return '行動済み'; }
+  if(!cmbCond(c,u,p)) return c.condTx||'条件'; if(c.field) return null; if(!cmbTargets(c,u,p).length) return '相手が射程の外'; return null; }
+// ---- 地形を変える合体(2026-12-21 オーナー「上位のペアは水と森で地形を森に変えたり…氷と風で全部氷マップに…地面系のやつが平地に戻したり。相手へのダメージもほぼない感じ」) ----
+//   盤ぜんぶの地形を変える(1戦1回・組のどちらかが2段目以上)。ダメージは 相手みんなに最大体力の token(5%)だけ(これで倒れはしない)。
+//   forest=陸を森に / ice=水辺・海を氷原に・陸を雪原に / flat=森・雪・氷・瘴気・溶岩・荒地・水辺を平原に＋高さも平らに(合体でへこんだマス・3Dの盤のでこぼこ)。海・遺跡は盤のつくりなので残す。
+//   どの地形も立てるマスなので 動かす子はいない。水・森・闇にかくれていた子は かくれる所がなくなれば出てくる(hideOut)。
+const FIELD_MAP={ forest:{plain:'forest', wasteland:'forest', snow:'forest', gloom:'forest'}, ice:{water:'ice', sea:'ice', plain:'snow', wasteland:'snow', forest:'snow', gloom:'snow'}, flat:{forest:'plain', snow:'plain', ice:'plain', gloom:'plain', lava:'plain', wasteland:'plain', water:'plain'} };
+function doFieldCombo(u, c){ const p=cmbPartner(u,c); const M=FIELD_MAP[c.field];
+  if(!p || !M || comboUsed(u.owner,c) || !cmbCond(c,u,p)){ if(u.owner===0) toast('合体できない'); return false; }
+  const o=u.owner, team=[u,p], tch=[]; (state.comboUsed||(state.comboUsed=[{},{}]))[o][c.id]=true;
+  for(const x of team){ x.acted=true; x.moved=true; x.cAtk=1; if(state.spd) x.sdone=true; }
+  if(!BT.headless){ try{ if(window.W2BGM) W2BGM.cue('combo',{owner:o, id:c.id}); }catch(e){} }
+  const st=state.stats; if(st){ (st.combo||(st.combo=[0,0]))[o]++; const cb=st.comboBy||(st.comboBy={}); cb[c.name]=(cb[c.name]||0)+1; }
+  const fxq=BT.headless?null:{id:c.id, field:c.field, a:{r:u.r,c:u.c,ty:mon(u).type,mid:u.mid,uid:u.uid}, b:{r:p.r,c:p.c,ty:mon(p).type,mid:p.mid,uid:p.uid}, t:{r:u.r,c:u.c}, cells:[], hits:[], shape:'field', owner:o, mv:[]};
+  let n=0; for(let r=0;r<NR;r++) for(let cc=0;cc<NC;cc++){ const t=state.terrain[r][cc], to=M[t]; if(!to) continue; const k=cmbKey(r,cc); state.terrain[r][cc]=to; n++; tch.push({r,c:cc,k:to==='plain'?'flat':(to==='forest'?'grow':to)});
+      if(state.cmbLava) delete state.cmbLava[k]; if(state.cmbGrove&&to!=='forest') delete state.cmbGrove[k]; if(state.cmbFire&&to!=='forest'&&to!=='plain') delete state.cmbFire[k]; }
+  if(c.field==='flat'){ state.cmbH=undefined; state.cmbFire=undefined; state.cmbFlat=1; }
+  state.cmbT=1; for(const x of Object.values(state.units)) hideOut(x);
+  let dealt=0; if(c.token>0) for(const e of alive(1-o)){ if(e.dug>0||e.gwatch) continue; const d=Math.min(e.hp-1, Math.max(1,Math.round(e.maxhp*c.token))); if(d>0){ e.hp-=d; dealt+=d; e.cHitC=(e.cHitC||0)+1; floatText(e.r,e.c,`-${d}`,'#ffd24a','num'); } }
+  gimRedraw(); if(!BT.headless){ fxq.tch=tch; cmbFx(c, fxq); cmbMarks(); }
+  state.lastCombo={id:c.id, o, dealt, hits:0, tch:n, kills:0, turn:state.turn, mv:0, field:c.field};
+  toast(`${IC('combo')}${cmbNameR(c)}！ ${mon(u).name}＋${mon(p).name}`);
   afterAction(); return true; }
-// AI: 合体のほうが「それぞれが攻撃する」より良い時だけ(倒せる・リーダーに大きい・まとめて当たる)
-function aiComboPlan(u){ const list=comboReady(u); if(!list.length) return null; let best=null;
-  for(const {c,team,tg} of list) for(const t of (V2ON()?[tg.reduce((a,e)=>comboDmg(c,team,e)>comboDmg(c,team,a)?e:a)]:tg)){ const hits=comboHits(u,c,t); let sc=0, dm=0;   // 2026-11-01 当たる敵は ねらいに関係なく範囲の敵みんな(ねらい=いちばん効く相手=演出の中心)
-    for(const e of hits){ const d=V2ON()?comboDmg(c,team,e):comboDmg(c,team,e,t), hp=Math.max(1,e.hp); dm+=Math.min(d,hp); sc+=Math.min(d,hp)+(d>=hp?(e.leader?5000:400):0)+(e.leader?Math.min(d,hp)*0.6:0); }
-    if(c.fx&&c.fx.heal) sc+=team.reduce((a,x)=>a+Math.min(x.maxhp-x.hp, dm*c.fx.heal/team.length),0)*0.6;
-    if(!best||sc>best.sc) best={c,team,t,sc,dm}; }
+function doPairCombo(u, c, t, aim){ if(c.field) return doFieldCombo(u,c);
+  const p=cmbPartner(u,c);
+  if(!p || !t || !state.units[t.uid] || comboUsed(u.owner,c) || !cmbCond(c,u,p) || !cmbTargets(c,u,p).includes(t)){ if(u.owner===0) toast('合体できない'); return false; }
+  const o=u.owner, fx=c.fx, X=CMB_X[c.id]||{}; const ctx=cmbCtx(u,c,p,t,aim), team=ctx.team;
+  const was=(e)=>({t:cmbT(e), poison:e.poison>0, burn:e.burn>0, para:e.para>0, r:e.r, c:e.c});
+  for(const e of ctx.hits) ctx.was[e.uid]=was(e);
+  const ex=(X.extra?X.extra(ctx):[]).slice();   // 連鎖(範囲の外の相手)
+  if(c.chain){ const CH=c.chain; let cur=ctx.t0; const done=new Set(ctx.hits.map(e=>e.uid)); for(let i=0;i<(CH.n||0);i++){ let nx=null, nd=99; for(const e of alive(1-o)){ if(done.has(e.uid)||e.dug>0||e.gwatch) continue; const d=cheby(e,cur); if(d<=CH.d&&d<nd){ nd=d; nx=e; } } if(!nx) break; done.add(nx.uid); ex.push({e:nx, x:CH.terr.includes(cmbT(nx))?1:CH.x}); cur={r:nx.r,c:nx.c}; } }
+  for(const q of ex) ctx.was[q.e.uid]=was(q.e);
+  const dm=ctx.hits.map(e=>cmbDmg(ctx,e)), dx=ex.map(q=>cmbDmg(ctx,q.e,q.x));   // 地形を変える前に きめる
+  (state.comboUsed||(state.comboUsed=[{},{}]))[o][c.id]=true;
+  for(const x of team){ x.acted=true; x.moved=true; x.cAtk=1; if(state.spd) x.sdone=true; }
+  if(!BT.headless){ try{ if(window.W2BGM) W2BGM.cue('combo',{owner:o, id:c.id}); }catch(e){} }
+  const st=state.stats; if(st){ (st.combo||(st.combo=[0,0]))[o]++; const cb=st.comboBy||(st.comboBy={}); cb[c.name]=(cb[c.name]||0)+1; if(st.atk) st.atk[o]++; }
+  const fxq=BT.headless?null:{id:c.id, a:{r:u.r,c:u.c,ty:mon(u).type,mid:u.mid,uid:u.uid}, b:{r:p.r,c:p.c,ty:mon(p).type,mid:p.mid,uid:p.uid}, t:{r:t.r,c:t.c}, cells:ctx.cells.map(q=>({r:q[0],c:q[1]})), hits:ctx.hits.concat(ex.map(q=>q.e)).map(e=>({r:e.r,c:e.c})), shape:c.shape.k, owner:o};
+  const one=(e, d)=>{ const from={r:e.r,c:e.c}; const got=cmbHurt(ctx,e,d); if(!state.units[e.uid]||e.hp<=0) return;
+    if(fx.ail){ for(const [k,ch] of fx.ail) cmbAil(ctx,e,k,ch); if(fx.ailOne && !fx.ail.some(([k])=>e[k]>0)){ const L=fx.ail.map(a=>a[0]); cmbAil(ctx,e,L[(Math.random()*L.length)|0]); if(!L.some(k=>e[k]>0)) for(const k of L) cmbAil(ctx,e,k); } }
+    if(fx.debuff){ setBuf(e,'dbf',fx.debuff,true); floatText(e.r,e.c,'弱体','#c8b0ff','tag'); }
+    if(X.each) X.each(ctx,e,got);
+    if(fx.knock && state.units[e.uid] && e.hp>0){ const ln=(c.shape.k==='line'||c.shape.k==='twin'); let dr=ln?ctx.dir[0]:Math.sign(e.r-u.r), dc=ln?ctx.dir[1]:Math.sign(e.c-u.c); if(!dr&&!dc){ dr=ctx.dir[0]; dc=ctx.dir[1]; } const f0={r:e.r,c:e.c}; const res=cmbPush(e,dr,dc,fx.knock); if(res.n){ ctx.mv.push({uid:e.uid,from:f0,to:{r:e.r,c:e.c}}); floatText(e.r,e.c,'おしだし','#cfe0ff','tag'); } if(X.knocked) X.knocked(ctx,e,res,got,from); } };
+  // 直線の技のおしだしは 奥の相手から(手前の子が奥の子に つかえないように)
+  const ord=ctx.hits.map((e,i)=>[e,dm[i]]); if(fx.knock) ord.sort((a,b)=>cheby(b[0],u)-cheby(a[0],u));
+  for(const [e,d] of ord) one(e,d);
+  ex.forEach((q,i)=>{ if(state.units[q.e.uid]){ floatText(q.e.r,q.e.c,'連鎖','#ffe24a','tag'); one(q.e,dx[i]); } });
+  if(X.post) X.post(ctx);
+  const liveT=team.filter(x=>state.units[x.uid]);
+  if(fx.drainPair && ctx.dealt>0){ const sh=ctx.dealt*fx.drainPair*sustainX()/2; for(const x of liveT) cmbHeal(x,sh); }
+  if(fx.healPair) for(const x of liveT) cmbHeal(x, x.maxhp*fx.healPair*sustainX());
+  if(fx.healAll && ctx.dealt>0){ const A=alive(o); const sh=ctx.dealt*fx.healAll*sustainX()/Math.max(1,A.length); for(const a of A) cmbHeal(a, sh*(X.healX?X.healX(ctx,a):1)); }
+  if(fx.cureAll) for(const a of alive(o)){ let n=0; for(const k of fx.cureAll) if(a[k]>0){ a[k]=0; n++; } if(n) floatText(a.r,a.c,IC('cure')+'浄化','#bfffe0'); }
+  if(fx.selfBuff) for(const x of liveT){ setBuf(x,'buf',fx.selfBuff,false); floatText(x.r,x.c,'強化','#ffe680','tag'); }
+  if(fx.selfDebuff) for(const x of liveT) setBuf(x,'dbf',fx.selfDebuff,true);
+  if(!BT.headless){ fxq.tch=ctx.tch.slice(); fxq.mv=ctx.mv.slice(); cmbFx(c, fxq); cmbMarks(); }
+  state.lastCombo={id:c.id, o, dealt:ctx.dealt, hits:ctx.hits.length+ex.length, tch:ctx.tch.length, kills:ctx.kills||0, turn:state.turn, mv:ctx.mv.length, revived:ctx.revived||null};
+  toast(`${IC('combo')}${cmbNameR(c)}！ ${mon(u).name}＋${mon(p).name}`);
+  afterAction(); return true; }
+// ---- 演出: 名前の帯(名前＋読み・2体の顔)。カメラは動かさない(オーナー「バトル中勝手にアップにするのやめて」)。3Dの盤は battle3d/fx.js の FX.combo、2Dの盤は 光の柱・輪 ----
+let _cmbCi=null, _cmbCiT=0;
+function cmbBanner(c, q){ if(BT.headless||!ROOT) return; if(!_cmbCi||!_cmbCi.isConnected){ _cmbCi=document.createElement('div'); _cmbCi.id='mb-cmbci'; ROOT.appendChild(_cmbCi); }
+  const col=(ty)=>TYPE_COL[ty]||'#d8a040'; _cmbCi.style.setProperty('--ca', col(q.a.ty)); _cmbCi.style.setProperty('--cb', col(q.b.ty));
+  _cmbCi.innerHTML=`<div class="cb-band"><img class="cb-a" src="${IMG[q.a.mid]||''}" alt=""><div class="cb-nm">${icHTML(cmbNameR(c))}</div><img class="cb-b" src="${IMG[q.b.mid]||''}" alt=""></div>`;
+  _cmbCi.className=''; void _cmbCi.offsetWidth; _cmbCi.className='on'+(q.owner===1?' foe':''); clearTimeout(_cmbCiT); _cmbCiT=setTimeout(()=>{ if(_cmbCi) _cmbCi.className=''; }, 1700/SPD()); }
+const CMB_TCH_HEX={burn:0xff7a1a, ice:0x8adfff, water:0x3aa8ff, dry:0xffffff, grow:0x5fd05a, gloom:0xa050ff, lava:0xff5010, snow:0xeef5fa, pit:0xd09a50, raise:0xd09a50, clear:0xfff2a0, flat:0xd8ff8a, crack:0x8adfff};
+function cmbFx(c, q){ if(BT.headless) return; cmbBanner(c,q); BT.fxUntil=performance.now()+1500/SPD(); window._cmbFxLog=(window._cmbFxLog||0)+1;
+  if(VIEW&&VIEW.combo){ try{ if(VIEW.combo(q)!=null) return; }catch(e){ console.error('view3d combo',e); } }
+  const ca=TYPE_HEX[q.a.ty]||0xffe27a, cb=TYPE_HEX[q.b.ty]||0xffe27a; const st=state;
+  if(q.field){ fxBeam(q.a.r,q.a.c,ca,{dur:620}); fxBeam(q.b.r,q.b.c,cb,{dur:620}); for(let i=0;i<3;i++) setTimeout(()=>{ if(state===st&&scene){ fxRing(q.a.r,q.a.c,i%2?cb:ca,{max:9,dur:1100,y:0.06}); } }, i*220/SPD()); (q.tch||[]).filter((x,i)=>i%2===0).slice(0,60).forEach(x=>{ const d=Math.max(Math.abs(x.r-q.a.r),Math.abs(x.c-q.a.c)); setTimeout(()=>{ if(state===st&&scene) fxRing(x.r,x.c,CMB_TCH_HEX[x.k]||0xffffff,{max:0.9,dur:520,y:0.05}); }, (300+d*90)/SPD()); }); addShake(0.3); return; }
+  fxBeam(q.a.r,q.a.c,ca,{dur:520}); fxRing(q.a.r,q.a.c,ca,{max:1.6,dur:480}); fxBeam(q.b.r,q.b.c,cb,{dur:520}); fxRing(q.b.r,q.b.c,cb,{max:1.6,dur:480});
+  q.hits.forEach((h,i)=>{ setTimeout(()=>{ if(state!==st||!scene) return; fxProjectile(q.a.r,q.a.c,h.r,h.c,ca,null,0.2); fxProjectile(q.b.r,q.b.c,h.r,h.c,cb,()=>{ fxPillar(h.r,h.c,cb); fxRing(h.r,h.c,ca,{max:2.2,dur:560,y:0.06}); fxBurst(h.r,h.c,ca,18,{up:2,gravity:0.5,dur:700,size:0.08}); },0.2); }, (260+i*90)/SPD()); });
+  (q.tch||[]).forEach((x,i)=>{ setTimeout(()=>{ if(state===st&&scene) fxRing(x.r,x.c,CMB_TCH_HEX[x.k]||0xffffff,{max:1.2,dur:620,y:0.05}); }, (700+i*40)/SPD()); });
+  addShake(0.35); }
+// AI: 合体のほうが「それぞれが攻撃する」より良い時だけ。相手(CPU)は ひかえめ(野生は出さない・2ターン目から・半分の確率・単独の合計より良い時だけ)
+function comboBestT(u, c, p){ p=p||cmbPartner(u,c); if(!p) return null; const tg=cmbTargets(c,u,p); let bt=null, bs=-1; for(const t of tg){ const ctx=cmbCtx(u,c,p,t); let s=0; for(const e of ctx.hits){ const d=cmbDmg(ctx,e); s+=Math.min(d, Math.max(1,e.hp))*(e.leader?1.6:1)+(d>=e.hp?(e.leader?5000:400):0); } if(s>bs){ bs=s; bt=t; } } return bt?{t:bt, sc:bs}:null; }
+function aiComboPlan(u){ const list=comboReady(u).filter(it=>!it.c.field);   /* 地形を変える合体は 人が決める(AI は使わない) */ if(!list.length) return null;
+  if(u.owner===1){ if(BT.kind==='wild'||state.turn<2) return null; if(!BT.headless&&!window._SIM&&Math.random()<0.5) return null; }
+  let best=null; for(const it of list){ const b=comboBestT(u,it.c,it.p); if(b&&(!best||b.sc>best.sc)) best={c:it.c, p:it.p, team:it.team, t:b.t, sc:b.sc}; }
   if(!best) return null;
-  let solo=0; for(const x of best.team){ const p=aiPlanAt(x, x.moved, true); if(p && p.t){ const ev=expDmg(x,p.t,p.mv,p.mv.target==='area').ev; solo+=Math.min(ev, Math.max(1,p.t.hp))*(p.t.leader?1.6:1)+(ev>=p.t.hp?(p.t.leader?5000:400):0); } }
-  return best.sc>=solo*TACT.ai.comboVsSolo ? best : null; }   // 2026-11-19 オーナー「合体攻撃を積極的に」(0.95→comboVsSolo)
+  let solo=0; for(const x of best.team){ const pl=aiPlanAt(x, x.moved, true); if(pl && pl.t){ const ev=expDmg(x,pl.t,pl.mv,pl.mv.target==='area').ev; solo+=Math.min(ev, Math.max(1,pl.t.hp))*(pl.t.leader?1.6:1)+(ev>=pl.t.hp?(pl.t.leader?5000:400):0); } }
+  return best.sc>=solo*(u.owner===1?1:TACT.ai.comboVsSolo) ? best : null; }
 // AI の移動: 同じシリーズの仲間(まだ動いていない)のそばはよい(合体の陣形)
 function awayArm(u){ if(T3() && TACT.charge.away>0 && state.units[u.uid] && u.hp>0 && hasType(mon(u),'風') && !u.anc) u.away=TACT.charge.away; }
 // AI: 攻撃のあと 相手の届きにくいマスへ
@@ -5819,8 +6003,8 @@ function aiAway(u){ if(!(u.away>0 && u.acted) || !state.units[u.uid]) return; co
   for(const [r,c] of [[u.r,u.c]].concat(moveTargets(u).move)){ let th=0; for(const e of foes){ if(e.dug>0) continue; if(Math.max(0,Math.abs(e.r-r)+Math.abs(e.c-c)-effMove(e))<=effRange(e)) th+=mon(e).atk*(e.atkX||1); }
     const sc=-th; if(sc>bs){ bs=sc; best=[r,c]; } }
   if(best && (best[0]!==u.r||best[1]!==u.c)) moveUnit(u,best[0],best[1]); u.away=0; }
-function aiFormationScore(u, r, c){ if(!T3()) return 0; let s=0; const ser=seriesOf(u.mid).filter(sr=>(sr.combos||[]).some(cb=>!comboUsed(u.owner,cb))); if(!ser.length) return 0;
-  for(const a of alive(u.owner)){ if(a.uid===u.uid || a.acted || !ser.some(sr=>sr._ids.has(a.mid))) continue; const d=Math.max(Math.abs(a.r-r),Math.abs(a.c-c)); if(d<=TACT.combo.gather) s+=TACT.ai.formation; }
+function aiFormationScore(u, r, c){ if(!T3()) return 0; let s=0; const ps=pairsOf(u.mid).filter(cb=>!comboUsed(u.owner,cb)); if(!ps.length) return 0;
+  for(const a of alive(u.owner)){ if(a.uid===u.uid || a.acted || !ps.some(cb=>cmbWant(u,cb)===lineKey(a.mid)&&mon(a).role!=='fusion')) continue; const d=Math.max(Math.abs(a.r-r),Math.abs(a.c-c)); if(d<=TACT.combo.gather) s+=TACT.ai.formation; }
   return Math.min(s, TACT.ai.formation*3); }
 // 配置: リーダー=奥の行の得意な地形(＞かげ＞中央)・ほかの子=前の行・得意な地形を先に
 function tactPlaceScore(mid, r, c, owner, isLeader){ const m=MID[mid]; const tr=state.terrain[r][c]; const tb=terrBonusM(m,tr); const cov=TACT.cover.terr.includes(tr);
@@ -5829,11 +6013,11 @@ function tactPlaceScore(mid, r, c, owner, isLeader){ const m=MID[mid]; const tr=
   if(terrFx(m,tr,'guard')||terrFx(m,tr,'evade')) s+=20;
   if(isLeader) s+= r===backRow?W.back:0; else s+= r===front?W.front:0;
   return s; }
-function placeSerSet(mid){ const o=new Set(); for(const id of lineUpIds(mid)) for(const sr of seriesOf(id)) if((sr.combos||[]).length) o.add(sr); return o; }
+function placePairSet(mid){ const o=new Set(); for(const id of lineUpIds(mid)) for(const c of pairsOf(id)) o.add(c); return o; }
 function placeFuseOk(a, b, owner){ if(!campFusionOK()) return false; for(const x of lineUpIds(a)) for(const y of lineUpIds(b)){ const f=fusePair(x,y); if(f!=null && fuseKnownOk(owner,f)) return true; } return false; }
-function placeTeamScore(mid, r, c, owner){ const W=TACT.ai; let s=0; const ser=placeSerSet(mid);
+function placeTeamScore(mid, r, c, owner){ const W=TACT.ai; let s=0; const ps=placePairSet(mid);
   for(const a of Object.values(state.units)){ if(a.owner!==owner) continue; const d=Math.max(Math.abs(a.r-r),Math.abs(a.c-c));
-    if(ser.size && d<=TACT.combo.gather){ const sa=placeSerSet(a.mid); for(const sr of ser) if(sa.has(sr)){ s+=W.placeCombo; break; } }
+    if(ps.size && d<=TACT.combo.gather){ const sa=placePairSet(a.mid); for(const c2 of ps) if(sa.has(c2)&&lineKey(a.mid)!==lineKey(mid)){ s+=W.placeCombo; break; } }
     if(d<=2 && placeFuseOk(mid,a.mid,owner)) s+=W.placeFuse; }
   return Math.min(s, W.placeCombo*2+W.placeFuse); }
 function tactPickSpot(mid, owner, isLeader){ let best=null, bs=-1e9; for(const [r,c] of castleArea(owner)){ if(unitAt(r,c)) continue; const s=tactPlaceScore(mid,r,c,owner,isLeader)+placeTeamScore(mid,r,c,owner)+Math.random()*0.5; if(s>bs){ bs=s; best=[r,c]; } } return best; }
@@ -5842,29 +6026,36 @@ function tactPlaceTags(mid){ if(BT.headless||!mid) return; const m=MID[mid];
   for(const [r,c] of castleArea(0)){ if(unitAt(r,c)) continue; const tr=state.terrain[r][c]; const tb=terrBonusM(m,tr); const cov=TACT.cover.terr.includes(tr);
     if(tb>0) addHL(r,c,0xffc030,0.72); else if(tb<0) addHL(r,c,0x707888,0.5);
     const txt=(tb>0?'+'+Math.round(tb*100):tb<0?'−'+Math.round(-tb*100):'')+(cov?IC('cover'):''); if(txt) addTag(r,c,txt,tb>0?'weak':'res',0.6,0.62); } }
-// 合体のハイライト(選んだ合体: 届く相手・当たる範囲・合わせたダメージ)
+// 合体のハイライト(選んだ合体: ねらえる相手・当たるマス・合わせたダメージ)。selCombo={c, t(投げる相手を決めたあと)}
 let selCombo=null;
-function drawComboHL(){ if(!sel||!selCombo) return; const {c}=selCombo; const team=comboTeam(sel,c); if(!team) return;
-  for(const x of team) if(x.uid!==sel.uid) addReticle(x.r,x.c,0xffe27a);
-  const R=comboReach(c); for(let r=Math.max(0,sel.r-R);r<=Math.min(NR-1,sel.r+R);r++) for(let cc=Math.max(0,sel.c-R);cc<=Math.min(NC-1,sel.c+R);cc++) if(!(r===sel.r&&cc===sel.c)){ const e=unitAt(r,cc), hitE=!!(e&&e.owner!==sel.owner&&!(e.dug>0)); addHL(r,cc,hitE?0xff3020:0xffa000,hitE?0.75:0.5); }   // 2026-11-01 当たる範囲(中心±R)を山吹で・当たる敵のマスは赤
-  for(const e of comboTargets(sel,c)){ addReticle(e.r,e.c,0xff2820); const d=comboDmg(c,team,e); const sp=sprites[e.uid]; const h=(sp&&sp.m3d?sp.m3d.h:(sp?sp.sc:1.4))+0.55;
-    const adv=V2ON()?comboPicks(team,e,c).some(p=>typeBonusT(bestTypeT(p.mv,mon(e),p.mv.type),mon(e))>0):team.some(x=>typeBonusT(mon(x).type,mon(e))>0); addTag(e.r,e.c,`${IC('combo')}${adv?IC('weak'):''}-${d}${d>=e.hp?' KO':''}`, 'weak', h); } }
-function comboTapTarget(r,c){ if(!sel||!selCombo) return false; const e=unitAt(r,c); if(!e||e.owner===sel.owner) return false; if(!comboTargets(sel,selCombo.c).includes(e)) return false;
-  pushUndo(); const ok=doComboV3(sel, selCombo.c, e); if(!ok) undoStack.pop(); selCombo=null; reselectAfter(); return true; }
-function comboButtons(ac){ if(!T3()||!sel||sel.owner!==0) return; for(const it of comboReady(sel)){ const c=it.c;
-  const b=mkbt(`${IC('combo')}${IC(c._s.icon||'combo')}${c.name}`, 'fuse'+(selCombo&&selCombo.c===c?' on':''), true, ()=>{ selCombo={c}; selMode='combo'; recompute(); drawSelHL(); updateUI(); comboCam(sel,c); });
-  if(V2ON()){ let bt=it.tg[0], bd=-1; for(const e of it.tg){ const d=comboDmg(c,it.team,e); if(d>bd){ bd=d; bt=e; } } const picks=comboPicks(it.team,bt,c);
-    b.classList.add('cbb'); b.innerHTML=`<span class="ic-l">${icHTML(IC('combo')+IC(c._s.icon||'combo')+c.name)}</span><span class="cbm">合体：${picks.map(p=>(p.base?typeBadge(p.mv.type):mvBadges(p.mv))+icHTML(comboMvLabelR(p))).join('＋')}${it.tg.length>1?`・${icTag('area')}${it.tg.length}体`:''}</span>`; }
+function drawComboHL(){ if(!sel||!selCombo) return; const {c}=selCombo; const p=cmbPartner(sel,c); if(!p) return;
+  addReticle(p.r,p.c,0xffe27a); if(c.field) return;
+  if(selCombo.t && state.units[selCombo.t.uid]){ const e=selCombo.t; addReticle(e.r,e.c,0xff2820); const ctx=cmbCtx(sel,c,p,e); for(const o of cmbThrowOpts(ctx,e)){ if(!o.n&&!o.edge&&!o.hit) continue; const rr=o.n?o.r:e.r+o.d[0], cc=o.n?o.c:e.c+o.d[1]; if(cmbInB(e.r+o.d[0],e.c+o.d[1])) addHL(e.r+o.d[0],e.c+o.d[1],0xffa000,0.6); if(o.n&&cmbInB(rr,cc)){ addHL(rr,cc,(o.edge||o.hit||o.fell)?0xff3020:0xffa000,0.75); if(o.edge||o.fell||(o.hit&&o.hit.owner!==sel.owner)) addTag(rr,cc,o.edge?'+30%':(o.fell?'+20%':'ぶつける'),'weak',0.6,0.62); } } return; }
+  const tg=cmbTargets(c,sel,p); const bt=comboBestT(sel,c,p); const seen={};
+  if(bt){ for(const [r,cc] of cmbCells(c,sel,p,bt.t)){ seen[r+','+cc]=1; const e=unitAt(r,cc); addHL(r,cc,(e&&e.owner!==sel.owner)?0xff3020:0xffa000,(e&&e.owner!==sel.owner)?0.75:0.5); } }
+  for(const e of tg){ addReticle(e.r,e.c,0xff2820); if(!seen[e.r+','+e.c]) addHL(e.r,e.c,0xff3020,0.6); const ctx=cmbCtx(sel,c,p,e); const d=cmbDmg(ctx,e); const sp=sprites[e.uid]; const h=(sp&&sp.m3d?sp.m3d.h:(sp?sp.sc:1.4))+0.55; addTag(e.r,e.c,`${IC('combo')}-${d}${d>=e.hp?' KO':''}`, 'weak', h); } }
+function cmbFire(u, c, e, aim){ pushUndo(); const ok=doPairCombo(u, c, e, aim); if(!ok) undoStack.pop(); selCombo=null; reselectAfter(); return ok; }
+function comboTapTarget(r,c){ if(!sel||!selCombo) return false; const C=selCombo.c; if(C.field) return false; const p=cmbPartner(sel,C); if(!p) return false;
+  if(selCombo.t && state.units[selCombo.t.uid]){ const e=selCombo.t; const dr=Math.sign(r-e.r), dc=Math.sign(c-e.c); if((dr||dc) && Math.max(Math.abs(r-e.r),Math.abs(c-e.c))<=(C.throw||2) && (r===e.r||c===e.c||Math.abs(r-e.r)===Math.abs(c-e.c))){ cmbFire(sel,C,e,[dr,dc]); return true; } }
+  const e=unitAt(r,c); if(!e||e.owner===sel.owner) return false; if(!cmbTargets(C,sel,p).includes(e)) return false;
+  if(C.throw){ selCombo.t=e; clearHL(); drawComboHL(); updateUI(); return true; }
+  cmbFire(sel,C,e,null); return true; }
+// 合体のボタン: 撃てる時だけ ふつうに出す。組は盤にいるが条件がまだの時は 灰色＋条件の短い札
+function comboButtons(ac){ if(!T3()||!sel||sel.owner!==0||sel.acted) return; for(const c of pairsOf(sel.mid)){ if(comboUsed(0,c)) continue; const why=cmbWhy(sel,c); if(why==='') continue;
+  const b=mkbt(`${IC('combo')}${cmbNameR(c)}`, 'fuse cbb'+(selCombo&&selCombo.c===c?' on':''), why==null, ()=>{ selCombo={c}; selMode='combo'; recompute(); drawSelHL(); updateUI(); });
+  b.innerHTML=`<span class="ic-l">${icHTML(IC('combo')+cmbNameR(c))}</span><span class="cbm">${escH(why==null?(c.shapeTx||''):why)}</span>`; b.dataset.cmb=c.id; if(why!=null) b.classList.add('off');
   ac.appendChild(b); } }
-// 2026-11-01 合体を選んだ時: 範囲(中心±R)が入るように(寄せている時だけ・全体の時はそのまま入っている)
-function comboCam(u, c){ if(!u||!c||BT.headless) return; const R=comboReach(c); try{ camShow([{r:Math.max(0,u.r-R),c:Math.max(0,u.c-R)},{r:Math.min(NR-1,u.r+R),c:Math.min(NC-1,u.c+R)}], {pad:0.6}); }catch(e){} }
-// 合体: ねらい=範囲の中で いちばん効く相手(撃つボタン用)
-function comboBestT(u, c){ const team=comboTeam(u,c); const tg=comboTargets(u,c); if(!team||!tg.length) return null; let bt=tg[0], bd=-1; for(const e of tg){ const d=comboDmg(c,team,e); if(d>bd){ bd=d; bt=e; } } return bt; }
+// 選んだ合体の札(ねらいの画面)
+function comboAimUI(ac){ const c=selCombo.c, p=cmbPartner(sel,c); const row=document.createElement('div'); row.className='tinfo';
+  row.innerHTML=`<b>${icTag('combo')}${icHTML(cmbNameR(c))}</b>`+[sel,p].filter(Boolean).map(x=>`<img src="${IMG[x.mid]}" style="width:28px;height:28px;border-radius:6px;object-fit:cover;vertical-align:middle">`).join('')+`<span class="ex">${icTag('area')}${escH(c.shapeTx||'')}${c.field?'':'・×'+c.mult}${selCombo.t?'・投げる向きをタップ':''}</span>`; ac.appendChild(row);
+  if(c.field){ ac.appendChild(mkbt(`${IC('combo')}撃つ`,'go', !!p, ()=>{ pushUndo(); const ok=doFieldCombo(sel,c); if(!ok) undoStack.pop(); selCombo=null; reselectAfter(); })); ac.appendChild(mkbt(IC('cancel')+'解除','',true,()=>{ selCombo=null; selMode=canMove(sel)?'move':'attack'; recompute(); drawSelHL(); updateUI(); })); return; }
+  const bt=p?comboBestT(sel,c,p):null; ac.appendChild(mkbt(`${IC('combo')}撃つ`,'go', !!bt, ()=>{ const P=cmbPartner(sel,c); const b2=selCombo.t&&state.units[selCombo.t.uid]?{t:selCombo.t}:(P?comboBestT(sel,c,P):null); if(!b2) return; cmbFire(sel,c,b2.t,null); }));
+  ac.appendChild(mkbt(IC('cancel')+'解除','',true,()=>{ selCombo=null; selMode=canMove(sel)?'move':'attack'; recompute(); drawSelHL(); updateUI(); })); }
 function IC_STEP(){ return icTag('move'); }
 // ---- 突進(動いたマスの分だけ強い) ----
 function chargeSteps(u){ if(!T3()||u.sr==null||!state||state.cur!==u.owner) return 0; return Math.abs(u.r-u.sr)+Math.abs(u.c-u.sc); }
 function chargeX(u, mv){ if(!mv||mv._combo||mv.target==='map') return 0; const d=chargeSteps(u), C=TACT.charge; if(d<C.min) return 0; const w=hasType(mon(u),'風'); return Math.min(w?C.windCap:C.cap, d*(w?C.windPer:C.per)); }
-function seriesBadges(mid){ const ss=seriesOf(mid); return ss.length?' '+ss.map(s=>icTag(s.icon||'combo')).join(''):''; }
+function seriesBadges(mid){ return pairsOf(mid).length?' '+icTag('combo'):''; }   // 合体攻撃の組がある系統の印
 // ======================= 戦術 v3 ここまで =======================
 
 // ---- 盤の大きさごとの決まり(decisions.md 3 / game_design.md 8-3) ----
@@ -6198,7 +6389,7 @@ function init(o){
     return (_loadP=Promise.resolve(true)); }
   const gj=(f)=>fetch(CFG.base+f).then(r=>{ if(!r.ok) throw new Error(f+' '+r.status); return r.json(); });
   _loadP=gj(CFG.data+'?v=20261217o').then(list=>{ setMonsters(list); return Promise.all([gj(CFG.stats+'?v=20261217o'),gj(CFG.moves+'?v=20261217o')]).then(([st,mv])=>applyV2Data(st,mv)).catch(e=>{ console.warn('技 v2 のデータが読めない',e); V2DATA=false; }); })
-    .then(()=>gj(CFG.series+'?v=20261221fx').then(applySeries).catch(e=>{ console.warn('シリーズの表が読めない',e); applySeries(null); }))   // 戦術v3
+    .then(()=>gj(CFG.series+'?v=20261221cp').then(applySeries).catch(e=>{ console.warn('シリーズの表が読めない',e); applySeries(null); }))   // 戦術v3
     .then(()=>true);   // 2026-10-27 技 v2
   return _loadP;
 }
@@ -6482,6 +6673,15 @@ const CSS=`
 @keyframes ciFuseA{0%{opacity:1;transform:skewY(7deg) translateX(-40%)}20%{opacity:1;transform:skewY(7deg) translateX(0)}46%{opacity:1;transform:skewY(7deg) translateX(55%) scale(.8)}48%{opacity:0;transform:skewY(7deg) translateX(55%) scale(.8)}100%{opacity:0}}
 @keyframes ciFuseB{0%{opacity:1;transform:skewY(7deg) translateX(40%)}20%{opacity:1;transform:skewY(7deg) translateX(0)}46%{opacity:1;transform:skewY(7deg) translateX(-55%) scale(.8)}48%{opacity:0;transform:skewY(7deg) translateX(-55%) scale(.8)}100%{opacity:0}}
 @media (max-width:520px){ #mb-cutin.k-sp .ciA{margin-left:-46vw;height:100%} #mb-cutin.k-evo .ciA,#mb-cutin.k-evo .ciB,#mb-cutin.k-fuse .ciC{margin-left:-46vw;height:100%} #mb-cutin img{height:100%} #mb-cutin.k-fuse .ciA,#mb-cutin.k-fuse .ciB{height:78%} }
+#mb-cmbci{position:absolute;left:0;right:0;top:16%;z-index:44;display:none;pointer-events:none}
+#mb-cmbci.on{display:block;animation:cmbciIn 1.7s ease-out both}
+@keyframes cmbciIn{0%{opacity:0;transform:scaleY(.2)}9%{opacity:1;transform:scaleY(1)}84%{opacity:1}100%{opacity:0}}
+#mb-cmbci .cb-band{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 10px;background:linear-gradient(90deg,transparent 0%,var(--ca) 16%,#141c3c 42%,#141c3c 58%,var(--cb) 84%,transparent 100%);border-top:2px solid #ffe27a;border-bottom:2px solid #ffe27a}
+#mb-cmbci img{width:min(84px,16vh);height:min(84px,16vh);object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+#mb-cmbci .cb-b{transform:scaleX(-1)}
+#mb-cmbci .cb-nm{font-weight:900;font-size:clamp(22px,5.2vh,40px);letter-spacing:.08em;color:#fffbe8;text-shadow:0 2px 0 #000,0 0 12px rgba(0,0,0,.8);white-space:nowrap;padding-top:.5em}
+#mb-cmbci.foe .cb-band{border-color:#ff8a70}
+#mb-actions .bt.cbb.off{opacity:.55;filter:grayscale(.7)}
 #mb-cutin.k-combo .ciBand{background:linear-gradient(100deg,var(--c2) 0%,#b8860b 30%,#ffe27a 50%,#b8860b 70%,var(--c2) 100%)}
 #mb-cutin.k-combo .ciA{opacity:1;left:-4%;height:96%;animation:ciInL .34s cubic-bezier(.2,.9,.3,1.1) both}
 #mb-cutin.k-combo .ciB{opacity:1;right:-4%;left:auto;height:96%;animation:ciInR .34s .12s cubic-bezier(.2,.9,.3,1.1) both}
@@ -7175,7 +7375,7 @@ const API={ init, startBattle, get view3dOn(){ return !!VIEW; }, get viewIn(){ r
     selCells(){ return sel?{move:((selMoves&&selMoves.move)||[]).filter(p=>!(p[0]===sel.r&&p[1]===sel.c)), fuse:(selMoves&&selMoves.fuse)||[]}:null; },   // 2026-10-30 確認用: 選んだ子の動ける・融合のマス
     selInfo(){ return sel?{uid:sel.uid, mode:selMode, move:selMove&&selMove.id, name:mvName(selMove), range:selMove&&moveRange(sel,selMove), aim:selAim, targets:(selAtks||[]).map(e=>[e.r,e.c])}:null; }, get BT(){ return BT; }, sprites, M3D, aiSide:(o)=>{ aiSide(o); return state.phase; }, endTurn:()=>endTurn(), killLeader(o){ const L=leaderOf(o); if(!L) return false; L.hp=0; killUnit(L); afterAction(); return state.phase; },
     gauge(uid,v){ const u=state.units[uid]; if(u&&v!=null){ u.g=v; syncUnits(); updateUI(); } return u?u.g:null; }, put(uid,r,c){ const u=state.units[uid]; if(!u||unitAt(r,c)) return false; state.board[u.r][u.c]=null; u.r=r; u.c=c; state.board[r][c]=u.uid; syncUnits(); return true; },
-    evolve(uid){ const u=state.units[uid]; return u?evolveUnit(u,true):false; }, combo(uid,cid){ const u=state.units[uid]; const L=u?comboReady(u):[]; const it=L.find(x=>!cid||x.c.id===cid); if(!it) return {ready:L.map(x=>x.c.id)}; const t=comboBestT(u,it.c); return t?doComboV3(u,it.c,t):null; },   /* 2026-12-21 確認用: 合体攻撃を撃つ */
+    evolve(uid){ const u=state.units[uid]; return u?evolveUnit(u,true):false; }, combo(uid,cid,tuid,aim){ const u=state.units[uid]; const L=u?comboReady(u):[]; const it=L.find(x=>!cid||x.c.id===cid); if(!it) return {ready:L.map(x=>x.c.id), why:u?pairsOf(u.mid).filter(c=>!cid||c.id===cid).map(c=>[c.id,cmbWhy(u,c)]):null}; if(it.c.field) return doFieldCombo(u,it.c); const t=tuid!=null?state.units[tuid]:(comboBestT(u,it.c,it.p)||{}).t; return t?doPairCombo(u,it.c,t,aim||null):null; }, pairs(){ return PAIRS; }, cmbWhy(uid,cid){ const u=state.units[uid], c=PAIRS.find(x=>x.id===cid); return (u&&c)?cmbWhy(u,c):undefined; }, cmbCells(uid,cid,tuid){ const u=state.units[uid], c=PAIRS.find(x=>x.id===cid), t=state.units[tuid]; const p=u&&c?cmbPartner(u,c):null; return (p&&t)?cmbCells(c,u,p,t):null; }, setTerr(r,c,t){ gimSetTerr(r,c,t); }, cmbDmg(uid,cid,tuid){ const u=state.units[uid], c=PAIRS.find(x=>x.id===cid), t=state.units[tuid]; const p=u&&c?cmbPartner(u,c):null; if(!p||!t) return null; const ctx=cmbCtx(u,c,p,t); return {d:cmbDmg(ctx,t), picks:ctx.team.map(m=>Math.round(comboPick(m,t,c).d)), maxhp:t.maxhp, hits:ctx.hits.length}; }, place(uid,r,c){ const u=state.units[uid]; return u?cmbPlace(u,r,c):false; }, addUnit(o,mid,r,c,lv){ if(unitAt(r,c)) return null; const u=addUnit(o,+mid,r,c); unitMul(u, lvRank(lv||30), 1, 1); u.lv=lv||30; if(state.spd){ u.sdone=false; u.wait=true; } syncUnits(); return u.uid; }, kill(uid){ const u=state.units[uid]; if(u){ u.hp=0; killUnit(u); syncUnits(); } }, cmbMarks(){ cmbMarks(); return _cmbG?_cmbG.children.length:0; },   /* 2026-12-21 確認用: 合体攻撃を撃つ */
     ptag(a,b,id){ const A=state.units[a], B=state.units[b], mv=MV2[id]; if(!A||!B||!mv) return null; const p=previewTag(A,B,mv); return p?{text:p.text.replace(/<[^>]*>/g,''), kind:p.kind}:{text:'',kind:''}; },   // 2026-10-30 確認用: 当てる前の印(弱点・いまひとつ)
     moves(uid){ const u=state.units[uid]; return u?movesV2(u).map(m=>({id:m.id,name:mvName(m),type:m.type,role:m.role,target:m.target,range:moveRange(u,m),shape:m.shape})):[]; },   // 2026-10-29 確認用: 技を指定して撃つ
     atkMv(a,b,id,aim){ const A=state.units[a], B=b!=null?state.units[b]:null; const mv=MV2[id]; if(!A||!mv) return false; A.acted=false; A.moved=false; A.amp=null; A.mp={}; A.dug=0; if(mv.target==='map') doMapAttack(A,mv,aim||null); else doAttackV2(A,B,mv); return true; },
