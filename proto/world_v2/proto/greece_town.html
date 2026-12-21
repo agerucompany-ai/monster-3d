@@ -2514,7 +2514,7 @@ function wildDupPlace(){ if(typeof D==='undefined'||!D||!D.spawn) return; for(co
 setInterval(wildDupPlace, 1500);
 function initActors(){ for(const o of D.npcs){ if(MAP==='athens'&&String(o.m||'').startsWith('v3:')&&o.role!=='data') continue;   // 2026-11-19 オーナー「白い都の住人が変な3D。出さなくてよい」
   const g=new THREE.Group(); g.position.set(o.x,0,o.z); g.rotation.y=(o.rot||0)*DEG; NPCS.push({o,g,x:o.x,z:o.z,r:0.36,yaw:(o.rot||0)*DEG,lbl:makeLabel(o.n),ph:Math.random()*6,pi:0,wait:0}); }
-  let darkI=0; for(const o of D.wild){ if(D.dark&&!(o.ancient||o.boss)&&(darkI++%3)!==0) continue;   /* 2026-11-20 オーナー「迷宮がめっちゃ多くて困ってる」: 闇の地図(迷宮)は暗くて野生が見えず勝負ばかりになる → 野生は3体に1体だけ・増やさない */
+  let darkI=0; for(const o of D.wild){ if(!(o.ancient||o.boss)&&wildBanned(o.id)) continue; if(D.dark&&!(o.ancient||o.boss)&&(darkI++%3)!==0) continue;   /* 2026-11-20 オーナー「迷宮がめっちゃ多くて困ってる」: 闇の地図(迷宮)は暗くて野生が見えず勝負ばかりになる → 野生は3体に1体だけ・増やさない */
     let re=false; if((o.ancient||o.boss)&&SAVE&&SAVE.flags[o.flag||'guard1']) re=true;   // 2026-10-28 オーナー「倒した後もずっと残るでいいよ。仮に覚えたとしても何度でも戦える」: 認められたあとも同じ場所に残り「再戦」で何度でも(自分からは寄ってこない)。覚える判定は覚えるまでだけ(Progress.learnBoss)
     MONS.push({o,x:o.x,z:o.z,yaw:Math.random()*6.28,st:'idle',t:Math.random()*3,tx:o.x,tz:o.z,inst:null,want:false,wild:true,r:0.32,rematch:re});
     if(!(o.ancient||o.boss||o.fuse)&&!D.dark) for(let k=0, nx=Math.floor(WILD_EXTRA)+((WILD_ACC+=WILD_EXTRA%1)>=1-1e-9?(WILD_ACC-=1,1):0);k<nx;k++){ const o2=Object.assign({},o,{dup:1}); MONS.push({o:o2,x:o.x,z:o.z,yaw:Math.random()*6.28,st:'idle',t:Math.random()*3,tx:o.x,tz:o.z,inst:null,want:false,wild:true,r:0.32,rematch:false,gone:true,pend:true}); } }   // 2026-11-16 オーナー「野生の数を増やしてレベル上げしやすく」: 野生の子1体ごとに近くへ同じ種類をもう1体。置き場所は地面が読めてから(wildDupPlace)
@@ -2850,8 +2850,11 @@ function talkClose(){ TALK=null; TALK_Q=[]; talkEl.style.display='none'; talkEl.
 talkEl.addEventListener('click',(ev)=>{ if(ev.target.closest('.tx')){ talkClose(); return; } if(TALK_Q.length){ talkEl.querySelector('p').textContent=TALK_Q.shift(); if(TALK) TALK.talkT=4; return; } talkClose(); });
 // ---- 自然の中の出会い → 盤のバトル(world_v2/battle/battle.js の startBattle) ----
 let PARTY=[{mid:7,rank:5}], BOX={7:{rank:5}}; let ITEMS={};   // 2026-10-29 盤 v4: 回復の水筒・おやつはなくした(もちものはジェムだけ)
+// 2026-12-22 オーナー「御三家のクロッコ、ピリポンは野生で出さんとこか」: エリーとアレクの相棒の系統(ピリポン70・クロッコ1011)は野生に出さない
+const WILD_BAN_BASE=[70,1011];
+function wildBanned(id){ id=+id; const back={}; for(const k in MEVO){ if(MEVO[k]) back[MEVO[k]]=+k; } let b=id, g=0; while(back[b]&&g++<5) b=back[b]; return WILD_BAN_BASE.includes(b); }
 let ENC=null, encCool=0, ENC_AT=null;   /* 2026-12-14 プレイ係「丘で2mの間に4回続けて出会う・場面のすぐあとに出る」: 勝負のあと12秒・前に出会った所から10m歩くまで・場面のあと8秒は野生に出会わない */
-function encFar(){ return !ENC_AT||ENC_AT.map!==MAP||Math.hypot(HERO.x-ENC_AT.x,HERO.z-ENC_AT.z)>18; }   /* 2026-12-16 プレイ係「おばあさんの家から橋まで3回続けて出会う」: 10m→18m・勝負のあと12秒→20秒 */
+function encFar(){ return !ENC_AT||ENC_AT.map!==MAP||Math.hypot(HERO.x-ENC_AT.x,HERO.z-ENC_AT.z)>3; }   /* 2026-12-22 オーナー「野生と一回戦ったあと、近くにいた他の野生と戦えない」: 18m→3m・勝負のあと20秒→4秒 */   /* 2026-12-16 プレイ係「おばあさんの家から橋まで3回続けて出会う」: 10m→18m・勝負のあと12秒→20秒 */
 function loadScript(src){ return new Promise((res,rej)=>{ const e=document.createElement('script'); e.src=src; e.onload=res; e.onerror=rej; document.head.appendChild(e); }); }
 let B3D_P=null, B3D_FX=null;   // 3Dの勝負の部品(表 places.js は最初の勝負で・演出と場 fx.js/arena.js は3Dの勝負が初めて要る時に読む)
 async function b3dPick(opt){ if(opt.special) return null; if(!B3D_P) B3D_P=loadScript('../battle3d/places.js?v=20261220a').catch(()=>null); await B3D_P; if(!window.B3D) return null;
@@ -2881,7 +2884,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   let enemy;
   if(e.m){ const o=e.m.o; enemy={ party:[(anc||boss)?{mid:o.id, lv:Math.max(lvOf(o,0),Progress.wildLvW(area)+6), fixed:true}:(o.fuse?Object.assign(Progress.wildEnemy(o.id,area),{hpX:0.3,atkX:0.8}):Progress.wildEnemy(o.id,area))],   /* 2026-11-21 野生の融合は体力を抑える(群れのぬし) */ name:o.bossName||(anc?'古代テリオン '+monName(o.id):(boss?monName(o.id):undefined)) };   /* bossName=地図のボスの呼び名(ダーインシャン火山のスルヴァ 2026-12-21) */ if(anc||boss){ enemy.ancient={tier:+o.tier||1, minions:[...new Set((D.wild||[]).filter(w=>!w.ancient&&!w.boss&&!w.fuse).map(w=>+w.id))]}; if(o.tune) enemy.ancient.tune=o.tune; enemy.catchable=!!(boss&&!anc); } }   // tune=中国編(2026-10-26)の tier の上書き(マップの wild[].tune)   // 古代テリオン・ボス=kind:'ancient'(battle.js の ANCIENT・tier はマップの wild[].tier・子分はそのマップの野生)。野生のボス(トールガ)だけ仲間の判定あり
   else { const o=e.n.o, bump=o.master?3:1; enemy={ name:o.n, zeroday:!!o.zeroday, party:(o.party||[{mid:1059},{mid:1037}]).map(x=>{ const c={mid:+x.mid, lv:Math.max(lvOf(x,0),Progress.wildLvW(area)+bump)};   /* 2026-11-19 オーナー「後半の敵が弱すぎる」: 町の人は wildLv(編の帯=ギリシャは2〜4)のままだった→野生と同じ話数の帯+1(使い手+3)。地図に書いたLvより下げない */ if(x.fixed||x.stage!=null) c.fixed=true; if(x.evo) c.evo=true; if(x.leader) c.leader=true; if(x.boss){ c.boss=true; c.fixed=true; } if(x.circle) c.circle=true; return c; }) }; }   // evo=その子は戦いの中で進化できる(町いちばんの使い手)・leader=先頭でなくてもリーダー
-  if(e.m&&!(anc||boss)) enemy.pack=e.m.swim?[...new Set((D.swim||[]).filter(w=>!w.fuse).map(w=>+w.id).concat(D.swimPack||[]))]:[...new Set((D.wild||[]).filter(w=>!w.ancient&&!w.boss&&!w.fuse&&!grGrifLocked(w.id)&&grShown(w)).map(w=>+w.id))];   /* fuse=ぬし(融合の姿)は ほかの野生の群れに入れない(2026-12-21) */   /* 泳ぐ子の群れは水の子(地図の swim と swimPack) */   // 野生の群れ(2026-10-27): 触った子がリーダー+このマップの野生から。数は progress.js(編の pack と自分の出せる数)
+  if(e.m&&!(anc||boss)) enemy.pack=e.m.swim?[...new Set((D.swim||[]).filter(w=>!w.fuse).map(w=>+w.id).concat(D.swimPack||[]))].filter(id=>!wildBanned(id)):[...new Set((D.wild||[]).filter(w=>!w.ancient&&!w.boss&&!w.fuse&&!grGrifLocked(w.id)&&grShown(w)&&!wildBanned(w.id)).map(w=>+w.id))];   /* fuse=ぬし(融合の姿)は ほかの野生の群れに入れない(2026-12-21) */   /* 泳ぐ子の群れは水の子(地図の swim と swimPack) */   // 野生の群れ(2026-10-27): 触った子がリーダー+このマップの野生から。数は progress.js(編の pack と自分の出せる数)
   const opt={ kind:e.m?((anc||boss)?'ancient':'wild'):(e.n.o.master?'master':'trainer'), size:e.m?((anc||boss)?(+e.m.o.size||9):7):(+e.n.o.size||(e.n.o.master?11:9)), terrainTheme:place, backdrop:place==='seaside'?'aegean':'olive', player:{items:ITEMS}, enemy };
   try{ Progress.prepare(opt,{area, zeroday:enemy.zeroday}); }catch(err){ console.warn('progress.prepare',err&&err.message); opt.player={party:PARTY,items:ITEMS,box:BOX,rankCap:10,owned:ownedList()}; }
   if(e.m&&e.m.o.fuse&&!(anc||boss)){ const r0=opt.recruit; opt.recruit=l=>{ const q=Progress.mon(+l.mid); return q&&q.role==='fusion'?Progress.learnBoss(l):(r0?r0(l):null); }; }   // 2026-12-21 湖のぬし(融合の姿の野生): 仲間には入らず、勝つと古代テリオンと同じ決まり(bossLearn)でその融合を覚える
@@ -2924,7 +2927,7 @@ function endEncounter(e,res){ BGM.res=false; if(res&&res.result==='quit'){ WORLD
   if(e.n){ if(win&&!(gr&&gr.keep)&&!e.n.stub){ e.n.beaten=true; e.n.o.line=e.n.o.lineAfter||'……'; } if(!e.n.stub){ const dx=HERO.x-e.n.x, dz=HERO.z-e.n.z, L=Math.hypot(dx,dz)||1; moveHero(HERO.x+dx/L*1.5,HERO.z+dz/L*1.5); } }   // 仮の相手(地図が無い間の代わり)の時は押し戻さない(置き場所に残って次の段へ)
   camSnap();
   if(HERO.hv&&win) HERO.hv.play('Cheer',0.15);
-  encCool=20; ENC_AT={map:MAP,x:HERO.x,z:HERO.z}; ENC=null; flashEl.style.opacity=0.9; setTimeout(()=>flashEl.style.opacity=0,60); objUpdate(); saveGame();
+  encCool=4; ENC_AT={map:MAP,x:HERO.x,z:HERO.z}; ENC=null; flashEl.style.opacity=0.9; setTimeout(()=>flashEl.style.opacity=0,60); objUpdate(); saveGame();
   { const nx=gr&&grNext(gr.next); if(after||nx) setTimeout(async()=>{ if(STORY||TRANS) return; if(after) await grScene(after,e.n); if(nx) await runRule(nx); },500); } }
 // ---- 進化を覚えた時の演出(2026-11-17 オーナー「フォルコンに進化できるきっかけのエフェクトも欲しい。フォルレオンのときも」) ----
 //  御三家の系統は Lv で進化を覚える(progress.js EVO_LV)。今 進化できる姿(Progress.evoAvail)が増えたら、町に戻った所で一度だけ見せる。見せた印=SAVE.evoFx
