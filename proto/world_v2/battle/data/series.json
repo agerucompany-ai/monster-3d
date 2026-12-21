@@ -44,7 +44,7 @@
     {"id":"shishin", "name":"シシンノジン", "n":3, "needAny":{"ids":[1022,195,2004,2053, 2083, 2084],"k":2}, "range":3, "area":1, "mult":1.4, "fx":{"buff":{"stat":"def","x":0.2,"turns":2}}, "tx":"東西南北の四神の じん"},
     {"id":"tourouken", "name":"トウロウケン", "n":2, "need":[1019], "range":2, "area":0, "mult":1.2, "fx":{"debuff":{"stat":"def","x":-0.25,"turns":2}}, "tx":"かまきり拳の 型"},
     {"id":"kunlun", "name":"コンロンブリザード", "n":2, "need":[1045], "range":3, "area":1, "mult":1.1, "fx":{"ail":"freeze","chance":0.4}, "tx":"雪の山の ふぶき"},
-    {"id":"dinostomp", "name":"ディノツインストンプ", "n":2, "needAny":{"ids":[1068,2007,2009,2076,2079],"k":1}, "range":2, "area":1, "mult":1.2, "fx":{"knock":1}, "tx":"恐竜の大きな足で ふみつける", "_note":"【仮】2026-12-21 恐竜(ティラチ系・プラテノ・トリケラス・グリザウルス・ファイアレクス)のどれか1体が入る合体攻撃。名前は仮(オーナーの確認待ち)。演出は battle3d/fx.js の COMBO_M"}
+    {"id":"dinostomp", "name":"ディノツインストンプ", "n":2, "needAny":{"ids":[1068,2007,2009,2076,2079],"k":1}, "range":2, "area":1, "mult":1.2, "fx":{"knock":1}, "tx":"恐竜の大きな足で ふみつける", "_note":"2026-12-21 恐竜(ティラチ系・プラテノ・トリケラス・グリザウルス・ファイアレクス)のどれか1体が入る合体攻撃。名前はGeminiの案(12/21)。演出は battle3d/fx.js の COMBO_M"}
    ]},
   {"id":"dragon", "name":"竜", "icon":"s_dragon", "color":"#b15ad6",
    "lines":[1068,195,198], "types":["竜"],
