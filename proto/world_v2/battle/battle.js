@@ -4493,7 +4493,12 @@ function evolveFx2D(r,c){ if(BT.headless) return; const u=unitAt(r,c); const s=u
 // ---- 融合(FX2版): 素材の子が渦を巻いて中央へ吸い込まれ → 光が弾けて新しい子が現れる(3体はもっと大きく) ----
 // 2026-12-21 オーナー「ファイアレクスの融合エフェクト。宇宙までいって、隕石のようにまた参上する」: 3Dの場で 特別な登場のある子(fx.js の ENTRY)は、光が弾けたあと 姿と名前の帯を 落ちてくる時まで待つ(_fuseLand を fx.js が呼ぶ。呼ばれなくても 5秒で出す)
 let _fuseLand=null;
-function fusionFx(r,c,ca,cb,fid){ let ent=0; if(VIEW&&VIEW.fusionEntry&&!BT.headless){ try{ ent=+VIEW.fusionEntry(fid)||0; }catch(e){ ent=0; } } fusionFxB(r,c,ca,cb,ent); if(VIEW&&VIEW.fusion&&!BT.headless){ try{ VIEW.fusion(r,c,ca,cb,{mid:fid, land:ent?()=>{ const f=_fuseLand; _fuseLand=null; if(f) f(); }:null}); }catch(e){ console.error('view3d fx',e); const f=_fuseLand; _fuseLand=null; if(f) f(); } } }
+// 2026-12-23 オーナー「ファイアレクスの融合演出しょぼすぎ」: 隕石の登場は 画面いっぱいの場面(fx.js の cine)にした。3Dの場(VIEW)がない 2Dの盤でも、fx.js が読まれていれば 同じ場面を出す(flat)
+function fuseCineInfo(r,c,fid){ const m=MID[fid]||{}, mv=MV2['fsig_'+fid]; return { name:m.name, sub:'融合！', move:mv?mvNameH(mv):'', img:IMG[fid], mats:(m.recipe||[]).map(x=>IMG[x]), sfx:k=>SFX.play(k), motion:!!FX2.motion, cv:renderer?renderer.domElement:null,
+  px(){ if(!renderer||!camera) return null; const w=cell2world(r,c); const v=new THREE.Vector3(w.x, cellH(r,c)+0.3, w.z).project(camera); const rc=renderer.domElement.getBoundingClientRect(); return [rc.left+(v.x+1)/2*rc.width, rc.top+(-v.y+1)/2*rc.height]; } }; }
+function fusionFx(r,c,ca,cb,fid){ let ent=0; const W=(typeof window!=='undefined')?window.MonBattleFX:null; const FV=BT.headless?null:((VIEW&&VIEW.fusion)?VIEW:((W&&W.fusionEntry&&W.fusion)?W:null));
+  if(FV&&FV.fusionEntry){ try{ ent=+FV.fusionEntry(fid)||0; }catch(e){ ent=0; } } fusionFxB(r,c,ca,cb,ent);
+  if(FV&&(FV===VIEW||ent)){ const land=ent?()=>{ const f=_fuseLand; _fuseLand=null; if(f) f(); }:null; try{ FV.fusion(r,c,ca,cb,{mid:fid, flat:FV!==VIEW, info:ent?fuseCineInfo(r,c,fid):null, land}); }catch(e){ console.error('view3d fx',e); if(land) land(); } } }
 function fusionFxB(r,c,ca,cb,ent){ if(BT.headless) return; if(ent) BT.fxUntil=Math.max(BT.fxUntil||0, performance.now()+ent+900); camShow([{r,c}],{pad:1.8, hold:2600/SPD()}); const w=cell2world(r,c), h=cellH(r,c); const sp=SPD();
   const src=Object.keys(sprites).filter(uid=>!state.units[uid] && !_hold[uid]);   // いま消えた素材の子(tryFusion が units から外した直後)
   const n3=src.length>=3; try{ if(window.W2BGM){ const fu=unitAt(r,c); W2BGM.cue(n3?'fuse3':'fuse2', {owner:fu?fu.owner:-1}); } }catch(e){}   // 2026-11-05 曲: 融合の短い曲。11-06: だれの融合か(劣勢→逆転の曲)
@@ -4521,7 +4526,7 @@ function fusionFxB(r,c,ca,cb,ent){ if(BT.headless) return; if(ent) BT.fxUntil=Ma
     if(uu && !s2.m3d && k<24 && RENDER3D && M3D.has(uu.mid)){ s2.grp.visible=false; setTimeout(()=>reveal(k+1),50); return; }   // 新しい姿の3Dを待つ(最大1.2秒)
     s2.grp.visible=true; if(s2.m3d){ s2.m3d.hc=(s2.m3d.h||1.25)*0.4; s2.m3d.root.scale.setScalar(s2.m3d.hc); } else { s2.sc=(s2.scT||1.2)*0.4; }
     if(uu) animUnit(nuid,'cast',{dur:900,flash:true}); };
-  setTimeout(()=>{ if(ent){ const st0=state; const fn=()=>{ if(state!==st0) return; reveal(0); if(!state||state.phase==='end') return; const nm=nuid!=null&&state.units[nuid]?MID[state.units[nuid].mid]:null; if(nm) nameBand(r,c,nm.name,n3?'3体融合！':'融合！',nm.type); SFX.play('meteorHit'); }; _fuseLand=fn; setTimeout(()=>{ if(_fuseLand===fn){ _fuseLand=null; fn(); } }, 5000); } else reveal(0);
+  setTimeout(()=>{ if(ent){ const st0=state; const fn=()=>{ if(state!==st0) return; reveal(0); if(!state||state.phase==='end') return; const nm=nuid!=null&&state.units[nuid]?MID[state.units[nuid].mid]:null; if(nm&&!(window.MonBattleFX&&window.MonBattleFX.cineOn)) nameBand(r,c,nm.name,n3?'3体融合！':'融合！',nm.type);   /* 名前は 場面の大きな帯が出す */ SFX.play('meteorHit'); if(!VIEW){ fxRing(r,c,0xffd34a,{max:6.5,dur:900,y:0.07}); fxRing(r,c,0xff5a10,{max:4.4,dur:1100}); fxPillar(r,c,0xff7a1a,{dur:1200}); fxFlash(r,c,0xffd34a); } }; _fuseLand=fn; setTimeout(()=>{ if(_fuseLand===fn){ _fuseLand=null; fn(); } }, Math.max(5000, ent+1800)); } else reveal(0);
     if(!state||state.phase==='end') return;
     { const nm=nuid!=null&&state.units[nuid]?MID[state.units[nuid].mid]:null; if(nm&&!ent) nameBand(r,c,nm.name,n3?'3体融合！':'融合！',nm.type); const ww=cell2world(r,c); glow3(ww.x,h+0.9,ww.z,0xf0e0ff,0.5,(n3?3.0:2.3),420,{op:0.55}); debris3(ww.x,h+1.0,ww.z,IS_MOBILE?10:16,'oct',0xe6c8ff,{size:0.1,sp:2.8,up:3.4,grav:3,spin:8}); }
     const K=n3?1.5:1;
@@ -4568,6 +4573,8 @@ const SFX={ _ctx:null, _noise:null,
       case 'fuseBurst': case 'fuseBurst3': this.tone(90,30,0.7,'sine',0.8,t); this.noise(0.5,0.5,t,1800,0.4); this.tone(1319,1319,0.6,'sine',0.12,t+0.05); this.tone(1976,1976,0.7,'sine',0.1,t+0.12); if(kind==='fuseBurst3') this.tone(2637,2637,0.8,'sine',0.1,t+0.2); break;
       case 'meteorUp': this.tone(160,1800,0.55,'sawtooth',0.1,t); this.noise(0.55,0.2,t,1800,0.6); break;   /* 2026-12-21 隕石の登場: 打ち上がる・落ちてくる・地面に当たる */
       case 'meteorFall': this.tone(1700,110,0.65,'sawtooth',0.1,t); this.noise(0.65,0.25,t,900,0.5); break;
+      case 'meteorClash': this.tone(2400,180,0.5,'sine',0.5,t); this.noise(0.45,0.55,t,2600,0.5); this.tone(70,34,0.7,'sine',0.8,t); this.tone(1568,1568,0.9,'sine',0.12,t+0.06); this.tone(2093,2093,1.0,'sine',0.1,t+0.12); break;   /* 2026-12-23 宇宙で2つの光がぶつかる */
+      case 'meteorRoar': this.tone(210,62,0.75,'sawtooth',0.34,t); this.tone(140,48,0.8,'square',0.14,t+0.03); this.noise(0.7,0.4,t,420,0.7); this.noise(0.5,0.2,t+0.05,1500,0.6); break;   /* ファイアレクスが姿を現す */
       case 'meteorHit': this.tone(90,26,0.9,'sine',0.9,t); this.noise(0.7,0.7,t,700,0.5); this.tone(60,40,0.8,'sawtooth',0.3,t); break;
       case 'boss': this.tone(70,38,0.9,'sawtooth',0.35,t); this.noise(0.8,0.25,t,300,0.4); this.tone(55,55,0.9,'sine',0.5,t); break;
     } }catch(e){} } };
