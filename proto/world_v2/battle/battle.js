@@ -872,7 +872,7 @@ function fusionResult(a,b){
   if(!a||!b||a.uid===b.uid||a.owner!==b.owner) return null;
   if(BT._forceEvo) return fusePair(a.mid,b.mid);   // 2026-11-20 台本どおりの融合(opts.script.fuse)
   if(!fuseWindow(a.owner)) return null;
-  if(a.owner!==0 && !(a.evo||b.evo) && !fuseRelaxed(a.owner)) return null;   // 少なくとも片方は戦闘中に進化したLv2(味方が倒されていれば不要)。2026-12-22 オーナー「ゴッドヘラクになれん・ファイアレクスには負けてなれた」「素材を持ってたら融合できる」: こちらの子はこの決まりなし(敵だけ)
+  if(!(a.evo||b.evo) && !fuseRelaxed(a.owner)) return null;   /* 2026-12-23 オーナー「グリザウルスとの闘いでフォルコン、ラプントスタートで最初から融合できてしまう。ゴッドヘラクも二段目に進化してからのはず」: こちらの子にも「どちらかが この戦いの中で進化した子」の決まりを戻した(12/22 の「こちらはこの決まりなし」を取りやめ)。覚えた融合だけ、はそのまま */   // 少なくとも片方は戦闘中に進化したLv2(味方が倒されていれば不要)。2026-12-22 オーナー「ゴッドヘラクになれん・ファイアレクスには負けてなれた」「素材を持ってたら融合できる」: こちらの子はこの決まりなし(敵だけ)
 
   const fid=fusePair(a.mid,b.mid);   // 2段目か3段目どうし・決まった組(recipe)だけ
   if(fid!=null && !fuseKnownOk(a.owner, fid)) return null;   // 2026-10-28: 自分は覚えた融合の仕方だけ(player.fusionKnown)
@@ -890,9 +890,10 @@ function fuseFlashPend(fid){ const L=BT.opts&&BT.opts.fuseFlash; if(!Array.isArr
 //   いつ: have がある時=その姿がそろった時すぐ。無い時=2番目の番から、材料の2体が近く(2マス以内)にいる時・味方が1体倒れたあと・4番目の番から(始まってすぐには出さない)。turn=その番から
 function fuseFlashReady(f){ if(!state) return false; const A=alive(0).filter(u=>u.r>=0&&!u.summoned), hv=Array.isArray(f.have)&&f.have.length>0;
   if(hv&&!f.have.every(m=>A.some(u=>u.mid===+m))) return false; if(state.turn<(+f.turn||(hv?1:2))) return false;
-  const late=hv||f.turn||state.turn>=4||!!(state.fallen&&state.fallen[0]&&state.fallen[0].length);
+  const fell=!!(state.fallen&&state.fallen[0]&&state.fallen[0].length), rel=fuseRelaxed(0);   /* 2026-12-23 ひらめくのは「いま融合できる形」になってから: 材料のどちらかが この戦いの中で進化した(u.evo)・f.near=その2体が near マス以内(おまかせ・味方が倒れたあとは問わない) */
+  const late=(hv&&!f.near)||f.turn||state.turn>=4||fell||(!!f.near&&BT.auto);
   const t3=FUSE3.find(x=>x.id===+f.id); if(t3) return t3.mats.every(m=>A.some(u=>u.mid===m));
-  for(let i=0;i<A.length;i++) for(let j=i+1;j<A.length;j++) if(fusePair(A[i].mid,A[j].mid)===+f.id && (late||Math.max(Math.abs(A[i].r-A[j].r),Math.abs(A[i].c-A[j].c))<=2)) return true; return false; }
+  for(let i=0;i<A.length;i++) for(let j=i+1;j<A.length;j++) if(fusePair(A[i].mid,A[j].mid)===+f.id && (A[i].evo||A[j].evo||rel) && (late||Math.max(Math.abs(A[i].r-A[j].r),Math.abs(A[i].c-A[j].c))<=(+f.near||2))) return true; return false; }
 function fuseFlashRun(f, then){ f._done=1; BT.fuseKnown.add(+f.id); BT.fusionOn=true; if(FUSE3.some(x=>x.id===+f.id)) BT.tripleOn=true;
   try{ if(BT.opts&&typeof BT.opts.onFuseLearn==='function') BT.opts.onFuseLearn(+f.id); }catch(e){ console.error('onFuseLearn',e); }
   if(BT.headless||window._SIM||typeof document==='undefined'){ if(then) then(); return; }
@@ -1503,6 +1504,7 @@ function evolveUnit(u, free, why){
   (state.stats.ev||(state.stats.ev=[])).push({k:'evo', o:u.owner, sh:hpShare(u.owner), t:state.turn});   // 上限だけ上がる（全快しない）。world_v2: 成長ランク・リーダー・敵の強さの倍率(hx)は継ぐ
   clearAllStatus(u);                         // 進化すると状態異常は治る
   u.evo=true;                                // 戦闘中に進化した印(融合の条件)
+  if(u.owner===0 && !u.summoned && Array.isArray(u.src) && u.src.length===1){ const pe=(BT.party||[]).find(p=>p.idx===u.src[0]); if(pe) pe.form=u.mid; }   // 2026-12-23 戦いの中の進化は 勝負のあとも残す(buildResult の party[].form)
   (state.stats||(state.stats={evo:[0,0],fuse:[0,0]})).evo[u.owner]++;
   u.moved=true;                              // 進化は移動扱い＝この後すぐ攻撃できる(攻撃したら終了)
   firstFormShow('evo',u.owner,[m.id],nm.id);
@@ -1621,7 +1623,7 @@ function spdHasMore(u){ if(!u||u.wait) return false; if(canMove(u)) return true;
   if(movesV2(u).some(mv=>moveReady(u,mv))) return true;
   if(T3() && comboReady(u).length) return true;
   if(canAwaken(u)) return true;
-  const m=mon(u); if(m.evolves_to!=null && (ONLINE||STORY.owned.includes(m.evolves_to)) && gaugeReady(u)) return true;
+  const m=mon(u); if(m.evolves_to!=null && (ONLINE||canEverEvolve(u.owner,u.mid,false)) && gaugeReady(u)) return true;
   if(adjFuse(u).length) return true;
   if(!ONLINE && u.owner===0 && feedOn() && feedTargets().length) return true;
   return false; }
@@ -1724,7 +1726,7 @@ function aiCanEvo(u){ return canEverEvolve(u.owner, u.mid, !!u.isBoss); }   // 2
 // 進化できる子 = 進化先がある かつ 闘気が貯まる(自軍=進化先を知っている / 敵=進化の残り回数>0・闘気の溜まりやすさ>0・ボスの進化禁止でない)
 function canEverEvolve(owner, mid, isBoss){ const m=MID[mid]; if(!m||m.evolves_to==null) return false;
   if(ONLINE) return true;
-  if(owner===0){ const nx=MID[m.evolves_to]; if(!nx||nx.role==='fusion') return false; if(BT.plBase||STORY.owned.includes(m.evolves_to)) return true; return STORY.owned.some(id=>MID[id]&&MID[id].level>=2&&MID[id].role!=='fusion'); }   /* 2026-12-22 オーナー「やっぱ進化できんバグ。中段に行ってんのに進化できん」: 物語の勝負など plBase の立たない勝負でも、進化が解禁されていれば(2段目以上の姿を1つでも持っていれば) 連れてきた子は進化できる */   /* 2026-12-21 オーナー「真ん中に行ってるのに進化しないバグ」: どの勝負も一段目から始まる(plBase)ので、連れてきた子は条件(マス・闘気)がそろえば進化できる。持っている姿の表(owned)で止めない */                 // 自分の子: 進化先を持っていれば
+  if(owner===0){ const nx=MID[m.evolves_to]; if(!nx||nx.role==='fusion') return false; if(STORY.owned.includes(m.evolves_to)) return true;   /* 2026-12-23 plBase(いつでも進化できる)は外した: 進化を知る前(ギリシャ編の はじめ=2段目以上の姿を1つも持っていない)は進化しない。知ったあとは 下の決まりで どの子も進化できる */ return STORY.owned.some(id=>MID[id]&&MID[id].level>=2&&MID[id].role!=='fusion'); }   /* 2026-12-22 オーナー「やっぱ進化できんバグ。中段に行ってんのに進化できん」: 物語の勝負など plBase の立たない勝負でも、進化が解禁されていれば(2段目以上の姿を1つでも持っていれば) 連れてきた子は進化できる */   /* 2026-12-21 オーナー「真ん中に行ってるのに進化しないバグ」: どの勝負も一段目から始まる(plBase)ので、連れてきた子は条件(マス・闘気)がそろえば進化できる。持っている姿の表(owned)で止めない */                 // 自分の子: 進化先を持っていれば
   if(BT.kind==='wild'){ const D=storyDiff()||{}; if(!D.wildEvo) return false; const nx=MID[m.evolves_to]; if(!nx||nx.role==='fusion'||(BT.noWild&&BT.noWild.has(nx.id))) return false; return enemyEvoLeft()>0; }   // 野生: 進化しない。2026-11-20 オーナー「グリズガルドとかにガンガン進化して欲しい」: enemy.ai.wildEvo の時は 回数(evo)まで進化する
   if(!(BT.enemyOwned && BT.enemyOwned.has(m.evolves_to))) return false;    // 人: その人が進化先を持っている時だけ(enemy.owned / party の evo:true)
   const D=storyDiff()||{}; if(D.eg!=null && !(D.eg>0)) return false; if(D.bossEvo===false && isBoss) return false; return enemyEvoLeft()>0; }
@@ -1825,16 +1827,19 @@ function aiDigV2(u){ if(u.anc || u.dug>0 || u.acted || u.moved || state.phase===
   if(!why) return false;
   u.digN=(u.digN||0)+1; u.digWhy=why; return doSupport(u,mv); }
 function aiStrike(u){ if(V2ON()) return aiStrikeV2(u); if(!state.units[u.uid] || !canAttack(u)) return false; const t=attackTargets(u); if(!t.length) return false; doAttack(u, aiPickTarget(u,t)); return true; }
+// 2026-12-23 こちらのおまかせ: 物語の融合(opts.storyFuse=その話の表の融合・ファイアレクス)の材料の2体が そろっている間は、その子を ほかの融合(サンドラタイガーなど)に使わない
+function aiFuseKeep(u, f){ if(!u||u.owner!==0||ONLINE) return false; const L=BT.opts&&BT.opts.storyFuse; if(!Array.isArray(L)||!L.length) return false; const s=stage2Of(u.mid);
+  return L.some(id=>{ if(+id===+f) return false; const r=(((MID[+id]||{}).recipe)||[]).map(Number).map(stage2Of); if(r.length!==2||!r.includes(s)) return false; const o=r[0]===s?r[1]:r[0]; return alive(0).some(q=>q.uid!==u.uid&&stage2Of(q.mid)===o); }); }
 function aiFusePartner(u){ if(mon(u).level<2 || mon(u).role==='fusion') return null; let best=null;
   const pairOK=campFusionOK() && fuseWindow(u.owner); if(!pairOK && !BT.tripleOn) return null;
   for(const p of alive(u.owner)){ if(p.uid===u.uid) continue; const t3=tripleResult(u,p); let f=t3?t3.id:null;   // 3体融合(ラスボス級)があれば最優先
-    if(f==null){ if(!pairOK || (!(u.evo||p.evo) && !fuseRelaxed(u.owner))) continue; f=fusePair(u.mid,p.mid); if(f==null) continue; }
+    if(f==null){ if(!pairOK || (!(u.evo||p.evo) && !fuseRelaxed(u.owner))) continue; f=fusePair(u.mid,p.mid); if(f==null||!(fuseKnownOk(u.owner,f)||(u.owner===0&&fuseFlashPend(f)))) continue; if(aiFuseKeep(u,f)||aiFuseKeep(p,f)) continue; }   /* 覚えた融合か、この勝負でひらめく融合の相手へ寄る */
     const sc=MID[f].atk-(Math.abs(p.r-u.r)+Math.abs(p.c-u.c))*3+aiFuseWeakScore(u.owner,[mon(u),mon(p)],MID[f]); if(!best||sc>best.sc) best={p,f,sc}; }
   return best; }
-function aiFuseCell(u){ if(u.acted) return null; if(u.owner===0 && !ONLINE && ((BT.opts&&BT.opts.script)||(state&&state.turn<3))) return null;   /* 2026-11-20 オーナー「こちらのテリオンが最初からエルレオンとかで出てる」: 自分の側のおまかせは1手目から融合しない(物語の勝負は台本の番だけ) */
+function aiFuseCell(u){ if(u.acted) return null;   /* 2026-12-23 オーナー「オートにしてたら勝手に進化してその後融合するように」: こちらのおまかせも、融合できる形(覚えた融合・どちらかが この戦いの中で進化)になったら その番に融合する(前=物語の勝負と3番目の番まではしない。はじめから融合の心配は「戦いの中で進化した子」の決まりで無くなった) */   /* 2026-11-20 オーナー「こちらのテリオンが最初からエルレオンとかで出てる」: 自分の側のおまかせは1手目から融合しない(物語の勝負は台本の番だけ) */
   const cells=(canMove(u)?moveTargets(u).fuse:[]).concat(adjFuse(u));
   let best=null, bs=-1e9;
-  for(const [r,c] of cells){ const p=unitAt(r,c); if(!p) continue; const t3=tripleResult(u,p); const f=t3?t3.id:fusionResult(u,p); if(f==null) continue; const sc=MID[f].atk+MID[f].hp*0.1+aiFuseWeakScore(u.owner,t3?[mon(u),mon(p),mon(t3.c)]:[mon(u),mon(p)],MID[f]); if(sc>bs){ bs=sc; best=[r,c]; } }
+  for(const [r,c] of cells){ const p=unitAt(r,c); if(!p) continue; const t3=tripleResult(u,p); const f=t3?t3.id:fusionResult(u,p); if(f==null) continue; if(!t3&&(aiFuseKeep(u,f)||aiFuseKeep(p,f))) continue; const sc=MID[f].atk+MID[f].hp*0.1+aiFuseWeakScore(u.owner,t3?[mon(u),mon(p),mon(t3.c)]:[mon(u),mon(p)],MID[f]); if(sc>bs){ bs=sc; best=[r,c]; } }
   return best; }
 // 2026-11-30 オーナー「オートでも攻めろとか守備的にとか指示を出せるように。今はリーダーが攻めていかない」: 自分の側のオートの作戦(攻め/ふつう/守り)
 const TAC_JP={atk:'攻め重視',nor:'ふつう',def:'守り重視'};   // 2026-12-02 オーナー「攻め重視とか守り重視と文言変えて」
@@ -2212,7 +2217,7 @@ function _cutinShow(kind, o){
     const miss=ids.filter(m=>!M3D.proto[+m]);
     if(!miss.length) return _cutinShowNow(kind,o,true);
     _ci.on=true; clearTimeout(_ci.timer); const tok=_ci.tok=(_ci.tok||0)+1; let done=false;
-    const go=()=>{ if(done) return; done=true; if(tok!==_ci.tok) return; if(!state||state.phase!=='battle'){ _cutinEnd(); return; } _cutinShowNow(kind,o,ids.every(m=>M3D.proto[+m])); };
+    const go=()=>{ if(done) return; done=true; if(tok!==_ci.tok) return; if(!state||state.phase!=='battle'){ _cutinEnd(); return; } try{ _cutinShowNow(kind,o,ids.every(m=>M3D.proto[+m])); }catch(err){ console.error('cutin',err); _cutinEnd(); } };   /* 2026-12-23 カットインの中でエラーが出ても「演出中」のまま止まらない */
     Promise.all(miss.map(m=>M3D.load(m))).then(go,go); setTimeout(go,1500/SPD());
     return;
   }
@@ -5111,12 +5116,12 @@ function feedUnit(a, t, k){ if(!a||!t||!MEAT[k]||!((STORY.items[k]||0)>0)||a.act
   if(!(STORY.items[k]>0)) BT.meatSel=MEAT_KEYS.find(x=>(STORY.items[x]||0)>0); clearSel(); return true; }
 // ---- 待った（1手戻す）----
 let undoStack=[];
-function snapshot(){ return JSON.stringify({units:state.units, board:state.board, energy:state.energy, flags:state.flags, items:state.items, castleHP:state.castleHP, killLv:state.killLv||0, uidSeq, fed:Object.assign({},BT.fed||{}), sp:spSnap(), gim:state.gim||null, terr:state.terrain, cmb:{used:state.comboUsed||null, lava:state.cmbLava||null, flat:state.cmbFlat||0, fire:state.cmbFire||null, grove:state.cmbGrove||null, h:state.cmbH||null, t:state.cmbT||0, fallen:state.fallen||null, koN:state.koN||null}, spd:state.spd?state.spd.cur:null}); }
+function snapshot(){ return JSON.stringify({units:state.units, board:state.board, energy:state.energy, flags:state.flags, items:state.items, castleHP:state.castleHP, killLv:state.killLv||0, uidSeq, pf:(BT.party||[]).map(p=>p.form||null), fed:Object.assign({},BT.fed||{}), sp:spSnap(), gim:state.gim||null, terr:state.terrain, cmb:{used:state.comboUsed||null, lava:state.cmbLava||null, flat:state.cmbFlat||0, fire:state.cmbFire||null, grove:state.cmbGrove||null, h:state.cmbH||null, t:state.cmbT||0, fallen:state.fallen||null, koN:state.koN||null}, spd:state.spd?state.spd.cur:null}); }
 function pushUndo(){ if(state.cur!==0||state.phase!=='battle')return; undoStack.push(snapshot()); if(undoStack.length>40)undoStack.shift(); }
 function doUndo(){
   if(!undoStack.length){ toast('待ったできる手がない'); return; }
   const s=JSON.parse(undoStack.pop());
-  state.units=s.units; state.board=s.board; state.energy=s.energy; state.flags=s.flags; state.items=s.items; state.castleHP=s.castleHP; state.killLv=s.killLv||0; uidSeq=s.uidSeq; if(s.fed) BT.fed=s.fed; if(s.sp) state.sp=s.sp; if(s.gim) state.gim=s.gim; if(s.cmb){ const hk=JSON.stringify(state.cmbH||null)+(state.cmbFlat||0); state.comboUsed=s.cmb.used||[{},{}]; state.cmbFire=s.cmb.fire||undefined; state.cmbLava=s.cmb.lava||undefined; state.cmbGrove=s.cmb.grove||undefined; state.cmbH=s.cmb.h||undefined; state.cmbFlat=s.cmb.flat||0; state.cmbT=s.cmb.t; if(s.cmb.fallen) state.fallen=s.cmb.fallen; if(s.cmb.koN) state.koN=s.cmb.koN; if(hk!==JSON.stringify(state.cmbH||null)+(state.cmbFlat||0)) gimRedraw(); cmbMarks(); } if(s.terr&&JSON.stringify(s.terr)!==JSON.stringify(state.terrain)){ state.terrain=s.terr; gimRedraw(); } if(state.spd&&s.spd!=null) state.spd.cur=s.spd;
+  state.units=s.units; state.board=s.board; state.energy=s.energy; state.flags=s.flags; state.items=s.items; state.castleHP=s.castleHP; state.killLv=s.killLv||0; uidSeq=s.uidSeq; if(s.pf) (BT.party||[]).forEach((p,i)=>{ p.form=s.pf[i]||null; });   /* 2026-12-23 待ったで戻した進化は 勝負のあとに残さない */ if(s.fed) BT.fed=s.fed; if(s.sp) state.sp=s.sp; if(s.gim) state.gim=s.gim; if(s.cmb){ const hk=JSON.stringify(state.cmbH||null)+(state.cmbFlat||0); state.comboUsed=s.cmb.used||[{},{}]; state.cmbFire=s.cmb.fire||undefined; state.cmbLava=s.cmb.lava||undefined; state.cmbGrove=s.cmb.grove||undefined; state.cmbH=s.cmb.h||undefined; state.cmbFlat=s.cmb.flat||0; state.cmbT=s.cmb.t; if(s.cmb.fallen) state.fallen=s.cmb.fallen; if(s.cmb.koN) state.koN=s.cmb.koN; if(hk!==JSON.stringify(state.cmbH||null)+(state.cmbFlat||0)) gimRedraw(); cmbMarks(); } if(s.terr&&JSON.stringify(s.terr)!==JSON.stringify(state.terrain)){ state.terrain=s.terr; gimRedraw(); } if(state.spd&&s.spd!=null) state.spd.cur=s.spd;
   sel=null; selMode='none'; selMoves=null; selAtks=null; selMove=null; clearHL();
   buildStructures(); syncUnits(); updateUI(); if(state.spd){ const cu=state.units[state.spd.cur]; if(cu&&cu.owner===0) selectUnit(cu); }
   toast('待った（1手戻した）');
@@ -5292,11 +5297,10 @@ function updateUI(){ if(BT.headless) return;
       }
       if(V2ON() && !canEvolveSomeday(sel) && !sel.anc){ const ok=canAwaken(sel);
         ac.appendChild(mkbt(`${IC('evolve')}覚醒${sel.awoke?'(済)':(gaugeOf(sel)<GAUGE_MAX?`(闘気${gaugeOf(sel)}/${GAUGE_MAX})`:'')}`,'evo', ok, ()=>{ pushUndo(); doAwaken(sel); reselectAfter(); })); }
-      if(m.evolves_to!=null && (ONLINE || STORY.owned.includes(m.evolves_to))){   // 2026-12-14 プレイ係「1話から『進化→フォルコン(まだ覚えていない…)』と出て、先の進化の名前が分かってしまう」: 進化を知るまでは、このボタンを出さない
+      if(m.evolves_to!=null && (ONLINE || canEverEvolve(0, sel.mid, false))){   /* 2026-12-23 オーナー「スノピとか進化しないので邪魔。普通に…進化させてよ」: 進化のボタンも 進化のマスと同じ判定(canEverEvolve)。前=進化先の姿を持っている時だけ出たので、マスでは進化できるのにボタンが出ない子がいた */   // 2026-12-14 プレイ係「1話から『進化→フォルコン(まだ覚えていない…)』と出て、先の進化の名前が分かってしまう」: 進化を知るまでは、このボタンを出さない
         const nm=MID[m.evolves_to];
         let ok=true, why='';
-        if(!ONLINE && !STORY.owned.includes(m.evolves_to)){ ok=false; why=`(まだ覚えていない：${evoHintOf(sel)})`; }   // 2026-11-17 覚えるわけを出す
-        else if(sel.acted){ ok=false; why='(行動済)'; }
+        if(sel.acted){ ok=false; why='(行動済)'; }
         else if(!gaugeReady(sel)){ ok=false; why=`(闘気${gaugeOf(sel)}/${evoNeed(sel)}・${m.level===1?'まん中の3列':'相手の陣'}に入っても進化)`; }
         ac.appendChild(mkbt(`${IC('evolve')}進化→${nm.name}${why}`,'evo'+(ok&&BT.guide&&BT.guide.evo?' guide':''), ok, ()=>setMode('evolve')));
       }
@@ -5525,7 +5529,7 @@ function enterPlace(){   // world_v2: 編成と配置を1画面に(パーティ�
 let placePick=null;
 function placedUnit(i){ return Object.values(state.units).find(x=>x.owner===0&&x._pl===i)||null; }
 // 2026-12-22 こちらは2段目から始まる(stage2Of)ので、盤に出す重さは「段-1」(2段目=1・3段目=2)。前の決まりの数(1段目=1)と同じ体の数が出せる
-function costLv(mid){ const l=(MID[+mid]||{}).level||1; return Math.max(1, l-1); }
+function costLv(mid){ if(!ONLINE) return 1;   /* 2026-12-23 こちらは いまの姿で始まる(1〜3段目がまざる)ので、盤に出す重さは どの段も1=出せるのは体の数で決まる(baseBudget も体の数) */ const l=(MID[+mid]||{}).level||1; return Math.max(1, l-1); }
 function placedLevel(){ return placeList.reduce((s,p)=>s+(p.placed?costLv(p.mid):0),0); }
 function fitsBudget(i){ const p=placeList[i]; return p && (p.placed || placedLevel()+costLv(p.mid)<=BT.budget); }
 // 2026-11-21 オーナー「牧場システムはなくていい。どこでも戦闘時に入れ替えられるように」: 並べる画面で、選んだ子を控え(opts.player.bench)と入れかえる。入れかえはセーブのパーティにも残す(opts.player.swap)
@@ -6142,7 +6146,7 @@ function ancientEscort(){ const A=BT.anc; if(!A) return; const n=+(A.T.escort||0
   const lv=Math.max(1,(b.lv||1)-ANCIENT.minionLvDown);
   for(let k=0;k<n&&k<cells.length;k++){ const [r,c]=cells[k]; const top=enemyStageForm(pool[k%pool.length], A.T.escortSt||BT.startStage);   /* 2026-11-20 escortSt=手下の段(物語の勝負は startStage 1 で1段目ばかりになり弱かった) */ const mid=(BT.minionSt&&!A.T.escortSt)?enemyStageForm(baseFormId(top), Math.min(BT.minionSt, lvStage(top))):top; if(mid!==top){ const eo=BT.enemyOwned||(BT.enemyOwned=new Set()); let q=MID[mid], g=0; while(q&&q.evolves_to!=null&&q.id!==top&&g++<4){ eo.add(q.evolves_to); q=MID[q.evolves_to]; } } const nu=addUnit(1,mid,r,c); unitMul(nu, lvRank(lv), A.T.escortX||1, A.T.escortX||1); nu.lv=lv; nu.src=[]; nu.mid0=mid; nu.summoned=true; nu.hmp=0; nu.hmpMax=0; nu.hg=0; } }
 // 2026-10-27 野生は群れの数まで(自分が出せる数=群れの数・盤の budget が上限)。人は今まで(budget×段)
-function baseBudget(){ const n=BT.kind==='wild'?Math.max(1,Math.min(BT.rules.budget, BT.enemyParty.length)):BT.rules.budget; let b=n*BT.startStage;
+function baseBudget(){ const n=BT.kind==='wild'?Math.max(1,Math.min(BT.rules.budget, BT.enemyParty.length)):BT.rules.budget; let b=ONLINE?n*BT.startStage:n;
   // 2026-11-18 オーナー「おまかせ配置ができない」: 進化した子(フォルレオン=3段)がリーダーだと、野生1体の時 Lv合計1 に入らず誰も置けず「バトル開始」も押せなかった。
   //  野生は「出せる体の数=群れの数」なので、並び順の先頭から n 体の段の合計まで、人の勝負もリーダーの段までは必ず出せるようにする
   try{ const lv=p=>costLv(playerStartMid(p.mid)); const P=BT.party||[]; if(BT.kind==='wild') b=Math.max(b, P.slice(0,n).reduce((a,p)=>a+lv(p),0)); if(P[0]) b=Math.max(b, lv(P[0])); }catch(e){}
@@ -6252,9 +6256,8 @@ function alignMinions(opts){ BT.minionSt=null; if(BT.kind==='wild') return; cons
 // 2026-10-27 野生の群れ: 自分が盤に出せる数(先頭から順に、その段の姿で出せるLv合計 SIZE_RULES.budget×startStage まで)。呼ぶ側(progress.js)が群れの数をこれに合わせる
 function packCount(mids, stage, owned, size){ const R=SIZE_RULES[+size||7]||SIZE_RULES[7]; const st=Math.max(1,Math.min(3,+stage||1)); const cap=R.budget*st; let used=0, n=0;
   for(const mid of (mids||[])){ const m=MID[stageForm(+mid, st, owned||null)]; if(!m) continue; const lv=m.level||1; if(n>0 && used+lv>cap) continue; used+=lv; n++; } return Math.max(1,n); }
-// 2026-12-22 オーナー「せめてフォルコンとか1段進化からにして」: こちらの子は 2段目(一段進化した姿)から始まる(融合でない系統で2段目がある時)。3段目は勝負の中で
-function stage2Of(mid){ let m=MID[+mid]; if(!m||m.role==='fusion'||m.anc) return +mid; let g=0; while(m.evolves_from!=null&&MID[m.evolves_from]&&g++<4) m=MID[m.evolves_from]; const n=m.evolves_to!=null?MID[m.evolves_to]:null; return (n&&n.role!=='fusion')?n.id:m.id; }
-function playerStartMid(mid){ if(!ONLINE) return stage2Of(mid); if(!(BT.startStage>1)) return +mid; if(BT.plBase && !ONLINE) return +mid; if(BT.stageFree && !ONLINE) return stageForm(mid, BT.startStage, {includes:id=>!BT.holdForms.has(+id)}); return stageForm(mid, BT.startStage, ONLINE?null:STORY.owned); }   // 自分の子: その姿を持っている所まで(持っていなければ一番上の持っている姿)
+// 2026-12-23 オーナー「普通に進化覚えて進化させてよ」: こちらの子は いまの姿(仲間の記録の姿)のまま始まる。一段目へ戻さない・2段目へ上げない(12/21 一段目から・12/22 2段目から、をやめた)。戦いの中で進化した子は 勝負のあとも その姿のまま(結果の party[].form → Progress.applyResult)
+function playerStartMid(mid){ if(!ONLINE) return +mid; if(!(BT.startStage>1)) return +mid; if(BT.plBase && !ONLINE) return +mid; if(BT.stageFree && !ONLINE) return stageForm(mid, BT.startStage, {includes:id=>!BT.holdForms.has(+id)}); return stageForm(mid, BT.startStage, ONLINE?null:STORY.owned); }   // 自分の子: その姿を持っている所まで(持っていなければ一番上の持っている姿)
 
 function setBoardSize(n){
   if(!SIZE_RULES[n]) n=11;
@@ -6997,7 +7000,7 @@ function buildResult(winner,msg){
   const s=state, alive0=alive(0);
   const left={}; for(const u of alive0) for(const i of (u.src||[])) left[i]=Math.max(left[i]||0, Math.max(0,u.hp)/Math.max(1,u.maxhp));
   if(s.sp) for(const o of s.sp.out) for(const i of o.src) left[i]=Math.max(left[i]||0, o.h);   // 2026-10-31 専用の盤: 出口に着いた子
-  const party=BT.party.map(p=>({mid:p.mid, rank:p.rank, stack:p.stack||0, out:!!s._placed&&s._placed.has(p.idx), hp:(p.idx in left)?+left[p.idx].toFixed(3):(s._placed&&s._placed.has(p.idx)?0:1), fainted:!!(s._placed&&s._placed.has(p.idx)&&!(p.idx in left))}));   // 進化・融合は元の姿(mid)に戻して返す
+  const party=BT.party.map(p=>({mid:p.mid, uid:p.uid||null, form:p.form||null, rank:p.rank, stack:p.stack||0, out:!!s._placed&&s._placed.has(p.idx), hp:(p.idx in left)?+left[p.idx].toFixed(3):(s._placed&&s._placed.has(p.idx)?0:1), fainted:!!(s._placed&&s._placed.has(p.idx)&&!(p.idx in left))}));   // 進化・融合は元の姿(mid)に戻して返す
   const result = s.endHow==='quit'?'quit':winner===0?'win':winner===1?(s.endHow==='resign'?(BT.kind==='wild'?'flee':'resign'):'lose'):'draw';
   const res={ kind:BT.kind, size:BT.size, result, winner, how:s.endHow||'leader', msg, hpShare:s.toShare!=null?+s.toShare.toFixed(3):undefined, turns:s.turn, sec:Math.round((performance.now()-BT.startedAt)/1000),
     party, items:Object.assign({},BT.items), caught:null, rewards:defaultReward(winner), fusions:BT.fusedNew.slice(),
@@ -7361,7 +7364,7 @@ function gimKilled(u){ const G=state&&state.gim; gimDryKilled(u); if(!G||!G.chai
 function gimAct(u){ const G=state&&state.gim; if(!G) return false; const skip=gimSkip(u), al=u.owner===0&&gimHas('ally',u)&&!BT.auto; if(!skip&&!al) return false;
   const st=state, uid=u.uid; pickEnabled=false; clearSel(); updateUI(); const end=()=>{ if(state!==st) return; pickEnabled=true; if(st.phase==='battle'&&st.spd&&(st.spd.cur===uid||!st.units[st.spd.cur])) endTurn(); };
   const wait=()=>{ if(state!==st||st.phase!=='battle'){ return; } if(animBusy()){ setTimeout(wait,90); return; } end(); };
-  setTimeout(()=>{ if(state!==st||st.phase!=='battle') return; if(skip) gimWatchMove(u); else { aiSideStart(0); aiOneUnit(u); } syncUnits(); updateUI(); setTimeout(wait,(skip?220:520)/SPD()); },(skip?160:380)/SPD()); return true; }
+  setTimeout(()=>{ if(state!==st||st.phase!=='battle') return; try{ if(skip) gimWatchMove(u); else { aiSideStart(0); aiOneUnit(u); } syncUnits(); updateUI(); }catch(err){ console.error('gimAct',err); }   /* 2026-12-23 途中でエラーが出ても 操作(pickEnabled)を必ず戻す */ setTimeout(wait,(skip?220:520)/SPD()); },(skip?160:380)/SPD()); return true; }
 // ---- ラウンドの頭 ----
 function gimRound(){ const G=state&&state.gim; if(!G||state.phase!=='battle') return; const D=G.done;
   if(G.crush&&!D.crush&&state.turn>=G.crush.turn){ D.crush=state.turn; const L=alive(0).slice(); for(const u of L){ if(!BT.headless){ floatText(u.r,u.c,'-'+Math.ceil(u.hp),'#ff5a5a','num'); fxPillar(u.r,u.c,0xffe36a,{dur:900}); } u.hp=0; killUnit(u); } if(!BT.headless){ addShake(0.7); showBanner(G.crush.msg||'押し切られた…'); undoStack=[]; } syncUnits(); if(checkWin()) return; }   // 2026-12-17 crush:{turn,msg} 負けて進む勝負の決まった終わり方(40話版の38話: 融合したファイアレクスがテンリュウの雷に押し切られて倒れる)
