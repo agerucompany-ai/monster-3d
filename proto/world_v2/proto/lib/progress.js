@@ -195,7 +195,8 @@ P.knowsFusion=(fid)=>{ const pg=prog(); const m=mon(fid); if(!pg||!m||m.role!=='
 function fuseLvOk(fid){ const m=mon(fid); if(!m||m.role!=='fusion'||ANCIENT_FUSIONS.includes(+fid)||!Array.isArray(m.recipe)||m.recipe.length!==2) return false; return m.recipe.every(r=>P.hasLine(r)&&lineLv(baseOf(r))>=FUSE_LV); }
 P.learnFusion=(fid)=>{ const pg=prog(); if(!pg||!mon(fid)) return false; pg.fusions=pg.fusions||{}; if(pg.fusions[+fid]) return false; pg.fusions[+fid]=1; return true; };
 P.fusionLearnCheck=()=>{ return [];   /* 2026-12-06 オーナー「合体攻撃は基本的にジェムでデータを買えるように」: Lvで勝手に覚えるのはやめた(データ商人で買う・落ちているデータを拾う) */ const pg=prog(); if(!pg||!(SAVE&&SAVE.unlock&&SAVE.unlock.fusion)) return []; const out=[]; for(const m of Object.values(MON)) if(isFus(m)&&!(pg.fusions&&pg.fusions[m.id])&&fuseLvOk(m.id)){ P.learnFusion(m.id); out.push(m.id); } return out.sort(byOrd); };   // 今 条件を満たした融合を覚える(覚えた分を返す)
-P.fuseHint=(fid)=>{ const m=mon(fid); if(!m) return ''; if(P.knowsFusion(fid)) return ''; if(ANCIENT_FUSIONS.includes(+fid)) return 'この古代テリオンに勝つと覚えることがある'; if(!(SAVE&&SAVE.unlock&&SAVE.unlock.fusion)) return '物語で融合を知るまで、まだできない';
+P.fuseSrc=null;   // 2026-12-22 呼ぶ側(greece_town.html の fuseSrcText)が入れる: その融合のテリオンがボスとして出る所の言葉(「〇〇の××に勝つと覚える」)
+P.fuseHint=(fid)=>{ const m=mon(fid); if(!m) return ''; if(P.knowsFusion(fid)) return ''; { let t=''; try{ t=typeof P.fuseSrc==='function'?P.fuseSrc(+fid):''; }catch(e){} if(t) return t; } if(ANCIENT_FUSIONS.includes(+fid)) return '古代テリオンの'+m.name+'に勝つと覚える'; if(!(SAVE&&SAVE.unlock&&SAVE.unlock.fusion)) return '物語で融合を知るまで、まだできない';
   return `町のデータ商人から、ジェム${CFG.dataPrice}で買える(落ちているデータを拾うこともある)`; };
 P.hasForm=(mid)=>{ const m=mon(mid); if(!m) return false; return m.role==='fusion'?P.knowsFusion(mid):P.knowsForm(mid); };
 P.fusionKnownList=()=>Object.values(MON).filter(m=>isFus(m)&&P.knowsFusion(m.id)).map(m=>m.id).sort(byOrd);   // 2026-11-13 monsters.json の順(Object.values は id の小さい順になる)
@@ -237,6 +238,13 @@ function fusionPurge(pg){ if(!pg||!Array.isArray(pg.roster)) return []; const ou
   pg.roster=pg.roster.filter(c=>!drop.has(c.uid)); pg.party=(pg.party||[]).filter(u=>!drop.has(u)&&pg.roster.some(c=>c.uid===u)); if(!pg.party.length&&pg.roster.length) pg.party.push(pg.roster[0].uid);
   const L=pg.roster.find(c=>c.uid===pg.party[0]); if(SAVE&&L){ const pm=mon(SAVE.partner); if(!pm||pm.role==='fusion') SAVE.partner=L.mid; } if(SAVE&&Array.isArray(SAVE.grTeam)) SAVE.grTeam=SAVE.grTeam.filter(u=>!drop.has(u));
   pg.fusePurged=(pg.fusePurged||[]).concat(out).filter((x,i,A)=>A.indexOf(x)===i); P.lastPurged=(P.lastPurged||[]).concat(out).filter((x,i,A)=>A.indexOf(x)===i); return out; }
+// 2026-12-22 オーナー「融合は覚えた融合だけ。その融合のテリオンをボスとして倒すと覚える」: 前のセーブは、もう倒したボス・もう過ぎた物語の融合を 読みこんだ時に覚える(呼ぶ側が旗から拾った id を渡す)。
+//   足す前のセーブは localStorage の「セーブの鍵＋_bak_fuselearn_時刻」に残す(鍵ごとに新しい2つまで)。戻り値=今 新しく覚えた融合
+P.learnMigrate=function(ids){ const pg=prog(); if(!pg) return []; pg.fusions=pg.fusions||{}; const add=[...new Set((ids||[]).map(Number))].filter(id=>{ const m=mon(id); return m&&m.role==='fusion'&&!pg.fusions[id]; }).sort(byOrd); if(!add.length) return [];
+  try{ if(typeof localStorage!=='undefined'&&SAVE){ const base=(P.bakKey||CFG.key)+'_bak_fuselearn_', old=[]; for(let i=0;i<localStorage.length;i++){ const q=localStorage.key(i); if(q&&q.startsWith(base)) old.push(q); } old.sort(); while(old.length>1) localStorage.removeItem(old.shift()); const k=base+Date.now(); localStorage.setItem(k, JSON.stringify(SAVE)); P.lastLearnBackup=k; } }catch(e){ console.warn('progress 融合を覚える直しの控え',e&&e.message); }
+  for(const id of add) pg.fusions[id]=1; pg.fuseLearnMig=(pg.fuseLearnMig||[]).concat(add); P.save(); return add; };
+// 材料の2体(どの段でも)から、その組の融合の id(無ければ 0)
+P.fusionOf=(a,b)=>{ if(!mon(a)||!mon(b)) return 0; const x=baseOf(a), y=baseOf(b); for(const m of Object.values(MON)){ if(m.role!=='fusion'||!Array.isArray(m.recipe)||m.recipe.length!==2) continue; const r=m.recipe.map(q=>mon(q)?baseOf(q):-1); if((r[0]===x&&r[1]===y)||(r[0]===y&&r[1]===x)) return +m.id; } return 0; };
 P.fusionPurge=()=>{ const r=fusionPurge(prog()); if(r.length) P.save(); return r; };
 P.bossDone=(mid)=>{ const m=mon(mid); if(!m) return true; return m.role==='fusion'?!!(prog()&&prog().fusions&&prog().fusions[+mid]):(P.knowsForm(mid)&&P.hasLine(mid)); };   // 覚えた(もう再戦しなくてよい)
 // 古いセーブ: 2段目・3段目の子 → その進化の仕方を覚える＋その系統の子は1体(1段目・いちばん高いLv)に。融合体の子 → 融合の仕方

@@ -881,7 +881,37 @@ function fusionResult(a,b){
 // 2026-10-28 オーナー「融合の仕方を覚える」: player.fusionKnown(融合体idの配列)を渡した時、自分の子はその融合だけ。渡さない(CPU対戦など)=全部・敵(AI)は今まで通り
 // 2026-10-30 バグ直し: ふつうの人(kind:'trainer')は融合しない(enemy.ai.fuse:true の時だけ)。エジプト後半の人の2体が1手目に融合して 体力1万の子になり、勝率3〜13%(tune_v4)になっていた。使い手(master)・古代・ボスはそのまま
 function fuseHintOf(fid){ try{ const P=(typeof window!=='undefined')&&window.Progress; const t=P&&P.fuseHint?P.fuseHint(fid):''; return t?'：'+t:''; }catch(e){ return ''; } }   // 2026-11-19 覚え方を出す
-function fuseKnownOk(owner, fid){ if(owner===1 && BT.opts && BT.opts.enemyNoFuse) return false; if(owner===1 && BT.kind==='trainer' && !(BT.diff&&BT.diff.fuse)) return false; return true; }   /* 2026-12-22 オーナー「素材を持ってたら融合できる」: 覚えた融合の仕方(fusionKnown)で止めない。素材の2体(2段目以上)がそろえば融合できる */   // 2026-10-28 物語: enemyNoFuse=敵の融合はエジプト11まで無し
+function fuseKnownOk(owner, fid){ if(owner===1 && BT.opts && BT.opts.enemyNoFuse) return false; if(owner===1 && BT.kind==='trainer' && !(BT.diff&&BT.diff.fuse)) return false; return owner!==0 || ONLINE || !BT.fuseKnown || BT.fuseKnown.has(+fid); }   /* 2026-12-22 オーナー「融合は覚えた融合だけ。その融合のテリオンをボスとして倒すと覚える。覚えたら 素材の2体(2段目以上)が盤にいればいつでも」: こちらの子は覚えた融合(player.fusionKnown)だけ(同じ日の「覚えた仕方で止めない」は取りやめ)。「どちらかが戦いの中で進化した子」の決まりは こちらには無いまま */
+// 2026-12-22 オーナー「バトルの最中に閃くか、負けて何か解読してこれで挑もうってなるもんよ」: 物語の勝負の中の「ひらめき」。
+//   opts.fuseFlash=[{id, turn, have:[姿のid], who, line}] … まだ覚えていない融合 id を、材料の2体(2段目以上)が こちらの盤にそろった時(turn=その番から・have=その姿が全部いる時)にひらめく。
+//   盤を止めて 台詞(who「line」)と「〇〇の融合をひらめいた！」を出し、その場で覚える(BT.fuseKnown に足す・opts.onFuseLearn(id) で呼ぶ側がセーブに覚えさせる)。融合のボタンはそのあとから出る。
+const _fl={on:false, t:0};
+function fuseFlashPend(fid){ const L=BT.opts&&BT.opts.fuseFlash; if(!Array.isArray(L)||!BT.fuseKnown) return null; return L.find(f=>f&&+f.id===+fid&&!f._done&&!BT.fuseKnown.has(+fid))||null; }
+//   いつ: have がある時=その姿がそろった時すぐ。無い時=2番目の番から、材料の2体が近く(2マス以内)にいる時・味方が1体倒れたあと・4番目の番から(始まってすぐには出さない)。turn=その番から
+function fuseFlashReady(f){ if(!state) return false; const A=alive(0).filter(u=>u.r>=0&&!u.summoned), hv=Array.isArray(f.have)&&f.have.length>0;
+  if(hv&&!f.have.every(m=>A.some(u=>u.mid===+m))) return false; if(state.turn<(+f.turn||(hv?1:2))) return false;
+  const late=hv||f.turn||state.turn>=4||!!(state.fallen&&state.fallen[0]&&state.fallen[0].length);
+  const t3=FUSE3.find(x=>x.id===+f.id); if(t3) return t3.mats.every(m=>A.some(u=>u.mid===m));
+  for(let i=0;i<A.length;i++) for(let j=i+1;j<A.length;j++) if(fusePair(A[i].mid,A[j].mid)===+f.id && (late||Math.max(Math.abs(A[i].r-A[j].r),Math.abs(A[i].c-A[j].c))<=2)) return true; return false; }
+function fuseFlashRun(f, then){ f._done=1; BT.fuseKnown.add(+f.id); BT.fusionOn=true; if(FUSE3.some(x=>x.id===+f.id)) BT.tripleOn=true;
+  try{ if(BT.opts&&typeof BT.opts.onFuseLearn==='function') BT.opts.onFuseLearn(+f.id); }catch(e){ console.error('onFuseLearn',e); }
+  if(BT.headless||window._SIM||typeof document==='undefined'){ if(then) then(); return; }
+  const m=MID[+f.id]||{}, mats=(m.recipe3||m.fusion_from||m.recipe||[]).map(Number).filter(x=>MID[x]);
+  const w=document.createElement('div'); w.id='mb-flash'; _fl.on=true; _ff.n++;
+  w.style.cssText='position:fixed;inset:0;z-index:46;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:18px;box-sizing:border-box;background:radial-gradient(ellipse at center,rgba(40,52,110,.62),rgba(2,4,10,.9));cursor:pointer;opacity:0;transition:opacity .22s;font-family:inherit';
+  if(f.line){ const b=document.createElement('div'); b.style.cssText='max-width:min(92vw,560px);box-sizing:border-box;padding:9px 16px 11px;border-radius:14px;background:rgba(255,250,240,.96);color:#1d2742;font-size:16px;line-height:1.5;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.4)';
+    if(f.who){ const n=document.createElement('div'); n.style.cssText='font-size:12px;color:#2c3e66;opacity:.85;margin-bottom:1px'; n.textContent=f.who; b.appendChild(n); } const t=document.createElement('div'); t.textContent=f.line; b.appendChild(t); w.appendChild(b); }
+  if(mats.length){ const r=document.createElement('div'); r.style.cssText='display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;font-size:15px;font-weight:800;text-shadow:0 2px 0 #121a30';
+    mats.forEach((x,i)=>{ if(i){ const p=document.createElement('span'); p.textContent='＋'; p.style.fontSize='22px'; r.appendChild(p); } const c=document.createElement('div'); c.style.cssText='display:flex;flex-direction:column;align-items:center;gap:2px'; if(IMG[x]){ const im=document.createElement('img'); im.src=IMG[x]; im.style.cssText='width:min(22vw,96px);height:min(22vw,96px);object-fit:contain;filter:drop-shadow(0 0 12px rgba(255,236,160,.75))'; c.appendChild(im); } const nm=document.createElement('span'); nm.textContent=MID[x].name; c.appendChild(nm); r.appendChild(c); }); w.appendChild(r); }
+  const T=document.createElement('div'); T.id='mb-flashT'; T.style.cssText='font-size:min(7.4vw,40px);font-weight:900;color:#ffe9a8;letter-spacing:1px;text-align:center;line-height:1.3;-webkit-text-stroke:1px #121a30;text-shadow:0 3px 0 #121a30,0 0 22px rgba(255,214,110,.9)'; T.textContent=(m.name||'')+'の融合をひらめいた！'; w.appendChild(T);
+  (document.getElementById('mbRoot')||document.body).appendChild(w); requestAnimationFrame(()=>{ w.style.opacity='1'; });
+  const t0=performance.now(); let done=false; const close=e=>{ if(e){ e.stopPropagation(); e.preventDefault(); } if(done||(e&&performance.now()-t0<900)) return; done=true; w.style.opacity='0';
+    setTimeout(()=>{ w.remove(); _fl.on=false; _ff.n=Math.max(0,_ff.n-1); try{ if(state&&state.phase==='battle'){ if(sel&&state.units[sel.uid]) selectUnit(state.units[sel.uid]); updateUI(); } }catch(err){} if(then) then(); },240); };
+  for(const ev of ['pointerdown','touchstart','mousedown']) w.addEventListener(ev,e=>e.stopPropagation()); w.addEventListener('click',close); setTimeout(()=>close(null),(BT.auto?2600:4200)); }
+function fuseFlashTick(){ if(!state||state.phase!=='battle'||ONLINE||_fl.on) return; const L=BT.opts&&BT.opts.fuseFlash; if(!Array.isArray(L)||!L.length||!BT.fuseKnown) return;
+  for(const f of L){ if(!f||f._done) continue; if(BT.fuseKnown.has(+f.id)){ f._done=1; continue; } if(!fuseFlashReady(f)) continue;
+    if(!(BT.headless||window._SIM)&&animBusy()){ clearTimeout(_fl.t); _fl.t=setTimeout(fuseFlashTick,300); return; }
+    fuseFlashRun(f); return; } }   // 2026-10-28 物語: enemyNoFuse=敵の融合はエジプト11まで無し
 function attackTargets(u, range){
   if(V2ON()) return attackTargetsV2(u, (range&&typeof range==='object')?range:null);   // 技 v2: 2つめは技
   if(!canAttack(u)) return [];
@@ -1448,6 +1478,7 @@ function learnedNote(u, before){ if(!V2ON() || !before || u.owner!==0 || BT.head
   const pick = before.length ? nw : nw.filter(x=>/^sig_/.test(x.role||'')).concat(nw.filter(x=>!/^sig_/.test(x.role||''))); const names=pick.slice(0,2).map(mvNameR);
   return ` ・「${names.join('」「')}」${pick.length>2?`ほか${pick.length-2}つ`:''}を覚えた`; }
 function evolveUnit(u, free, why){
+  if(u&&u.owner===0&&BT.opts&&BT.opts.fuseFlash&&!BT._forceEvo&&!BT.headless&&!window._SIM) setTimeout(fuseFlashTick,900);   // 2026-12-22 進化して材料がそろった時の「ひらめき」
   if(!free && netGuestIntercept('evolve',{uid:u.uid})) return false;
   const m=mon(u); if(m.evolves_to==null) return false;
   // 進化先を集めていないと進化できない（ガチャで収集。オンラインのみ無制限）
@@ -1631,7 +1662,8 @@ function scrTick(u){ const S=BT.opts&&BT.opts.script; if(!S||!state||state.phase
   (S.evo||[]).forEach((e,i)=>{ const k='e'+i; if(S._done[k]||state.turn<e.turn||!(u.mid===+e.mid||scrReach(u.mid,e.mid))) return; S._done[k]=1; const to=MID[+e.mid]&&MID[+e.mid].evolves_to; const run=()=>{ if(state.units[u.uid]&&to!=null&&scrReach(u.mid,to)){ scrEvoTo(u,to); syncUnits(); updateUI(); } };   /* 2026-12-07 頭の「進化！」をやめた(一段目で出る)ので、台本の初進化はその前の段からでも届く */ if(BT.headless||window._SIM) run(); else setTimeout(run,500); });
   (S.fuse||[]).forEach((f,i)=>{ const k='f'+i; if(S._done[k]||state.turn<f.turn) return; const isA=scrReach(f.a,u.mid)||u.mid===+f.a||scrReach(u.mid,f.a), isB=scrReach(f.b,u.mid)||u.mid===+f.b||scrReach(u.mid,f.b); if(!isA&&!isB) return;
     const lineHas=(x,id)=>x.mid===+id||scrReach(id,x.mid)||scrReach(x.mid,id); const p=alive(0).find(x=>x.uid!==u.uid&&(isA?lineHas(x,f.b):lineHas(x,f.a))); if(!p) return; S._done[k]=1;
-    const run=()=>{ if(!state.units[u.uid]||!state.units[p.uid]||state.phase!=='battle') return; if(scrReach(u.mid,isA?f.a:f.b)) scrEvoTo(u,isA?f.a:f.b); if(scrReach(p.mid,isA?f.b:f.a)) scrEvoTo(p,isA?f.b:f.a); u.evo=true; scrForce(()=>tryFusion(u,p,u.r,u.c)); };   /* 2026-12-07 一段目で出た子は、台本の融合の番に融合する姿まで進めてから */
+    const run=()=>{ if(!state.units[u.uid]||!state.units[p.uid]||state.phase!=='battle') return; if(scrReach(u.mid,isA?f.a:f.b)) scrEvoTo(u,isA?f.a:f.b); if(scrReach(p.mid,isA?f.b:f.a)) scrEvoTo(p,isA?f.b:f.a);
+      const go=()=>{ if(!state.units[u.uid]||!state.units[p.uid]||state.phase!=='battle') return; u.evo=true; scrForce(()=>tryFusion(u,p,u.r,u.c)); }; const fl=fuseFlashPend(fusePair(u.mid,p.mid)); if(fl) fuseFlashRun(fl,go); else go(); };   /* 2026-12-22 台本の融合も、まだ覚えていなければ先に「ひらめき」 */   /* 2026-12-07 一段目で出た子は、台本の融合の番に融合する姿まで進めてから */
     if(BT.headless||window._SIM) run(); else setTimeout(run,600); }); }
 // 2026-11-24 オーナー(18話)「こっちが押してると融合する」: 相手の二体(opts.enemy.fuseAt={a,b,hp})が弱ったら、その場で融合(ニーナとマルコ→イーグリズ)。hp=二体の体力の合計の割合がこれを切る・どちらか一体が4割を切る
 function foeFuseTick(u){ const F=BT.opts&&BT.opts.enemy&&BT.opts.enemy.fuseAt; if(!F||!state||state.phase!=='battle'||!u||u.owner!==1||state.foeFused) return;
@@ -1658,7 +1690,7 @@ function spdAct(u){ const S=state.spd;
   if(V2ON() && EVO_CELLS.length && gaugeZone(u) && !(u.dug>0)) addGauge(u, CENTER.tick);
   ancCheck(); refreshEvoArea(); syncUnits();
   if(checkWin()) return;
-  scrTick(u); foeFuseTick(u); foeEvoTick(u);
+  scrTick(u); foeFuseTick(u); foeEvoTick(u); if(u.owner===0) fuseFlashTick();
   if(window._SIM || BT.headless) return;
   if(state.gim&&gimAct(u)){ S.last=u.owner; return; }   // 2026-12-15 中国編24話版のしかけ
   const sw=S.last!==u.owner; S.last=u.owner;
@@ -7386,7 +7418,7 @@ const API={ init, startBattle, get view3dOn(){ return !!VIEW; }, get viewIn(){ r
     walk(uid,r,c){ const u=state.units[uid]; if(!u||unitAt(r,c)) return false; u.moved=false; u.acted=false; moveUnit(u,r,c); return true; },   // 確認用: ふつうの移動(進化のマスに入ると進化)
     awaken(uid){ const u=state.units[uid]; if(!u) return false; u.g=GAUGE_MAX; u.acted=false; return doAwaken(u); }, fuse(a,b){ const A=state.units[a], B=state.units[b]; if(!A||!B) return null; A.evo=true; moveUnit(A,B.r,B.c,'pair'); const nu=unitAt(B.r,B.c); return nu?nu.mid:null; },
     fuse3(a,b,c){ const A=state.units[a], B=state.units[b], C=state.units[c]; if(!A||!B||!C) return null; const t3=tripleResult(A,B); if(!t3||t3.c.uid!==C.uid) return null; tryTriple(A,B,C,B.r,B.c); const nu=unitAt(B.r,B.c); return nu?nu.mid:null; },
-    canFuse(a,b){ const A=state.units[a], B=state.units[b]; return A&&B?fusionResult(A,B):null; }, canFuse3(a,b){ const A=state.units[a], B=state.units[b]; const t=A&&B?tripleResult(A,B):null; return t?{id:t.id, c:t.c.uid}:null; }, tables(){ return {FUSE_RECIPE, FUSE3, INSECT:[...INSECT], TYPES, STRONG, WEAK}; },
+    canFuse(a,b){ const A=state.units[a], B=state.units[b]; return A&&B?fusionResult(A,B):null; }, flashTick(){ fuseFlashTick(); }, tryFuse(a,b){ const A=state.units[a], B=state.units[b]; if(A&&B) tryFusion(A,B,B.r,B.c); },   /* 2026-12-22 確かめ用: ひらめきの判定・融合を試す */ canFuse3(a,b){ const A=state.units[a], B=state.units[b]; const t=A&&B?tripleResult(A,B):null; return t?{id:t.id, c:t.c.uid}:null; }, tables(){ return {FUSE_RECIPE, FUSE3, INSECT:[...INSECT], TYPES, STRONG, WEAK}; },
     sizeOf(mid,o){ const u=Object.assign({mid:+mid},o||{}); const e=ci3Ext(+mid); return {k:unitSizeK(u), h:m3dHeight(u), ext:e?{w:e.w,d:e.d,h:e.h}:null}; },   // 2026-10-30 確認用: 体の大きさ
     m3dLoaded(){ return Object.values(sprites).filter(s=>s.m3d).length; }, m3dLoadAll(){ return Promise.all(Object.values(state.units).map(u=>M3D.load(u.mid).catch(()=>null))); },
     terr(){ const f={}; for(const row of state.terrain) for(const t of row) f[t]=(f[t]||0)+1; return f; }, look(){ return BT.look; }, sel(uid){ const u=state.units[uid]; if(u) selectUnit(u); return !!u; }, detail(uid){ const u=state.units[uid]; if(u) showMonsterDetail(u.mid,u); return !!u; },

@@ -185,8 +185,8 @@ sc(6,1,LK,'湖の入口',{obj:'霧の向こうの、崩れた建物へ'});
 bt(6,2,LK); sc(6,3,LK);
 go(7,'g',LK,FO,'in_lake');   // 第7話 群れの王(グリザウルスの谷)
 sc(7,1,FO,'赤い崖',{obj:'谷の奥へ'});
-bt(7,2,FO); sc(7,3,FO);
-bt(7,4,FO,{pre:()=>cnJoin(FREX,true)}); sc(7,5,FO);
+bt(7,2,FO); sc(7,3,FO,null,{post:()=>cnJoin(FREX)});   /* 2026-12-22 オーナー「負けて、何か解読してこれで挑もうってなるもんよ」: ファイアレクスの融合は、1戦目に負けたあとの洞穴の場面(「一体じゃ、届かねえ」)で覚える(「ファイアレクスの融合を覚えた！」)。前は2戦目の直前にだまって覚えていた */
+bt(7,4,FO,{pre:()=>cnJoin(FREX,true)}); sc(7,5,FO);   // pre=洞穴の場面をもう過ぎていたセーブ用(もう覚えていれば何もしない)
 go(8,'g',FO,FR,'in_fossil');   // 第8話 前線へ(前線の谷・勝負なし)
 sc(8,1,FR); sc(8,2,FR);
 // === 四川(9〜16話) ===
@@ -296,6 +296,8 @@ sc(40,2,SE,'*',{post:()=>{ flag('cn_dragon'); flag('c30'); }});   // c30=北欧�
 { let t=null; CN_STEPS.forEach((s,i)=>{ const n=CN_STEPS[i+1]; s.last=!n||n.ep!==s.ep; if(s.kind==='go') t=s.tod||t; else if(s.tod) t=s.tod; s.todE=t; }); }   // todE=その段の時刻(前の段から引きつぐ)
 }
 
+const CN_LEARN_SC={c40_07_3:[FREX]};   // 2026-12-22 場面で覚える融合(その場面を過ぎたセーブは、読みこんだ時に覚える=本体の fuseLearnMigrate)
+const CN_INB_FUSE={c40_07_4:1};   // 2026-12-22 勝負の中の台詞の はじめの区切り(m1「行くぜ、ファイアレクス！」)を、こちらが融合した時に出す勝負(前は1番目の番=まだ融合していないのに出ていた)
 // ---- 仲間に入る(7話 ファイアレクスの融合の仕方)。もう持っていれば足さない ----
 function cnJoin(mid,quiet){ const Pg=window.Progress; if(!(Pg&&Pg.state&&Pg.state())) return; const to=CN_ELDER[mid]||mid, m=Pg.mon&&Pg.mon(to); if(!m) return;
   try{ if(m.role==='fusion'){ grLearn(to); } else if(!(Pg.hasLine(to)&&Pg.knowsForm(to))){ const L=Pg.leader&&Pg.leader(); Pg.obtain(to,(L&&L.lv)||cnLv(1),'story'); } if(SAVE&&Pg.lineOf){ SAVE.evoFx=SAVE.evoFx||{}; for(const id of Pg.lineOf(to)) SAVE.evoFx[id]=1; } if(Pg.save) Pg.save(); }catch(e){ console.warn('cnJoin',e&&e.message); }
@@ -370,14 +372,15 @@ function cnNameNow(L){ try{ if(!L||typeof L.t!=='string') return L; if(L.t0==nul
     L.t=t; }catch(e){} return L; }
 function cnInb(key,one){ const C=[]; for(let i=1;i<=9&&SC[key+'m'+i];i++) if(!one||one===i) C.push(SC[key+'m'+i]); if(!C.length||!storyOn()) return ()=>{};
   C.forEach(A=>A.forEach(cnNameNow));
-  const mid=[C[0]]; GR_BT[key]={mid}; const stop=grInbStart(key); let ci=1, hp0=0;
+  const fw=!!CN_INB_FUSE[key]; let fz=false; const mid=[fw?[]:C[0]]; GR_BT[key]={mid}; const stop=grInbStart(key); let ci=1, hp0=0;
   const T=CN_INB_T[key]={C,shown:new Set()};   // 画面に見えた行を覚える(勝負が早く終わって出なかった行は、勝ち/負けの場面の前に流す=cnInbLeft)
   const iv=setInterval(()=>{ try{ const el=document.getElementById('grInb'); if(el&&el.style.display!=='none'&&el.style.opacity!=='0'){ const tx=(el.lastChild&&el.lastChild.textContent)||''; if(tx) for(const L of C.flat()) if(L&&typeof L.t==='string'&&L.t.includes(tx)) T.shown.add(L); } }catch(e){}
-    try{ const st=window.MonBattle&&MonBattle._dbg&&MonBattle._dbg.state; if(!st||st.phase!=='battle'||ci>=C.length) return;
+    try{ const st=window.MonBattle&&MonBattle._dbg&&MonBattle._dbg.state; if(fw&&!fz&&st&&st.phase==='battle'){ const q=(st.stats&&st.stats.fuse)||[0,0]; if(+q[0]>0){ fz=true; C[0].forEach(cnNameNow); mid.push(C[0]); } }
+      if(!st||st.phase!=='battle'||ci>=C.length) return;
       const foes=Object.values(st.units||{}).filter(u=>u&&u.owner===1), hp=foes.reduce((a,u)=>a+Math.max(0,+u.hp||0),0), mx=foes.reduce((a,u)=>a+(+u.maxhp||0),0); hp0=Math.max(hp0,mx);
       const last=ci===C.length-1, k=ci-1;   // k=間の区切りの何番目か
       if(last?(st.turn>=3||(hp0>0&&hp/hp0<0.4)):(st.turn>=3+2*k)) { C[ci].forEach(cnNameNow); mid.push(C[ci++]); } }catch(e){} },400);
-  return ()=>{ clearInterval(iv); stop(); delete GR_BT[key]; }; }
+  return ()=>{ clearInterval(iv); stop(); delete GR_BT[key]; if(fw&&!fz) for(const L of C[0]) T.shown.add(L);   /* 融合しないまま終わった時は、融合の台詞をあとから流さない */ }; }
 // 古代テリオンの「試し」(物語で勝った青龍・朱雀は、そのあと地図に残る): 地図の wild[].trial の旗のあとは、近づいても始まらず「再戦」のボタンから
 function cnTrials(){ if(!cnOn()||!MONS) return; const f=GF(); for(const m of MONS){ if(m.o.trial&&f[m.o.trial]) m.rematch=true; } }
 
@@ -492,9 +495,8 @@ function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==nul
   const _bo=grBattleOpt; grBattleOpt=function(e,opt){ _bo(e,opt); if(!storyOn()) return; const s=cnStepOf(e);
     if(s&&s.F){ const F=(e.gr&&e.gr.F)||s.F; if(F.wind) opt.wind=typeof F.wind==='object'?Object.assign({},F.wind):true; if(F.maxTurn){ opt.maxTurn=F.maxTurn; opt.quietTL=true; if(F.draw) opt.cutDraw=true; }   /* 打ち切りの番は画面に出さない(残りの番・決戦・時間切れの字)。draw=打ち切りは引き分け(22話) */ if(F.gim){ opt.gim=Object.assign({},F.gim); if(F.gim.phase) opt.gim.phase=Object.assign({},F.gim.phase,{grid:F.gim.phase.grid.map(r=>r.split('').map(c=>GR_BOARD_T[c]||'plain'))}); } if(F.special) opt.special=Object.assign({},F.special); if(F.size) opt.size=F.size;
       if(F.big) opt.bigMids=Object.assign({},F.big);   // こちらの大きい子(ビャクガ)
-      if(opt.player){ const fk=(F.fuse||[]).slice(), Pg=window.Progress, EX=(GR_TEAM&&GR_TEAM.F===F&&GR_TEAM.cards)||[];   // 2026-12-21 自分の仲間から足した子(EX)が材料の、覚えた融合もできる(オーナー「中国編に入ってグリフォと融合できない」)。表の子どうしの融合は今までどおり fuse だけ
-        if(EX.length&&Pg&&Pg.fusionKnownList&&Pg.baseOf&&Pg.mon){ const xb=new Set(EX.map(c=>+Pg.baseOf(+c.mid))); for(const id of Pg.fusionKnownList()){ const q=Pg.mon(id), mats=(q&&(q.recipe||q.fusion_from))||[]; if(mats.length===2&&mats.some(x=>xb.has(+Pg.baseOf(+x)))&&!fk.includes(+id)) fk.push(+id); } }
-        opt.player.fusionKnown=fk; if(fk.length) opt.fusionUnlocked=true; }   // 2026-12-17 中国編の物語の勝負でできる融合は、表の fuse だけ(7話2戦目でサンドラタイガーが出ていた。ギリシャ編の同じ行は注釈の中で動いていない=そちらは変えない)
+      if(opt.player){ const Pg=window.Progress, fk=(Pg&&Pg.fusionKnownList)?Pg.fusionKnownList().slice():[];   /* 2026-12-22 オーナー「融合は覚えた融合だけ。覚えたら 素材の2体(2段目以上)が盤にいればいつでも」「覚えていなくてもその勝負では使える、は意味がわからん」: できる融合=覚えた融合(全部)。表の fuse(ファイアレクス)は7話の洞穴の場面で覚える(CN_LEARN_SC)。そこを通らずに来た時は 勝負の中の「ひらめき」(本体の grFlashOf=grFightOpt が opt.fuseFlash に入れる)。前=表の fuse は覚えていなくても その勝負だけ使えた */
+        opt.player.fusionKnown=fk; opt.fusionUnlocked=!!fk.length; }
       if(F.hold===false) opt.bossHold=false;
       if(F.anc&&opt.enemy&&opt.enemy.ancient&&(F.anc.minions||[]).length){ const A=opt.enemy.ancient; A.tune=Object.assign({},A.tune,{escort:F.anc.minions.length, escortMids:F.anc.minions.slice(), escortSt:1, escortX:F.anc.escX||0.5, minions:0}); A.minions=[]; } }   // 2026-12-19 5対5: 古代の minions は始めからそばに並べる(battle.js の escort。表の姿のまま=escortSt:1・体力と攻撃は escX 倍)。目覚めで呼び足しはしない(minions:0)
       // hold:false=古代が奥で待たずに始めから攻めてくる(19話)
@@ -523,6 +525,6 @@ function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==nul
   const _wo=warpOpen; warpOpen=async function(){ await _wo(); const el=$('wpList'); if(!el||!$('warp').classList.contains('on')) return;
     const h=document.createElement('h3'); h.textContent='中国編40話(物語)'; el.appendChild(h); const g=document.createElement('div'); g.className='wg'; el.appendChild(g);
     for(let ep=1;ep<=40;ep++){ const b=document.createElement('button'); b.textContent='第'+ep+'話'; b.onclick=()=>{ cnJump(ep).catch(e=>console.error(e)); }; g.appendChild(b); } };
-  window.CN_DBG={ simOpt:(k,ri)=>{ const F0=CN_F[k], s=CN_STEPS.find(x=>x.F===F0), F=(F0.rounds||[F0])[ri||0]; let e, enemy; if(F.anc){ const o={id:F.anc.mid, ancient:1, tier:F.anc.tier, lv:F.lv, h:1.6, size:9}; e={type:'wild', m:{o,stub:1}, gr:{s,F}, cn:s}; enemy={party:[{mid:o.id,lv:F.lv,fixed:true}], ancient:{tier:o.tier,minions:[]}}; } else { e={type:'trainer', n:{o:{n:F.foe.n}}, gr:{s,F}, cn:s}; enemy={name:F.foe.n, party:F.foe.party.map(x=>Object.assign({lv:F.lv},x))}; } const opt={kind:F.anc?'ancient':'trainer', size:9, terrainTheme:'plain', backdrop:'olive', player:{items:{}}, enemy}; Progress.prepare(opt,{area:MAP}); opt.fusionUnlocked=true; grBattleOpt(e,opt); return opt; }, loadBt:()=>window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261222st2'),   /* 確かめ用(shots/_tool/sim5.py): 表の勝負の opt を組むだけ(AI同士のシム用) */ cur:()=>{ const s=cnCur(); return s&&{id:s.id,ep:s.ep,map:s.map,at:s.at,kind:s.kind,must:s.F?s.F.must:null,to:s.to,near:s.near,ride:s.ride,auto:s.auto}; }, goal:()=>{ const t=cnTarget(), s=cnCur(); return t&&Object.assign({hop:s&&s.kind==='go'?cnNextHop(MAP,s.to):null},t); }, route:cnRoute, rideHere:()=>{ const s=cnRideStep(); return !!(s&&cnRideHere(s)); }, steps:CN_STEPS, run:()=>cnRun(), here:()=>cnHere(cnCur()), obj:()=>cnObjText(GF()), retry:()=>CN_RETRY, fights:CN_F, art:CN_ART, join:cnJoin, jump:cnJump, talk:cnTalkLine, epNow:cnEpNow, npcs:()=>NPCS.map(n=>({n:n.o.n,m:n.o.m,x:n.x,z:n.z,c40:n.o.c40,vis:npcShown(n),rig:!!n.rig,line:cnTalkLine(n.o)})),
+  window.CN_DBG={ simOpt:(k,ri)=>{ const F0=CN_F[k], s=CN_STEPS.find(x=>x.F===F0), F=(F0.rounds||[F0])[ri||0]; let e, enemy; if(F.anc){ const o={id:F.anc.mid, ancient:1, tier:F.anc.tier, lv:F.lv, h:1.6, size:9}; e={type:'wild', m:{o,stub:1}, gr:{s,F}, cn:s}; enemy={party:[{mid:o.id,lv:F.lv,fixed:true}], ancient:{tier:o.tier,minions:[]}}; } else { e={type:'trainer', n:{o:{n:F.foe.n}}, gr:{s,F}, cn:s}; enemy={name:F.foe.n, party:F.foe.party.map(x=>Object.assign({lv:F.lv},x))}; } const opt={kind:F.anc?'ancient':'trainer', size:9, terrainTheme:'plain', backdrop:'olive', player:{items:{}}, enemy}; Progress.prepare(opt,{area:MAP}); opt.fusionUnlocked=true; grBattleOpt(e,opt); return opt; }, loadBt:()=>window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261222fl'),   /* 確かめ用(shots/_tool/sim5.py): 表の勝負の opt を組むだけ(AI同士のシム用) */ cur:()=>{ const s=cnCur(); return s&&{id:s.id,ep:s.ep,map:s.map,at:s.at,kind:s.kind,must:s.F?s.F.must:null,to:s.to,near:s.near,ride:s.ride,auto:s.auto}; }, goal:()=>{ const t=cnTarget(), s=cnCur(); return t&&Object.assign({hop:s&&s.kind==='go'?cnNextHop(MAP,s.to):null},t); }, route:cnRoute, rideHere:()=>{ const s=cnRideStep(); return !!(s&&cnRideHere(s)); }, steps:CN_STEPS, run:()=>cnRun(), here:()=>cnHere(cnCur()), obj:()=>cnObjText(GF()), retry:()=>CN_RETRY, fights:CN_F, art:CN_ART, join:cnJoin, jump:cnJump, talk:cnTalkLine, epNow:cnEpNow, npcs:()=>NPCS.map(n=>({n:n.o.n,m:n.o.m,x:n.x,z:n.z,c40:n.o.c40,vis:npcShown(n),rig:!!n.rig,line:cnTalkLine(n.o)})),
     st:()=>({TRANS:!!TRANS,STORY:!!STORY,ENC:!!ENC,PAUSED:!!PAUSED,RUN:CN_RUN,RETRY:CN_RETRY,map:MAP,area:AREA,tod:TODN,hero:[+HERO.x.toFixed(1),+HERO.z.toFixed(1)]}), areas:()=>(D.areas||[]), zone:(x,z)=>zoneAt(x,z) }; }
 function cnStepOf(e){ if(!e) return null; if(e.cn) return e.cn; return null; }
