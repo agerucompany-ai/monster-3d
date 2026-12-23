@@ -101,7 +101,7 @@ function unitPos(uid){ const s=IN.sprites[uid]; return s?s.grp.position.clone():
 function unitTall(uid){ const s=IN.sprites[uid]; return (s&&s.m3d&&s.m3d.h)||(s&&s.sc)||1; }
 function camGoal(now){ const st=IN.state, ph=st&&st.phase, g={}; const topPx=(()=>{ const tb=document.getElementById('mb-topbar'); return (tb&&tb.offsetParent&&tb.innerHTML)?tb.offsetHeight:0; })(); const y1=1-2*(topPx+6)/VH-0.04;
   const lim={x:portrait()?0.9:0.86,y0:-0.86,y1};
-  if(ph==='place'){ const t=cw(NR-2.2,(NC-1)/2); g.yaw=(CAM.yaw-YAW0)*0.5; g.pitch=CAM.pitch;   /* 2026-12-19 オーナー(iPhone): 並べる時(横向き 41度)と勝負の時(54度)で高さが自分で変わっていた → 同じ高さ */ g.t=t; g.dist=fitDist(boardPts(NR-4.4,NR-0.5),g.yaw,g.pitch,t,lim); g.k=4; }
+  if(ph==='place'){ const t=cw(NR-2.2,(NC-1)/2); g.yaw=0; g.pitch=0.95;   /* 2026-12-24 オーナー「バトル始まる前にマップの角度を変えられるのもうっとおしい」: 並べる間は 角度を固定 */   /* 2026-12-19 オーナー(iPhone): 並べる時(横向き 41度)と勝負の時(54度)で高さが自分で変わっていた → 同じ高さ */ g.t=t; g.dist=fitDist(boardPts(NR-4.4,NR-0.5),g.yaw,g.pitch,t,lim); g.k=4; }
   else if(CAM.mode!=='all'&&CAM.anchor){ g.t=CAM.anchor.clone(); g.yaw=CAM.yaw; g.pitch=CAM.pitch; g.dist=portrait()?15:9.5; g.k=5; }
   else { const t=cw((NR-1)/2,(NC-1)/2); t.y=0.3; g.yaw=CAM.yaw-YAW0; g.pitch=Math.max(CAM.pitch,portrait()?(RL()?0.93:1.0):0.74); g.t=t; g.dist=fitDist(boardPts(-0.5,NR-0.5,true),g.yaw,g.pitch,t,lim); g.k=4; }
   g.dist*=CAM.zoom; g.t.x+=CAM.panx; g.t.z+=CAM.panz; return g; }
@@ -243,27 +243,20 @@ function tidyDeco(){ const dg=IN.decoGroup; if(!dg) return; const mx=NC/2+tidyM(
   TIDY=6; }
 // 2026-12-19 オーナー「バトル中勝手にアップにするのやめて」: 攻撃の時に寄る(shotSide)・進化/融合で まわりこむ(shotOrbit)は やめた。呼ばれても何もしない(口だけ残す)
 function shotSide(){} function shotOrbit(){}
-// ------------------------------------------------------------ 大技のアップ(2026-12-23 オーナー「攻撃の時のアップのリアルさも欲しいんよ。スピード重視のやつは寄らなく端折りでも良いが」)
-//   ギリシャの場(real)で、必殺技と威力の大きい技(FX.isBig)だけ。ふつうの技では動かさない。盤をさわれば すぐ元のカメラへ。勝負のメニューの「大技のアップ」で切れる。
-//   1つめ=ためる所(技を出す子の顔の ななめ前・低い所から) → 2つめ=放つ所から当たる所まで(肩ごし→相手へ)。となりの木や岩にかくれない側をえらぶ
-function shotBig(k){ if(!RL()||QL==='low'||!B3D.cine()||!IN.BT||IN.BT.headless||CAM.noShot) return 0; const a=k.A, b=k.B, dx=b.x-a.x, dz=b.z-a.z, D=Math.hypot(dx,dz)||1, ux=dx/D, uz=dz/D, px=-uz, pz=ux, ha=clamp(k.ha||1.2,0.7,3.4), hb=clamp(k.hb||1.2,0.7,3.4); const R=RL(), base=k.charge, c=Math.max(base,620);
-  const US=[]; for(const uid in IN.sprites){ const s=IN.sprites[uid]; if(!s||!s.grp||s===k.sa||s===k.sb) continue; const g=s.grp.position, h=(s.m3d&&s.m3d.h)||1; US.push({x:g.x,z:g.z,t:g.y+h,r:h*0.42}); }
-  const hits=(q,y,t)=>{ let n=0; const ex=t[0]-q[0], ez=t[2]-q[2], LL=ex*ex+ez*ez||1; for(const u of US){ const w=clamp(((u.x-q[0])*ex+(u.z-q[2])*ez)/LL,0,0.95), d=Math.hypot(q[0]+ex*w-u.x,q[2]+ez*w-u.z); if(d<u.r+0.1&&y+(t[1]-y)*w<u.t) n+=1.6; if(Math.hypot(q[0]-u.x,q[2]-u.z)<u.r+0.45&&y<u.t+0.3) n+=2; } return n; };
-  const hill=(q,y,t)=>{ let n=0; for(let i=1;i<10;i++){ const w=i/10; if(R.surf(q[0]+(t[0]-q[0])*w,q[2]+(t[2]-q[2])*w)>y+(t[1]-y)*w-0.12) n++; } return n*0.9; };   // 間の地面の段にかくれない
-  const pick=(L,t)=>{ let best=null, bs=1e9; for(const q of L){ const y=Math.max(q[1],R.surf(q[0],q[2])+0.32), s=R.clear(q[0],y,q[2],t[0],t[1],t[2])*2.2+hits(q,y,t)+hill(q,y,t)+(q[3]||0)+Math.max(0,Math.abs(q[2])-NR/2-2)*0.4+Math.max(0,Math.abs(q[0])-NC/2-1.5)*0.6; if(s<bs){ bs=s; best=[q[0],y,q[2]]; } } return best; };
-  const t1=[a.x,a.y+ha*0.56,a.z], r1=ha*1.55+0.75, A1=[]; for(const s of [1,-1]) for(const f of [0.95,0.4,1.4]) for(const h of [0.42,0.95]) A1.push([a.x+(ux*f+px*s*0.8)*r1,a.y+ha*h,a.z+(uz*f+pz*s*0.8)*r1,(f===0.95?0:0.4)+(h>0.5?0.5:0)]); const p1=pick(A1,t1);
-  const t2=[b.x,b.y+hb*0.45,b.z], r2=ha*1.15+1.25, A2=[]; for(const s of [1,-1]) for(const h of [0.95,1.6,2.3]) A2.push([a.x-ux*r2+px*s*(0.75+ha*0.28),a.y+ha*h,a.z-uz*r2+pz*s*(0.75+ha*0.28),h>1?(h-1)*0.8:0]); const p2=pick(A2,t2);
-  const r3=hb*1.35+1.55, A3=[]; for(const s of [1,-1]) for(const h of [0.6,1.25,1.9]) for(const w of [0.72,0.2,1.0]) A3.push([b.x-ux*r3*(w===1?0.05:0.96-w*0.33)+px*s*r3*w,b.y+hb*h,b.z-uz*r3*(w===1?0.05:0.96-w*0.33)+pz*s*r3*w,(h>1?(h-0.6)*0.7:0)+(w===0.72?0:0.25)]); const p3=pick(A3,t2);
-  for(const uid in IN.sprites){ const s=IN.sprites[uid]; if(!s||!s.grp||s===k.sa||s===k.sb) continue; const g=s.grp.position, h=(s.m3d&&s.m3d.h)||1; const mm=(w)=>[p2[0]+(p3[0]-p2[0])*w,p2[1]+(p3[1]-p2[1])*w,p2[2]+(p3[2]-p2[2])*w]; for(const [q,t] of [[p2,t2],[mm(0.25),t2],[mm(0.5),t2],[mm(0.7),t2],[mm(0.85),t2],[p3,t2]]){ if(Math.hypot(q[0]-g.x,q[2]-g.z)<h*0.5+0.6&&q[1]<g.y+h+0.3) s._hid=1; const ex=t[0]-q[0], ez=t[2]-q[2], w=clamp(((g.x-q[0])*ex+(g.z-q[2])*ez)/(ex*ex+ez*ez||1),0,0.9); if(Math.hypot(q[0]+ex*w-g.x,q[2]+ez*w-g.z)<h*0.5+0.15&&q[1]+(t[1]-q[1])*w<g.y+h+0.1) s._hid=1; } }   // 間に立つ子は 2つめのカットの間だけ出さない
-  CAM.shot={sb:k.hb,t0:performance.now(),c,hit:c+(k.fly||430),end:c+(k.fly||430)+(k.hold||900),t1,p1,t2,p2,p3,big:1}; if(OVL) OVL.visible=false; IN.gridGroup.visible=false; if(IN.hlVis) IN.hlVis(false); R.setGrid(0.12); X.shots=(X.shots||0)+1; return c-base; }
+// ------------------------------------------------------------ 大技のカメラ(2026-12-23 / 12-24 作り直し オーナー「ズームになりすぎて、何が起きてるかわからん」)
+//   前は 顔のアップ→肩ごし→相手の目の前 と切りかえていた。今は 出す子・相手・技の全体が必ず入る、ななめ上からの1カット。いつもの向きのまま なめらかに少し寄って、なめらかに戻る。
+//   ギリシャの場(real)で、必殺技と威力の大きい技(FX.isBig)だけ。盤をさわれば すぐ元へ。勝負のメニューの「大技のアップ」で切れる。
+function shotBig(k){ if(!RL()||QL==='low'||!B3D.cine()||!IN.BT||IN.BT.headless||CAM.noShot) return 0; const a=k.A, b=k.B, D=Math.hypot(b.x-a.x,b.z-a.z), base=k.charge, c=Math.max(base,480), cam=IN.camera;
+  const cx=(a.x+b.x)/2, cz=(a.z+b.z)/2, cy=(a.y+b.y)/2+0.85, need=Math.max(3.1,D/2+(k.rad||0)+2.3), vf=(portrait()?46:40)*Math.PI/360, hf=Math.atan(Math.tan(vf)*(cam.aspect||1)), dist=need/Math.sin(Math.min(vf,hf));
+  const d0=new THREE.Vector3(); cam.getWorldDirection(d0); const p0=[cam.position.x,cam.position.y,cam.position.z], w=Math.max(1,(p0[0]-cx)*-d0.x+(p0[1]-cy)*-d0.y+(p0[2]-cz)*-d0.z), q0=[p0[0]+d0.x*w,p0[1]+d0.y*w,p0[2]+d0.z*w];
+  const hl=Math.hypot(d0.x,d0.z)||1, el=0.8, far=Math.min(dist,w*0.94), p1=[cx-d0.x/hl*Math.cos(el)*far,cy+Math.sin(el)*far,cz-d0.z/hl*Math.cos(el)*far];
+  CAM.shot={t0:performance.now(),c,hit:c+(k.fly||430),end:c+(k.fly||430)+(k.hold||900)+260,p0,q0,f0:cam.fov,p1,q1:[cx,cy,cz],f1:portrait()?46:40,big:1}; if(OVL) OVL.visible=false; IN.gridGroup.visible=false; if(IN.hlVis) IN.hlVis(false); RL().setGrid(0.12); X.shots=(X.shots||0)+1; return c-base; }
 function barVis(v){ const sp=IN.sprites; for(const u in sp){ const q=sp[u]; if(q.bar) q.bar.visible=v; if(q.ring) q.ring.visible=v; if(q.disc) q.disc.visible=v; if(q.lring){ if(!v){ if(q._lr==null) q._lr=q.lring.visible; q.lring.visible=false; } else if(q._lr!=null){ q.lring.visible=q._lr; q._lr=null; } } if(v&&q._hid){ q._hid=0; q.grp.visible=true; } } }   // アップの間は 体力の棒と足もとの輪を出さない
 // 重い端末: 毎秒26コマを下回る状態が続いたら、この勝負の間だけ 自分で軽くする(1=細かさを下げる → 2=「軽い」と同じ)。設定は書きかえない
 let AL=0, ALn=0; function autoLight(v){ if(!RL()||document.hidden||v<=0||performance.now()-(X.t0||0)<6000){ ALn=0; return; } ALn=v<26?ALn+1:0; if(ALn<4) return; ALn=0; const R=IN.renderer; if(AL===0){ AL=1; if(R.getPixelRatio()>1){ R.setPixelRatio(1); IN.refit&&IN.refit(); return; } } if(AL===1&&QL!=='low'){ AL=2; QL='low'; LOW=true; X.QL=QL; shotEnd(); setTimeout(()=>{ if(ACTIVE) try{ IN.rebuild(); }catch(e){} },0); } }
-function shotEnd(){ if(!CAM.shot&&!CAM.shotOn) return; CAM.shot=null; CAM.shotOn=false; barVis(true); if(OVL) OVL.visible=true; IN.gridGroup.visible=true; if(IN.hlVis) IN.hlVis(true); if(RL()){ RL().setGrid(0.62); RL().dof=0; RL().setCut(null); } }
-function shotTick(now){ const s=CAM.shot; if(!s){ if(CAM.shotOn) shotEnd(); return; } CAM.shotOn=true; barVis(false); const t=now-s.t0; if(t>s.end){ shotEnd(); return; } const mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k], ez=(k)=>{ k=clamp(k,0,1); return k*k*(3-2*k); }; let p, q, f;
-  if(t>=s.c&&!s.h2){ s.h2=1; for(const u in IN.sprites){ const q=IN.sprites[u]; if(q._hid) q.grp.visible=false; } }
-  if(t<s.c){ const k=t/s.c; p=mix(s.p1,s.t1,0.16*k); q=s.t1; f=38-3*k; } else { const k=ez((t-s.c)/(s.hit-s.c+120)); p=mix(s.p2,s.p3,k); q=mix(mix(s.t1,s.t2,0.55),s.t2,ez((t-s.c)/(s.hit-s.c))); f=44-6*k; if(t>s.hit) p=mix(p,s.t2,0.07*ez((t-s.hit)/900)); }
-  const gy=RL().surf(p[0],p[2])+0.26; if(p[1]<gy) p[1]=gy; cam.position.set(p[0],p[1],p[2]); cam.fov=f*(portrait()?1.18:1); cam.updateProjectionMatrix(); cam.lookAt(q[0],q[1],q[2]); cam.updateMatrixWorld(); RL().focus=Math.max(0.8,Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])); RL().dof=QL==='high'?1:0.8; RL().setCut(p,q,t<s.c?0.5:Math.min(1.1,0.42+(s.sb||1.2)*0.3)); }
+function shotEnd(){ if(!CAM.shot&&!CAM.shotOn) return; CAM.shot=null; CAM.shotOn=false; if(OVL) OVL.visible=true; IN.gridGroup.visible=true; if(IN.hlVis) IN.hlVis(true); if(RL()){ RL().setGrid(0.62); RL().dof=0; RL().setCut(null); } }
+function shotTick(now){ const s=CAM.shot; if(!s){ if(CAM.shotOn) shotEnd(); return; } CAM.shotOn=true; const t=now-s.t0; if(t>s.end){ shotEnd(); return; } const mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k], ez=(k)=>{ k=clamp(k,0,1); return k*k*(3-2*k); };
+  const k=Math.min(ez(t/420),ez((s.end-t)/340)), p=mix(s.p0,s.p1,k), q=mix(s.q0,s.q1,k); const gy=RL().surf(p[0],p[2])+0.4; if(p[1]<gy) p[1]=gy; cam.position.set(p[0],p[1],p[2]); cam.fov=s.f0+(s.f1-s.f0)*k; cam.updateProjectionMatrix(); cam.lookAt(q[0],q[1],q[2]); cam.updateMatrixWorld(); RL().dof=0; RL().setCut(p,q,0.6); }
 X.CAM=CAM; X.camMode=camMode; X.shotSide=shotSide; X.shotOrbit=shotOrbit;
 
 function wireTouch(cv){ if(WIRED===cv) return; WIRED=cv; const pt=new Map(); let drag=null, pinch=null; const CV=()=>IN.CAMV;
@@ -272,7 +265,8 @@ function wireTouch(cv){ if(WIRED===cv) return; WIRED=cv; const pt=new Map(); let
   cv.addEventListener('pointermove',e=>{ if(!ACTIVE||!pt.has(e.pointerId)) return; pt.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pinch&&pt.size>=2){ const [p,k0]=[...pt.values()]; const dd=Math.hypot(p.x-k0.x,p.y-k0.y)||1; CAM.zoom=clamp(pinch.z*pinch.d/dd,0.4,1.7); const cx=(p.x+k0.x)/2, cy=(p.y+k0.y)/2, mx=cx-pinch.cx, my=cy-pinch.cy; pinch.cx=cx; pinch.cy=cy;
       const k=(CAM.cur?CAM.cur.dist:12)/Math.max(300,VH)*0.9, yw=CAM.cur?CAM.cur.yaw:0; CAM.panx=clamp(CAM.panx-(Math.cos(yw)*mx+Math.sin(yw)*my)*k,-6,6); CAM.panz=clamp(CAM.panz-(-Math.sin(yw)*mx+Math.cos(yw)*my)*k,-8,8); CAM.shot=null; return; }
-    if(!drag) return; const mx=e.clientX-drag.x, my=e.clientY-drag.y; if(!drag.on){ if(Math.hypot(mx,my)<14) return; drag.on=true; CV().dragged=true; IN.noLongPress(); CAM.shot=null; }
+    if(!drag) return; if(!IN.state||IN.state.phase==='place') return;   // 並べる間は 1本指で回さない
+    const mx=e.clientX-drag.x, my=e.clientY-drag.y; if(!drag.on){ if(Math.hypot(mx,my)<14) return; drag.on=true; CV().dragged=true; IN.noLongPress(); CAM.shot=null; }
     CAM.yaw-=mx*0.0075; CAM.pitch=clamp(CAM.pitch+my*0.005,0.18,1.35); drag.x=e.clientX; drag.y=e.clientY; },true);
   const up=e=>{ pt.delete(e.pointerId); if(pt.size<2) pinch=null; if(pt.size===0) drag=null; }; cv.addEventListener('pointerup',up,true); cv.addEventListener('pointercancel',up,true);
   cv.addEventListener('wheel',e=>{ if(!ACTIVE) return; e.preventDefault(); CAM.zoom=clamp(CAM.zoom*Math.exp(e.deltaY*0.0012),0.4,1.7); },{passive:false}); }

@@ -2485,7 +2485,7 @@
    "yomi": "どらぐのゔぁ"
   },
   "dragon_toss": {
-   "name": "ドラゴンファング",
+   "name": "ワイルドファング",
    "type": "竜",
    "category": "attack",
    "role": "toss",
@@ -2504,10 +2504,10 @@
    "desc": "とびかかって 牙でかみつく。2マス先までとどく",
    "range_class": "mid",
    "cost": "free",
-   "yomi": "どらごんふぁんぐ"
+   "yomi": "わいるどふぁんぐ"
   },
   "dragon_arrow": {
-   "name": "ドラゴンクロー",
+   "name": "ワイルドクロー",
    "type": "竜",
    "category": "attack",
    "role": "arrow",
@@ -2527,10 +2527,10 @@
    "range_class": "far",
    "cost": "some",
    "enabled": false,
-   "yomi": "どらごんくろー"
+   "yomi": "わいるどくろー"
   },
   "dragon_ring": {
-   "name": "ドラゴンテイル",
+   "name": "ワイルドテイル",
    "type": "竜",
    "category": "attack",
    "role": "ring",
@@ -2549,10 +2549,10 @@
    "desc": "射程内の敵みんなに当たる",
    "range_class": "mid",
    "cost": "many",
-   "yomi": "どらごんている"
+   "yomi": "わいるどている"
   },
   "dragon_map": {
-   "name": "ドラゴンダッシュ",
+   "name": "ワイルドダッシュ",
    "type": "竜",
    "category": "attack",
    "role": "map",
@@ -2576,11 +2576,11 @@
    "desc": "まっすぐ4マスに走る",
    "range_class": "shape",
    "cost": "few",
-   "yomi": "どらごんだっしゅ",
+   "yomi": "わいるどだっしゅ",
    "note_1101": "2026-11-01 竜は必ずマップの技を持つ(オーナー決定)で使うようにした"
   },
   "dragon_buff": {
-   "name": "ドラゴンオーラ",
+   "name": "ワイルドオーラ",
    "type": "竜",
    "category": "buff",
    "role": "buff",
@@ -2611,10 +2611,10 @@
    "enabled": false,
    "range_class": "self",
    "cost": "few",
-   "yomi": "どらごんおーら"
+   "yomi": "わいるどおーら"
   },
   "dragon_debuff": {
-   "name": "ドラゴンロア",
+   "name": "ワイルドロア",
    "type": "竜",
    "category": "debuff",
    "role": "debuff",
@@ -2640,7 +2640,7 @@
    "enabled": false,
    "range_class": "near",
    "cost": "few",
-   "yomi": "どらごんろあ"
+   "yomi": "わいるどろあ"
   },
   "sig_enou": {
    "name": "灼熱地獄",
@@ -3492,7 +3492,7 @@
    "yomi": "じゃしんドレイン"
   },
   "fsig_2006": {
-   "name": "ホーンギロチン",
+   "name": "角顎双撃",
    "type": "地",
    "type2": "風",
    "category": "attack",
@@ -3515,7 +3515,8 @@
    "desc": "カブトのツノでかち上げて、クワガタのあごではさみ切る",
    "range_class": "mid",
    "cost": "few",
-   "yomi": "ほーんぎろちん"
+   "yomi": "ホーンギロチン",
+   "ruby": [["角顎双撃", "ホーンギロチン"]]
   },
   "fsig_2007": {
    "name": "ストームウィング",
@@ -4223,7 +4224,7 @@
    "yomi": "らいとにんぐほーん"
   },
   "fsig_2037": {
-   "name": "イーグルクロー",
+   "name": "熊鷹爪撃",
    "type": "風",
    "type2": "森",
    "category": "attack",
@@ -4248,7 +4249,8 @@
    "desc": "空から急降下して、太いうでで引きさく",
    "range_class": "mid",
    "cost": "few",
-   "yomi": "いーぐるくろー"
+   "yomi": "イーグルクロー",
+   "ruby": [["熊鷹爪撃", "イーグルクロー"]]
   },
   "fsig_2038": {
    "name": "山神の地割れ",
@@ -4448,7 +4450,7 @@
    ]
   },
   "fsig_2045": {
-   "name": "ゼウスの雷",
+   "name": "天翔神雷",
    "type": "光",
    "type2": "雷",
    "category": "attack",
@@ -4472,7 +4474,8 @@
    "desc": "ゼウスの雷をはこぶ天馬が、空をかけて神の雷を落とす",
    "range_class": "mid",
    "cost": "few",
-   "yomi": "ゼウスのいかずち"
+   "yomi": "ケラウノス",
+   "ruby": [["天翔神雷", "ケラウノス"]]
   },
   "fsig_2046": {
    "name": "サンダーハウリング",
@@ -4658,7 +4661,7 @@
    "yomi": "あいすしぇる"
   },
   "fsig_2054": {
-   "name": "石化の魔眼",
+   "name": "魔眼封石",
    "type": "地",
    "type2": "闇",
    "category": "attack",
@@ -4682,7 +4685,8 @@
    "desc": "にらんで石のように動けなくする",
    "range_class": "mid",
    "cost": "few",
-   "yomi": "せきかのまがん"
+   "yomi": "まがんロック",
+   "ruby": [["魔眼封石", "まがんロック"]]
   },
   "fsig_2055": {
    "name": "大地の怒り",
@@ -5181,7 +5185,7 @@
    "yomi": "まぐまいんふぇるの"
   },
   "fsig_2073": {
-   "name": "紅蓮の牙",
+   "name": "紅蓮竜牙",
    "type": "炎",
    "type2": "水",
    "category": "attack",
@@ -5209,10 +5213,11 @@
    "desc": "炎のたてがみの獣が、燃える顎でかみつく",
    "range_class": "mid",
    "cost": "few",
-   "yomi": "ぐれんのきば"
+   "yomi": "ぐれんりゅうが",
+   "ruby": [["紅蓮竜牙", "ぐれんりゅうが"]]
   },
   "fsig_2074": {
-   "name": "稲妻の牙",
+   "name": "稲妻水牙",
    "type": "雷",
    "type2": "水",
    "category": "attack",
@@ -5240,7 +5245,8 @@
    "desc": "雷の獣が、稲妻の顎でかみつく",
    "range_class": "mid",
    "cost": "few",
-   "yomi": "いなずまのきば"
+   "yomi": "いなずますいが",
+   "ruby": [["稲妻水牙", "いなずますいが"]]
   },
   "fsig_2075": {
    "name": "炎雷キャノン",
@@ -5420,7 +5426,7 @@
    "yomi": "ふれあうぃんぐ"
   },
   "fsig_2079": {
-   "name": "猛炎ファング",
+   "name": "猛炎穿牙",
    "type": "炎",
    "type2": "竜",
    "category": "attack",
@@ -5448,7 +5454,8 @@
    "desc": "燃えあがる牙で 守りを突きやぶって かみつく",
    "range_class": "mid",
    "cost": "free",
-   "yomi": "もうえんファング"
+   "yomi": "もうえんピアースファング",
+   "ruby": [["猛炎穿牙", "もうえんピアースファング"]]
   },
   "sig_firerex": {
    "name": "覇炎メテオ",
