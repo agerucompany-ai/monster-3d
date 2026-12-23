@@ -4404,8 +4404,9 @@ function hitImpact(r,c,ty,tier,adv,res,noFlat){ const w=WP(r,c,0.55); w.z+=0.3; 
   _fx2Hit={ty,tier,adv,res,t:performance.now()};
   if(!noFlat){ _fxSz=res?0.8:1.1; try{ (HIT_FX[ty]||HIT_FX['光'])(r,c,w,k*0.8); } finally{ _fxSz=1; } }   // 2026-10-30: タイプの演出(TFX)の時は 前の平たい粒は出さない   // 2026-10-29: 平たい粒は控えめに(主役は hit3 の3D)
   if(!noFlat) fxP({x:w.x,y:w.y+0.25,z:w.z,n:1,kind:'glow',color:0xffffff,size:1.1*k,sizeEnd:1.4,life:140,grav:0,vel:()=>[0,0,0]});   // 当たりの白い光(タイプの演出の時は出さない)
-  fxHitStar(r,c,TYPE_HEX[ty]||0xffffff,0.6*(res?0.7:1)*(1+0.2*(tier-1))*(adv?1.4:1)*(noFlat?0.9:1),true);
-  if(noFlat){ const wg=cell2world(r,c), yg=cellH(r,c), gx=(IS_MOBILE?1.35:1)*k; glow3(wg.x,yg+0.7,wg.z,TYPE_HEX[ty]||0xffffff,0.5*gx,2.3*gx,340,{op:0.8,top:true}); glow3(wg.x,yg+0.7,wg.z,0xffffff,0.3*gx,1.2*gx,200,{op:0.95,top:true}); }   // 2026-11-01 当たった所の光(タイプの色の大きい光＋白い芯)
+  const mvk=(noFlat&&VIEW&&window.MonBattleFX&&MonBattleFX.mvOn)||1;   // 2026-12-23 技ごとの演出(battle3d/moves.js)の時は 白い星を小さく(技の形をかくさない)
+  fxHitStar(r,c,TYPE_HEX[ty]||0xffffff,0.6*(res?0.7:1)*(1+0.2*(tier-1))*(adv?1.4:1)*(noFlat?0.9:1)*mvk,true);
+  if(noFlat){ const wg=cell2world(r,c), yg=cellH(r,c), gx=(IS_MOBILE?1.35:1)*k*mvk; glow3(wg.x,yg+0.7,wg.z,TYPE_HEX[ty]||0xffffff,0.5*gx,2.3*gx,340,{op:0.8,top:true}); glow3(wg.x,yg+0.7,wg.z,0xffffff,0.3*gx,1.2*gx,200,{op:0.95,top:true}); }   // 2026-11-01 当たった所の光(タイプの色の大きい光＋白い芯)
   fxTerrain(r,c,res?0.6:(adv?1.4:1),false);
   if(adv){ const wa=cell2world(r,c), ya=cellH(r,c); glow3(wa.x,ya+0.6,wa.z,0xffe070,0.4,2.0,360,{op:0.7}); ring3(wa.x,ya,wa.z,0xffe070,2.6,520); fxShock(r,c,0xffffff,{max:2.0,dur:280}); }   // 弱点: 金の光の玉と波
   if(!res){ hitStop(adv?110:(tier>=3?80:45)); camPunch(r,c,adv?0.75:(tier>=3?0.55:0.3),adv?260:200); }

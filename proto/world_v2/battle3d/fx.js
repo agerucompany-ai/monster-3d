@@ -12,8 +12,9 @@ let _clk=0, _real=0; const now=()=>_clk;   // 演出の時計(スローにでき
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const ease={ out:k=>1-(1-k)*(1-k), in:k=>k*k, io:k=>k<0.5?2*k*k:1-Math.pow(-2*k+2,2)/2 };
-function after(ms,fn){ tw.push({t0:now()+ms,dur:0,fn:null,end:fn}); }
-function run(delay,dur,fn,end){ tw.push({t0:now()+delay,dur,fn,end}); }
+let CTX=null;   // 2026-12-23 演出の大きさ(P=中心・z=倍率)。ふつうの視点では大きめ・大技のアップでは小さめ。予約した続きにも 同じ大きさを引きつぐ
+function after(ms,fn){ tw.push({t0:now()+ms,dur:0,fn:null,end:fn,cx:CTX}); }
+function run(delay,dur,fn,end){ tw.push({t0:now()+delay,dur,fn,end,cx:CTX}); }
 
 // ---------------------------------------------------------------- 絵(canvas で作る)
 const TEX={};
@@ -42,7 +43,7 @@ function ptInit(){ const N=PT.N=LOW?800:1500; PT.px=new Float32Array(N*3); PT.co
 const _c=new THREE.Color();
 // 粒を1つ: o={x,y,z,vx,vy,vz,life(ms),g(重力),drag,s0,s1(大きさ),c0,c1(色),a(濃さ),sw(ゆらぎ)}
 function pt(o){ const N=PT.N; let i=PT.next; for(let k=0;k<N;k++){ if(PT.age[i]<0) break; i=(i+1)%N; } PT.next=(i+1)%N;
-  PT.px[i*3]=o.x; PT.px[i*3+1]=o.y; PT.px[i*3+2]=o.z; PT.v[i*3]=o.vx||0; PT.v[i*3+1]=o.vy||0; PT.v[i*3+2]=o.vz||0; PT.age[i]=0; PT.life[i]=o.life||600; PT.g[i]=o.g||0; PT.dr[i]=o.drag||0; PT.s0[i]=o.s0||0.2; PT.s1[i]=o.s1!=null?o.s1:0.02; PT.a0[i]=o.a!=null?o.a:1; PT.sw[i]=o.sw||0;
+  PT.px[i*3]=o.x; PT.px[i*3+1]=o.y; PT.px[i*3+2]=o.z; PT.v[i*3]=o.vx||0; PT.v[i*3+1]=o.vy||0; PT.v[i*3+2]=o.vz||0; PT.age[i]=0; PT.life[i]=o.life||600; PT.g[i]=o.g||0; PT.dr[i]=o.drag||0; PT.s0[i]=o.s0||0.2; PT.s1[i]=o.s1!=null?o.s1:0.02; PT.a0[i]=o.a!=null?o.a:1; PT.sw[i]=o.sw||0; if(CTX){ const P=CTX.P, z=CTX.z, j=i*3; PT.px[j]=P.x+(PT.px[j]-P.x)*z; PT.px[j+1]=P.y+(PT.px[j+1]-P.y)*z; PT.px[j+2]=P.z+(PT.px[j+2]-P.z)*z; PT.v[j]*=z; PT.v[j+1]*=z; PT.v[j+2]*=z; PT.g[i]*=z; PT.s0[i]*=z; PT.s1[i]*=z; PT.sw[i]*=z; }
   _c.set(o.c0); PT.c0[i*3]=_c.r; PT.c0[i*3+1]=_c.g; PT.c0[i*3+2]=_c.b; _c.set(o.c1!=null?o.c1:o.c0); PT.c1[i*3]=_c.r; PT.c1[i*3+1]=_c.g; PT.c1[i*3+2]=_c.b; }
 function ptTick(dtMs){ const N=PT.N, dt=dtMs/1000; let hi=0, live=0; const t=now()*0.004;
   for(let i=0;i<N;i++){ if(PT.age[i]<0){ PT.al[i]=0; PT.sz[i]=0; continue; } PT.age[i]+=dtMs; const k=PT.age[i]/PT.life[i]; if(k>=1){ PT.age[i]=-1; PT.al[i]=0; PT.sz[i]=0; continue; }
@@ -59,8 +60,8 @@ function converge(p,n,rad,ms,o){ for(let i=0;i<cnt(n);i++){ const a=rnd(0,6.283)
 function emit(ms,every,fn){ const n=Math.max(1,Math.round(ms/every)); for(let i=0;i<n;i++) after(i*every,()=>fn(i/n)); }
 
 // ---------------------------------------------------------------- 形(板・輪・柱・稲妻)
-function addM(m){ root.add(m); FX.n++; return m; }
-function kill(m){ if(!m) return; root.remove(m); FX.n--; m.traverse(o=>{ if(o.geometry&&!o.geometry._keep) o.geometry.dispose(); if(o.material) o.material.dispose(); }); }
+function addM(m){ if(CTX){ const g=new THREE.Group(), P=CTX.P, z=CTX.z; g.position.set(P.x*(1-z),P.y*(1-z),P.z*(1-z)); g.scale.setScalar(z); g.add(m); root.add(g); m._cg=g; } else root.add(m); FX.n++; return m; }
+function kill(m){ if(!m) return; if(m._cg){ root.remove(m._cg); m._cg.remove(m); m._cg=null; } else root.remove(m); FX.n--; m.traverse(o=>{ if(o.isInstancedMesh) o.dispose(); if(o.geometry&&!o.geometry._keep) o.geometry.dispose(); if(o.material) o.material.dispose(); }); }
 function matAdd(tex,col,op){ return new THREE.MeshBasicMaterial({map:tex,color:col,transparent:true,opacity:op!=null?op:1,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false}); }
 let G_PLANE=null, G_CYL=null, G_CONE=null, G_OCT=null, G_SPH=null;
 function geos(){ G_PLANE=new THREE.PlaneGeometry(1,1); G_PLANE.rotateX(-Math.PI/2); G_CYL=new THREE.CylinderGeometry(1,1,1,14,1,true); G_CYL.translate(0,0.5,0); G_CONE=new THREE.ConeGeometry(1,1,5); G_CONE.translate(0,0.5,0); G_OCT=new THREE.OctahedronGeometry(1); G_OCT.translate(0,1,0); G_SPH=new THREE.SphereGeometry(1,14,10); for(const g of [G_PLANE,G_CYL,G_CONE,G_OCT,G_SPH]) g._keep=true; }
@@ -302,7 +303,7 @@ const REX={
     after(H+150,()=>{ try{ q.onHit(x); }catch(e){ console.error(e); } }); return H+150; },
 };
 function fireTrail(A,P,T){ const d=Math.hypot(P.x-A.x,P.z-A.z), n=Math.max(3,Math.ceil(d*3)); for(let i=0;i<=n;i++) after(i*18,()=>{ const k=i/n, x=A.x+(P.x-A.x)*k, z=A.z+(P.z-A.z)*k, y=E.hLocal(x,z); emit(700,LOW?110:70,()=>pt({x:x+rnd(-0.15,0.15),y:y+0.05,z:z+rnd(-0.15,0.15),vy:rnd(1,2.6),life:rnd(260,520),s0:0.42,s1:0.05,c0:T.c2,c1:T.c3,sw:0.4})); }); }
-FX.attack=function(q){ if(!root) return null; { const f=q.mv&&REX[q.mv.id]; if(f&&(q.cells||[]).length){ try{ return f(q,cellP(q.ar,q.ac),TY['炎'],TY['竜']); }catch(e){ console.error('labfx rex',e); } } } const ty=tyOf(q.ty); const mv=q.mv||null; const ty2=tyOf2(q.ty); const T=TY[ty], T2=TY[ty2||ty]; const mot=MOT[(mv&&(COMBO_M[mv._cfx]||SIG_M[mv.id]))||'']||null;   /* 2026-12-21 技ごとの型(SIG_M)・2つめのタイプの色 */ const S=0.85+0.3*Math.min(1.4,(q.a&&q.a.k)||(typeof q.a==='number'?q.a:1)); const big=S>1.12;
+FX.attack=function(q){ if(!root) return null; if(FX.playMove&&q.mv&&(q.cells||[]).length&&!REX[q.mv.id]){ try{ const t=FX.playMove(q); if(t!=null) return t; }catch(e){ console.error('mv play',e); } } FX.mvOn=0;   /* 2026-12-23 技ごとの演出(moves.js)が先。無い技だけ 下の型 */ { const f=q.mv&&REX[q.mv.id]; if(f&&(q.cells||[]).length){ try{ return f(q,cellP(q.ar,q.ac),TY['炎'],TY['竜']); }catch(e){ console.error('labfx rex',e); } } } const ty=tyOf(q.ty); const mv=q.mv||null; const ty2=tyOf2(q.ty); const T=TY[ty], T2=TY[ty2||ty]; const mot=MOT[(mv&&(COMBO_M[mv._cfx]||SIG_M[mv.id]))||'']||null;   /* 2026-12-21 技ごとの型(SIG_M)・2つめのタイプの色 */ const S=0.85+0.3*Math.min(1.4,(q.a&&q.a.k)||(typeof q.a==='number'?q.a:1)); const big=S>1.12;
   const A=cellP(q.ar,q.ac); const cells=(q.cells||[]).slice(); if(!cells.length) return null;
   const att=q.att, mid=att?+att.mid:0; const melee=q.mode==='melee';
   const isHammer=(mid===1028) && ty==='雷';
@@ -639,15 +640,17 @@ function cineDraw(C,dt){ const x=C.x, W=C.W, H=C.H, u=C.u, t=C.t, cy=H/2, FI=[C.
 
 // ---------------------------------------------------------------- 毎フレーム・つなぎこみ
 let _last=0;
+// 技ごとの演出(moves_kit.js・moves.js)へ 部品を渡す
+FX.kit={V,rnd,ease,after,run,emit,pt,burst,converge,glow,ring,pillar,decal,bolt,beam,beam2,dome,shake,stopMs,flash,dim,addM,kill,ctex,rockGeo,cellP,tyOf,now,octG:()=>{ if(!G_OCT) geos(); return G_OCT; },TX:{crack:texCrack,scorch:texScorch,glow:texGlow,foot:texFoot},get E(){ return E; },get B(){ return B; },get LOW(){ return LOW; },get ready(){ return !!root; },zoom(P,z,fn){ const o=CTX; CTX=(P&&z!==1)?{P,z}:null; try{ return fn(); } finally{ CTX=o; } },get X(){ return X; },onTick:null};
 FX.tick=function(){ if(!root) return; const rt=performance.now(); _clk+=Math.min(100,_real?rt-_real:16)*FX.rate; _real=rt; const t=now(); const dt=Math.min(60,_last?t-_last:16); _last=t;
-  for(let i=tw.length-1;i>=0;i--){ const w=tw[i]; if(t<w.t0) continue; const k=w.dur>0?Math.min(1,(t-w.t0)/w.dur):1; try{ if(w.fn) w.fn(k,t-w.t0); }catch(e){ console.error('labfx',e); w.dur=0; }
-    if(k>=1||w.dur<=0){ tw.splice(i,1); try{ if(w.end) w.end(); }catch(e){ console.error('labfx end',e); } } }
-  ptTick(dt); try{ const r=B.renderer; PT.mesh.material.uniforms.uScale.value=r.domElement.height/(2*Math.tan(36*Math.PI/360))*E.S; }catch(e){} };
+  for(let i=tw.length-1;i>=0;i--){ const w=tw[i]; if(t<w.t0) continue; const k=w.dur>0?Math.min(1,(t-w.t0)/w.dur):1; CTX=w.cx||null; try{ if(w.fn) w.fn(k,t-w.t0); }catch(e){ console.error('labfx',e); w.dur=0; }
+    if(k>=1||w.dur<=0){ tw.splice(i,1); try{ if(w.end) w.end(); }catch(e){ console.error('labfx end',e); } } } CTX=null;
+  if(FX.kit.onTick) FX.kit.onTick(t); ptTick(dt); try{ const r=B.renderer; PT.mesh.material.uniforms.uScale.value=r.domElement.height/(2*Math.tan(36*Math.PI/360))*E.S; }catch(e){} };
 // 勝負ごとに呼ぶ(b=battle.js が見せる中身 MonBattle.viewIn / env=場の大きさ・カメラの見せ場の口)。演出の入口は battle.js の VIEW.attack・evolve・fusion(arena.js が渡す)
 FX.patch=function(b,x,env){ B=b; X=x; E=env; LOW=!!env.LOW; K=LOW?0.55:1; NR=env.NR; NC=env.NC; };
 // 盤の入れ物ができたら呼ぶ
 FX.mount=function(scene){ if(root&&root.parent===scene) return; root=new THREE.Group(); scene.add(root); geos(); ptInit();
   // はじめての技でカクッとしないよう、形を1回ずつ地面の下で出しておく
-  const p=V(0,-30,0); glow(p,0xffffff,0.1,60); ring(p,0xffffff,0.1,0.2,60); pillar(p,0xffffff,0.1,0.1,60); bolt(p,V(0,-29,0),0xffffff,0.01,60,{n:4}); dome(p,0xffffff,0.1,60); spikes(p,1,0xffffff,0.1,60); beam(p,V(0,-29,0),0xffffff,0.01,60); pt({x:0,y:-30,z:0,life:60,c0:0xffffff}); };
+  const p=V(0,-30,0); glow(p,0xffffff,0.1,60); ring(p,0xffffff,0.1,0.2,60); pillar(p,0xffffff,0.1,0.1,60); bolt(p,V(0,-29,0),0xffffff,0.01,60,{n:4}); dome(p,0xffffff,0.1,60); spikes(p,1,0xffffff,0.1,60); beam(p,V(0,-29,0),0xffffff,0.01,60); pt({x:0,y:-30,z:0,life:60,c0:0xffffff}); try{ if(FX.mk&&FX.mk.warm) FX.mk.warm(); }catch(e){} };
 FX.demo=function(ty,ar,ac,tr,tc,mid){ return FX.attack({mode:'proj',ty,a:1,ar,ac,cells:[{r:tr,c:tc,k:tr+','+tc}],onHit(){},att:mid?{mid,uid:-1}:null}); };
 })();
