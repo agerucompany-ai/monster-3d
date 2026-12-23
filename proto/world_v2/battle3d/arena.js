@@ -243,14 +243,8 @@ function tidyDeco(){ const dg=IN.decoGroup; if(!dg) return; const mx=NC/2+tidyM(
   TIDY=6; }
 // 2026-12-19 オーナー「バトル中勝手にアップにするのやめて」: 攻撃の時に寄る(shotSide)・進化/融合で まわりこむ(shotOrbit)は やめた。呼ばれても何もしない(口だけ残す)
 function shotSide(){} function shotOrbit(){}
-// ------------------------------------------------------------ 大技のカメラ(2026-12-23 / 12-24 作り直し オーナー「ズームになりすぎて、何が起きてるかわからん」)
-//   前は 顔のアップ→肩ごし→相手の目の前 と切りかえていた。今は 出す子・相手・技の全体が必ず入る、ななめ上からの1カット。いつもの向きのまま なめらかに少し寄って、なめらかに戻る。
-//   ギリシャの場(real)で、必殺技と威力の大きい技(FX.isBig)だけ。盤をさわれば すぐ元へ。勝負のメニューの「大技のアップ」で切れる。
-function shotBig(k){ if(!RL()||QL==='low'||!B3D.cine()||!IN.BT||IN.BT.headless||CAM.noShot) return 0; const a=k.A, b=k.B, D=Math.hypot(b.x-a.x,b.z-a.z), base=k.charge, c=Math.max(base,480), cam=IN.camera;
-  const cx=(a.x+b.x)/2, cz=(a.z+b.z)/2, cy=(a.y+b.y)/2+0.85, need=Math.max(3.1,D/2+(k.rad||0)+2.3), vf=(portrait()?46:40)*Math.PI/360, hf=Math.atan(Math.tan(vf)*(cam.aspect||1)), dist=need/Math.sin(Math.min(vf,hf));
-  const d0=new THREE.Vector3(); cam.getWorldDirection(d0); const p0=[cam.position.x,cam.position.y,cam.position.z], w=Math.max(1,(p0[0]-cx)*-d0.x+(p0[1]-cy)*-d0.y+(p0[2]-cz)*-d0.z), q0=[p0[0]+d0.x*w,p0[1]+d0.y*w,p0[2]+d0.z*w];
-  const hl=Math.hypot(d0.x,d0.z)||1, el=0.8, far=Math.min(dist,w*0.94), p1=[cx-d0.x/hl*Math.cos(el)*far,cy+Math.sin(el)*far,cz-d0.z/hl*Math.cos(el)*far];
-  CAM.shot={t0:performance.now(),c,hit:c+(k.fly||430),end:c+(k.fly||430)+(k.hold||900)+260,p0,q0,f0:cam.fov,p1,q1:[cx,cy,cz],f1:portrait()?46:40,big:1}; if(OVL) OVL.visible=false; IN.gridGroup.visible=false; if(IN.hlVis) IN.hlVis(false); RL().setGrid(0.12); X.shots=(X.shots||0)+1; return c-base; }
+// 2026-12-24 オーナー「やっぱまだアップすぎてよくわからん」「もうそのままでいい」: 大技でもカメラは動かさない(いつもの視点のまま)。呼ばれても何もしない(口だけ残す)
+function shotBig(){ return 0; }
 function barVis(v){ const sp=IN.sprites; for(const u in sp){ const q=sp[u]; if(q.bar) q.bar.visible=v; if(q.ring) q.ring.visible=v; if(q.disc) q.disc.visible=v; if(q.lring){ if(!v){ if(q._lr==null) q._lr=q.lring.visible; q.lring.visible=false; } else if(q._lr!=null){ q.lring.visible=q._lr; q._lr=null; } } if(v&&q._hid){ q._hid=0; q.grp.visible=true; } } }   // アップの間は 体力の棒と足もとの輪を出さない
 // 重い端末: 毎秒26コマを下回る状態が続いたら、この勝負の間だけ 自分で軽くする(1=細かさを下げる → 2=「軽い」と同じ)。設定は書きかえない
 let AL=0, ALn=0; function autoLight(v){ if(!RL()||document.hidden||v<=0||performance.now()-(X.t0||0)<6000){ ALn=0; return; } ALn=v<26?ALn+1:0; if(ALn<4) return; ALn=0; const R=IN.renderer; if(AL===0){ AL=1; if(R.getPixelRatio()>1){ R.setPixelRatio(1); IN.refit&&IN.refit(); return; } } if(AL===1&&QL!=='low'){ AL=2; QL='low'; LOW=true; X.QL=QL; shotEnd(); setTimeout(()=>{ if(ACTIVE) try{ IN.rebuild(); }catch(e){} },0); } }
@@ -472,7 +466,7 @@ const MV=window.MonBattleView={ X,
       all(){ camMode(CAM.mode==='all'?'follow':'all'); },
       before(){ HKEY=''; HMAP=null; buildHeights(); },
       rebuilt(){ try{ cam=IN.camera; const R=IN.renderer; if(R){ wireTouch(R.domElement); if(!KEEP) KEEP={pr:R.getPixelRatio()}; if(QL==='low'&&R.getPixelRatio()>1) R.setPixelRatio(1); } if(FX&&FX.mount) FX.mount(IN.scene); R.localClippingEnabled=false; buildBlocks(); tidyDeco(); buildOverlay(); camBtn(); X.ready=true; }catch(e){ console.warn('b3d overlay',e&&e.message); } },
-      render(sc,cm){ return RL()?RL().render(sc,cm):false; }, cine(){ return RL()?B3D.cine():null; }, setCine(v){ B3D.setCine(v); if(!v) shotEnd(); },   // 仕上げの描画・「大技のアップ」
+      render(sc,cm){ return RL()?RL().render(sc,cm):false; }, cine(){ return null; } /* メニューの「大技のアップ」も出さない */, setCine(v){ B3D.setCine(v); if(!v) shotEnd(); },   // 仕上げの描画・「大技のアップ」
       quality(){ return QL; }, setQuality(v){ QL=B3D.setQuality(v); LOW=QL!=='high'; X.QL=QL; const R=IN.renderer; if(R&&KEEP){ const pr=QL==='low'?Math.min(1,KEEP.pr):KEEP.pr; if(R.getPixelRatio()!==pr) R.setPixelRatio(pr); } if(FX&&FX.patch) FX.patch(IN,X,{S:1,NR,NC,LOW,P,shotOrbit,shotSide,shotBig,hLocal:(x,z)=>IN.heightAt(x,z)}); },   // 勝負のメニューの「画質」
       attack(k){ return (FX&&FX.attack)?FX.attack(k):null; }, combo(q){ return (FX&&FX.combo)?FX.combo(q):null; },   /* 2026-12-21 合体攻撃(30本)の演出 */ evolve(r,c,o){ if(FX&&FX.evolve) FX.evolve(r,c,o); }, fusion(r,c,a,b,o){ if(FX&&FX.fusion) FX.fusion(r,c,a,b,o); }, fusionEntry(mid){ return (FX&&FX.fusionEntry)?FX.fusionEntry(mid):0; },   /* 2026-12-21 o={mid,land}: 特別な登場(隕石) */
       // 体の大きさ: 古代・ボスは3Dの場で大きく見せる(四神・テンリュウ)。battle.js の決まった大きさ k に掛ける
