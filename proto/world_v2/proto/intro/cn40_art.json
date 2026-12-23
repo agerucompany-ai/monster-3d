@@ -353,7 +353,11 @@
   "has": "hero,elly",
   "v": "20261220051"
  },
+ "anime_cn40_07_5": {
+  "use": "anime_cn40_07_4wb"
+ },
  "anime_cn40_07_5a": {
+  "at": "はい、リュウ",
   "has": "hao,hero,alek",
   "v": "2026122030"
  },
