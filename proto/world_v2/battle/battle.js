@@ -5399,6 +5399,7 @@ function moveMenuV2(){ const box=document.createElement('div'); box.className='m
       +`<span class="mvk">${hk?mvHitChip(mv,hk):''}${spr?`<span class="mvspr">${icTag('terrain')}広がる</span>`:''}${wetC}</span><span class="mvs">${stat}${rg?`${stat?'・':''}射程${rg}`:''}${mv.p===false?'・移動前':''}</span>`;
     b.onclick=()=>{ if(on && (mv.target==='map'||noAimMove(mv))){ useSelMoveV2(); return; } selectMoveV2(mv); };
     box.appendChild(b); }
+  requestAnimationFrame(()=>{ box.querySelectorAll('.mvn').forEach(n=>{ if(n.scrollWidth>n.clientWidth+1){ const b=n.closest('.mvb'); if(b) b.classList.add('rbW'); } }); });   // 技の名前が「…」で切れる時は 2列ぶんに
   return box; }
 // 地形の札(何もない所をタップした時): その地形で得意なタイプ +30%・苦手 −30%・守り(遺跡・荒地)・かげ(森)・移動
 // 地形の札(何もない所をタップ): ここが得意なタイプ(+30%・とくちょう)と 苦手なタイプ(−30%)
