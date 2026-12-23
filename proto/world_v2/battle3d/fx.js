@@ -380,7 +380,7 @@ function comboOrb(A,Bq,P,TA,TB,ms){ const mid=V((A.x+Bq.x)/2,Math.max(A.y,Bq.y)+
   run(0,M,k=>{ const e=ease.out(k); pa.copy(a0).lerp(mid,e); pb.copy(b0).lerp(mid,e); for(const [p,T] of [[pa,TA],[pb,TB]]) pt({x:p.x,y:p.y,z:p.z,vy:-0.4,life:380,s0:0.6,s1:0.08,c0:T.c2,c1:T.c}); });
   after(M,()=>{ glow(mid,0xffffff,2,160,{op:0.9}); glow(mid,TA.c,2.6,ms-M+30,{op:0.9,hold:true,follow:()=>pc}); glow(mid,TB.c,4.2,ms-M+30,{op:0.6,hold:true,follow:()=>pc}); glow(mid,0xffffff,1.2,ms-M+30,{op:1,hold:true,follow:()=>pc}); run(0,ms-M,(k,t)=>{ pc.copy(mid).lerp(end,k*k); for(const [ph,T] of [[0,TA],[Math.PI,TB]]) pt({x:pc.x+Math.cos(t*0.03+ph)*0.4,y:pc.y+Math.sin(t*0.03+ph)*0.4,z:pc.z,life:420,s0:0.55,s1:0.06,c0:T.c2,c1:T.c}); }); }); }
 function comboOrbAt(t,A,Bq,P,TA,TB,ms){ after(t,()=>comboOrb(A,Bq,P,TA,TB,ms)); }
-FX.combo=function(q){ if(!root||!q||!q.a||!q.b) return null; const F=COMBO_FX[q.id]||{m1:'',m2:'',x:[]}; const tyA=tyOf(q.a.ty), tyB=tyOf(q.b.ty), TA=TY[tyA], TB=TY[tyB]; const S=1.4;
+FX.combo=function(q){ if(!root||!q||!q.a||!q.b) return null; if(FX.playCombo&&FX.CB&&FX.CB[q.id]){ try{ const t=FX.playCombo(q,terrFx); if(t!=null) return t; }catch(e){ console.error('cb play',e); } } FX.mvOn=0;   /* 2026-12-23 30本それぞれの専用の演出(moves_combo.js)が先。失敗した時だけ 下の型 */ const F=COMBO_FX[q.id]||{m1:'',m2:'',x:[]}; const tyA=tyOf(q.a.ty), tyB=tyOf(q.b.ty), TA=TY[tyA], TB=TY[tyB]; const S=1.4;
   const A=cellP(q.a.r,q.a.c), Bq=cellP(q.b.r,q.b.c); const hits=(q.hits||[]).slice(0,LOW?4:7), cells=(q.cells||[]).slice(0,LOW?18:40); const tgt=q.t?cellP(q.t.r,q.t.c):(hits[0]?cellP(hits[0].r,hits[0].c):A); const X=F.x||[]; const has=k=>X.indexOf(k)>=0;
   const CH=440;
   if(!has('dim')) dim(0.5,q.field?CH+2000:CH+2050);   // 明るい地面で 光が白くとばないように

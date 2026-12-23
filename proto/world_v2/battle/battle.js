@@ -6040,7 +6040,11 @@ let _cmbCi=null, _cmbCiT=0;
 function cmbBanner(c, q){ if(BT.headless||!ROOT) return; if(!_cmbCi||!_cmbCi.isConnected){ _cmbCi=document.createElement('div'); _cmbCi.id='mb-cmbci'; ROOT.appendChild(_cmbCi); }
   const col=(ty)=>TYPE_COL[ty]||'#d8a040'; _cmbCi.style.setProperty('--ca', col(q.a.ty)); _cmbCi.style.setProperty('--cb', col(q.b.ty));
   _cmbCi.innerHTML=`<div class="cb-band"><img class="cb-a" src="${IMG[q.a.mid]||''}" alt=""><div class="cb-nm">${icHTML(cmbNameR(c))}</div><img class="cb-b" src="${IMG[q.b.mid]||''}" alt=""></div>`;
-  _cmbCi.className=''; void _cmbCi.offsetWidth; _cmbCi.className='on'+(q.owner===1?' foe':''); clearTimeout(_cmbCiT); _cmbCiT=setTimeout(()=>{ if(_cmbCi) _cmbCi.className=''; }, 1700/SPD()); }
+  _cmbCi.className=''; void _cmbCi.offsetWidth; _cmbCi.className='on'+(q.owner===1?' foe':'');
+  // 2026-12-23 帯が 当たる所(演出)にかぶらないよう、ねらう相手から遠いほう(盤の上か下)に出す
+  _cmbCi.style.top=''; try{ const cv=renderer.domElement.getBoundingClientRect(), rt=ROOT.getBoundingClientRect(), bd=_cmbCi.getBoundingClientRect(), y=(r,cc)=>{ const w=cell2world(r,cc); return cv.top+(1-new THREE.Vector3(w.x,cellH(r,cc)+0.9,w.z).project(camera).y)/2*cv.height; };
+    const f=q.t?y(q.t.r,q.t.c):(y(q.a.r,q.a.c)+y(q.b.r,q.b.c))/2, bot=cv.bottom-bd.height-6; if(bd.height>0&&bot>bd.top&&Math.abs(bot+bd.height/2-f)>Math.abs(bd.top+bd.height/2-f)) _cmbCi.style.top=(bot-rt.top)+'px'; }catch(e){}
+  clearTimeout(_cmbCiT); _cmbCiT=setTimeout(()=>{ if(_cmbCi) _cmbCi.className=''; }, 1700/SPD()); }
 const CMB_TCH_HEX={burn:0xff7a1a, ice:0x8adfff, water:0x3aa8ff, dry:0xffffff, grow:0x5fd05a, gloom:0xa050ff, lava:0xff5010, snow:0xeef5fa, pit:0xd09a50, raise:0xd09a50, clear:0xfff2a0, flat:0xd8ff8a, crack:0x8adfff};
 // 合体攻撃の間、数字・撃破・お知らせを溜めておき、当たる時(q.hitAt=FX.combo が決める)に出す
 function cmbSeq(q){ const seq={q:{}, after:[], left:1, done:false, miss:{}}; for(const h of q.hits) seq.q[h.r+','+h.c]=[]; _seq=seq; Promise.resolve().then(()=>{ if(_seq===seq) _seq=null; }); const st=state;

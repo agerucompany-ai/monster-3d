@@ -463,4 +463,5 @@ M.fsig_2084={cms:600,fly:480,hold:1500,dim:0.28,pre(C,ms){ crackB(C.A,2.4); disc
   one(C,t,i,ms){ const g=shell(0x4a5a58); for(let j=0;j<5;j++){ const q=eggOf(j,5,0.3), m=me(hornGy(),solid(j%2?0x5a6a5c:0x6a7a68,{gl:0.08}),14); m.scale.set(2.2,0.9+rnd(-0.2,0.3),2.2); m.position.set(q[0],0.55,q[1]); g.add(m); } dropG(g,t,5.8,ms,{y:0.2,stay:700,each(){ g.scale.setScalar(1.12); }}); disc(t,1.3,N.smoke,ms,{ad:0,op:0.6}); },
   hit(C,P){ bang(P,N.earth,C.S,1.8,{g:9}); for(let r=1;r<=3;r++) after((r-1)*140,()=>{ quakeRing(P,6+r*3,r*0.8,0.85-r*0.17,{ms:620}); disc(P,r*0.95,N.water,520,{r0:0.75,exp:1,ad:0.3}); shake(0.28); }); spray(P,N.water,44,{v1:7}); scatter(P,rockG(),stone(),16); crackB(P,3.6); smoke(P,8,{col:0x8a9088,r:1.2}); }};
 FX.MV_READY=true;
+Object.assign(X,{starRock,beetleHorn,feathers,ice,FROST,croc,batsTo,scatterBats,mound,RB,above,swing,bloom});   // 合体攻撃(moves_combo.js)でも使う
 })();
