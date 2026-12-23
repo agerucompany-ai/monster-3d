@@ -5920,7 +5920,7 @@ function cmbHurt(ctx, e, d, cls){ if(!state.units[e.uid]||!(d>0)) return 0; d=Ma
   return got; }
 function cmbHeal(x, h){ if(!state.units[x.uid]) return 0; h=Math.min(x.maxhp-x.hp, Math.round(h)); if(h>0){ x.hp+=h; healFx(x.r,x.c); floatText(x.r,x.c,`+${h}`,'#7be0a0'); } return Math.max(0,h); }
 function cmbCure(x){ if(!state.units[x.uid]||!hasAnyStatus(x)) return; x.poison=0; x.burn=0; x.freeze=0; x.para=0; floatText(x.r,x.c,IC('cure')+'浄化','#bfffe0'); }
-// 投げる向き(兜鍬土俵返): 盤の外・壁＞ほかの相手にぶつける＞低い所へ落とす＞呼んだ子から遠くへ
+// 投げる向き(ダブルホーンスロー): 盤の外・壁＞ほかの相手にぶつける＞低い所へ落とす＞呼んだ子から遠くへ
 function cmbThrowOpts(ctx, e){ const out=[]; for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){ if(!dr&&!dc) continue; let r=e.r, c=e.c, n=0, edge=false, hit=null; for(let i=0;i<(ctx.c.throw||2);i++){ const rr=r+dr, cc=c+dc; if(!cmbInB(rr,cc)||spBlk(rr,cc)){ edge=true; break; } const x=unitAt(rr,cc); if(x){ hit=x; break; } r=rr; c=cc; n++; }
     const fell=n>0&&(cellH(e.r,e.c)-cellH(r,c))>=HR.STEP; const away=(dr===Math.sign(e.r-ctx.u.r)&&dc===Math.sign(e.c-ctx.u.c))?0.3:0; out.push({d:[dr,dc], r, c, n, edge, hit, fell, sc:(edge?3:0)+((hit&&hit.owner!==ctx.o)?2:0)+(fell?1.5:0)+away+n*0.01}); } return out; }
 // ---- 技ごとの地形の働き(id = series.json の pairs の id)。mul=ダメージのおまけ(地形を変える前に数える) / more=当たるマスを足す / extra=範囲の外への連鎖 / each=当たった相手ごと(生きている時) / knocked=おしだしたあと / post=さいご(地形を変える) ----
@@ -5952,7 +5952,7 @@ const CMB_X={
   berserk:{ knocked(x,e,res,got,from){ cmbPit(x,from.r,from.c,-1); x.pitDone=1; if(res.fell&&state.units[e.uid]){ floatText(e.r,e.c,'落下 +20%','#ffe680','tag'); cmbHurt(x,e,got*0.2); } }, post(x){ if(!x.pitDone) cmbPit(x,x.t0.r,x.t0.c,-1); } },
   kaminari:{ mul(x,e){ return e.para>0?1.5:1; } },
   dreamrex:{ mul(x,e){ return uHasType(e,'竜')?1:1.2; } },
-  trickboo:{ each(x,e){ let dr=Math.sign(e.r-x.t0.r), dc=Math.sign(e.c-x.t0.c); if(!dr&&!dc){ dr=Math.sign(e.r-x.u.r); dc=Math.sign(e.c-x.u.c); } const f0={r:e.r,c:e.c}; if(cmbPush(e,dr,dc,1).n){ x.mv.push({uid:e.uid,from:f0,to:{r:e.r,c:e.c}}); floatText(e.r,e.c,'にげた','#c8b0ff','tag'); } },
+  trickboo:{ each(x,e){ let dr=Math.sign(e.r-x.t0.r), dc=Math.sign(e.c-x.t0.c); if(!dr&&!dc){ dr=Math.sign(e.r-x.u.r); dc=Math.sign(e.c-x.u.c); } const f0={r:e.r,c:e.c}; if(cmbPush(e,dr,dc,1).n){ x.mv.push({uid:e.uid,from:f0,to:{r:e.r,c:e.c}}); floatText(e.r,e.c,'はじかれた','#c8b0ff','tag'); } },
     post(x){ for(const [r,c] of x.cells) if(['plain','wasteland','ruins','snow'].includes(state.terrain[r][c])) cmbSetT(x,r,c,'gloom','gloom'); } },
   shadowsonar:{ mul(x){ return 1.2*(x.team.some(m=>cmbOn(m,CMB_COVER))?1.25:1); }, each(x,e){ floatText(e.r,e.c,'会心!','#fff07a','tag'); }, post(x){ for(const m of x.team) if(state.units[m.uid]){ setBuf(m,'buf',{stat:'hide',x:1,turns:1},false); floatText(m.r,m.c,'かくれた','#c8b0ff','tag'); } } },
   ironstrike:{ post(x){ for(const [r,c] of x.cells) if(state.terrain[r][c]==='forest') cmbSetT(x,r,c,'plain','flat'); } },
@@ -5968,7 +5968,7 @@ const CMB_X={
       if(fl.length&&cl){ const f=fl.shift(); const baseId=baseFormId(f.mid); const nu=addUnit(x.o,baseId,cl[0],cl[1]); unitMul(nu, f.rank, x.o===1&&BT.diff?BT.diff.hpX:1, x.o===1&&BT.diff?BT.diff.atkX:1); if(f.lv) nu.lv=f.lv; nu.src=(f.src||[]).slice(); nu.mid0=baseId; nu.hp=Math.max(1,Math.round(nu.maxhp*0.25)); nu.acted=true; nu.moved=true; if(state.spd){ nu.sdone=true; nu.wait=true; } healFx(cl[0],cl[1]); floatText(cl[0],cl[1],IC('revive')+'蘇生','#ffe6a0'); x.revived=baseId; }
       else for(const m of x.team) cmbHeal(m,m.maxhp*0.3*sustainX()); } },
 };
-function cmbNameR(c){ return (c.kari?'【仮】':'')+'\u0003'+c.name+'\u0004'+(c.yomi||'')+'\u0005'; }
+function cmbNameR(c){ return !c.yomi?(c.kari?'【仮】':'')+c.name:(c.kari?'【仮】':'')+'\u0003'+c.name+'\u0004'+(c.yomi||'')+'\u0005'; }
 // 今 u が呼べる合体の一覧 [{c, p, team, tg}]
 function comboReady(u){ if(!T3() || !u || !comboOk(u)) return []; const out=[];
   for(const c of pairsOf(u.mid)){ if(comboUsed(u.owner,c)) continue; const p=cmbPartner(u,c); if(!p||!cmbCond(c,u,p)) continue; const tg=c.field?[]:cmbTargets(c,u,p); if(!c.field&&!tg.length) continue; out.push({c, p, team:[u,p], tg}); }
@@ -6040,7 +6040,7 @@ let _cmbCi=null, _cmbCiT=0;
 function cmbBanner(c, q){ if(BT.headless||!ROOT) return; if(!_cmbCi||!_cmbCi.isConnected){ _cmbCi=document.createElement('div'); _cmbCi.id='mb-cmbci'; ROOT.appendChild(_cmbCi); }
   const col=(ty)=>TYPE_COL[ty]||'#d8a040'; _cmbCi.style.setProperty('--ca', col(q.a.ty)); _cmbCi.style.setProperty('--cb', col(q.b.ty));
   _cmbCi.innerHTML=`<div class="cb-band"><img class="cb-a" src="${IMG[q.a.mid]||''}" alt=""><div class="cb-nm">${icHTML(cmbNameR(c))}</div><img class="cb-b" src="${IMG[q.b.mid]||''}" alt=""></div>`;
-  _cmbCi.className=''; void _cmbCi.offsetWidth; _cmbCi.className='on'+(q.owner===1?' foe':'');
+  { const nm=_cmbCi.querySelector('.cb-nm'); nm.style.fontSize='min(clamp(22px,5.2vh,40px),calc((100vw - 2*min(84px,16vh) - 50px)/'+(c.name.length*1.06).toFixed(2)+'))'; if(!c.yomi) nm.style.paddingTop='0'; }   /* 長い名前でも 2体の絵が画面に入る */ _cmbCi.className=''; void _cmbCi.offsetWidth; _cmbCi.className='on'+(q.owner===1?' foe':'');
   // 2026-12-23 帯が 当たる所(演出)にかぶらないよう、ねらう相手から遠いほう(盤の上か下)に出す
   _cmbCi.style.top=''; try{ const cv=renderer.domElement.getBoundingClientRect(), rt=ROOT.getBoundingClientRect(), bd=_cmbCi.getBoundingClientRect(), y=(r,cc)=>{ const w=cell2world(r,cc); return cv.top+(1-new THREE.Vector3(w.x,cellH(r,cc)+0.9,w.z).project(camera).y)/2*cv.height; };
     const f=q.t?y(q.t.r,q.t.c):(y(q.a.r,q.a.c)+y(q.b.r,q.b.c))/2, bot=cv.bottom-bd.height-6; if(bd.height>0&&bot>bd.top&&Math.abs(bot+bd.height/2-f)>Math.abs(bd.top+bd.height/2-f)) _cmbCi.style.top=(bot-rt.top)+'px'; }catch(e){}
@@ -6460,8 +6460,8 @@ function init(o){
     try{ applySeries(rd(CFG.series)); }catch(e){ applySeries(null); }   // 戦術v3: シリーズと合体攻撃
     return (_loadP=Promise.resolve(true)); }
   const gj=(f)=>fetch(CFG.base+f).then(r=>{ if(!r.ok) throw new Error(f+' '+r.status); return r.json(); });
-  _loadP=gj(CFG.data+'?v=20261217o').then(list=>{ setMonsters(list); return Promise.all([gj(CFG.stats+'?v=20261217o'),gj(CFG.moves+'?v=20261217o')]).then(([st,mv])=>applyV2Data(st,mv)).catch(e=>{ console.warn('技 v2 のデータが読めない',e); V2DATA=false; }); })
-    .then(()=>gj(CFG.series+'?v=20261221cp').then(applySeries).catch(e=>{ console.warn('シリーズの表が読めない',e); applySeries(null); }))   // 戦術v3
+  _loadP=gj(CFG.data+'?v=20261217o').then(list=>{ setMonsters(list); return Promise.all([gj(CFG.stats+'?v=20261217o'),gj(CFG.moves+'?v=20261224a')]).then(([st,mv])=>applyV2Data(st,mv)).catch(e=>{ console.warn('技 v2 のデータが読めない',e); V2DATA=false; }); })
+    .then(()=>gj(CFG.series+'?v=20261224a').then(applySeries).catch(e=>{ console.warn('シリーズの表が読めない',e); applySeries(null); }))   // 戦術v3
     .then(()=>true);   // 2026-10-27 技 v2
   return _loadP;
 }
