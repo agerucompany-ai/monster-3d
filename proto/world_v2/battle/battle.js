@@ -2117,7 +2117,9 @@ function animate(){ if(!BT.loop) return; requestAnimationFrame(animate); _frameN
 // ---- ハイライト(地形に沿う柔らかなマス) ----
 let hlMeshes=[];
 let _hlTex=null;
-function hlTex(){ if(_hlTex) return _hlTex; const cv=document.createElement('canvas'); cv.width=cv.height=96; const x=cv.getContext('2d');
+let _hlTex3=null;
+function hlTex3(){ if(_hlTex3) return _hlTex3; const cv=document.createElement('canvas'); cv.width=cv.height=128; const x=cv.getContext('2d'); const g=x.createRadialGradient(64,64,16,64,64,88); g.addColorStop(0,'rgba(255,255,255,0.30)'); g.addColorStop(0.7,'rgba(255,255,255,0.46)'); g.addColorStop(1,'rgba(255,255,255,0.82)'); x.fillStyle=g; roundRect(x,5,5,118,118,14); x.fill(); x.strokeStyle='rgba(255,255,255,1)'; x.lineWidth=5; roundRect(x,6,6,116,116,13); x.stroke(); return (_hlTex3=new THREE.CanvasTexture(cv)); }   // 2026-12-23 立体の場のマスの印(地面が見えるように 中はうすく)
+function hlTex(){ if(VIEW&&VIEW.thinHL) return hlTex3(); if(_hlTex) return _hlTex; const cv=document.createElement('canvas'); cv.width=cv.height=96; const x=cv.getContext('2d');
   const g=x.createRadialGradient(48,48,10,48,48,60); g.addColorStop(0,'rgba(255,255,255,0.78)'); g.addColorStop(0.75,'rgba(255,255,255,0.86)'); g.addColorStop(1,'rgba(255,255,255,1)'); x.fillStyle=g; roundRect(x,3,3,90,90,12); x.fill();
   x.strokeStyle='rgba(255,255,255,1)'; x.lineWidth=7; roundRect(x,5,5,86,86,11); x.stroke();
   _hlTex=new THREE.CanvasTexture(cv); return _hlTex; }

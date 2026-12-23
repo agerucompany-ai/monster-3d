@@ -249,7 +249,8 @@ function shotSide(){} function shotOrbit(){}
 function shotBig(k){ if(!RL()||QL==='low'||!B3D.cine()||!IN.BT||IN.BT.headless||CAM.noShot) return 0; const a=k.A, b=k.B, dx=b.x-a.x, dz=b.z-a.z, D=Math.hypot(dx,dz)||1, ux=dx/D, uz=dz/D, px=-uz, pz=ux, ha=clamp(k.ha||1.2,0.7,3.4), hb=clamp(k.hb||1.2,0.7,3.4); const R=RL(), base=k.charge, c=Math.max(base,620);
   const US=[]; for(const uid in IN.sprites){ const s=IN.sprites[uid]; if(!s||!s.grp||s===k.sa||s===k.sb) continue; const g=s.grp.position, h=(s.m3d&&s.m3d.h)||1; US.push({x:g.x,z:g.z,t:g.y+h,r:h*0.42}); }
   const hits=(q,y,t)=>{ let n=0; const ex=t[0]-q[0], ez=t[2]-q[2], LL=ex*ex+ez*ez||1; for(const u of US){ const w=clamp(((u.x-q[0])*ex+(u.z-q[2])*ez)/LL,0,0.95), d=Math.hypot(q[0]+ex*w-u.x,q[2]+ez*w-u.z); if(d<u.r+0.1&&y+(t[1]-y)*w<u.t) n+=1.6; if(Math.hypot(q[0]-u.x,q[2]-u.z)<u.r+0.45&&y<u.t+0.3) n+=2; } return n; };
-  const pick=(L,t)=>{ let best=null, bs=1e9; for(const q of L){ const y=Math.max(q[1],R.surf(q[0],q[2])+0.32), s=R.clear(q[0],y,q[2],t[0],t[1],t[2])*2.2+hits(q,y,t)+(q[3]||0)+Math.max(0,Math.abs(q[2])-NR/2-2)*0.4+Math.max(0,Math.abs(q[0])-NC/2-1.5)*0.6; if(s<bs){ bs=s; best=[q[0],y,q[2]]; } } return best; };
+  const hill=(q,y,t)=>{ let n=0; for(let i=1;i<10;i++){ const w=i/10; if(R.surf(q[0]+(t[0]-q[0])*w,q[2]+(t[2]-q[2])*w)>y+(t[1]-y)*w-0.12) n++; } return n*0.9; };   // 間の地面の段にかくれない
+  const pick=(L,t)=>{ let best=null, bs=1e9; for(const q of L){ const y=Math.max(q[1],R.surf(q[0],q[2])+0.32), s=R.clear(q[0],y,q[2],t[0],t[1],t[2])*2.2+hits(q,y,t)+hill(q,y,t)+(q[3]||0)+Math.max(0,Math.abs(q[2])-NR/2-2)*0.4+Math.max(0,Math.abs(q[0])-NC/2-1.5)*0.6; if(s<bs){ bs=s; best=[q[0],y,q[2]]; } } return best; };
   const t1=[a.x,a.y+ha*0.56,a.z], r1=ha*1.55+0.75, A1=[]; for(const s of [1,-1]) for(const f of [0.95,0.4,1.4]) for(const h of [0.42,0.95]) A1.push([a.x+(ux*f+px*s*0.8)*r1,a.y+ha*h,a.z+(uz*f+pz*s*0.8)*r1,(f===0.95?0:0.4)+(h>0.5?0.5:0)]); const p1=pick(A1,t1);
   const t2=[b.x,b.y+hb*0.45,b.z], r2=ha*1.15+1.25, A2=[]; for(const s of [1,-1]) for(const h of [0.95,1.6,2.3]) A2.push([a.x-ux*r2+px*s*(0.75+ha*0.28),a.y+ha*h,a.z-uz*r2+pz*s*(0.75+ha*0.28),h>1?(h-1)*0.8:0]); const p2=pick(A2,t2);
   const r3=hb*1.35+1.55, A3=[]; for(const s of [1,-1]) for(const h of [0.6,1.25,1.9]) for(const w of [0.72,0.2,1.0]) A3.push([b.x-ux*r3*(w===1?0.05:0.96-w*0.33)+px*s*r3*w,b.y+hb*h,b.z-uz*r3*(w===1?0.05:0.96-w*0.33)+pz*s*r3*w,(h>1?(h-0.6)*0.7:0)+(w===0.72?0:0.25)]); const p3=pick(A3,t2);
@@ -290,10 +291,11 @@ X.pickAt=pickAt;
 function findPath(r0,c0,r1,c1,owner){ const st=IN.state, key=(r,c)=>r*NC+c, prev=new Map([[key(r0,c0),-1]]), qu=[[r0,c0]], D8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
   while(qu.length){ const [r,c]=qu.shift(); if(r===r1&&c===c1) break; for(const [dr,dc] of D8){ const nr=r+dr, nc=c+dc; if(nr<0||nc<0||nr>=NR||nc>=NC||prev.has(key(nr,nc))) continue; const uid=st.board[nr][nc], u=uid!=null?st.units[uid]:null; if(u&&u.owner!==owner&&!(nr===r1&&nc===c1)) continue; prev.set(key(nr,nc),key(r,c)); qu.push([nr,nc]); } }
   if(!prev.has(key(r1,c1))) return [[r0,c0],[r1,c1]]; const out=[]; let k=key(r1,c1); while(k!==-1){ out.push([Math.floor(k/NC),k%NC]); k=prev.get(k); } return out.reverse(); }
-function walkPre(){ const sp=IN.sprites, st=IN.state, now=performance.now();
+function walkPre(){ try{ walkPre0(); }catch(e){ console.warn('b3d walk',e&&e.message); for(const u in IN.sprites){ const s=IN.sprites[u]; if(s.move){ s.move=null; s._lab=null; const q=IN.state&&IN.state.units[u]; if(q){ const x=q.c-(NC-1)/2, z=q.r-(NR-1)/2; s.grp.position.set(x,cellHV(q.r,q.c),z); } } } } }   // 1つの子の動きの失敗で 画面ごと止めない
+function walkPre0(){ const sp=IN.sprites, st=IN.state, now=performance.now();
   for(const uid in sp){ const s=sp[uid], m=s.move; if(!m) continue; const u=st.units[uid];
     if(!m.lab){ const fr=clamp(Math.round(m.fz+(NR-1)/2),0,NR-1), fc=clamp(Math.round(m.fx+(NC-1)/2),0,NC-1), tr=Math.round(m.tz+(NR-1)/2), tc=Math.round(m.tx+(NC-1)/2);
-      const pts=findPath(fr,fc,tr,tc,u?u.owner:0).map(([r,c])=>[c-(NC-1)/2,r-(NR-1)/2]); pts[0]=[m.fx,m.fz]; pts[pts.length-1]=[m.tx,m.tz];
+      const pts=findPath(fr,fc,tr,tc,u?u.owner:0).map(([r,c])=>[c-(NC-1)/2,r-(NR-1)/2]); if(pts.length<2) pts.push([m.tx,m.tz]);   /* 2026-12-23 同じマスの中でもう一度動く時、道が1点だけになり 下の b が無くて 毎コマ止まっていた(勝負中に操作できなくなる) */ pts[0]=[m.fx,m.fz]; pts[pts.length-1]=[m.tx,m.tz];
       const len=[0]; for(let i=1;i<pts.length;i++) len.push(len[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1])); const L=len[len.length-1]||1, run=L>2.6; m.lab={pts,len,L,run,fin:[m.tx,m.ty,m.tz]}; m.dur=Math.max(150,L*(run?125:200));   /* 2026-12-21 オーナー「バトル中の移動が遅い」: 1マスあたりの時間を半分に(前 歩き400・走り250・下限260) */ }
     const Lb=m.lab, k=clamp((now-m.t0)/m.dur,0,1), d=(k*k*(3-2*k)*0.35+k*0.65)*Lb.L; let i=1; while(i<Lb.len.length-1&&Lb.len[i]<d) i++;
     const a=Lb.pts[i-1], b=Lb.pts[i], f=clamp((d-Lb.len[i-1])/Math.max(1e-4,Lb.len[i]-Lb.len[i-1]),0,1); Lb.x=a[0]+(b[0]-a[0])*f; Lb.z=a[1]+(b[1]-a[1])*f; { const ya=hAt(a[0],a[1]), yb=hAt(b[0],b[1]), dh=Math.abs(yb-ya); Lb.y=ya+(yb-ya)*f*f*(3-2*f)+(dh>0.12?Math.sin(f*Math.PI)*(0.1+dh*0.3):0); }   /* 段は ぴょんと とびこえる(かたまりの崖にめりこまない) */
@@ -466,11 +468,11 @@ function timeGrade(){ if(RL()){ try{ X.unitGlow=RL().grade(); }catch(e){ console
 
 // ------------------------------------------------------------ 勝負の始めと終わり(battle.js の viewSet / viewEnd から)
 const MV=window.MonBattleView={ X,
-  begin(cfg, IN_){ if(!window.THREE||!B3D) return null; IN=IN_; cfg=cfg||{}; const key=B3D.ARENAS[cfg.arena]?cfg.arena:'karst'; P=Object.assign({key},B3D.ARENAS[key]); if(cfg.time) P.time=cfg.time; if(cfg.shape&&SHAPES[cfg.shape]) P.shape=cfg.shape;
+  begin(cfg, IN_){ if(!window.THREE||!B3D) return null; IN=IN_; cfg=cfg||{}; const key=B3D.ARENAS[cfg.arena]?cfg.arena:'karst'; P=Object.assign({key},B3D.ARENAS[key]); if(P.real&&window.B3DReal) P.far=undefined; if(cfg.time) P.time=cfg.time; if(cfg.shape&&SHAPES[cfg.shape]) P.shape=cfg.shape;
     QL=cfg.quality||B3D.quality(); LOW=QL!=='high'; ACTIVE=true; HMAP=null; HKEY=''; BLK=null; X.P=P; X.QL=QL; X.ready=false; AL=0; ALn=0; X.t0=performance.now(); X.fps={n:0,t:0,v:0,hist:[],max:0,worst:[]};
     Object.assign(CAM,{mode:'all', yaw:YAW0, pitch:0.95, zoom:1, panx:0, panz:0, cur:null, focus:null, anchor:null, shot:null, last:0});
     if(FX&&FX.patch) FX.patch(IN,X,{S:1,NR,NC,LOW,P,shotOrbit,shotSide,shotBig,hLocal:(x,z)=>IN.heightAt(x,z)});
-    const V={ hr:cfg.hr!==false, fogK:P.fogK||1, cellH:cellHV, heightAt:hAt, camTick, pickAt, walkPre, walkPost, timeGrade,
+    const V={ thinHL:!!RL(), hr:cfg.hr!==false, fogK:P.fogK||1, cellH:cellHV, heightAt:hAt, camTick, pickAt, walkPre, walkPost, timeGrade,
       focus(r,c){ const u=IN.unitAt(r,c); CAM.focus=u?{uid:u.uid,r,c}:{r,c}; },
       show(cells,o){ if(o&&o.fx) return; if(cells&&cells[0]){ const k=cells[0]; this.focus(k.r!=null?k.r:k[0],k.c!=null?k.c:k[1]); } },   // 攻撃の時に寄らない(見た所を覚えるだけ。カメラのボタンで寄る時の当てに使う)
       all(){ camMode(CAM.mode==='all'?'follow':'all'); },
