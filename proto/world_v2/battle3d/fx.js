@@ -217,6 +217,7 @@ const SIG_M={
   fsig_2062:'bite', fsig_2063:'claw', fsig_2064:'bite', fsig_2065:'horn', fsig_2066:'horn', fsig_2067:'stomp', fsig_2068:'beam', fsig_2069:'horn', fsig_2070:'claw', fsig_2072:'breath', fsig_2073:'bite', fsig_2074:'bite', fsig_2075:'beam', fsig_2076:'bite', fsig_2077:'claw', fsig_2078:'tornado',
   fsig_2079:'bite', fsig_2080:'wing', fsig_2081:'bolts', fsig_2082:'bite', fsig_2083:'tornado', fsig_2084:'stomp' };
 const COMBO_M={};   // 2026-12-21 シリーズの合体攻撃(ディノツインストンプ)はなくした。組の合体攻撃 30本は下の FX.combo
+FX.isBig=function(mv){ return !!mv&&(!!SIG_M[mv.id]||(+mv.power||0)>=170); };   // 寄って見せる技: 必殺技と 威力170以上
 FX.SIG_M=SIG_M; FX.COMBO_M=COMBO_M;
 const texFoot=()=>ctex('foot',128,128,(x,w)=>{ x.fillStyle='rgba(0,0,0,0.82)'; const el=(cx,cy,rx,ry,a)=>{ x.beginPath(); x.ellipse(cx,cy,rx,ry,a,0,6.283); x.fill(); }; el(64,84,24,26,0); el(64,36,11,27,0); el(33,48,10,24,-0.5); el(95,48,10,24,0.5); x.beginPath(); x.moveTo(64,2); x.lineTo(58,14); x.lineTo(70,14); x.fill(); x.beginPath(); x.moveTo(20,22); x.lineTo(22,34); x.lineTo(31,28); x.fill(); x.beginPath(); x.moveTo(108,22); x.lineTo(106,34); x.lineTo(97,28); x.fill(); });
 // 爪あと(ななめの光の筋 n 本)
@@ -305,7 +306,8 @@ FX.attack=function(q){ if(!root) return null; { const f=q.mv&&REX[q.mv.id]; if(f
   const A=cellP(q.ar,q.ac); const cells=(q.cells||[]).slice(); if(!cells.length) return null;
   const att=q.att, mid=att?+att.mid:0; const melee=q.mode==='melee';
   const isHammer=(mid===1028) && ty==='雷';
-  const chargeMs=isHammer?0:(melee?260:430); let last=0;
+  let chargeMs=isHammer?0:(melee?260:430); let last=0;
+  if(!isHammer&&E.shotBig&&FX.isBig(mv)&&att){ try{ const L=cells.slice(0,6).map(x=>cellP(x.r,x.c)), n=L.length, Bc=V(L.reduce((s,p)=>s+p.x,0)/n,L.reduce((s,p)=>s+p.y,0)/n,L.reduce((s,p)=>s+p.z,0)/n), hh=(u)=>{ const s=u&&B.sprites[u.uid]; return (s&&s.m3d&&s.m3d.h)||(s&&s.sc)||1.2; }; chargeMs+=E.shotBig({A,B:Bc,sa:B.sprites[att.uid],sb:(u=>u&&B.sprites[u.uid])(B.unitAt(cells[0].r,cells[0].c)),ha:hh(att),hb:hh(B.unitAt(cells[0].r,cells[0].c)),charge:chargeMs,fly:melee?240:430,hold:850+Math.min(3,n-1)*140})||0; }catch(e){ console.warn('b3d shot',e&&e.message); } }   /* 2026-12-23 大技だけ寄る(ギリシャの場) */
   const strike=(x,i,t0)=>{ const P=cellP(x.r,x.c); let tgt=P; if(x.miss){ const dx=P.x-A.x, dz=P.z-A.z, d=Math.hypot(dx,dz)||1; tgt=V(P.x-dz/d*0.75,P.y,P.z+dx/d*0.75); tgt.y=E.hLocal(tgt.x,tgt.z); x.mside={px:-dz/d,pz:dx/d,side:1,x:tgt.x,y:tgt.y,z:tgt.z}; }
     after(t0,()=>{ const useM=mot&&i<3; let tr; if(useM&&mot.rel){ const a=V(A.x,A.y+0.6,A.z); glow(a,T.c2,1.5*S,220,{op:0.9}); tr=mot.rel(A,a,V(tgt.x,tgt.y+0.5,tgt.z),T,T2,S,tgt); } else tr=release(ty,A,tgt,S,melee&&i===0);
       after(tr,()=>{ impact(ty,tgt,S,big&&i===0); if(ty2) impact2(ty2,tgt,S); if(useM&&mot.hit&&!x.miss){ try{ mot.hit(A,tgt,T,T2,S); }catch(e){ console.error('labfx sig',e); } } linger(ty,tgt,S); try{ q.onHit(x); }catch(e){ console.error(e); } }); });
@@ -321,7 +323,7 @@ FX.attack=function(q){ if(!root) return null; { const f=q.mv&&REX[q.mv.id]; if(f
     last=HT+60+cells.length*90; }
   else { charge(ty,A,chargeMs,S); if(ty2){ const mid2=V(A.x,A.y+0.55,A.z); converge(mid2,14,1.3*S,chargeMs,{c0:T2.c,c1:T2.c2}); ring(A,T2.c,1.0*S,0.2*S,chargeMs,{op:0.6,delay:60}); } if(mot&&mot.pre){ try{ mot.pre(A,T,T2,S,chargeMs); }catch(e){ console.error('labfx sig',e); } } cells.forEach((x,i)=>{ const t=strike(x,i,chargeMs+i*(q.mode==='map'?110:80)); if(t>last) last=t; }); }
   /* 2026-12-19 オーナー「バトル中勝手にアップにするのやめて」: 攻撃の時に カメラを寄せない */
-  dim((E.P&&E.P.time==='night')?0.12:0.3, last+450);
+  dim((E.P&&E.P.real)?0.2:((E.P&&E.P.time==='night')?0.12:0.3), last+450);
   return last; };
 
 // ---------------------------------------------------------------- 合体攻撃(2026-12-21 決まった2系統の組 30本・battle.js doPairCombo → VIEW.combo)

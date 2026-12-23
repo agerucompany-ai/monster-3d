@@ -21,6 +21,8 @@
 <script src="../battle/battle.js?v=20261221fx"></script>
 <script src="../battle3d/places.js?v=20261217g"></script>
 <script src="../battle3d/fx.js?v=20261221fx"></script>
+<script src="../battle3d/kit.js"></script>
+<script src="../battle3d/real.js"></script>
 <script src="../battle3d/arena.js?v=20261221fx"></script>
 <script>
 /* 3Dの勝負の試し用の画面(2026-12-17)。本体と同じ道(battle.js の startBattle に view3d を渡すだけ)で、場と出す子を選んで1勝負。物語は通さない。
@@ -29,7 +31,7 @@
   const PK=B3D.ARENAS[Q.get('place')]?Q.get('place'):'jungle', T=B3D.TEST[PK]||['forest','grove'], ME=ids('me',[1022,1001]), FOE=ids('foe',[1028,1003]), kind=Q.get('kind')||'trainer';
   await MonBattle.init({}); const party=ME.map(mid=>({mid,rank:5})); const box={}; for(const p of party) box[MonBattle.baseFormId(p.mid)]={rank:5};
   const enemy=kind==='ancient'?{ name:'古代テリオン', party:[{mid:FOE[0],lv:30,fixed:true}], ancient:{tier:+Q.get('tier')||3, minions:FOE.slice(1)} }:{ name:'あいて', party:FOE.map((mid,i)=>Object.assign({evo:true},{mid,rank:5,leader:i===0})) };
-  const view3d=Q.get('v')==='2d'?null:{ arena:PK, time:Q.get('time')||B3D.ARENAS[PK].time, hr:Q.get('h')!=='0', quality:B3D.quality(), cam:Q.get('cam') };
+  const view3d=Q.get('v')==='2d'?null:{ arena:PK, time:Q.get('time')||B3D.ARENAS[PK].time, hr:Q.get('h')!=='0'&&B3D.ARENAS[PK].hr!==false, quality:B3D.quality(), cam:Q.get('cam') };
   const done=MonBattle.startBattle({ kind, size:9, terrainTheme:T[0], backdrop:T[1], intro:false, showResult:true, fusionUnlocked:true, autoButton:true, view3d,
     player:{ party, items:{heal:2}, box, rankCap:10, owned:MonBattle.MONSTERS.map(m=>m.id) }, enemy, onEnd:res=>{ window.LAB_RESULT=res; } });
   if(Q.get('fps')){ const el=document.getElementById('labFps'); el.style.display='block'; setInterval(()=>{ const f=MonBattleView.X.fps; el.textContent=(f.v||0).toFixed(0)+'fps '+(f.calls||0)+'dc '+((f.tris||0)/1000).toFixed(0)+'k'; },500); }
