@@ -153,7 +153,7 @@ function rubyByName(n){ for(const k in MV){ if(MV[k]&&MV[k].name===n) return rub
 function loadMoves(){ const MB=root.MonBattle;
   if(MB && MB.v2Ready && MB.MOVES2){ MV=MB.MOVES2; for(const id in MB.MID){ const m=MB.MID[id]; if(m._v2){ LS[id]=m._v2; } } return Promise.resolve(); }
   if(typeof fetch!=='function') return Promise.resolve();
-  return Promise.all([fetch(BASE+'data/stats_v2.json?v=20261217o').then(r=>r.json()), fetch(BASE+'data/moves.json?v=20261224c').then(r=>r.json())]).then(([st,mv])=>{ LS=st.creatures||{}; MV={}; const M=mv.moves||{}; for(const k in M) MV[k]=Object.assign({id:k},M[k]); }).catch(e=>console.warn('progress 技のデータ',e)); }
+  return Promise.all([fetch(BASE+'data/stats_v2.json?v=20261217o').then(r=>r.json()), fetch(BASE+'data/moves.json?v=20261224d').then(r=>r.json())]).then(([st,mv])=>{ LS=st.creatures||{}; MV={}; const M=mv.moves||{}; for(const k in M) MV[k]=Object.assign({id:k},M[k]); }).catch(e=>console.warn('progress 技のデータ',e)); }
 // 戦う姿: その編の開始の段まで(持っている姿)
 function formFor(c){ return +c.mid;   /* 2026-12-21 オーナー「デフォルトがみんな一段進化してるところからスタートしてるからフォルンとかで良い」: 勝負は どの編でも持っている姿(一段目)から始まる(prepare の player.startBase)。メニュー・技の表も その姿で出す(前=その編の開始の段まで上げた姿) */ let m=mon(c.mid), g=0; const st=P.startStage(); const own=new Set(P.ownedList()); while(m && m.evolves_to!=null && mon(m.evolves_to) && (mon(m.evolves_to).level||1)<=st && own.has(m.evolves_to) && g++<4) m=mon(m.evolves_to); return m?m.id:c.mid; }
 function learnAt(mid){ const L=LS[mid]||LS[String(mid)]; return L?(L.learnset||[]).filter(e=>MV[e.move]&&MV[e.move].enabled!==false):[]; }
