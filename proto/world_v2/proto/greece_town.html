@@ -5700,7 +5700,7 @@ function cnTarget(){ try{ const s=cnOn()?cnCur():null; if(!s||!D) return null;
 // ---- 地図に立っている相手・恐竜たち(2026-12-24 オーナー「ドミニクの手下とかいって姿ない。グリザウルスの姿もなかったし、マップ上にいないこと多すぎる」) ----
 //   今の段から先の、同じ話・同じ地図の勝負の相手(表 CN_F の隊)を、勝負が始まる所の先に立たせる。人は 3D のある人だけ(ドミニク・隊長・ルーカス・ジュリア)、ロボット兵は形を作る。勝ったら、人とロボットは引きあげ、野生の恐竜はその地図に残る。
 //   CN_HERD=物語でその土地にいる恐竜たち(8話で前線の谷へ来た群れ)
-const CN_BIGH={2008:6.5,2076:5.2,2009:3.8,2043:3.4,2007:2.6,1005:2.3,1006:3.2,2070:4.6,2056:3,1044:3.8,3291:7,2004:5.5,2030:7,2065:3,2077:3.4,2041:2.8,2046:2.8,1061:2.8,2063:3,2051:2.6,2044:3.4,2005:3.6,1038:2.2,1024:2.2,2048:5.5,2038:2.8,1040:1.6,1037:1.4,1041:2.2,1060:1.7,1070:3,1043:2};
+const CN_BIGH={2084:6,2008:6.5,2076:5.2,2009:3.8,2043:3.4,2007:2.6,1005:2.3,1006:3.2,2070:4.6,2056:3,1044:3.8,3291:7,2004:5.5,2030:7,2065:3,2077:3.4,2041:2.8,2046:2.8,1061:2.8,2063:3,2051:2.6,2044:3.4,2005:3.6,1038:2.2,1024:2.2,2048:5.5,2038:2.8,1040:1.6,1037:1.4,1041:2.2,1060:1.7,1070:3,1043:2};
 const CN_MAN={'ドミニク':['glb:cn_dominic2',1.7],'ドミニクの隊長':['glb:grunt',1.7],'ドミニクの本隊':['glb:grunt',1.7],'北辰の隊長':['glb:grunt',1.7],'ルーカス':['glb:stavros',1.7],'ジュリア':['glb:cn_julia',1.62]};
 const CN_ROBO={c40_01_2:4,c40_09_2:4,c40_13_2:3,c40_14_2:4,c40_16_2:3,c40_29_2:3,c40_31_2:4,c40_33_2:2,c40_35_2:4,c40_37_4:4};
 const CN_HERD=[{map:'cn_front',from:'c40_08_1',until:'c40_16_1',L:[[2076,28,-30],[2008,44,-44],[2009,38,-12],[2043,20,-44],[1042,40,-34]]}];
@@ -5711,8 +5711,7 @@ function cnRobo(){ const B=new Builder(); CUR={B,cols:[],dyn:[],extra:[]}; const
   P_(rbox(0.92,0.7,0.56,0.09,1),K,T(0,1.32,0)); P_(rbox(0.96,0.06,0.6,0.03,1),G,T(0,1.62,0)); P_(rbox(0.5,0.3,0.42,0.06,1),K2,T(0,0.9,0)); P_(rbox(0.36,0.34,0.36,0.08,1),K,T(0,1.86,0.02)); B.add(rbox(0.28,0.06,0.04,0.01,1),MAT.glow,T(0,1.88,0.2),{col:0xff3020});
   for(const s of [-1,1]){ P_(rbox(0.36,0.4,0.44,0.09,1),K2,T(s*0.62,1.5,0)); P_(rbox(0.38,0.05,0.46,0.02,1),G,T(s*0.62,1.36,0)); P_(rbox(0.22,0.44,0.24,0.05,1),K,T(s*0.66,1.08,0.02)); P_(rbox(0.28,0.42,0.32,0.06,1),K2,T(s*0.66,0.72,0.06)); P_(rbox(0.24,0.4,0.28,0.05,1),K,T(s*0.24,0.62,0)); P_(rbox(0.32,0.42,0.4,0.06,1),K2,T(s*0.25,0.23,0.03)); P_(rbox(0.34,0.05,0.42,0.02,1),G,T(s*0.25,0.42,0.03)); }
   CUR=null; const g=new THREE.Group(); B.build(g); return g; }
-const CN_CAST_EP=[1,2,7,8,9];   // 確かめが済んだ話だけ立たせる
-function cnCastWant(){ const s=cnOn()?cnCur():null; if(!s||!MAP||!MAP.startsWith('cn_')||!CN_CAST_EP.includes(s.ep)) return null; const i0=CN_STEPS.indexOf(s); if(s.kind==='go'&&s.to!==MAP&&s.map===MAP){ for(let j=i0-1;j>=0&&CN_STEPS[j].ep===s.ep-1||(j>=0&&CN_STEPS[j].ep===s.ep);j--){ const t=CN_STEPS[j]; if(t.map!==MAP) break; if(t.kind==='battle') return {key:'after_'+t.id,s:t,calm:1}; } return null; }
+function cnCastWant(){ const s=cnOn()?cnCur():null; if(!s||!MAP||!MAP.startsWith('cn_')) return null; const i0=CN_STEPS.indexOf(s); if(s.kind==='go'&&s.to!==MAP&&s.map===MAP){ for(let j=i0-1;j>=0&&CN_STEPS[j].ep===s.ep-1||(j>=0&&CN_STEPS[j].ep===s.ep);j--){ const t=CN_STEPS[j]; if(t.map!==MAP) break; if(t.kind==='battle') return {key:'after_'+t.id,s:t,calm:1}; } return null; }
   let at=null; for(let j=i0;j<CN_STEPS.length;j++){ const t=CN_STEPS[j]; if(t.ep!==s.ep) break; if(t.kind==='go'){ if(t.to===MAP&&j===i0) continue; break; } if(t.map!==MAP) break; if(!at&&t.at&&t.at!=='*') at=Array.isArray(t.at)?t.at[0]:t.at; if(!at&&t.near) at=t.near; if(t.kind==='battle') return {key:t.id,s:t,at}; }
   for(let j=i0-1;j>=0;j--){ const t=CN_STEPS[j]; if(t.ep!==s.ep||t.map!==MAP) break; if(t.kind==='battle') return {key:'after_'+t.id,s:t,calm:1}; }
   return null; }
@@ -5721,15 +5720,16 @@ function cnCastKill(a){ if(a.m){ a.m.dead=true; if(a.m.inst){ if(a.m.inst.root.p
   if(a.n){ a.n.dead=true; scene.remove(a.n.g); skFree(a.n.g); a.n.lbl.remove(); if(a.n.rig){ const i=C3.indexOf(a.n.rig); if(i>=0) C3.splice(i,1); } const i=NPCS.indexOf(a.n); if(i>=0) NPCS.splice(i,1); a.n=null; }
   if(a.g){ scene.remove(a.g); a.g=null; } }
 // 勝負の隊 → 立たせる物 [横,奥](前の列から)
-function cnCastList(w){ const F=cnFNow(w.s)||w.s.F, L=[]; if(!F) return L; const ids=F.anc?[F.anc.mid].concat((F.anc.minions||[]).slice(0,2)):F.foe.party.map(x=>+(x.mid||x)); const man=!F.anc&&CN_MAN[F.foe.n], wild=F.anc||/野生|群れ|王|主/.test(F.foe.n);
+function cnCastList(w){ const F=cnFNow(w.s)||w.s.F, L=[]; if(!F) return L; const ids=F.anc?[F.anc.mid].concat((F.anc.minions||[]).slice(0,2)):F.foe.party.map(x=>+(x.mid||x)); const man=!F.anc&&CN_MAN[F.foe.n], wild=!F.anc&&(w.s.ep<=7||w.s.ep===17)&&/野生|群れ|王|主/.test(F.foe.n);   // 勝負のあとも残るのは 野生の恐竜だけ(四神などは去る)
   if(w.calm&&!wild) return L; const h0=cnHgt(ids[0]);
   L.push({id:ids[0],h:h0,u:man?-1.2-h0*0.5:0,v:h0*0.4}); if(man) L.push({man:F.foe.n,u:1.1,v:0});
   if(!w.calm){ const nr=CN_ROBO[w.s.key]||0; for(let i=0;i<nr;i++) L.push({robo:1,u:(i-(nr-1)/2)*1.7+0.6,v:3.2+h0*0.3}); let side=1, off=h0*0.5+1.4; ids.slice(1,nr?3:5).forEach((id,i)=>{ const h=cnHgt(id); L.push({id,h,u:side*(off+h*0.3),v:0.8+(i>>1)*1.6}); if(side<0) off+=h*0.6+1; side=-side; }); }
   return L; }
-function cnCastFree(x,z,h,ids){ const r=Math.min(1.6,0.3+h*0.18); if(!walkOK(x,z)||!colFree(x,z,r)) return false; if(Math.hypot(x-HERO.x,z-HERO.z)<2.4+h*0.4) return false; for(const a of CN_CAST.L){ if(a.x!=null&&a!==ids&&Math.hypot(a.x-x,a.z-z)<(a.h+h)*0.3+0.5) return false; } return true; }
+const CN_FLY={2004:3.2,2030:3.2,3291:2.2};   // 浮いている子は 歩けない所の上でもよい
+function cnCastFree(x,z,h,ids){ const r=Math.min(1.6,0.3+h*0.18); if(!(ids&&CN_FLY[+ids.id])&&(!walkOK(x,z)||!colFree(x,z,r))) return false; if(Math.hypot(x-HERO.x,z-HERO.z)<2.4+h*0.4) return false; for(const a of CN_CAST.L){ if(a.x!=null&&a!==ids&&Math.hypot(a.x-x,a.z-z)<(a.h+h)*0.3+0.5) return false; } return true; }
 function cnCastSpawn(a,yaw){ const y=groundAt(a.x,a.z); if(a.robo){ a.g=cnRobo(); a.g.position.set(a.x,y,a.z); a.g.rotation.y=yaw; scene.add(a.g); }
   else if(a.man){ const M=CN_MAN[a.man], o={n:a.man.replace(/^ドミニクの本隊$/,'ドミニクの隊長'),m:M[0],h:M[1],x:a.x,z:a.z,rot:yaw/DEG,line:'',cast:1,night:1}, g=new THREE.Group(); g.position.set(a.x,y,a.z); g.rotation.y=yaw; scene.add(g); a.n={o,g,x:a.x,z:a.z,r:0.36,yaw,lbl:makeLabel(o.n),ph:Math.random()*6,pi:0,wait:0}; NPCS.push(a.n); }
-  else { a.m={o:{id:a.id,h:a.h,r:0,x:a.x,z:a.z,cast:1,see:70,fly:[2004,2030].includes(+a.id)?3.2:0},x:a.x,z:a.z,yaw,st:'still',t:0,tx:a.x,tz:a.z,inst:null,want:false,wild:false,rematch:false,r:Math.min(1.8,0.25+a.h*0.2)}; MONS.push(a.m); } }
+  else { a.m={o:{id:a.id,h:a.h,r:0,x:a.x,z:a.z,cast:1,see:70,fly:CN_FLY[+a.id]||0},x:a.x,z:a.z,yaw,st:'still',t:0,tx:a.x,tz:a.z,inst:null,want:false,wild:false,rematch:false,r:(CN_CAST.w&&CN_CAST.w.calm)?0.35:Math.min(1.8,0.25+a.h*0.2)}; MONS.push(a.m); } }
 let CN_CAST_T=0;
 function cnCastTick(){ const now=performance.now(); if(now-CN_CAST_T<300) return; CN_CAST_T=now; if(!D||TRANS||ENC||BRIEF) return; if(typeof HERO.x!=='number') return;
   if(CN_CAST.map!==MAP){ CN_CAST={key:null,map:MAP,L:[],t0:now}; }   // 地図が変わった時、前の地図の子は本体が片づけている
