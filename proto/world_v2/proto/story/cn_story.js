@@ -455,12 +455,12 @@ function cnCastTick(){ const now=performance.now(); if(now-CN_CAST_T<300) return
   const w=cnCastWant(), f=GF(); const herd=cnOn()?CN_HERD.filter(h=>h.map===MAP&&!f[h.until]&&(f[h.from]||(cnCur()&&cnCur().id===h.from&&STORY))):[]; const key=(w?w.key:'')+(w&&w.s.F.rounds?'_'+(f[w.s.id+'_r']||0):'')+'|'+herd.map(h=>h.from).join();
   if(key!==CN_CAST.key){ cnCastClear(); CN_CAST.key=key; CN_CAST.t0=now; CN_CAST.w=w; CN_CAST.base=null; if(w) CN_CAST.L=cnCastList(w); for(const h of herd) for(const [id,x,z] of h.L){ if(CN_CAST.L.some(a=>a.id===id)) continue; CN_CAST.L.push({id,h:cnHgt(id),fx:x,fz:z}); } }
   if(!CN_CAST.L.some(a=>a.x==null&&!a.no)) return;
-  if(!CN_CAST.base&&w){ let P=null; if(Array.isArray(w.at)) P=[w.at[0],w.at[1]]; else if(w.at){ P=grAreaPt(w.at); if(!P&&now-CN_CAST.t0<6000) return; }
+  if(!CN_CAST.base&&w){ let P=null; if(Array.isArray(w.at)) P=[w.at[0],w.at[1]]; else if(w.at){ P=grAreaPt(w.at); if(!P){ const z=(D.areas||[]).find(q=>q.n===w.at); P=z&&(z.pt||z.c||(z.r&&[(z.r[0]+z.r[2])/2,(z.r[1]+z.r[3])/2]))||null; } }   // 遠くて まだ地面ができていない時は 場所のまん中で決める
     let dx=Math.sin(HERO.yaw), dz=Math.cos(HERO.yaw), ex=HERO.x, ez=HERO.z; if(P){ const d=Math.hypot(P[0]-HERO.x,P[1]-HERO.z); if(d>1){ dx=(P[0]-HERO.x)/d; dz=(P[1]-HERO.z)/d; ex=P[0]; ez=P[1]; if(typeof w.at==='string') for(let k=0;k<=d;k++){ const x=HERO.x+dx*k, z=HERO.z+dz*k; if(zoneAt(x,z)===w.at){ ex=x; ez=z; break; } } } }
     CN_CAST.base={x:ex,z:ez,dx,dz}; }
-  const B=CN_CAST.base; for(const a of CN_CAST.L){ if(a.x!=null||a.no) continue; let cx,cz,yaw; if(a.fx!=null){ cx=a.fx; cz=a.fz; yaw=Math.atan2(HERO.x-cx,HERO.z-cz); } else { const h0=CN_CAST.L[0].h||1, fwd=5+h0*0.9+a.v; cx=B.x+B.dx*fwd-B.dz*a.u; cz=B.z+B.dz*fwd+B.dx*a.u; yaw=Math.atan2(-B.dx,-B.dz); }
-    const c=chunkAt(cx,cz); if((!c||c.state!==2)&&now-CN_CAST.t0<9000) continue; let ok=null; for(let r=0;r<=14&&!ok;r+=0.8) for(let i=0;i<(r?14:1);i++){ const q=i/14*6.283, x=cx+Math.cos(q)*r, z=cz+Math.sin(q)*r; if(cnCastFree(x,z,a.h||1.7,a)){ ok=[x,z]; break; } }
-    if(!ok){ if(now-CN_CAST.t0>9000) a.no=1; continue; } a.x=ok[0]; a.z=ok[1]; a.h=a.h||1.7; cnCastSpawn(a,yaw); } }
+  const B=CN_CAST.base; for(const a of CN_CAST.L){ if(a.x!=null||a.no) continue; let cx,cz,yaw; if(a.fx!=null){ cx=a.fx; cz=a.fz; yaw=Math.atan2(HERO.x-cx,HERO.z-cz); } else { const h0=CN_CAST.L[0].h||1, fwd=4.2+h0*0.62+a.v; cx=B.x+B.dx*fwd-B.dz*a.u; cz=B.z+B.dz*fwd+B.dx*a.u; yaw=Math.atan2(-B.dx,-B.dz); }
+    const c=chunkAt(cx,cz); if(!c||c.state!==2) continue; if(!a.t0) a.t0=now; /* 近くの地面ができるまで待つ */ let ok=null; for(let r=0;r<=14&&!ok;r+=0.8) for(let i=0;i<(r?14:1);i++){ const q=i/14*6.283, x=cx+Math.cos(q)*r, z=cz+Math.sin(q)*r; if(cnCastFree(x,z,a.h||1.7,a)){ ok=[x,z]; break; } }
+    if(!ok){ if(now-a.t0>9000) a.no=1; continue; } a.x=ok[0]; a.z=ok[1]; a.h=a.h||1.7; cnCastSpawn(a,yaw); } }
 let CN_MK=null, CN_IDLE=0;
 function cnWalkTick(){ try{ cnCastTick(); }catch(e){ if(!cnWalkTick.w){ cnWalkTick.w=1; console.warn('cnCast',e&&e.message); } } try{ if(!SAVE||!HERO||!D) return; const s=cnOn()?cnCur():null;
   const t=(s&&!ENC&&!CN_RETRY&&!cnGoStep()&&!(s.kind!=='go'&&cnHere(s)))?cnTarget():null;
