@@ -2530,7 +2530,7 @@
    "yomi": "わいるどくろー"
   },
   "dragon_ring": {
-   "name": "ワイルドテイル",
+   "name": "竜尾旋風",
    "type": "竜",
    "category": "attack",
    "role": "ring",
@@ -2546,10 +2546,10 @@
    "hit": 100,
    "crit": 0,
    "effect": {},
-   "desc": "射程内の敵みんなに当たる",
+   "desc": "しっぽを大きく振り回し つむじ風を起こして 射程内の敵みんなを なぎはらう",
    "range_class": "mid",
    "cost": "many",
-   "yomi": "わいるどている"
+   "yomi": "りゅうびせんぷう"
   },
   "dragon_map": {
    "name": "ワイルドダッシュ",
