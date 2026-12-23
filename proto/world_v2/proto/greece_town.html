@@ -4834,7 +4834,7 @@ const GR_FOE4_EP=13;
 const grIsFus=id=>{ const m=window.Progress&&Progress.mon&&Progress.mon(+id); return !!(m&&m.role==='fusion'); };
 // ひらめきの決まり(話ごと)。have=その姿が盤にそろった時・L=その時の台詞(台本の勝負の中の台詞の頭の字。無ければ下の仮の一言)
 const GR_FLASH={17:{2073:{have:[1003,1013], L:'手首が光った'}}};   // 18話(中の番号17)迷宮のミノタス戦: フォルレオンとクロコディアがそろうと手首が光る(台本どおり)
-const GR_FLASH_SAY=['いま重なった！ 二体、一つになれるじゃん！','……そうか！　三人の力を、一つに！'];   // 仮の一言(台本に台詞が無い融合のひらめき。2026-12-22 新しく足した行=あとで言い直す)
+const GR_FLASH_SAY=['いま重なった！ 二体、一つになれるじゃん！','いま重なった！ 三体、一つになれるじゃん！'];   // 仮の一言(台本に台詞が無い融合のひらめき。2026-12-22 新しく足した行=あとで言い直す)
 function grFlashOf(F){ const P=window.Progress; if(!F||!P||!P.knowsFusion||!P.mon) return []; const cfg=GR_FLASH[F._ep]||{}, hero=(SAVE&&SAVE.name)?SAVE.name:DEFN(SAVE&&SAVE.g);
   return (F.fuse||[]).concat(F.triple||[]).filter((id,i,A)=>grIsFus(id)&&!P.knowsFusion(id)&&A.indexOf(id)===i).map(id=>{ const c=cfg[id]||{}, o={id:+id}; if(c.have) o.have=c.have.slice(); if(c.turn) o.turn=c.turn;
     let L=null; if(c.L){ const B=GR_BT[F._ep]; L=((B&&B.midAll)||[]).flat().concat((B&&B.inb)||[]).find(x=>x&&typeof x.t==='string'&&x.t.startsWith(c.L))||null; }
