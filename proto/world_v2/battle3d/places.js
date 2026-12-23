@@ -16,6 +16,21 @@ const ARENAS={
   hill:    { jp:'オリーヴァ村の丘',   shape:'hill',    time:'evening' },
   sea:     { jp:'海辺の岩場',         shape:'pond',    time:'day' },
   volcano: { jp:'火山',               shape:'crater',  time:'evening', deco:'crater' },
+  // --- ギリシャ編の場(2026-12-23 オーナー「ギリシャ編を大幅にアップグレードして欲しい」)。real=歩く地図と同じ部品と地面で作る(battle3d/real.js の SC の名前)
+  gr_village: { jp:'オリーヴァ村', shape:'soft', time:'day', real:'village', fogK:1.7 },
+  gr_olive: { jp:'オリーブの丘', shape:'soft', time:'day', real:'olive', fogK:1.7 },
+  gr_forest: { jp:'アルカディアの森', shape:'soft', time:'day', real:'forest', fogK:1.7 },
+  gr_dig: { jp:'森の外れの発掘場', shape:'soft', time:'day', real:'dig', fogK:1.7 },
+  gr_cave: { jp:'森の奥の洞窟', shape:'soft', time:'night', real:'cave', fogK:1.7 },
+  gr_port: { jp:'港町ナフリア', shape:'soft', time:'day', real:'port', fogK:1.7 },
+  gr_rocky: { jp:'ナフリアの丘', shape:'ledge', time:'day', real:'rocky', fogK:1.7 },
+  gr_lion: { jp:'獅子門の丘', shape:'ledge', time:'day', real:'lion', fogK:1.7 },
+  gr_cloud: { jp:'雲の山道', shape:'ledge', time:'day', real:'cloud', fogK:1.7 },
+  gr_canal: { jp:'運河の町コリンタ', shape:'soft', time:'day', real:'canal', fogK:1.7 },
+  gr_marble: { jp:'大理石の谷', shape:'ledge', time:'day', real:'marble', fogK:1.7 },
+  gr_city: { jp:'白い都', shape:'soft', time:'day', real:'city', fogK:1.7 },
+  gr_stadium: { jp:'大競技場', shape:'soft', time:'day', real:'stadium', fogK:1.7 },
+  gr_maze: { jp:'丘の下の迷宮', shape:'soft', time:'night', real:'maze', fogK:1.7 },
   // --- 中国の場。2026-12-20 オーナー「山の地形ならすごい凹凸があっていいが、荒野とか草原はなるべく平面で」: 荒野・谷の底・竹林(村)・湿地・北の門=flat(陸は全部同じ高さ)/ 森=glade(根の盛りあがりは1段まで)/ 山・岩・鉱山・火口・氷の山道は でこぼこのまま
   jungle:  { jp:'禁区の密林',         shape:'glade',   time:'mist',    deco:'jungle',  ground:'#2f4a2c', fogK:0.62 },
   marsh:   { jp:'霧の湿地',           shape:'flat',    time:'mist',    deco:'marsh',   ground:'#3d5a4a', fogK:0.5 },
@@ -36,6 +51,19 @@ const ARENAS={
 };
 // 地図 id → 場。byArea=地図の中の場所の名前(regions/*.json の areas[].n)ごとの上書き
 const MAPS={
+  // ギリシャ編
+  oliva_town:  { a:'gr_village', byArea:{'オリーブ畑':'gr_olive','花の野原':'gr_olive','パルテナ街道':'gr_olive','神殿の丘':'gr_olive','小川':'gr_olive','港':'gr_port','海辺':'gr_port'} },
+  oliva_hill:  { a:'gr_olive',   byArea:{'オリーヴァ村':'gr_village','港':'gr_port'} },
+  arcadia:     { a:'gr_forest',  byArea:{'森の奥の遺跡':'gr_dig','斜面の石の村':'gr_olive'} },
+  dig:         { a:'gr_dig' },
+  facility:    { a:'gr_cave' },
+  nafria:      { a:'gr_port',    byArea:{'丘の遺跡':'gr_lion','丘の道':'gr_rocky','オリーブの段々畑':'gr_olive','ナフリアの丘':'gr_rocky'} },
+  liongate:    { a:'gr_lion',    byArea:{'ふもとのオリーブ林':'gr_olive','船着き場':'gr_port','船着き場の町':'gr_port'} },
+  cloudroad:   { a:'gr_cloud' },
+  corinth:     { a:'gr_canal' },
+  marble:      { a:'gr_marble' },
+  athens:      { a:'gr_city',    byArea:{'西のオリーブ畑':'gr_olive','大競技場':'gr_stadium'} },
+  crete_maze:  { a:'gr_maze' },
   cn_bamboo:   { a:'bamboo',  byArea:{'かまきり拳の道場':'capital'} },   // 四川の村
   cn_border:   { a:'bamboo' },                                            // 四川の村はずれ
   cn_oasis:    { a:'marsh' },                                             // 霧の湿地(禁区)
@@ -66,13 +94,16 @@ const BY_THEME={ forest:'jungle', stream:'marsh', seaside:'deck', coast:'deck', 
 const BIG={ 3291:1.7, 291:1.5, 2030:1.7, 2058:1.5, 3024:1.6 };   // セイリュウ(古代)・セイリュウ・テンリュウ・セツリュウ・ボルケン
 const BIG_ANC=1.45;
 // 試し用の画面(battle3d_lab/battle.html)で使う盤の種類と遠景 [terrainTheme, backdrop]。本体では地図の battle の設定を使う
-const TEST={ pond:['stream','olive'], arena:['stadium','agora'], hill:['olive','olive'], sea:['seaside','aegean'], volcano:['volcanic','olive'], jungle:['forest','grove'], marsh:['stream','grove'], karst:['rocky','mountain'], bamboo:['forest','grove'], mine:['desert','desert'],
+const TEST={ gr_village:['olive','olive'], gr_olive:['olive','olive'], gr_forest:['forest','grove'], gr_dig:['ruins','grove'], gr_cave:['undercroft','agora'], gr_port:['seaside','aegean'], gr_rocky:['rocky','aegean'], gr_lion:['ruins','agora'], gr_cloud:['mountain','mountain'], gr_canal:['rocky','aegean'], gr_marble:['rocky','agora'], gr_city:['ruins','agora'], gr_stadium:['stadium','agora'], gr_maze:['darkmaze','labyrinth'],
+  pond:['stream','olive'], arena:['stadium','agora'], hill:['olive','olive'], sea:['seaside','aegean'], volcano:['volcanic','olive'], jungle:['forest','grove'], marsh:['stream','grove'], karst:['rocky','mountain'], bamboo:['forest','grove'], mine:['desert','desert'],
   seawall:['castle','coast'], deck:['seaside','coast'], factory:['castle','castle'], canyon:['desert','desert'], dunes:['desert','desert'], icepass:['snowfield','snow'], thunder:['rocky','mountain'], capital:['ruins','agora'], crater:['volcanic','volcano'], dam:['castle','castle'], gate:['desert','desert'] };
 
 const Q=(function(){ try{ return new URLSearchParams(location.search); }catch(e){ return {get(){ return null; }}; } })();
 const B3D=window.B3D={ ARENAS, MAPS, BY_THEME, BIG, BIG_ANC, TEST,
   // 3Dにする編(地図 id の頭)。ギリシャ(gr_ ほか)・北欧(nr_)はまだ2D。北欧を3Dにする時はここに /^nr_/ を足す
-  REGIONS:[/^cn_/],
+  REGIONS:[/^cn_/, /^(oliva_town|oliva_hill|arcadia|dig|facility|nafria|liongate|cloudroad|corinth|marble|athens|crete_maze)$/],   // 2026-12-23 ギリシャも立体の場に(高さの決まりは使わない=強さはそのまま)
+  // 大技のアップ(ギリシャの場)。localStorage b3d_cine='0' で切る
+  cine(){ try{ return localStorage.getItem('b3d_cine')!=='0'; }catch(e){ return true; } }, setCine(v){ try{ if(v) localStorage.removeItem('b3d_cine'); else localStorage.setItem('b3d_cine','0'); }catch(e){} },
   // 設定: localStorage b3d = '0' で3Dを切る(全部2Dに戻す)。URL の ?b3d=0 / ?b3d=1(どの地図でも3D・確かめ用)が先
   enabled(){ const u=Q.get('b3d'); if(u==='0') return false; if(u==='1') return true; try{ if(localStorage.getItem('b3d')==='0') return false; }catch(e){} return null; },
   // 重さの設定: 'low'=軽く(影なし・飾りを半分・粒を少なく・霧の板なし・解像度1倍) / 'mid'=スマホの既定(粒を少なく) / 'high'=PC の既定。localStorage b3d_q か URL ?b3dq=
@@ -86,6 +117,6 @@ const B3D=window.B3D={ ARENAS, MAPS, BY_THEME, BIG, BIG_ANC, TEST,
     if(o.theme==='volcanic'&&!o.arena) key='crater';   // 溶岩の盤は火口の形(溶岩のマスが低いまま合う)
     const A=ARENAS[key]; const base=(A.time==='mist'||A.time==='storm')?A.time:'day';   // 本体では時刻はフィールドに合わせる(昼の場面のすぐあとの勝負が夕方にならないように)。霧・嵐は天気なので場のまま
     const time=o.rawTime || ({evening:'evening', night:'night', dawn:'dawn', storm:'storm'})[o.time] || base;
-    return { arena:key, time, hr:true, quality:B3D.quality() }; },
+    return { arena:key, time, hr:!A.real, real:A.real||null, quality:B3D.quality() }; },
 };
 })();

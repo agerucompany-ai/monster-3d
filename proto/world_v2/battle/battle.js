@@ -2112,7 +2112,7 @@ function camBtnSync(){ const b=$id('camAll'); if(b) b.classList.toggle('on', CAM
 function camBtnPlace(topPx){ const b=$id('camAll'); if(!b) return; const on=!!(state&&(state.phase==='place'||state.phase==='battle')); const tp=Math.round(topPx+8)+'px';
   if(b._on!==on){ b._on=on; b.style.display=on?'flex':'none'; } if(b._tp!==tp){ b._tp=tp; b.style.top=tp; } }
 let _frameNo=0;
-function animate(){ if(!BT.loop) return; requestAnimationFrame(animate); _frameNo++; BT.frames=(BT.frames||0)+1; if(renderer){ fit(); applyShake(); applyCamPunch(); if(!fx2Frozen()){ PART.begin(); updateEffects(); tfxUpdate(); PART.flush(); updateAmbient(); if(VIEW){ VIEW.walkPre(); updateSpriteIdle(); VIEW.walkPost(); } else updateSpriteIdle(); } const t=performance.now()*0.001; updateLiquids(t); updateSky(t); updateHL(t); monUniforms(camera,sunLight,monLightLevel([hemiLight,ambLight,sunLight,fillLight])); renderer.render(scene,camera); if(CI3.on) ci3Render(); } }
+function animate(){ if(!BT.loop) return; requestAnimationFrame(animate); _frameNo++; BT.frames=(BT.frames||0)+1; if(renderer){ fit(); applyShake(); applyCamPunch(); if(!fx2Frozen()){ PART.begin(); updateEffects(); tfxUpdate(); PART.flush(); updateAmbient(); if(VIEW){ VIEW.walkPre(); updateSpriteIdle(); VIEW.walkPost(); } else updateSpriteIdle(); } const t=performance.now()*0.001; updateLiquids(t); updateSky(t); updateHL(t); monUniforms(camera,sunLight,monLightLevel([hemiLight,ambLight,sunLight,fillLight])); if(!(VIEW&&VIEW.render&&VIEW.render(scene,camera))) renderer.render(scene,camera);   /* 2026-12-23 ギリシャの場は仕上げ(にじみ・ぼけ・色)つきで描く(battle3d/real.js) */ if(CI3.on) ci3Render(); } }
 
 // ---- ハイライト(地形に沿う柔らかなマス) ----
 let hlMeshes=[];
@@ -6948,10 +6948,11 @@ function renderMenu(){ const box=$id('menuBox'); if(!box||!state) return;
     + `<div class="mrow"><span class="mlab">大技の演出</span><span class="seg"><button class="bt ${ci?'on':''}" data-m="ci-1">ON</button><button class="bt ${ci?'':'on'}" data-m="ci-0">OFF</button></span></div>`
     + `<div class="mrow"><span class="mlab">揺れ</span><span class="seg"><button class="bt ${FX2.motion?'on':''}" data-m="mo-1">ON</button><button class="bt ${FX2.motion?'':'on'}" data-m="mo-0">OFF</button></span></div>`
     + `<div class="mrow"><span class="mlab">音</span><span class="seg"><button class="bt ${FX2.sfx?'on':''}" data-m="sf-1">ON</button><button class="bt ${FX2.sfx?'':'on'}" data-m="sf-0">OFF</button></span></div>`
+    + ((VIEW&&VIEW.cine&&VIEW.cine()!=null) ? `<div class="mrow"><span class="mlab">大技のアップ</span><span class="seg">${[['1','する'],['0','しない']].map(t=>`<button class="bt ${VIEW.cine()===(t[0]==='1')?'on':''}" data-m="vc-${t[0]}">${t[1]}</button>`).join('')}</span></div>` : '')
     + ((VIEW&&VIEW.quality) ? `<div class="mrow"><span class="mlab">画質</span><span class="seg">${[['low','軽い'],['mid','ふつう'],['high','きれい']].map(t=>`<button class="bt ${VIEW.quality()===t[0]?'on':''}" data-m="vq-${t[0]}">${t[1]}</button>`).join('')}</span></div>` : '')
     + `<button class="bt go mclose" data-m="close">とじる</button>`;   /* 2026-12-19 オーナー(iPhone)「メニューから閉じるが押せない」: 勝負の ≡ には「とじる」がなく、閉じるには ≡ をもう一度か、箱の外の暗い所を押すしかなかった(横向きは箱が広く、外がほとんどない) → 箱のいちばん下にいつも見える「とじる」 */   /* 2026-12-17 3Dの場だけ: 重い時の切り札(軽い=影なし・飾りを減らす・粒を少なく・解像度1倍) */
 }
-function menuClick(k){ if(k.indexOf('vq-')===0){ if(VIEW&&VIEW.setQuality){ VIEW.setQuality(k.slice(3)); try{ buildTerrain(); syncUnits(); }catch(e){} } renderMenu(); return; }
+function menuClick(k){ if(k.indexOf('vc-')===0){ if(VIEW&&VIEW.setCine) VIEW.setCine(k==='vc-1'); renderMenu(); return; } if(k.indexOf('vq-')===0){ if(VIEW&&VIEW.setQuality){ VIEW.setQuality(k.slice(3)); try{ buildTerrain(); syncUnits(); }catch(e){} } renderMenu(); return; }
   if(k==='flee'||k==='title'){ BT._menuAsk=k; renderMenu(); return; }
   if(k==='no'){ BT._menuAsk=null; renderMenu(); return; }
   if(k==='close'){ closeMenu(); return; }
@@ -7421,7 +7422,7 @@ const VIEW_IN={ get NR(){ return NR; }, get NC(){ return NC; }, get state(){ ret
   get CAMV(){ return CAMV; }, get TERR_H(){ return TERR_H; }, get baseH(){ return _baseH; }, get lights(){ return {hemi:hemiLight, amb:ambLight, sun:sunLight, fill:fillLight}; }, get skyDome(){ return skyDome; }, get cloudLayer(){ return cloudLayer; },
   get tileGroup(){ return tileGroup; }, get decoGroup(){ return decoGroup; }, get farGroup(){ return farGroup; }, terrPal:(t,th)=>terrPal(t,th), get gridGroup(){ return gridGroup; }, get structGroup(){ return structGroup; }, get HR(){ return HR; }, get IS_MOBILE(){ return IS_MOBILE; },
   heightAt:(x,z)=>heightAt(x,z), terrH:(r,c)=>TERR_H[terrAt(r,c)]||0, unitAt:(r,c)=>unitAt(r,c), lookOf:(k)=>lookOf(k), boardThemeNow:()=>boardThemeNow(), treeMesh:(t,s,k)=>treeMesh(t,s,k), rockMesh:(z,c,s)=>rockMesh(z,c,s), mergeStatic:(g,k)=>mergeStatic(g,k),
-  m3dPlay:(I,n,f)=>m3dPlay(I,n,f), addShake:(a)=>addShake(a), hitStop:(ms)=>hitStop(ms), sfx:(k)=>SFX.play(k), MID:(id)=>MID[+id], noLongPress(){ clearTimeout(_lpTimer); _lpTimer=0; }, mon:(u)=>mon(u), hasType:(m,t)=>hasType(m,t), rebuild(){ buildTerrain(); syncUnits(); } };
+  m3dPlay:(I,n,f)=>m3dPlay(I,n,f), addShake:(a)=>addShake(a), hitStop:(ms)=>hitStop(ms), sfx:(k)=>SFX.play(k), MID:(id)=>MID[+id], noLongPress(){ clearTimeout(_lpTimer); _lpTimer=0; }, mon:(u)=>mon(u), hasType:(m,t)=>hasType(m,t), rebuild(){ buildTerrain(); syncUnits(); }, refit(){ _cw=0; _ch=0; }, hlVis(v){ for(const m of hlMeshes) m.visible=v; } };
 function viewEnd(){ if(VIEW){ try{ VIEW.end&&VIEW.end(); }catch(e){} } VIEW=null; }
 function viewSet(opts){ viewEnd(); HR.n={range:[0,0],up:[0,0]}; if(IS_NODE||!opts||!opts.view3d||opts.headless||opts.special) return;   // 専用の盤(かくれんぼ等)は確かめていないので2Dのまま
   const MV=root.MonBattleView; if(!MV||!MV.begin) return; try{ VIEW=MV.begin(opts.view3d, VIEW_IN)||null; }catch(e){ console.error('view3d',e); VIEW=null; } }
