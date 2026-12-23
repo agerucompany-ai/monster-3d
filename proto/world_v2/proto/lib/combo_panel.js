@@ -148,7 +148,7 @@ function fuseCard(f){ const m=f.m, mv=fuseMove(m);
   let h='<div class="cCard" data-f="'+m.id+'"><div class="cRow '+(f.ps.length>2?'r3':'')+'">'+f.ps.map(p=>slot(p, D.M[p].name)).join(OP('+'))+OP('=')+slot(m.id, m.name, 'res')+'</div>';
   if(!mv) return h+'<div class="cNm no">—</div></div>';
   h+='<div class="cNm">'+rubyH(mv)+'</div>';
-  const ar=areaStr(mv), tb=tybs([mv.type,mv.type2,mv.type3]); h+='<div class="cSt">'+(tb?stat('タイプ', tb):'')+stat('ダメージ', mv.power!=null?esc(mv.power):'—')+(mv.target==='map'?'':stat('射程', rangeStr(mv)))+(ar?stat('範囲', esc(ar)):'')+fxChips(mv.effect)+(mv.mp>0?stat('回数', mv.mp):'')+'</div></div>';
+  const ar=areaStr(mv), tb=tybs([mv.type,mv.type2,mv.type3]); h+='<div class="cSt">'+(tb?stat('タイプ', tb):'')+stat('威力', mv.power!=null?esc(mv.power):'—')+(mv.target==='map'?'':stat('射程', rangeStr(mv)))+(ar?stat('範囲', esc(ar)):'')+fxChips(mv.effect)+(mv.mp>0?stat('回数', mv.mp):'')+'</div></div>';
   return h; }
 function fuseHtml(){ if(!D.fusions.length) return '<div class="cMsg">—</div>'; const two=D.fusions.filter(f=>f.ps.length<=2), tri=D.fusions.filter(f=>f.ps.length>2); let h='';
   if(two.length) h+='<section><h2><img src="'+UI('fuse')+'" alt="">融合<span class="n">'+two.length+'</span></h2><div class="cGrid">'+two.map(fuseCard).join('')+'</div></section>';

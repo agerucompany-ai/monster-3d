@@ -5940,19 +5940,25 @@
    ]
   },
   "sig_firerex": {
-   "name": "覇炎星墜",
+   "name": "覇炎メテオ",
    "type": "炎",
    "type2": "竜",
    "category": "attack",
    "role": "sig_line",
    "rank": null,
-   "target": "single",
+   "target": "map",
    "range": [
-    1,
-    2
+    0,
+    0
    ],
    "p": true,
    "mp": 2,
+   "lowHp": 0.5,
+   "shape": {
+    "shape": "around",
+    "r": 4
+   },
+   "ff": 0.3,
    "power": 245,
    "hit": 100,
    "crit": 20,
@@ -5960,18 +5966,14 @@
     "ail": "burn",
     "chance": 0.5
    },
-   "desc": "高くとび上がり 燃える隕石になって 真上から落ちる",
-   "range_class": "mid",
+   "desc": "体力が半分以下の時だけ。燃える隕石をふらせて まわり4マスの みんなを うつ",
+   "range_class": "shape",
    "cost": "few",
-   "yomi": "はえんメテオドロップ",
+   "yomi": "はえんめてお",
    "ruby": [
     [
      "覇炎",
      "はえん"
-    ],
-    [
-     "星墜",
-     "メテオドロップ"
     ]
    ]
   },

@@ -279,7 +279,9 @@ function usesLeft(u, mv){ let n = mv.mp>0 ? ((u.mp&&u.mp[mv.id]!=null)?u.mp[mv.i
 function usesMax(mv){ return mv.mp>0 ? mv.mp : Infinity; }
 function spendMove(u, mv){ if(state&&state.stats){ const mu=state.stats.mvUse||(state.stats.mvUse={}); const k=(u.anc?'A':u.owner)+':'+mv.id; mu[k]=(mu[k]||0)+1; } if(mv.mp>0){ if(!u.mp) u.mp={}; u.mp[mv.id]=Math.max(0, usesLeft(u,mv)-1); } if(mv.group==='heal') u.hg=Math.max(0,(u.hg!=null?u.hg:V2.HEAL_GROUP)-1); }
 // その技を今使えるか(回数・移動後・行動済み・潜行)。moved を渡すと「その位置まで動いた後なら」で見る(AI)
-function moveUsable(u, mv, moved){ if(!mv || u.acted || u.wait || u.dug>0) return false; if(usesLeft(u,mv)<1) return false; if(wideBlocked(u,mv)) return false;   /* 2026-11-01 光・風・水の決まり */ if(sunBlocked(mv)) return false;   /* 2026-11-01 太陽の技は屋内で使えない */ if(isOffense(mv) && firstNoAtk(u)) return false; /* 戦術v3: 先手の1ターン目(TACT.first.mode='noatk') */ const mvd=(moved!=null)?moved:u.moved; if(mv.p===false && mvd && !(T3() && hasType(mon(u),'風'))) return false;   /* 戦術v3: 風は移動前だけの技も動いてから使える */ return true; }
+// 2026-12-23 オーナー「自分の体力が半分以下の時の必殺技で」: mv.lowHp=その割合以下の時だけ使える技
+function lowHpBlocked(u, mv){ return !!(mv&&mv.lowHp) && u.hp > u.maxhp*mv.lowHp; }
+function moveUsable(u, mv, moved){ if(!mv || u.acted || u.wait || u.dug>0) return false; if(usesLeft(u,mv)<1) return false; if(wideBlocked(u,mv)) return false;   /* 2026-11-01 光・風・水の決まり */ if(sunBlocked(mv)) return false;   /* 2026-11-01 太陽の技は屋内で使えない */ if(lowHpBlocked(u,mv)) return false; if(isOffense(mv) && firstNoAtk(u)) return false; /* 戦術v3: 先手の1ターン目(TACT.first.mode='noatk') */ const mvd=(moved!=null)?moved:u.moved; if(mv.p===false && mvd && !(T3() && hasType(mon(u),'風'))) return false;   /* 戦術v3: 風は移動前だけの技も動いてから使える */ return true; }
 // ---- 強化・弱体(u.buf / u.dbf)。until = state.ht(半ターンの数)で切れる ----
 function bufOn(b){ return !!b && state && (state.ht||0) < b.until; }
 function statMod(u, k){ let v=0; const b=u.buf&&u.buf[k], d=u.dbf&&u.dbf[k]; if(bufOn(b)) v+=(b.x!=null?b.x:(b.add||0)); if(bufOn(d)) v+=(d.x!=null?d.x:(d.add||0)); return v; }
@@ -5380,6 +5382,9 @@ function mvHitChip(mv, hk){ if(hk==='M') return `<span class="mvkind">${icTag('m
   return hk==='A' ? `<span class="mvkind">${icTag('area')}みんな</span>` : `<span class="mvkind">${icTag('single')}1体</span>`; }
 // 技の札: タイプ・名前・威力・射程・残り回数。使えない時は暗く(理由は色だけ)。弱点を突ける相手が射程にいれば金の縁と弱点のアイコン
 function moveReady(u, mv){ if(isOffense(mv)){ if(mv.target==='map'){ if(!moveUsable(u,mv)) return false; const b=aiMapBest(u,mv); return !!b && b.sc>-1e8; } return attackTargetsV2(u,mv).length>0; } return supportReady(u,mv); }
+// 2026-12-23 オーナー「実際には5,000くらいダメージあるんだが表記が」: 技の札には 威力の数でなく、今の相手に当てた時のだいたいのダメージを出す(射程の中の いちばん効く相手・いなければ相手のリーダー)
+function cardDmg(u, mv, tg){ try{ let L=(tg||[]).filter(e=>e&&e.owner!==u.owner); if(!L.length){ const F=Object.values(state.units).filter(e=>e.owner!==u.owner&&e.hp>0); const ld=F.filter(e=>e.leader); L=ld.length?ld:F; } if(!L.length) return `威力${mv.power}`;
+    const d=Math.max(...L.map(e=>calcDamage(u,e,mv)*((mv.effect&&mv.effect.hits)||1))); if(!(d>0)) return `威力${mv.power}`; const k=Math.pow(10,Math.max(0,Math.floor(Math.log10(d))-1)); return `約${Math.round(d/k)*k}`; }catch(e){ return `威力${mv.power}`; } }
 function moveMenuV2(){ const box=document.createElement('div'); box.className='mvgrid';
   const list=movesV2(sel); const ord=list.filter(isOffense).concat(list.filter(x=>!isOffense(x)));   // 攻撃の技 → 支えの技
   for(const mv of ord){ const ok=moveReady(sel,mv); const on=!!(selMove&&selMove.id===mv.id); const left=usesLeft(sel,mv), mx=usesMax(mv);
@@ -5388,8 +5393,8 @@ function moveMenuV2(){ const box=document.createElement('div'); box.className='m
     const res = !weak && tg.length>0 && tg.every(e=>mvPenaltyT(mv,mon(e))<0);
     const b=document.createElement('button'); b.className='bt mvb'+(on?' on':'')+(weak?' wk':''); b.disabled=!ok;
     const hk=mvHitKind(mv); if(hk) b.classList.add('k'+hk); if(rubyParts(mvName(mv),mv.yomi,mv.ruby).some(x=>x[1])) b.classList.add('rbW');   // 読みがなの付く技は2列ぶん
-    const stat = isOffense(mv)&&mv.power>0 ? `威力${mv.power}` : (CAT_LB[mv.category]||'');
-    const rg=rangeStrU(sel,mv); const spr=isOffense(mv)&&isAreaTerrainMv(sel,mv); const wetC=mv._wet?`<span class="mvspr">${icTag('terrain')}${mv.target==='map'?'水の近く':'射程+'+WET.rng}</span>`:(wideKind(mv)==='wet'?`<span class="mvspr">${icTag('terrain')}水の近く</span>`:'')+(sunBlocked(mv)?`<span class="mvspr">${icTag('terrain')}屋内</span>`:'');
+    const stat = isOffense(mv)&&mv.power>0 ? cardDmg(sel,mv,tg) : (CAT_LB[mv.category]||'');
+    const rg=rangeStrU(sel,mv); const spr=isOffense(mv)&&isAreaTerrainMv(sel,mv); const wetC=mv._wet?`<span class="mvspr">${icTag('terrain')}${mv.target==='map'?'水の近く':'射程+'+WET.rng}</span>`:(wideKind(mv)==='wet'?`<span class="mvspr">${icTag('terrain')}水の近く</span>`:'')+(sunBlocked(mv)?`<span class="mvspr">${icTag('terrain')}屋内</span>`:'')+(mv.lowHp?`<span class="mvspr">体力半分以下</span>`:'');
     b.innerHTML=`<span class="mvt"><span class="mvn">${mvBadges(mv)}${mvNameH(mv)}${weak?icTag('weak'):(res?icTag('resist'):'')}</span><span class="mvu">${left===Infinity?'∞':left+'/'+mx}</span></span>`
       +`<span class="mvk">${hk?mvHitChip(mv,hk):''}${spr?`<span class="mvspr">${icTag('terrain')}広がる</span>`:''}${wetC}</span><span class="mvs">${stat}${rg?`${stat?'・':''}射程${rg}`:''}${mv.p===false?'・移動前':''}</span>`;
     b.onclick=()=>{ if(on && (mv.target==='map'||noAimMove(mv))){ useSelMoveV2(); return; } selectMoveV2(mv); };
