@@ -185,7 +185,6 @@ P.isAncientFusion=(mid)=>ANCIENT_FUSIONS.includes(+mid);
 // ---------------------------------------------------------------- 覚える(2026-10-28): 進化の仕方(prog.forms)・融合の仕方(prog.fusions)
 function learnForm(mid){ const pg=prog(); if(!pg) return []; pg.forms=pg.forms||{}; const ln=lineOf(mid), i=ln.indexOf(+mid), out=[];   // その姿まで(3段目を覚えたら2段目も)
   for(let j=1;j<=i;j++){ const id=ln[j]; if(stageOf(id)>=2&&!pg.forms[id]){ pg.forms[id]=1; out.push(id); } } return out; }
-P.guestForm=(mid)=>{ const pg=prog(); const f=pg&&pg.gforms?+pg.gforms[baseOf(mid)]||0:0; return (f&&mon(f))?f:0; };   // 2026-12-23 物語で借りる子が 前の勝負で進化した姿(系統ごと)
 P.hasLine=(mid)=>{ const pg=prog(); if(!pg) return false; const b=baseOf(mid); return pg.roster.some(c=>baseOf(c.mid)===b); };   // その系統の子(1段目)を持っている
 P.knowsForm=(mid)=>{ const pg=prog(); if(!pg||!mon(mid)) return false; if(stageOf(mid)<=1) return P.hasLine(mid); if(lvForm(mid)) return lvFormOk(mid) || (!starterLine(mid) && !!(pg.forms&&pg.forms[+mid])); return !!(pg.forms&&pg.forms[+mid]); };
 // 2026-11-19 オーナー「融合も条件をクリアして融合の仕方を覚えてからにしたい。いまは2体あつめたら自動でできる」:
@@ -379,12 +378,6 @@ P.prepare=function(opt, ctx){ opt=opt||{}; ctx=ctx||{}; const pl=opt.player||{};
   return opt; };
 // 結果を反映(decorate から1回だけ呼ばれる)。戻り値=結果画面に足す行
 P.applyResult=function(res, ctx){ const rows=[]; const pg=prog(); if(!pg) return rows; res.progress={exp:[], lvup:[], gems:0, recruit:res.caught||null};
-  // 2026-12-23 オーナー「スノピとか進化しないので邪魔。普通に進化覚えて進化させてよ」: 戦いの中で進化した子は 勝負のあとも その姿のまま(仲間の記録の姿を上げる・下げることはしない・勝ち負けを問わない。やめた時 quit だけ除く)。
-  //   battle.js の結果 party[]={uid, form=この戦いで進化した姿}。仲間でない子(物語で借りる子・uid なし)は 系統ごとに pg.gforms に覚える(P.guestForm)
-  if(res.result!=='quit'){ const up=[]; for(const p of (res.party||[])){ if(!p||!p.form) continue; const f=+p.form, m=mon(f); if(!m||m.role==='fusion') continue; const c=p.uid?P.get(p.uid):null;
-      if(c){ if(baseOf(c.mid)===baseOf(f)&&stageOf(f)>stageOf(c.mid)){ up.push({uid:c.uid, from:+c.mid, to:f}); c.mid=f; learnForm(f); } }
-      else if(!p.uid){ pg.gforms=pg.gforms||{}; const b=baseOf(f); if(!pg.gforms[b]||stageOf(f)>stageOf(pg.gforms[b])) pg.gforms[b]=f; } }
-    if(up.length) res.progress.evolved=up; }
   if(res.result!=='win'){ if(res.rewards) res.rewards.gems=0; P.save(); return rows; }
   const stage=(mid)=>stageOf(mid);
   const total=Math.round(ctx.enemy.reduce((s,e)=>s+CFG.expGain(e.lv||1, stage(e.mid), ctx.kind)*(e.pack?CFG.packExp:1),0))||CFG.expGain(1,1,ctx.kind);
