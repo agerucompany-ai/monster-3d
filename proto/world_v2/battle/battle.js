@@ -457,10 +457,12 @@ function enemyEvoLeft(){ const D=storyDiff(); if(!D||D.evo==null) return Infinit
 function evoNeed(u){ const m=mon(u); return m.evolves_to==null?null:(EVO_GAUGE[m.level]||GAUGE_MAX); }
 function gaugeReady(u){ const n=evoNeed(u); return n!=null && gaugeOf(u)>=n; }
 // 2026-10-29 オーナー「進化は2段構え」: (2) 闘気がたまったら どこでも自分で進化できる(マスに関係なく)。(1) 進化のマスに入ったら 闘気なしで必ず進化(zoneEvolve)
-function canEvolveHere(u){ return !!u && gaugeReady(u) && !u.acted && !u.wait && !(u.dug>0); }
+// 2026-12-23 オーナー「スノピがレパルドに進化せず、レイドパルドになった」: まん中に入って2段目になった直後、残っていた闘気でもう一度進化して3段目まで飛んでいた(オートの aiGaugeEvo) → 自分で進化するのは 1つの番に1段だけ
+function evoThisTurn(u){ return !!u && u.evoT!=null && !!state && u.evoT===(state.turn||0)+':'+u.uid; }
+function canEvolveHere(u){ return !!u && !evoThisTurn(u) && gaugeReady(u) && !u.acted && !u.wait && !(u.dug>0); }
 // (1) 進化のマスに「入った」時(前のマスはその段の進化のマスでない)に1段だけ進化。その姿を覚えている時だけ(敵=今までの進化の決まり aiCanEvo)
 function zoneEvoOK(u, fr, fc){ if(!u || !state.units[u.uid] || u.anc) return false; const m=mon(u); if(m.evolves_to==null || m.role==='fusion') return false;
-  if(!evoZoneOK(u,u.r,u.c) || evoZoneOK(u,fr,fc)) return false; return aiCanEvo(u); }
+  if(evoThisTurn(u)) return false; if(!evoZoneOK(u,u.r,u.c) || evoZoneOK(u,fr,fc)) return false; return aiCanEvo(u); }
 function evoHintOf(u){ const m=mon(u); try{ const P=(typeof window!=='undefined')&&window.Progress; let cl=0; try{ cl=lvOf(u); }catch(e){} const t=P&&P.evoHint?P.evoHint(m.evolves_to,cl):''; if(t) return t; }catch(e){} return 'まだこの進化を覚えていない'; }
 // 2026-11-17 オーナー「クロッコが進化のマスに行っても進化しなかった・条件がわからない」: 覚えていない子が進化のマスに入った時に わけを出す(1戦に1体1回)
 function zoneEvoWhyNot(u, fr, fc){ return;   /* 2026-11-29 オーナー「ビーグルはまだ進化できないとか全然ださんくていい」: 出さない */ if(!u||u.owner!==0||ONLINE||BT.headless||u.anc||BT.noEvoWhy) return; const m=mon(u); if(m.evolves_to==null||m.role==='fusion') return;
@@ -1488,6 +1490,7 @@ function evolveUnit(u, free, why){
     return false;
   }
   if(!free){
+    if(evoThisTurn(u)){ toast('進化は1つの番に1段だけ'); return false; }
     if(u.acted){ toast('行動後は進化できない'); return false; }
     if(!gaugeReady(u)){ toast(`闘気 ${gaugeOf(u)}/${evoNeed(u)}`); return false; }
     u.g=0;
@@ -1503,6 +1506,7 @@ function evolveUnit(u, free, why){
     if(!BT.headless && clutchShow){ floatText(u.r,u.c,IC('clutch')+'土壇場','#ff9a60','tag'); showBanner(`${IC('clutch')}土壇場進化！`); } }
   (state.stats.ev||(state.stats.ev=[])).push({k:'evo', o:u.owner, sh:hpShare(u.owner), t:state.turn});   // 上限だけ上がる（全快しない）。world_v2: 成長ランク・リーダー・敵の強さの倍率(hx)は継ぐ
   clearAllStatus(u);                         // 進化すると状態異常は治る
+  u.evoT=(state.turn||0)+':'+u.uid;          // この番に進化した印(evoThisTurn)
   u.evo=true;                                // 戦闘中に進化した印(融合の条件)
   (state.stats||(state.stats={evo:[0,0],fuse:[0,0]})).evo[u.owner]++;
   u.moved=true;                              // 進化は移動扱い＝この後すぐ攻撃できる(攻撃したら終了)
@@ -5307,6 +5311,7 @@ function updateUI(){ if(BT.headless) return;
         const nm=MID[m.evolves_to];
         let ok=true, why='';
         if(sel.acted){ ok=false; why='(行動済)'; }
+        else if(evoThisTurn(sel)){ ok=false; why='(次の番から)'; }
         else if(!gaugeReady(sel)){ ok=false; why=`(闘気${gaugeOf(sel)}/${evoNeed(sel)}・${m.level===1?'まん中の3列':'相手の陣'}に入っても進化)`; }
         ac.appendChild(mkbt(`${IC('evolve')}進化→${nm.name}${why}`,'evo'+(ok&&BT.guide&&BT.guide.evo?' guide':''), ok, ()=>setMode('evolve')));
       }

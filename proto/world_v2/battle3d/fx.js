@@ -199,7 +199,7 @@ function linger(ty,P,S){ const T=TY[ty]; const g0=V(P.x,P.y,P.z);
 const SIG_M={
   sig_enou:'claw', starter_enou:'wing', sig_sasori:'meteor', sig_sala:'roll', sig_otter:'wave', sig_croc:'bite', sig_whale:'wave', sig_kuma:'claw', starter_kuma:'stomp', sig_aloe:'drain', sig_mantis:'claw',
   sig_tora:'bolts', starter_tora:'horn', sig_piri:'bolts', sig_taka:'dive', sig_kabuto:'horn', sig_armad:'roll', sig_kuwa:'bite', sig_zou:'stomp', sig_yuki:'bite', sig_pen:'tornado', sig_seal:'bite',
-  sig_prism:'beam', sig_grif:'claw', sig_ghost:'claw', sig_owl:'beam', sig_bat:'drain', sig_dino:'horn', sig_seiryu:'wave', sig_lind:'breath', sig_byakko:'claw', sig_genbu:'bite',
+  sig_prism:'beam', sig_grif:'claw', sig_ghost:'claw', sig_owl:'beam', sig_bat:'drain', sig_dino:'horn', sig_seiryu:'wave', sig_lind:'breath', sig_byakko:'claw', sig_genbu:'bite', sig_firerex:'meteor',
   fsig_2061:'horn', godherak_cross:'beam', ragna_dark:'claw', ragna_fire:'breath', fsig_2071:'bolts',
   fsig_2004:'wing', fsig_2005:'drain', fsig_2006:'bite', fsig_2007:'tornado', fsig_2008:'dive', fsig_2009:'beam', fsig_2010:'meteor', fsig_2011:'beam', fsig_2012:'stomp', fsig_2013:'horn', fsig_2014:'wing', fsig_2015:'bolts', fsig_2016:'breath', fsig_2017:'wing', fsig_2018:'wave',
   fsig_2020:'breath', fsig_2024:'bolts', fsig_2025:'stomp', fsig_2027:'bite', fsig_2028:'breath', fsig_2030:'breath', fsig_2031:'wave', fsig_2032:'wave', fsig_2033:'horn', fsig_2035:'tornado', fsig_2036:'horn', fsig_2037:'dive', fsig_2038:'stomp', fsig_2039:'bite',

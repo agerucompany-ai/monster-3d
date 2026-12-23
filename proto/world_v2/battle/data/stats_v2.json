@@ -6553,6 +6553,10 @@
     {
      "move": "fsig_2079",
      "lv": 1
+    },
+    {
+     "move": "sig_firerex",
+     "lv": 1
     }
    ],
    "fixed": true,

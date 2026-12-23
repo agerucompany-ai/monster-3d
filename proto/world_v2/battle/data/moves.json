@@ -5912,7 +5912,7 @@
    ],
    "p": true,
    "mp": 3,
-   "power": 139,
+   "power": 167,
    "hit": 100,
    "crit": 10,
    "effect": {
@@ -5936,6 +5936,42 @@
     [
      "穿牙",
      "ピアースファング"
+    ]
+   ]
+  },
+  "sig_firerex": {
+   "name": "覇炎星墜",
+   "type": "炎",
+   "type2": "竜",
+   "category": "attack",
+   "role": "sig_line",
+   "rank": null,
+   "target": "single",
+   "range": [
+    1,
+    2
+   ],
+   "p": true,
+   "mp": 2,
+   "power": 245,
+   "hit": 100,
+   "crit": 20,
+   "effect": {
+    "ail": "burn",
+    "chance": 0.5
+   },
+   "desc": "高くとび上がり 燃える隕石になって 真上から落ちる",
+   "range_class": "mid",
+   "cost": "few",
+   "yomi": "はえんメテオドロップ",
+   "ruby": [
+    [
+     "覇炎",
+     "はえん"
+    ],
+    [
+     "星墜",
+     "メテオドロップ"
     ]
    ]
   },
