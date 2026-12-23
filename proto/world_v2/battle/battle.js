@@ -4151,6 +4151,8 @@ function tfxSun(a, ar,ac, cells, mapAim, mapCells, onHit, auid){ const F=TFX_T['
   return last; }
 // ---- 大技(系統・融合・ボスの技・進化/融合のあとの必殺技): カットインの代わりに盤の上で ----
 // 撃つ子の足元に魔法陣・光の柱・集まる光・盤が少し暗くなる・技の名前の帯(画面の上の方・左右に分けない)。約0.8秒
+// 名前は 台詞の吹き出し・地形のボタンに重ならない高さに
+function bigNamePlace(el){ try{ const R=ROOT.getBoundingClientRect(); let y=0; for(const q of ['mb-topbar','grInb','mb-camAll']){ const e=document.getElementById(q); if(!e||e.style.display==='none') continue; const b=e.getBoundingClientRect(); if(b.width>0&&b.top<R.top+R.height*0.45) y=Math.max(y,b.bottom-R.top); } el.style.top=y>0?Math.round(Math.min(y+8,R.height*0.5))+'px':''; }catch(e){} }
 function bigIntro(att, move, ty, fz, then){ if(BT.headless){ then(); return; } fx2InjectCss(); const r=att.r, c=att.c, w=cell2world(r,c), y=cellH(r,c); const col=TYPE_HEX[ty]||0xffffff; const sp=SPD(); const T=820/sp;
   const tys=mvTypes(move); const cols=tys.length>1?tys.map(t=>TYPE_HEX[t]||col):[col];   // 2026-10-30: 2つ(3つ)のタイプの技は 魔法陣・光の柱・集まる光・名前の帯も その色で
   fxMagicCircle(r,c,fz?0xffe680:col,T*1.4); pillar3(w.x,y,w.z,fz?0xffe680:col,{rad:0.7,h:4.6,dur:900}); fxConverge(r,c,0xffffff,18,{dur:EMS(800),rad:2.0,kind:'star',size:0.1,y:0.8}); fxConverge(r,c,col,14,{dur:EMS(700),rad:1.6,kind:'glow',size:0.14,spin:2,y:0.5});
@@ -4159,7 +4161,7 @@ function bigIntro(att, move, ty, fz, then){ if(BT.headless){ then(); return; } f
   for(let i=0;i<6;i++){ const a=i/6*6.283; fx3('sphL', m3(cols.length>1?cols[i%cols.length]:(i%2?0xffffff:col),{op:0.95}), {x:w.x,y,z:w.z,delay:i*40,dur:780,ro:7},(t,m,mt)=>{ const aa=a+t*7, rr=0.9*(1-t*0.7); m.position.set(w.x+Math.cos(aa)*rr,y+0.2+t*1.8,w.z+Math.sin(aa)*rr); m.scale.setScalar(0.09*(1-t*0.4)); mt.opacity=0.95*(1-t*0.5); }); }
   if(state.units[att.uid]) animUnit(att.uid,'cast',{dur:700,flash:true});
   camPunch(r,c,0.55,T*sp); SFX.play('evoCharge');
-  const el=$id('bigName'); if(el){ el.style.setProperty('--tc', TYPE_COL[ty]||'#ffd977'); el.style.setProperty('--tc2', tys.length>1?(TYPE_COL[tys[1]]||'#ffd977'):(TYPE_COL[ty]||'#ffd977')); el.style.setProperty('--tc3', tys.length>2?(TYPE_COL[tys[2]]||'#ffd977'):(tys.length>1?(TYPE_COL[tys[1]]||'#ffd977'):(TYPE_COL[ty]||'#ffd977'))); el.classList.toggle('fz',!!fz); el.querySelector('.bn1').innerHTML=mvNameH(move)||escH(move&&move.name||''); el.querySelector('.bn2').textContent=(MID[att.mid]||{}).name||''; el.className='on'+(fz?' fz':'')+(att.owner===1?' foe':'')+(tys.length>1?' mx':''); clearTimeout(bigIntro._t); bigIntro._t=setTimeout(()=>{ el.className=''; }, 1500/sp); }
+  const el=$id('bigName'); if(el){ bigNamePlace(el); el.style.setProperty('--tc', TYPE_COL[ty]||'#ffd977'); el.style.setProperty('--tc2', tys.length>1?(TYPE_COL[tys[1]]||'#ffd977'):(TYPE_COL[ty]||'#ffd977')); el.style.setProperty('--tc3', tys.length>2?(TYPE_COL[tys[2]]||'#ffd977'):(tys.length>1?(TYPE_COL[tys[1]]||'#ffd977'):(TYPE_COL[ty]||'#ffd977'))); el.classList.toggle('fz',!!fz); el.querySelector('.bn1').innerHTML=mvNameH(move)||escH(move&&move.name||''); el.querySelector('.bn2').textContent=(MID[att.mid]||{}).name||''; el.className='on'+(fz?' fz':'')+(att.owner===1?' foe':'')+(tys.length>1?' mx':''); clearTimeout(bigIntro._t); bigIntro._t=setTimeout(()=>{ el.className=''; }, 1500/sp); }
   const dim=$id('bigDim'); if(dim){ dim.className='on'; clearTimeout(bigIntro._d); bigIntro._d=setTimeout(()=>{ dim.className=''; }, 1100/sp); }
   BT.fxUntil=performance.now()+60000;
   setTimeout(()=>{ if(!state||state.phase==='end'){ then(); return; } then(); }, T); }
@@ -4593,12 +4595,13 @@ const FX2_CSS=`
 #mbRoot .koStamp.lead{font-size:34px;color:#ffe9a0}
 #mbRoot #mb-bigDim{position:absolute;inset:0;z-index:11;pointer-events:none;opacity:0;background:radial-gradient(ellipse 80% 70% at 50% 50%,rgba(0,0,0,0) 35%,rgba(4,6,16,.55) 100%);transition:opacity .25s}
 #mbRoot #mb-bigDim.on{opacity:1}
-#mbRoot #mb-bigName{position:absolute;left:0;right:0;top:calc(112px + env(safe-area-inset-top));z-index:16;pointer-events:none;text-align:center;opacity:0}
+#mbRoot #mb-bigName{position:absolute;left:0;right:var(--hw,0px);top:calc(112px + env(safe-area-inset-top));z-index:16;pointer-events:none;text-align:center;opacity:0}
 #mbRoot #mb-bigName.on{animation:mbBn 1.5s cubic-bezier(.2,.9,.3,1) forwards}
-#mbRoot #mb-bigName .bn1{display:inline-block;padding:6px 26px 7px;font-size:30px;font-weight:900;color:#fff;letter-spacing:.08em;background:linear-gradient(90deg,rgba(10,14,28,0),rgba(10,14,28,.88) 14%,rgba(10,14,28,.88) 86%,rgba(10,14,28,0));border-top:2px solid var(--tc,#ffd977);border-bottom:2px solid var(--tc,#ffd977);text-shadow:0 0 14px var(--tc,#ffd977),0 2px 0 #000;white-space:nowrap}
-#mbRoot #mb-bigName .bn2{margin-top:3px;font-size:13px;font-weight:800;color:#dfe6ff;letter-spacing:.18em;text-shadow:0 1px 3px #000}
-#mbRoot #mb-bigName.fz .bn1{border-color:#ffe680;color:#fffbe8}
-#mbRoot #mb-bigName.mx .bn1{border-image:linear-gradient(90deg,rgba(0,0,0,0),var(--tc,#ffd977) 16%,var(--tc2,#ffd977) 50%,var(--tc3,#ffd977) 84%,rgba(0,0,0,0)) 1;text-shadow:-8px 0 14px var(--tc,#ffd977),8px 0 16px var(--tc2,#ffd977),0 2px 0 #000}
+/* 2026-12-23 オーナー「2D」: 必殺技の名前は M PLUS Rounded 1c の極太・白に太い濃紺のふち(帯はなし) */
+#mbRoot #mb-bigName .bn1,#mbRoot #mb-bigName .bn1 *,#mb-cmbci .cb-nm,#mb-cmbci .cb-nm *{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif!important;font-weight:900}
+#mbRoot #mb-bigName .bn1{display:inline-block;padding:2px 14px;font-size:clamp(34px,6.4vmin,52px);color:#fff;letter-spacing:.03em;paint-order:stroke fill;-webkit-text-stroke:.17em #1a1030;text-shadow:0 .08em 0 #1a1030;white-space:nowrap}
+#mbRoot #mb-bigName .bn2{margin-top:0;font-size:14px;font-weight:900;color:#fff;letter-spacing:.12em;paint-order:stroke fill;-webkit-text-stroke:4px #1a1030}
+#mbRoot #mb-bigName.fz .bn1{color:#ffe14a;-webkit-text-stroke-color:#6a1a00;text-shadow:0 .08em 0 #3a0a00}
 @keyframes mbBn{0%{opacity:0;transform:scaleX(.2)}14%{opacity:1;transform:scaleX(1.04)}22%{transform:scaleX(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
 #mbRoot .mbNameBand{position:fixed;transform:translate(-50%,-100%);z-index:17;pointer-events:none;text-align:center;white-space:nowrap;animation:mbNb 2s cubic-bezier(.2,.9,.3,1) forwards}
 #mbRoot .mbNameBand i{display:block;font-style:normal;font-size:13px;font-weight:900;color:#fff3b0;letter-spacing:.2em;text-shadow:0 1px 3px #000}
@@ -6536,7 +6539,7 @@ const CSS=`
 .rbx{--F:.8;--Fe:clamp(calc(var(--F)*.72),calc((var(--k) + var(--L) + var(--R))/var(--w)),var(--F));--x:calc(var(--w)*var(--Fe) - var(--k));display:inline-block;position:relative;padding-top:calc(var(--F)*1.05em);line-height:1.2;text-indent:0;white-space:nowrap}.rbt{position:absolute;top:calc((var(--F)*1.02 - var(--Fe))*1em/var(--Fe));left:calc(-1em*min(var(--L),max(min(var(--L),var(--x)/2),var(--x) - var(--R)))/var(--Fe));font-size:calc(var(--Fe)*1em);line-height:1;white-space:nowrap;letter-spacing:0;font-weight:700;transform:scaleX(min(1,calc((var(--k) + var(--L) + var(--R))/(var(--w)*var(--Fe)))));transform-origin:0 0;pointer-events:none}#mbRoot .rbt{opacity:.92}
 #mbRoot button.bt.mvb.rbW{grid-column:span 2}
 #mbRoot button.bt.mvb .mvn:has(.rbx){line-height:1.2}
-#mbRoot #mb-bigName .bn1 .rbx{--F:.45}#mbRoot #mb-bigName .bn1 .rbt{font-weight:800}
+#mbRoot #mb-bigName .bn1 .rbx{--F:.45}#mbRoot #mb-bigName .bn1 .rbt{font-weight:900;-webkit-text-stroke-width:.24em}
 #mbRoot button.bt.mvb .tyb{font-size:12px;line-height:1.25em}
 #mbRoot button.bt.mvb img.ui-ic{width:1.1em;height:1.1em;vertical-align:-.2em}
 #mbRoot button.bt.mvb .mvs{font-size:12px;color:#c8d4f0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -6741,7 +6744,7 @@ const CSS=`
 #mb-cmbci .cb-band{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 10px;background:linear-gradient(90deg,transparent 0%,var(--ca) 16%,#141c3c 42%,#141c3c 58%,var(--cb) 84%,transparent 100%);border-top:2px solid #ffe27a;border-bottom:2px solid #ffe27a}
 #mb-cmbci img{width:min(84px,16vh);height:min(84px,16vh);object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
 #mb-cmbci .cb-b{transform:scaleX(-1)}
-#mb-cmbci .cb-nm{font-weight:900;font-size:clamp(22px,5.2vh,40px);letter-spacing:.08em;color:#fffbe8;text-shadow:0 2px 0 #000,0 0 12px rgba(0,0,0,.8);white-space:nowrap;padding-top:.5em}
+#mb-cmbci .cb-nm{font-weight:900;font-size:clamp(22px,5.2vh,40px);letter-spacing:.08em;color:#fff;letter-spacing:.03em;paint-order:stroke fill;-webkit-text-stroke:.17em #1a1030;text-shadow:0 .08em 0 #1a1030;white-space:nowrap;padding-top:.5em}
 #mb-cmbci.foe .cb-band{border-color:#ff8a70}
 #mb-actions .bt.cbb.off{opacity:.55;filter:grayscale(.7)}
 #mb-cutin.k-combo .ciBand{background:linear-gradient(100deg,var(--c2) 0%,#b8860b 30%,#ffe27a 50%,#b8860b 70%,var(--c2) 100%)}
