@@ -6543,11 +6543,7 @@
    "src_move": 2,
    "learnset": [
     {
-     "move": "fire_ladder4",
-     "lv": 1
-    },
-    {
-     "move": "dragon_ring",
+     "move": "fire_ladder4_firerex",
      "lv": 1
     },
     {

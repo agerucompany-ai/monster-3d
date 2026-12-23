@@ -127,6 +127,31 @@
    "cost": "free",
    "yomi": "ふれいのゔぁ"
   },
+  "fire_ladder4_firerex": {
+   "name": "フレイノヴァ",
+   "type": "炎",
+   "category": "attack",
+   "role": "ladder",
+   "rank": 4,
+   "target": "area",
+   "range": [
+    1,
+    2
+   ],
+   "p": true,
+   "mp": 8,
+   "power": 180,
+   "hit": 100,
+   "crit": 10,
+   "effect": {
+    "ail": "burn",
+    "chance": "stage"
+   },
+   "desc": "いちばん大きな炎の力。2マスまでの 敵みんなを うつ",
+   "range_class": "mid",
+   "cost": "many",
+   "yomi": "ふれいのゔぁ"
+  },
   "fire_toss": {
    "name": "ブレイズショット",
    "type": "炎",
@@ -5905,13 +5930,13 @@
    "category": "attack",
    "role": "sig_fusion",
    "rank": null,
-   "target": "area",
+   "target": "single",
    "range": [
     1,
     2
    ],
    "p": true,
-   "mp": 3,
+   "mp": 0,
    "power": 167,
    "hit": 100,
    "crit": 10,
@@ -5926,7 +5951,7 @@
    },
    "desc": "燃えあがる牙で 守りを突きやぶって かみつく",
    "range_class": "mid",
-   "cost": "few",
+   "cost": "free",
    "yomi": "もうえんピアースファング",
    "ruby": [
     [
@@ -5952,7 +5977,7 @@
     0
    ],
    "p": true,
-   "mp": 2,
+   "mp": 1,
    "lowHp": 0.5,
    "shape": {
     "shape": "around",
@@ -5968,7 +5993,7 @@
    },
    "desc": "体力が半分以下の時だけ。燃える隕石をふらせて まわり4マスの みんなを うつ",
    "range_class": "shape",
-   "cost": "few",
+   "cost": "once",
    "yomi": "はえんめてお",
    "ruby": [
     [
