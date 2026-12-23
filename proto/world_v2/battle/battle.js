@@ -4101,7 +4101,7 @@ function tfxSkyBolt(B,a,wait){ const R=0.85+0.15*Math.min(2,a), G={x:B.x,y:B.y-0
     ring3(G.x,G.y,G.z,0xfff2b0,1.7*R,360,{thin:true}); ring3(G.x,G.y,G.z,0xbfdcff,2.5*R,480,{thin:true,delay:60,op:0.6});
     for(let i=0,n=tfxN(16);i<n;i++){ const an=Math.random()*6.28, sp=_rn(2,4.6); tp({x:G.x,y:G.y+0.12,z:G.z,vx:Math.cos(an)*sp,vy:_rn(0.8,3.4),vz:Math.sin(an)*sp,g:9,life:_rn(180,360),s0:0.09,s1:0.02,k:TFXK.spark,c:[0xffffff,0xfff0a0,0x9fc8ff],st:2}); } });   // 落ちた瞬間: 白い光・地面の輪・火花・小さなゆれ
   return wait+40; }
-function tfxAttack(mode, ty, a, ar,ac, cells, mapAim, mapCells, onHit, lungeMs){ if(VIEW&&VIEW.attack){ try{ const r=VIEW.attack({mode,ty,a,ar,ac,cells,mapAim,mapCells,onHit,lungeMs,att:unitAt(ar,ac),mv:_tfxMv});   /* 2026-12-21 mv=技(技ごとの型・2つめのタイプの色) */ if(r!=null) return r; }catch(e){ console.error('view3d fx',e); } } const T=tfxT(ty)||TFX_T['光']; const cap=TFX.shotCap*TFX.q; const sky=_tfxSky; _tfxSky=0;
+function tfxAttack(mode, ty, a, ar,ac, cells, mapAim, mapCells, onHit, lungeMs){ if(VIEW&&VIEW.attack){ try{ if(window.MonBattleFX) MonBattleFX.rate=SPD();   /* 2026-12-23 オート×2 の時は 演出も2倍の速さ */ const r=VIEW.attack({mode,ty,a,ar,ac,cells,mapAim,mapCells,onHit,lungeMs,att:unitAt(ar,ac),mv:_tfxMv});   /* 2026-12-21 mv=技(技ごとの型・2つめのタイプの色) */ if(r!=null) return r; }catch(e){ console.error('view3d fx',e); } } const T=tfxT(ty)||TFX_T['光']; const cap=TFX.shotCap*TFX.q; const sky=_tfxSky; _tfxSky=0;
   const at=(r,c,h)=>{ const w=cell2world(r,c); return {x:w.x, y:cellH(r,c)+h, z:w.z}; };
   const A=at(ar,ac,0.7); const S0={left:cap*0.25};
   T.muzzle(A,a,S0);
@@ -6007,6 +6007,7 @@ function doPairCombo(u, c, t, aim){ if(c.field) return doFieldCombo(u,c);
   if(!BT.headless){ try{ if(window.W2BGM) W2BGM.cue('combo',{owner:o, id:c.id}); }catch(e){} }
   const st=state.stats; if(st){ (st.combo||(st.combo=[0,0]))[o]++; const cb=st.comboBy||(st.comboBy={}); cb[c.name]=(cb[c.name]||0)+1; if(st.atk) st.atk[o]++; }
   const fxq=BT.headless?null:{id:c.id, a:{r:u.r,c:u.c,ty:mon(u).type,mid:u.mid,uid:u.uid}, b:{r:p.r,c:p.c,ty:mon(p).type,mid:p.mid,uid:p.uid}, t:{r:t.r,c:t.c}, cells:ctx.cells.map(q=>({r:q[0],c:q[1]})), hits:ctx.hits.concat(ex.map(q=>q.e)).map(e=>({r:e.r,c:e.c})), shape:c.shape.k, owner:o};
+  const cseq=(!BT.headless&&VIEW&&VIEW.combo)?cmbSeq(fxq):null;   // 2026-12-23 ダメージの数字と倒れる動きは さいごの一撃が当たった時に出す
   const one=(e, d)=>{ const from={r:e.r,c:e.c}; const got=cmbHurt(ctx,e,d); if(!state.units[e.uid]||e.hp<=0) return;
     if(fx.ail){ for(const [k,ch] of fx.ail) cmbAil(ctx,e,k,ch); if(fx.ailOne && !fx.ail.some(([k])=>e[k]>0)){ const L=fx.ail.map(a=>a[0]); cmbAil(ctx,e,L[(Math.random()*L.length)|0]); if(!L.some(k=>e[k]>0)) for(const k of L) cmbAil(ctx,e,k); } }
     if(fx.debuff){ setBuf(e,'dbf',fx.debuff,true); floatText(e.r,e.c,'弱体','#c8b0ff','tag'); }
@@ -6024,7 +6025,7 @@ function doPairCombo(u, c, t, aim){ if(c.field) return doFieldCombo(u,c);
   if(fx.cureAll) for(const a of alive(o)){ let n=0; for(const k of fx.cureAll) if(a[k]>0){ a[k]=0; n++; } if(n) floatText(a.r,a.c,IC('cure')+'浄化','#bfffe0'); }
   if(fx.selfBuff) for(const x of liveT){ setBuf(x,'buf',fx.selfBuff,false); floatText(x.r,x.c,'強化','#ffe680','tag'); }
   if(fx.selfDebuff) for(const x of liveT) setBuf(x,'dbf',fx.selfDebuff,true);
-  if(!BT.headless){ fxq.tch=ctx.tch.slice(); fxq.mv=ctx.mv.slice(); cmbFx(c, fxq); cmbMarks(); }
+  if(!BT.headless){ fxq.tch=ctx.tch.slice(); fxq.mv=ctx.mv.slice(); cmbFx(c, fxq); if(cseq) cseq.play(fxq); cmbMarks(); }
   state.lastCombo={id:c.id, o, dealt:ctx.dealt, hits:ctx.hits.length+ex.length, tch:ctx.tch.length, kills:ctx.kills||0, turn:state.turn, mv:ctx.mv.length, revived:ctx.revived||null};
   toast(`${IC('combo')}${cmbNameR(c)}！ ${mon(u).name}＋${mon(p).name}`);
   afterAction(); return true; }
@@ -6035,8 +6036,13 @@ function cmbBanner(c, q){ if(BT.headless||!ROOT) return; if(!_cmbCi||!_cmbCi.isC
   _cmbCi.innerHTML=`<div class="cb-band"><img class="cb-a" src="${IMG[q.a.mid]||''}" alt=""><div class="cb-nm">${icHTML(cmbNameR(c))}</div><img class="cb-b" src="${IMG[q.b.mid]||''}" alt=""></div>`;
   _cmbCi.className=''; void _cmbCi.offsetWidth; _cmbCi.className='on'+(q.owner===1?' foe':''); clearTimeout(_cmbCiT); _cmbCiT=setTimeout(()=>{ if(_cmbCi) _cmbCi.className=''; }, 1700/SPD()); }
 const CMB_TCH_HEX={burn:0xff7a1a, ice:0x8adfff, water:0x3aa8ff, dry:0xffffff, grow:0x5fd05a, gloom:0xa050ff, lava:0xff5010, snow:0xeef5fa, pit:0xd09a50, raise:0xd09a50, clear:0xfff2a0, flat:0xd8ff8a, crack:0x8adfff};
+// 合体攻撃の間、数字・撃破・お知らせを溜めておき、当たる時(q.hitAt=FX.combo が決める)に出す
+function cmbSeq(q){ const seq={q:{}, after:[], left:1, done:false, miss:{}}; for(const h of q.hits) seq.q[h.r+','+h.c]=[]; _seq=seq; Promise.resolve().then(()=>{ if(_seq===seq) _seq=null; }); const st=state;
+  const flush=(k)=>{ const a=seq.q[k]; if(!a) return; seq.q[k]=null; for(const f of a){ try{ f(); }catch(e){ console.error(e); } } };
+  const finish=()=>{ if(seq.done) return; seq.done=true; if(_seq===seq) _seq=null; const live=state===st&&!!scene; if(live){ q.hits.forEach(h=>animUnitAt(h.r,h.c,'hit',{dx:Math.sign(h.c-q.a.c),dz:Math.sign(h.r-q.a.r),kb:0.42})); for(const k in seq.q) flush(k); for(const f of seq.after.splice(0)){ try{ f(); }catch(e){ console.error(e); } } } for(const u in _hold) if(_hold[u]===seq) delete _hold[u]; if(live) syncUnits(); };
+  return {play(qq){ if(!(qq.hitAt>0)) return finish(); setTimeout(finish, qq.hitAt/SPD()); }}; }
 function cmbFx(c, q){ if(BT.headless) return; cmbBanner(c,q); BT.fxUntil=performance.now()+1500/SPD(); window._cmbFxLog=(window._cmbFxLog||0)+1;
-  if(VIEW&&VIEW.combo){ try{ if(VIEW.combo(q)!=null) return; }catch(e){ console.error('view3d combo',e); } }
+  if(VIEW&&VIEW.combo){ try{ if(window.MonBattleFX) MonBattleFX.rate=SPD(); const T=VIEW.combo(q); if(T!=null){ BT.fxUntil=Math.max(BT.fxUntil||0,performance.now()+T/SPD()); return; } }catch(e){ console.error('view3d combo',e); } }
   const ca=TYPE_HEX[q.a.ty]||0xffe27a, cb=TYPE_HEX[q.b.ty]||0xffe27a; const st=state;
   if(q.field){ fxBeam(q.a.r,q.a.c,ca,{dur:620}); fxBeam(q.b.r,q.b.c,cb,{dur:620}); for(let i=0;i<3;i++) setTimeout(()=>{ if(state===st&&scene){ fxRing(q.a.r,q.a.c,i%2?cb:ca,{max:9,dur:1100,y:0.06}); } }, i*220/SPD()); (q.tch||[]).filter((x,i)=>i%2===0).slice(0,60).forEach(x=>{ const d=Math.max(Math.abs(x.r-q.a.r),Math.abs(x.c-q.a.c)); setTimeout(()=>{ if(state===st&&scene) fxRing(x.r,x.c,CMB_TCH_HEX[x.k]||0xffffff,{max:0.9,dur:520,y:0.05}); }, (300+d*90)/SPD()); }); addShake(0.3); return; }
   fxBeam(q.a.r,q.a.c,ca,{dur:520}); fxRing(q.a.r,q.a.c,ca,{max:1.6,dur:480}); fxBeam(q.b.r,q.b.c,cb,{dur:520}); fxRing(q.b.r,q.b.c,cb,{max:1.6,dur:480});
