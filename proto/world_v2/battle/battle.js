@@ -5352,9 +5352,11 @@ function updateUI(){ if(BT.headless) return;
 function hudHold(){ if(BT.headless||!state) return; const hud=$id('hud'); if(!hud) return;
   const key=innerWidth+'x'+innerHeight; if(hudHold._k!==key){ hudHold._k=key; hudHold._h=0; hud.style.minHeight=''; if(!hudHold._pm) hudHold._need=true; }
   if(state.phase!=='battle'){ return; }
+  const vm=(VIEW&&VIEW.hudMin)?VIEW.hudMin():0;   // 2026-12-24 3Dの場: 下の欄は 技の小窓(battle3d/arena.js)が入る高さより低くしない。オートでも同じ高さ(盤の大きさが変わらない)
+  if(BT.auto&&vm){ hud.style.minHeight=Math.max(vm,hudHold._h||0)+'px'; hudHold._need=true; return; }
   if(BT.auto){ if(hudHold._h||hud.style.minHeight){ hudHold._h=0; hud.style.minHeight=''; } hudHold._need=true; return; }   // オートの間は 帯を小さく(盤を大きく)。手動にもどした時に もう一度測る
   if(hudHold._need && !hudHold._pm){ hudHold._need=false; hudPremeasure(); return; }
-  hud.style.minHeight=''; const h=hud.offsetHeight; if(h>(hudHold._h||0)+1) hudHold._h=Math.min(h, Math.round(innerHeight*0.46));
+  hud.style.minHeight=''; const h=hud.offsetHeight; if(Math.max(h,vm)>(hudHold._h||0)+1) hudHold._h=Math.min(Math.max(h,vm), Math.round(innerHeight*0.46));
   if(hudHold._h){ hud.style.minHeight=hudHold._h+'px'; const mr=hud.querySelector('.mainrow'); if(mr) mr.style.marginTop=Math.max(2, hudHold._h-h+2)+'px'; } }   // 待った・ターン終了の段は いつも帯のいちばん下(押す所が動かない)
 function rosterHTML(){ const L=alive(0).filter(u=>u.r>=0).sort((a,b)=>(b.leader?1:0)-(a.leader?1:0));
   return '<div class="rost">'+L.map(u=>{ const m=mon(u), r=Math.max(0,Math.min(1,u.hp/u.maxhp)); return `<button class="rc${u.acted?' done':''}" data-ru="${u.uid}"><img src="${IMG[u.mid]}" alt=""><span class="rn">${u.leader?LMK():''}${m.name}</span><span class="rb"><span class="rt"><i style="width:${Math.round(r*100)}%;background:${r>0.5?'#4fc46a':(r>0.25?'#e0b040':'#e05040')}"></i></span><b>${Math.ceil(Math.max(0,u.hp))}</b></span></button>`; }).join('')+'</div>'; }
@@ -6044,7 +6046,7 @@ function cmbBanner(c, q){ if(BT.headless||!ROOT) return; if(!_cmbCi||!_cmbCi.isC
   _cmbCi.innerHTML=`<div class="cb-band"><img class="cb-a" src="${IMG[q.a.mid]||''}" alt=""><div class="cb-nm">${icHTML(cmbNameR(c))}</div><img class="cb-b" src="${IMG[q.b.mid]||''}" alt=""></div>`;
   { const nm=_cmbCi.querySelector('.cb-nm'); nm.style.fontSize='min(clamp(22px,5.2vh,40px),calc((100vw - 2*min(84px,16vh) - 50px)/'+(c.name.length*1.06).toFixed(2)+'))'; if(!c.yomi) nm.style.paddingTop='0'; }   /* 長い名前でも 2体の絵が画面に入る */ _cmbCi.className=''; void _cmbCi.offsetWidth; _cmbCi.className='on'+(q.owner===1?' foe':'');
   // 2026-12-23 帯が 当たる所(演出)にかぶらないよう、ねらう相手から遠いほう(盤の上か下)に出す
-  _cmbCi.style.top=''; try{ const cv=renderer.domElement.getBoundingClientRect(), rt=ROOT.getBoundingClientRect(), bd=_cmbCi.getBoundingClientRect(), y=(r,cc)=>{ const w=cell2world(r,cc); return cv.top+(1-new THREE.Vector3(w.x,cellH(r,cc)+0.9,w.z).project(camera).y)/2*cv.height; };
+  _cmbCi.style.top=''; try{ const cv=renderer.domElement.getBoundingClientRect(), rt=ROOT.getBoundingClientRect(), bd={top:rt.top+_cmbCi.offsetTop,height:_cmbCi.offsetHeight} /* 出はじめは縮んでいる(scaleY)ので 動きの前の大きさで測る */, y=(r,cc)=>{ const w=cell2world(r,cc); return cv.top+(1-new THREE.Vector3(w.x,cellH(r,cc)+0.9,w.z).project(camera).y)/2*cv.height; };
     const f=q.t?y(q.t.r,q.t.c):(y(q.a.r,q.a.c)+y(q.b.r,q.b.c))/2, bot=cv.bottom-bd.height-6; if(bd.height>0&&bot>bd.top&&Math.abs(bot+bd.height/2-f)>Math.abs(bd.top+bd.height/2-f)) _cmbCi.style.top=(bot-rt.top)+'px'; }catch(e){}
   clearTimeout(_cmbCiT); _cmbCiT=setTimeout(()=>{ if(_cmbCi) _cmbCi.className=''; }, 1700/SPD()); }
 const CMB_TCH_HEX={burn:0xff7a1a, ice:0x8adfff, water:0x3aa8ff, dry:0xffffff, grow:0x5fd05a, gloom:0xa050ff, lava:0xff5010, snow:0xeef5fa, pit:0xd09a50, raise:0xd09a50, clear:0xfff2a0, flat:0xd8ff8a, crack:0x8adfff};
