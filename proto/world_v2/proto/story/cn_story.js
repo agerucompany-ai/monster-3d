@@ -87,10 +87,10 @@ const cnSub=(k,...mids)=>mids.map(m=>cnFx(m,{hpX:k,atkX:k}));   // 取り巻き(
 const cnHd1=(mid,o)=>cnFx(mid,Object.assign({leader:true,hpX:0.5},o||{}));   // 前は1体だけだった頭
 // 2026-12-21 オーナー「中国編に入ってグリフォと融合できない」→ 同日「絶対仲間のテリオンを選ばないといけないことになってるが、別に自分で育ててるやつでも良いことにしてよ」:
 //  勝負の前に ギリシャ編と同じ「いっしょに出る子／仲間」の窓(grPickTeam)を出す。表の隊(me)は はじめから選んである子で、どの子も外せて 自分の仲間と入れかえられる(両方5体まで=F.cap・1体は必ず)。
-//  外せないのは 自分で動く助っ人(gim.ally のホエリオス・恐竜)だけ。noPick:1 の勝負(37話1戦目・38話)は 表の数まで(入れかえはできる)。えらばなければ今までどおり台本の隊。
+//  外せないのは 自分で動く助っ人(gim.ally のホエリオス・恐竜)だけ。えらばなければ今までどおり台本の隊。
 //  盤にいる子が材料の、覚えた融合(グリフォ＋フォルコン=ブレイグリオなど)はその勝負でできる(cnInit の fusionKnown)。材料がいない台本の融合(ファイアレクス)は起きないだけ
 const CN_SIDE=5;
-function cnPickPlan(F){ F.cap=F.noPick?F.me.length:Math.max(CN_SIDE,F.me.length); }
+function cnPickPlan(F){ F.cap=Math.max(CN_SIDE,F.me.length); }   // 2026-12-25 どの勝負も5体まで(37話1戦目の3体・38話の4体の上限をやめた)
 const CN_F={
   // === 段1 禁区(1〜8話) ===
   c40_01_2:{ep:1,  foe:{n:'ドミニクの隊長', party:[cnHd(1004),...cnSub(1,1039,1036,1059,1042)]}, me:[FALC,BIRI,SNOP,PIRI,KROK], board:'cnVil', look:'grove', ai:{hpX:0.75,atkX:0.6}},   // 隊長(スコルン)とロボット兵(コクワッコ【仮】)・アルマド・オバケロ・パオッコ=台本「相手は五体だぞ」。リュウのビリトラとスノピ・エリーのピリポン・アレクのクロッコが並ぶ
@@ -309,7 +309,7 @@ const cnPalsOn=()=>{ try{ return cnOn()&&!GF()[CN_END]; }catch(e){ return false;
     ids=ids.slice(0,3).filter(Boolean).filter(id=>!CN_PALS.includes(base(id))).concat(CN_PALS); if(ids.join()===FOL.map(f=>f.id).join()) return;
     for(const f of FOL){ f.dead=true; if(f.inst){ if(f.inst.root.parent) scene.remove(f.inst.root); skFree(f.inst.root); } } FOL.length=0;
     ids.forEach((id,i)=>{ const f={id,i,inst:null,x:HERO.x,z:HERO.z,yaw:HERO.yaw,ph:0}; FOL.push(f); monProto(id).then(g=>{ if(f.dead) return; f.inst=monMake(g); f.inst.root.scale.setScalar(0.62); scene.add(f.inst.root); partnerPlace(); }).catch(e=>console.warn('partner',e&&e.message)); }); }; }
-function cnParty5(){ const Pg=window.Progress; if(Pg&&Pg.state&&Pg.state()&&Pg.partyMax()<5) Pg.setPartyMax(5); }   // 連れて歩けるのが5体に(40話版は 15話 封印がとけた所で)
+function cnParty5(){ const Pg=window.Progress; if(!(Pg&&Pg.state&&Pg.state()&&Pg.partyMax()<5)) return; Pg.setPartyMax(5); for(const c of Pg.ranch().slice().sort((a,b)=>(b.lv||1)-(a.lv||1))){ if(Pg.party().length>=5) break; Pg.toParty(c.uid); } }   // 連れて歩けるのが5体に。2026-12-25 オーナー「相手五体やのにこっち4体しか選べない」: どこからも呼ばれておらず ずっと4体だった → 中国編に入ったら5体(空いた所は控えのLvの高い子)
 
 // ---- 選ぶ窓(北欧編の謎が使う。まちがえても選び直せる) ----
 function cnAsk(label,opts){ return new Promise(res=>{ const w=document.createElement('div'); w.id='cnAsk';
@@ -451,7 +451,7 @@ function cnCastSpawn(a,yaw){ const y=groundAt(a.x,a.z); if(a.robo){ a.g=cnRobo()
   else if(a.man){ const M=CN_MAN[a.man], o={n:a.man.replace(/^ドミニクの本隊$/,'ドミニクの隊長'),m:M[0],h:M[1],x:a.x,z:a.z,rot:yaw/DEG,line:'',cast:1,night:1}, g=new THREE.Group(); g.position.set(a.x,y,a.z); g.rotation.y=yaw; scene.add(g); a.n={o,g,x:a.x,z:a.z,r:0.36,yaw,lbl:makeLabel(o.n),ph:Math.random()*6,pi:0,wait:0}; NPCS.push(a.n); }
   else { a.m={o:{id:a.id,h:a.h,r:0,x:a.x,z:a.z,cast:1,see:70,fly:CN_FLY[+a.id]||0},x:a.x,z:a.z,yaw,st:'still',t:0,tx:a.x,tz:a.z,inst:null,want:false,wild:false,rematch:false,r:(CN_CAST.w&&CN_CAST.w.calm)?0.35:Math.min(1.8,0.25+a.h*0.2)}; MONS.push(a.m); } }
 let CN_CAST_T=0;
-function cnCastTick(){ const now=performance.now(); if(now-CN_CAST_T<300) return; CN_CAST_T=now; if(!D||TRANS||ENC||BRIEF) return; if(typeof HERO.x!=='number') return;
+function cnCastTick(){ const now=performance.now(); if(now-CN_CAST_T<300) return; CN_CAST_T=now; if(!ENC&&cnOn()) cnParty5(); if(!D||TRANS||ENC||BRIEF) return; if(typeof HERO.x!=='number') return;
   if(CN_CAST.map!==MAP){ CN_CAST={key:null,map:MAP,L:[],t0:now}; }   // 地図が変わった時、前の地図の子は本体が片づけている
   const w=cnCastWant(), f=GF(); const herd=cnOn()?CN_HERD.filter(h=>h.map===MAP&&!f[h.until]&&(f[h.from]||(cnCur()&&cnCur().id===h.from&&STORY))):[]; const key=(w?w.key:'')+(w&&w.s.F.rounds?'_'+(f[w.s.id+'_r']||0):'')+'|'+herd.map(h=>h.from).join();
   if(key!==CN_CAST.key){ cnCastClear(); CN_CAST.key=key; CN_CAST.t0=now; CN_CAST.w=w; CN_CAST.base=null; if(w) CN_CAST.L=cnCastList(w); for(const h of herd) for(const [id,x,z] of h.L){ if(CN_CAST.L.some(a=>a.id===id)) continue; CN_CAST.L.push({id,h:cnHgt(id),fx:x,fz:z}); } }

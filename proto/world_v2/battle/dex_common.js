@@ -130,8 +130,8 @@ DX.rangeStr=mv=>{ if(mv.target==='map'||mv.target==='self'||mv.target==='fallen'
 
 // ---- 画面の部品 ----
 DX.esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-DX.img=id=>`img/${id}.webp?v=20261217o`;
-DX.big=id=>`../../img/ci/${id}.webp`;
+DX.img=id=>`img/${id}.webp?v=20261225a`;
+DX.big=id=>`../../img/ci/${id}.webp?v=20261225a`;
 DX.tyb=t=>`<span class="tyb" style="background:${DX.TYPE_COL[t]||'#666'}">${t}</span>`;
 DX.tybs=m=>DX.types(m).map(DX.tyb).join('');
 DX.mvTybs=mv=>[mv.type,mv.type2,mv.type3].filter((t,i,arr)=>t&&arr.indexOf(t)===i).map(DX.tyb).join('');   // 2026-10-30 2つ(3つ)のタイプの技はタイプの札を並べる

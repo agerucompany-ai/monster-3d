@@ -2450,7 +2450,7 @@ const MONP={};
 function mon2D(id){   // v3(2026-10-25): 3D がまだ無い/古い子(monsters.json の model3d:false)や読めなかった子は、バトルの絵を立て看板にして出す
   return new Promise(res=>{ const mk=()=>{ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,alphaTest:0.1,depthWrite:false})); sp.position.y=0.5; const g=new THREE.Group(); g.add(sp); return {scene:g,animations:[],flat:true}; };
     const tex=new THREE.TextureLoader().load('../battle/img/'+id+'.webp'+MIMGV(id),()=>res(mk()),undefined,()=>res(mk())); }); }
-const MIMG_VER={2041:'20261217o'};   /* 2026-12-17 描き直した図鑑の絵(同じ名前で差しかえた物)は版名を付けて読み直させる。2041=タイガーベア */ function MIMGV(id){ return MIMG_VER[id]?'?v='+MIMG_VER[id]:''; }
+const MIMG_VER={2041:'20261217o',2007:'20261225a',2072:'20261225a',2081:'20261225a',2082:'20261225a',1048:'20261225a',2046:'20261225a',16:'20261225a'};   /* 2026-12-17 描き直した図鑑の絵(同じ名前で差しかえた物)は版名を付けて読み直させる。2041=タイガーベア */ function MIMGV(id){ return MIMG_VER[id]?'?v='+MIMG_VER[id]:''; }
 const M3D_VERF={1072:'20261220',2059:'20261219',2083:'20261217o',2084:'20261217o',2067:'20261213',1028:'20261213',1053:'20261212',166:'20261212',167:'20261212',2016:'20261212',2061:'20261212',2031:'20261213',1054:'20261210',1055:'20261210',1068:'20261122',1069:'20261122',1070:'20261122',2007:'20261121',2020:'20261121',2030:'20261121',2039:'20261121',2047:'20261121',2077:'20261121',2079:'20261121',2080:'20261121',2081:'20261121',2082:'20261121',2037:'20261121',2045:'20261121',2073:'20261121',2074:'20261121',2078:'20261121'};   // 2026-11-21 作り直した3D
 const MON_SIZE_FIX={1007:0.45,1054:1.3,1028:1.6};   /* 2026-12-13 オーナー「トールガ…大きくして欲しい」: 歩く時もほかの子の1.6倍 */   // 2026-12-10 オーナー「グリフォはBで身体を大きく」: 歩く時の大きさをコグリフの1.3倍に   // 2026-12-03 オーナー「スミヤモの大きさを、フォルンと同じか、それより小さく」(体の長さがフォルンの2.3倍あった)
 const MON_YAW_FIX={1008:0.55,1019:-1.35,1020:-0.6,1023:0.9,1025:1.35,1047:0.6,1051:1,167:1.3,195:1,291:0.7,3291:0.7,290:1.2,2008:1.1,2010:1,2014:1.45,2015:1.2,2018:1.2,2024:1.1,2028:1,2039:1,2044:1,2045:0.8,2047:1.2,2048:1.2,2054:0.4,2055:0.5,2056:1,2058:1,2062:0.7,2064:1,2065:0.9,2027:0.4,2030:0.4,2007:0.4,2073:1.2,2074:0.35,2079:1.2};   // 2026-12-24 横を向いて作られたモデルを正面へ(battle.js の M3D_YAW_FIX と同じ表)
@@ -2881,7 +2881,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   if(e.n){ HERO.yaw=Math.atan2(e.n.x-HERO.x,e.n.z-HERO.z); e.n.yaw=Math.atan2(HERO.x-e.n.x,HERO.z-e.n.z); talkTo(e.n,e.n.o.n+'が勝負をしかけてきた！'); { const sc0=grTrainerScene(e.n); if(sc0&&SC[sc0]&&!(SAVE&&SAVE.flags['seen_'+sc0])){ await sleep(500); bangEl.style.display='none'; talkClose(); await grScene(sc0,e.n); if(SAVE) SAVE.flags['seen_'+sc0]=1; } } }
   if(e.m) toast(e.m.o.toast?e.m.o.toast:e.m.swim?(e.m.o.fuse?'湖のぬし・'+monName(e.m.o.id)+'が、水の中から現れた！':monName(e.m.o.id)+'が、岸に寄ってきた！'):e.m.o.ancient?'古代テリオン・'+monName(e.m.o.id)+'が、こちらを見た！':(e.m.o.boss?monName(e.m.o.id)+'が、嵐の中から現れた！':'野生の'+monName(e.m.o.id)+'が飛び出してきた！'));
   if(e.m&&e.m.o.scene&&SC[e.m.o.scene]&&!(SAVE&&SAVE.flags['seen_'+e.m.o.scene])){ await sleep(500); bangEl.style.display='none'; await storyField(e.m.o.scene); if(SAVE) SAVE.flags['seen_'+e.m.o.scene]=1; }   // 古代テリオン(守り)・ボスに会う場面
-  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261224f');
+  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261225a');
   await new Promise(r=>setTimeout(r,e.n?1300:700)); bangEl.style.display='none'; talkClose();
   flashEl.style.opacity=1; await load; await new Promise(r=>setTimeout(r,350));
   PAUSED=true; flashEl.style.opacity=0; const place=placeAt(HERO.x,HERO.z); STATS.battles=(STATS.battles||0)+1;
@@ -3245,7 +3245,7 @@ const BRIEF_NO={};   // 野生のいない土地(村)
 const briefRegion=id=>MAPC[id]?Promise.resolve(MAPC[id]):fetch('regions/'+id+'.json?v='+REG_VER).then(r=>r.json()).then(j=>(MAPC[id]=j));
 const briefHas=R=>!!(R&&(R.wild||[]).some(w=>!w.ancient&&!w.boss));
 const briefArc=id=>id.startsWith('cn_')?'china':id.startsWith('eg_')?'egypt':id.startsWith('nr_')?'norse':'greece';
-async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261224f'); await MONS_P; return window.MonBattle; }
+async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261225a'); await MONS_P; return window.MonBattle; }
 const BRIEF_TK=['plain','forest','wasteland','sea','water','ruins','lava','snow','gloom'];
 function briefBoards(R){ const B=R.battle, out=[]; const add=(tt,a)=>{ if(!tt||typeof tt!=='string') return; let o=out.find(x=>x.tt===tt); if(!o){ o={tt,areas:[]}; out.push(o); } if(a&&!o.areas.includes(a)) o.areas.push(a); };
   if(!B){ add('meadow'); add('olive'); if(R.terrain&&(R.terrain.streams||[]).length) add('stream','川ぞい'); if(R.terrain&&(R.terrain.coast||[]).length) add('seaside','海ぞい'); return out; }   // 盤の指定が無いマップ(オリーブの丘)は placeAt と同じ(草原・オリーブ畑・小川・海辺)
@@ -4938,6 +4938,7 @@ function grPickTeam(s){ const F=s.F; GR_TEAM=null;
   const blocked=()=>{ const b=new Set(); for(const i of tOn) for(const x of recOf(fixed[i])) b.add(x); return b; };   // 表の融合の子(ビャクガ)を出す時は、その材料の系統の自分の子は出せない
   const sel=new Set(); { const bl=blocked(); for(const u of (SAVE&&Array.isArray(SAVE[TK])?SAVE[TK]:[])){ const c=cand.find(x=>x.uid===u); if(c&&!bl.has(base(c.mid))&&tOn.size+sel.size<cap) sel.add(u); } }
   if(!tOn.size&&!sel.size) fixed.forEach((m,i)=>tOn.add(i));
+  if(F.cap!=null){ const bl=blocked(), ub=new Set([...sel].map(u=>base(cand.find(c=>c.uid===u).mid))); let lack=Math.min(cap-fixed.length, cap-tOn.size-sel.size); for(const c of cand){ if(lack<=0) break; if(sel.has(c.uid)||bl.has(base(c.mid))||ub.has(base(c.mid))) continue; sel.add(c.uid); ub.add(base(c.mid)); lack--; } }   /* 2026-12-25 表の隊が5体に足りない勝負は 自分の仲間(Lvの高い順)で はじめから5体にしておく */
   const img=mid=>'../battle/img/'+mid+'.webp'+MIMGV(mid);
   return new Promise(res=>{ const w=document.createElement('div'); w.id='grTeam';
     w.style.cssText='position:fixed;inset:0;z-index:80;background:rgba(14,20,36,.78);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;font-family:inherit';
@@ -5384,10 +5385,10 @@ const cnSub=(k,...mids)=>mids.map(m=>cnFx(m,{hpX:k,atkX:k}));   // 取り巻き(
 const cnHd1=(mid,o)=>cnFx(mid,Object.assign({leader:true,hpX:0.5},o||{}));   // 前は1体だけだった頭
 // 2026-12-21 オーナー「中国編に入ってグリフォと融合できない」→ 同日「絶対仲間のテリオンを選ばないといけないことになってるが、別に自分で育ててるやつでも良いことにしてよ」:
 //  勝負の前に ギリシャ編と同じ「いっしょに出る子／仲間」の窓(grPickTeam)を出す。表の隊(me)は はじめから選んである子で、どの子も外せて 自分の仲間と入れかえられる(両方5体まで=F.cap・1体は必ず)。
-//  外せないのは 自分で動く助っ人(gim.ally のホエリオス・恐竜)だけ。noPick:1 の勝負(37話1戦目・38話)は 表の数まで(入れかえはできる)。えらばなければ今までどおり台本の隊。
+//  外せないのは 自分で動く助っ人(gim.ally のホエリオス・恐竜)だけ。えらばなければ今までどおり台本の隊。
 //  盤にいる子が材料の、覚えた融合(グリフォ＋フォルコン=ブレイグリオなど)はその勝負でできる(cnInit の fusionKnown)。材料がいない台本の融合(ファイアレクス)は起きないだけ
 const CN_SIDE=5;
-function cnPickPlan(F){ F.cap=F.noPick?F.me.length:Math.max(CN_SIDE,F.me.length); }
+function cnPickPlan(F){ F.cap=Math.max(CN_SIDE,F.me.length); }   // 2026-12-25 どの勝負も5体まで(37話1戦目の3体・38話の4体の上限をやめた)
 const CN_F={
   // === 段1 禁区(1〜8話) ===
   c40_01_2:{ep:1,  foe:{n:'ドミニクの隊長', party:[cnHd(1004),...cnSub(1,1039,1036,1059,1042)]}, me:[FALC,BIRI,SNOP,PIRI,KROK], board:'cnVil', look:'grove', ai:{hpX:0.75,atkX:0.6}},   // 隊長(スコルン)とロボット兵(コクワッコ【仮】)・アルマド・オバケロ・パオッコ=台本「相手は五体だぞ」。リュウのビリトラとスノピ・エリーのピリポン・アレクのクロッコが並ぶ
@@ -5606,7 +5607,7 @@ const cnPalsOn=()=>{ try{ return cnOn()&&!GF()[CN_END]; }catch(e){ return false;
     ids=ids.slice(0,3).filter(Boolean).filter(id=>!CN_PALS.includes(base(id))).concat(CN_PALS); if(ids.join()===FOL.map(f=>f.id).join()) return;
     for(const f of FOL){ f.dead=true; if(f.inst){ if(f.inst.root.parent) scene.remove(f.inst.root); skFree(f.inst.root); } } FOL.length=0;
     ids.forEach((id,i)=>{ const f={id,i,inst:null,x:HERO.x,z:HERO.z,yaw:HERO.yaw,ph:0}; FOL.push(f); monProto(id).then(g=>{ if(f.dead) return; f.inst=monMake(g); f.inst.root.scale.setScalar(0.62); scene.add(f.inst.root); partnerPlace(); }).catch(e=>console.warn('partner',e&&e.message)); }); }; }
-function cnParty5(){ const Pg=window.Progress; if(Pg&&Pg.state&&Pg.state()&&Pg.partyMax()<5) Pg.setPartyMax(5); }   // 連れて歩けるのが5体に(40話版は 15話 封印がとけた所で)
+function cnParty5(){ const Pg=window.Progress; if(!(Pg&&Pg.state&&Pg.state()&&Pg.partyMax()<5)) return; Pg.setPartyMax(5); for(const c of Pg.ranch().slice().sort((a,b)=>(b.lv||1)-(a.lv||1))){ if(Pg.party().length>=5) break; Pg.toParty(c.uid); } }   // 連れて歩けるのが5体に。2026-12-25 オーナー「相手五体やのにこっち4体しか選べない」: どこからも呼ばれておらず ずっと4体だった → 中国編に入ったら5体(空いた所は控えのLvの高い子)
 
 // ---- 選ぶ窓(北欧編の謎が使う。まちがえても選び直せる) ----
 function cnAsk(label,opts){ return new Promise(res=>{ const w=document.createElement('div'); w.id='cnAsk';
@@ -5748,7 +5749,7 @@ function cnCastSpawn(a,yaw){ const y=groundAt(a.x,a.z); if(a.robo){ a.g=cnRobo()
   else if(a.man){ const M=CN_MAN[a.man], o={n:a.man.replace(/^ドミニクの本隊$/,'ドミニクの隊長'),m:M[0],h:M[1],x:a.x,z:a.z,rot:yaw/DEG,line:'',cast:1,night:1}, g=new THREE.Group(); g.position.set(a.x,y,a.z); g.rotation.y=yaw; scene.add(g); a.n={o,g,x:a.x,z:a.z,r:0.36,yaw,lbl:makeLabel(o.n),ph:Math.random()*6,pi:0,wait:0}; NPCS.push(a.n); }
   else { a.m={o:{id:a.id,h:a.h,r:0,x:a.x,z:a.z,cast:1,see:70,fly:CN_FLY[+a.id]||0},x:a.x,z:a.z,yaw,st:'still',t:0,tx:a.x,tz:a.z,inst:null,want:false,wild:false,rematch:false,r:(CN_CAST.w&&CN_CAST.w.calm)?0.35:Math.min(1.8,0.25+a.h*0.2)}; MONS.push(a.m); } }
 let CN_CAST_T=0;
-function cnCastTick(){ const now=performance.now(); if(now-CN_CAST_T<300) return; CN_CAST_T=now; if(!D||TRANS||ENC||BRIEF) return; if(typeof HERO.x!=='number') return;
+function cnCastTick(){ const now=performance.now(); if(now-CN_CAST_T<300) return; CN_CAST_T=now; if(!ENC&&cnOn()) cnParty5(); if(!D||TRANS||ENC||BRIEF) return; if(typeof HERO.x!=='number') return;
   if(CN_CAST.map!==MAP){ CN_CAST={key:null,map:MAP,L:[],t0:now}; }   // 地図が変わった時、前の地図の子は本体が片づけている
   const w=cnCastWant(), f=GF(); const herd=cnOn()?CN_HERD.filter(h=>h.map===MAP&&!f[h.until]&&(f[h.from]||(cnCur()&&cnCur().id===h.from&&STORY))):[]; const key=(w?w.key:'')+(w&&w.s.F.rounds?'_'+(f[w.s.id+'_r']||0):'')+'|'+herd.map(h=>h.from).join();
   if(key!==CN_CAST.key){ cnCastClear(); CN_CAST.key=key; CN_CAST.t0=now; CN_CAST.w=w; CN_CAST.base=null; if(w) CN_CAST.L=cnCastList(w); for(const h of herd) for(const [id,x,z] of h.L){ if(CN_CAST.L.some(a=>a.id===id)) continue; CN_CAST.L.push({id,h:cnHgt(id),fx:x,fz:z}); } }

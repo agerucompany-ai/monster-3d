@@ -21,7 +21,7 @@ function $id(k){ return IS_NODE?null:document.getElementById('mb-'+k); }
 const UI_ICONS=['ally','enemy','area','single','map','atk','heal','burn','poison','freeze','para','dig','cancel','undo','move','combo','cure','revive','elixir','potion','kicrystal','evolve','fuse','fuse3','gem','hint','warn','weak','resist','terrain','leader',
   'clutch','cover','flag','meat1','meat2','meat3','s_insect','s_greek','s_egypt','s_norse','s_china','s_dragon','s_sea','s_yokai','s_night','s_earth'];   // 2026-10-28 戦術v3: 背水・かげ・シリーズ
 function IC(n){ return '\u0001'+n+'\u0002'; }
-const IMG_VER={2041:'20261217o'};   // 2026-12-17 描き直した絵(同じ名前で差しかえ)は版名を付ける。2041=タイガーベア
+const IMG_VER={2041:'20261217o',2007:'20261225a',2072:'20261225a',2081:'20261225a',2082:'20261225a',1048:'20261225a',2046:'20261225a',16:'20261225a'};   // 2026-12-17 描き直した絵(同じ名前で差しかえ)は版名を付ける。2041=タイガーベア
 function icSrc(n){ return CFG.base+CFG.img+'ui/'+n+'.webp'; }
 function LMK(){ return `<i class="lmk" style="background-image:url(${icSrc('leader')})"></i>`; }
 function icTag(n){ return `<img class="ui-ic" src="${icSrc(n)}" alt="">`; }
@@ -1717,8 +1717,7 @@ function cpuTurn(){
     if(i>=units.length){ setTimeout(endTurn, (state.spd?300:450)/SPD()); return; }
     const u=units[i++];
     if(!state.units[u.uid]){ step(); return; }
-    aiOneUnit(u);
-    syncUnits(); updateUI();
+    aiStep(u);
     if(state.phase==='end') return;
     setTimeout(step, 380/SPD());     // 1体ずつ間を置いて見せる(2026-12-21 移動が速くなった分 640→380。攻撃の演出の間は animBusy で待つのは今までどおり)
   }
@@ -1906,6 +1905,7 @@ function aiBestMove(u){
   if(cand.length>1 && Math.random()>aiSkillOf(u)){ cand.sort((a,b)=>b[0]-a[0]); const k=cand[1+((Math.random()*Math.min(3,cand.length-1))|0)]; return [k[1],k[2]]; }   // world_v2: 迷った時は2〜4番目の手
   return best;
 }
+function aiStep(u){ try{ aiOneUnit(u); }catch(e){ stuckNote('ai',e); u.moved=true; u.acted=true; BT.fxUntil=Math.min(BT.fxUntil||0,performance.now()+400); } try{ syncUnits(); updateUI(); }catch(e){ stuckNote('ui',e); } }
 function aiOneUnit(u){
   if(!state.units[u.uid] || state.phase==='end') return;
   if(gimSkip(u)){ if(BT.headless||window._SIM) gimWatchMove(u); u.moved=true; u.acted=true; return; }   // 2026-12-15 休み・見ているだけ
@@ -2113,7 +2113,16 @@ function camBtnSync(){ const b=$id('camAll'); if(b) b.classList.toggle('on', CAM
 function camBtnPlace(topPx){ const b=$id('camAll'); if(!b) return; const on=!!(state&&(state.phase==='place'||state.phase==='battle')); const tp=Math.round(topPx+8)+'px';
   if(b._on!==on){ b._on=on; b.style.display=on?'flex':'none'; } if(b._tp!==tp){ b._tp=tp; b.style.top=tp; } }
 let _frameNo=0;
-function animate(){ if(!BT.loop) return; requestAnimationFrame(animate); _frameNo++; BT.frames=(BT.frames||0)+1; if(renderer){ fit(); applyShake(); applyCamPunch(); if(!fx2Frozen()){ PART.begin(); updateEffects(); tfxUpdate(); PART.flush(); updateAmbient(); if(VIEW){ VIEW.walkPre(); updateSpriteIdle(); VIEW.walkPost(); } else updateSpriteIdle(); } const t=performance.now()*0.001; updateLiquids(t); updateSky(t); updateHL(t); monUniforms(camera,sunLight,monLightLevel([hemiLight,ambLight,sunLight,fillLight])); if(!(VIEW&&VIEW.render&&VIEW.render(scene,camera))) renderer.render(scene,camera);   /* 2026-12-23 ギリシャの場は仕上げ(にじみ・ぼけ・色)つきで描く(battle3d/real.js) */ if(CI3.on) ci3Render(); } }
+// 2026-12-25 オーナー「また動かんエラーになった」: どこか1か所の失敗で 勝負ごと止まらないようにする
+const _stk={}; function stuckNote(k,e){ const t=k+':'+((e&&e.message)||e); _stk[t]=(_stk[t]||0)+1; if(_stk[t]===1) console.error('battle '+k,e); }
+//  見はり: 相手の番・おまかせの番なのに 12秒なにも進まない時は 待ちを外す。それでも5秒進まない時は 次の子の番へ。自分の番で演出の待ちだけ残った時も外す。進化などの場面・画面を離れている間は数えない
+let _wdT=0; const _wd={k:'',n:0};
+function watchTick(){ if(!BT.loop||!state||state.phase!=='battle'||ONLINE||BT.headless||window._SIM||document.hidden){ _wd.n=0; return; }
+  if(document.getElementById('formFx')||document.getElementById('mb-flash')){ _wd.n=0; return; }
+  const S=state.spd, k=[state.turn,state.cur,S&&S.n].concat(Object.values(state.units).map(u=>[u.uid,Math.ceil(u.hp),u.r,u.c,u.moved?1:0,u.acted?1:0].join('.'))).join('|'); if(k!==_wd.k||(state.cur===0&&!BT.auto&&!animBusy())){ _wd.k=k; _wd.n=0; return; }
+  _wd.n++; if(_wd.n===12){ stuckNote('stuck',new Error('turn '+state.turn+' cur '+state.cur)); BT.fxUntil=0; _ff.n=0; _ci.on=false; for(const u in _hold) delete _hold[u]; try{ syncUnits(); updateUI(); }catch(e){ stuckNote('ui',e); } if(state.cur===0&&BT.auto){ BT._autoRun=false; autoTurn(); } }
+  else if(_wd.n===17&&(state.cur===1||BT.auto)){ _wd.n=0; BT._autoRun=false; try{ if(!checkWin()) endTurn(); }catch(e){ stuckNote('next',e); } } }
+function animate(){ if(!BT.loop) return; requestAnimationFrame(animate); _frameNo++; BT.frames=(BT.frames||0)+1; try{ if(renderer){ fit(); applyShake(); applyCamPunch(); if(!fx2Frozen()){ PART.begin(); updateEffects(); tfxUpdate(); PART.flush(); updateAmbient(); if(VIEW){ VIEW.walkPre(); updateSpriteIdle(); VIEW.walkPost(); } else updateSpriteIdle(); } const t=performance.now()*0.001; updateLiquids(t); updateSky(t); updateHL(t); monUniforms(camera,sunLight,monLightLevel([hemiLight,ambLight,sunLight,fillLight])); if(!(VIEW&&VIEW.render&&VIEW.render(scene,camera))) renderer.render(scene,camera);   /* 2026-12-23 ギリシャの場は仕上げ(にじみ・ぼけ・色)つきで描く(battle3d/real.js) */ if(CI3.on) ci3Render(); } }catch(e){ stuckNote('draw',e); } }
 
 // ---- ハイライト(地形に沿う柔らかなマス) ----
 let hlMeshes=[];
@@ -4241,7 +4250,7 @@ function attackFx(att, targets, def, move){ if(BT.headless) return;
   const finish=()=>{ if(seq.done) return; seq.done=true; for(const k in seq.q) flushCell(k); for(const f of seq.after.splice(0)){ try{ f(); }catch(e){ console.error(e); } } for(const u in _hold) if(_hold[u]===seq) delete _hold[u]; syncUnits(); };
   BT.fxUntil=performance.now()+60000;
   const fz=!!att.fz;
-  const play=()=>{ Promise.resolve().then(play0); };   // 2026-10-30: 攻撃の処理(当たる/よけた)が終わってから撃つ(よけた子には それて飛ぶ)
+  const play=()=>{ Promise.resolve().then(()=>{ try{ play0(); }catch(e){ stuckNote('attackFx',e); finish(); BT.fxUntil=performance.now()+300; } }); };   // 2026-10-30: 攻撃の処理(当たる/よけた)が終わってから撃つ(よけた子には それて飛ぶ)
   const useT=TFX.on && !!tfxT(tyFx); const amt=tfxAmt(move, att, tier, big);
   const play0=()=>{ const sp=SPD(); const S=fx3Scale(tier,big);
     for(const x of cells) x.miss=!!(x.uid!=null && seq.miss[x.uid]);
@@ -4276,7 +4285,7 @@ function attackFx(att, targets, def, move){ if(BT.headless) return;
   };
   if(ONLINE && isHost()) pendingFx = {ty, tier, a:[att.r,att.c], ts:targets.map(t=>[t.r,t.c]), mid:att.mid, n:mvName(move), owner:att.owner};
   // 2026-10-29: カットイン(画面を切りかえて 味方=左・敵=右 に並べる)はやめた。大技は盤の上で短く(bigIntro)。メニューの「大技の演出」OFFで すぐ撃つ
-  if(big && cutinOn()) bigIntro(att, move, ty, fz, ()=>cutinAfter(play));
+  if(big && cutinOn()){ try{ bigIntro(att, move, ty, fz, ()=>cutinAfter(play)); }catch(e){ stuckNote('bigIntro',e); cutinAfter(play); } }
   else cutinAfter(play);
 }
 // evolveFx: FX2 版(下の FX2 の節)に移した
@@ -4830,7 +4839,7 @@ function animBusy(){ return cutinBusy() || fxBusy(); }
 function updateEffects(){
   const now=performance.now();
   const sp=SPD(); for(let i=effects.length-1;i>=0;i--){ const e=effects[i]; const t=(now-e.t0)*sp/(e.dur*EFF_SLOW);
-    if(t>=1){ e.cleanup&&e.cleanup(); effects.splice(i,1); } else e.update(t); }
+    try{ if(t>=1){ effects.splice(i,1); e.cleanup&&e.cleanup(); } else e.update(t); }catch(err){ const q=effects.indexOf(e); if(q>=0) effects.splice(q,1); stuckNote('effect',err); } }
 }
 // 地面から岩の棘がせり上がる（地タイプ用）
 // 三日月状の斬撃（風タイプ用）：攻撃者→対象へ薄い弧が飛ぶ
@@ -6450,7 +6459,7 @@ let _loadP=null;
 function setMonsters(list){
   MONSTERS=list; for(const k in MID) delete MID[k]; MONSTERS.forEach(m=>{ MID[m.id]=m; });
   INSECT.clear(); MONSTERS.forEach(m=>{ if(m.archetype==='蟲型') INSECT.add(m.id); });
-  IMG={}; CIHI={}; for(const m of MONSTERS){ IMG[m.id]=CFG.base+CFG.img+m.id+'.webp'+(IMG_VER[m.id]?'?v='+IMG_VER[m.id]:''); IMG[String(m.id)]=IMG[m.id]; CIHI[String(m.id)]=CFG.base+CFG.ci+m.id+'.webp'; }
+  IMG={}; CIHI={}; for(const m of MONSTERS){ IMG[m.id]=CFG.base+CFG.img+m.id+'.webp'+(IMG_VER[m.id]?'?v='+IMG_VER[m.id]:''); IMG[String(m.id)]=IMG[m.id]; CIHI[String(m.id)]=CFG.base+CFG.ci+m.id+'.webp'+(IMG_VER[m.id]?'?v='+IMG_VER[m.id]:''); }
   STORY.owned=MONSTERS.map(m=>m.id);
   buildFuseTables();
 }
@@ -6902,7 +6911,7 @@ function applyPlace(){
   else { BT.mix=P.mix; }
 }
 function playIntro(){ const el=$id('intro'); if(!el) return; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); clearTimeout(playIntro._t); playIntro._t=setTimeout(()=>el.classList.remove('on'),1600); }
-function startLoop(){ if(BT.loop) return; BT.loop=true; animate(); }
+function startLoop(){ if(!_wdT) _wdT=setInterval(watchTick,1000); if(BT.loop) return; BT.loop=true; animate(); }
 
 // ---- おまかせ(自分の手番をAIが動かす) ----
 function autoTurn(){
@@ -6914,7 +6923,7 @@ function autoTurn(){
     if(!BT.auto){ stop(); updateUI(); return; }
     if(i>=units.length){ setTimeout(()=>{ stop(); if(state===tok&&state.phase==='battle'&&state.cur===0&&BT.auto) endTurn(); else updateUI(); },420/SPD()); return; }
     const u=units[i++]; if(!state.units[u.uid]){ step(); return; }
-    aiOneUnit(u); syncUnits(); updateUI(); if(state.phase==='end'){ stop(); return; } setTimeout(step,340/SPD()); };
+    aiStep(u); if(state.phase==='end'){ stop(); return; } setTimeout(step,340/SPD()); };
   setTimeout(step,260/SPD());
 }
 // オートの切り替え: 手動 → オート → オート×2(演出を短く) → 手動
