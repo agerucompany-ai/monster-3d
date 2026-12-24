@@ -195,7 +195,7 @@ P.knowsFusion=(fid)=>{ const pg=prog(); const m=mon(fid); if(!pg||!m||m.role!=='
 function fuseLvOk(fid){ const m=mon(fid); if(!m||m.role!=='fusion'||ANCIENT_FUSIONS.includes(+fid)||!Array.isArray(m.recipe)||m.recipe.length!==2) return false; return m.recipe.every(r=>P.hasLine(r)&&lineLv(baseOf(r))>=FUSE_LV); }
 P.learnFusion=(fid)=>{ const pg=prog(); if(!pg||!mon(fid)) return false; pg.fusions=pg.fusions||{}; if(pg.fusions[+fid]) return false; pg.fusions[+fid]=1; return true; };
 P.fusionLearnCheck=()=>{ return [];   /* 2026-12-06 オーナー「合体攻撃は基本的にジェムでデータを買えるように」: Lvで勝手に覚えるのはやめた(データ商人で買う・落ちているデータを拾う) */ const pg=prog(); if(!pg||!(SAVE&&SAVE.unlock&&SAVE.unlock.fusion)) return []; const out=[]; for(const m of Object.values(MON)) if(isFus(m)&&!(pg.fusions&&pg.fusions[m.id])&&fuseLvOk(m.id)){ P.learnFusion(m.id); out.push(m.id); } return out.sort(byOrd); };   // 今 条件を満たした融合を覚える(覚えた分を返す)
-P.fuseSrc=null;   // 2026-12-22 呼ぶ側(greece_town.html の fuseSrcText)が入れる: その融合のテリオンがボスとして出る所の言葉(「〇〇の××に勝つと覚える」)
+P.monsAll=()=>Object.values(MON); P.fuseSrc=null;   // 2026-12-22 呼ぶ側(greece_town.html の fuseSrcText)が入れる: その融合のテリオンがボスとして出る所の言葉(「〇〇の××に勝つと覚える」)
 P.fuseHint=(fid)=>{ const m=mon(fid); if(!m) return ''; if(P.knowsFusion(fid)) return ''; { let t=''; try{ t=typeof P.fuseSrc==='function'?P.fuseSrc(+fid):''; }catch(e){} if(t) return t; } if(ANCIENT_FUSIONS.includes(+fid)) return '古代テリオンの'+m.name+'に勝つと覚える'; if(!(SAVE&&SAVE.unlock&&SAVE.unlock.fusion)) return '物語で融合を知るまで、まだできない';
   return `町のデータ商人から、ジェム${CFG.dataPrice}で買える(落ちているデータを拾うこともある)`; };
 P.hasForm=(mid)=>{ const m=mon(mid); if(!m) return false; return m.role==='fusion'?P.knowsFusion(mid):P.knowsForm(mid); };

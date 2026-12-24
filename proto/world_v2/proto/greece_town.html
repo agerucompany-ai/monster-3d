@@ -270,7 +270,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 <script src="lib/v83char.js"></script>
 <script src="../chars/viewer/hero_v2.js"></script>
 <script src="../v3/chars/char_v3.js"></script>
-<script src="lib/progress.js?v=20261224d"></script>
+<script src="lib/progress.js?v=20261224e"></script>
 <script src="lib/pay.js"></script>
 <script src="lib/combo_panel.js?v=20261223h"></script>
 <script>
@@ -2907,6 +2907,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   if(TODN==='evening') opt.evening=true;   /* 2026-12-16 プレイ係「7話 台詞は夕方なのに勝負の盤が昼の色」: 夕方の場面の勝負は夕方の盤(battle.js eveningLook) */
   if(TODN==='night'||TODN==='dawn') opt.night=true;   /* 2026-12-14 プレイ係「夜明け前の場面の勝負の盤も昼の明るさ」: 夜明け前も夜の盤 */   // 2026-12-14 本番の点検「7話 発掘場の月夜の場面のすぐ後の野生の勝負で、盤が昼の明るさ」: 夜の場所の勝負は夜の盤(battle.js nightLook)
   if(SAVE&&SAVE.unlock&&!SAVE.unlock.evo) opt.noEvoWhy=true;   /* 2026-11-29 オーナー「最初ではフォルンが進化できないとか表示させなくていい」: 進化を覚える4話までは進化の知らせを出さない */
+  try{ fuseFreeFlash(opt); }catch(err){ console.warn('fuseFree',err&&err.message); }
   let res=null; try{ res=await startBattle(opt); }catch(err){ console.error('battle',err); }
   endEncounter(e,res); }
 const npcKey=n=>'beat_'+n.o.n+'@'+MAP+':'+n.o.x+','+n.o.z;   // 同じ名前の人(ヴィクターの手下)が同じマップに何人もいるので、位置まで含めて記録する
@@ -4874,7 +4875,15 @@ function fuseSrcText(fid){ fid=+fid; if(!FUSE_SRC){ FUSE_SRC={}; const put=(id,t
     try{ for(const k in CN_LEARN_SC){ const st=CN_BY[k]; for(const id of CN_LEARN_SC[k]) put(id,'中国編 第'+(st?st.ep:'?')+'話の物語の中で覚える',-1); } }catch(e){}
     try{ for(const ep in GR_LEARN_FUSE){ const m=GR_LEARN_FUSE[ep], id=typeof m==='string'?grLearnId(m):Progress.fusionOf(m[0],m[1]); if(id) put(id,'ギリシャ編 第'+(typeof grDisp==='function'?grDisp(+ep):ep)+'話の勝負に勝ったあとで覚える',-1); } }catch(e){}
     for(const [k,id,place] of FUSE_BOSS_MAP){ const arc=k.startsWith('cn_')?'中国':k.startsWith('eg_')?'エジプト':k.startsWith('nr_')?'北欧':'ギリシャ'; put(id,arc+'の「'+place+'」にいる古代テリオンの'+monName(id)+'に勝つと覚える',2); } }
-  const o=FUSE_SRC[fid]; return o?o.t:''; }
+  const o=FUSE_SRC[fid]; if(o) return o.t; return fuseFreeOk(fid)?'材料の2体を勝負の中で進化させて、近くに置くとひらめく':''; }
+// 2026-12-24 オーナー「ギラファノとヘラツノがバトルで融合しない」: 倒して覚えるボスも物語のひらめきも無い融合(クワクレスなど)は、覚える所がデータ商人と落とし物しか無かった
+//   → どの勝負でも、材料の2体(2段目以上)がそろえば「ひらめき」で覚える(battle.js の opts.fuseFlash・決まりは物語のひらめきと同じ)
+//   除く: ビャクガ(15話の物語のあと)・ノクスボルトとクロコアウル(主人公を選べる版に取ってある)
+function fuseFreeOk(id){ id=+id; fuseSrcReady(); if(FUSE_SRC[id]||id===2081||id===2082) return false; const m=Progress.mon(id); if(!m||m.role!=='fusion'||!Array.isArray(m.recipe)||m.recipe.length!==2) return false; if(id===2083) return !!GF().c40_15; return true; }
+function fuseSrcReady(){ if(!FUSE_SRC) fuseSrcText(0); }
+function fuseFreeFlash(opt){ const P=window.Progress; if(!opt||!opt.fusionUnlocked||!opt.player||!SAVE||!P||!P.monsAll) return; const known=opt.player.fusionKnown=(opt.player.fusionKnown||[]).slice(), L=(opt.fuseFlash||[]).slice(), hero=SAVE.name||DEFN(SAVE.g);
+  for(const m of P.monsAll()){ if(known.includes(+m.id)||L.some(f=>+f.id===+m.id)||!fuseFreeOk(m.id)) continue; L.push({id:+m.id, who:hero, line:GR_FLASH_SAY[0]}); }
+  if(L.length){ opt.fuseFlash=L; if(!opt.onFuseLearn) opt.onFuseLearn=grFlashLearn; } }
 window.FUSE_DBG={ foesOf:e=>fuseFoesOf(e), learnWin:e=>fuseLearnWin(e), migrate:()=>fuseLearnMigrate(), flashOf:F=>grFlashOf(F), fightOpt:(o,F)=>grFightOpt(o,F), src:id=>fuseSrcText(id), save:()=>SAVE, map:()=>MAP };   // 確かめ用(shots/_tool/chk_learn.py)
 // 2026-11-21 オーナー「ダークレオンも追加したから、どっかで覚える感じに」: その話の勝負に勝ったら覚える融合(名前で引く・データが入るまでは何もしない)。16話=保管庫で闇のボロウルと戦ったあと(闇は後半)
 const GR_LEARN_FUSE={17:[1002,1063], 23:[1031,179]};   /* 23=新13話: ニーナとマルコのイーグリズ(ディーグル＋ベルクマ)を倒すと覚える */   /* 2026-12-03 融合は18話(迷宮)のあとから */    // 16話=ダークレオン(フォルコン＋ヨルフク・ヤマト)。ノクスボルト(ライメイ＋ヨルフク・エリー)・クロコアウル(クロベク＋ヨルフク・アレク)は「主人公をエリー/アレクに選べる版」用に取っておく(GR_LEARN_FUSE_ALT・今は使わない 2026-11-21 オーナー)
