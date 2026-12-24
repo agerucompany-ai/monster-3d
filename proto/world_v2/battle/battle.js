@@ -455,7 +455,7 @@ const GAUGE_HIT = 15, GAUGE_HIT_WEAK = 25;      // 与ダメ: 当てる+15 / 弱
 const GAUGE_TAKEN = 20, GAUGE_TAKEN_LOW = 30;   // 被ダメ: +20 / HP半分以下なら+30
 function gaugeOf(u){ return (u&&u.g)||0; }
 function storyDiff(){ return BT.diff||null; }   // world_v2: 敵の強さ = startBattle の enemy.ai {evo, eg, bossEvo}
-function enemyEvoLeft(){ const D=storyDiff(); if(!D||D.evo==null) return Infinity; const n=(state&&state.stats&&state.stats.evo)?state.stats.evo[1]:0; return Math.max(0,D.evo-n); }   // 章で敵が進化できる残り回数
+function enemyEvoLeft(){ const D=storyDiff(); if(!D||D.evo==null) return Infinity; const n=(state&&state.stats&&state.stats.evo)?state.stats.evo[1]-(D.evo2?(state.evo2N||0):0):0; return Math.max(0,D.evo-n); }   // 章で敵が進化できる残り回数
 function evoNeed(u){ const m=mon(u); return m.evolves_to==null?null:(EVO_GAUGE[m.level]||GAUGE_MAX); }
 function gaugeReady(u){ const n=evoNeed(u); return n!=null && gaugeOf(u)>=n; }
 // 2026-10-29 オーナー「進化は2段構え」: (2) 闘気がたまったら どこでも自分で進化できる(マスに関係なく)。(1) 進化のマスに入ったら 闘気なしで必ず進化(zoneEvolve)
@@ -1510,7 +1510,7 @@ function evolveUnit(u, free, why){
   clearAllStatus(u);                         // 進化すると状態異常は治る
   u.evoT=(state.turn||0)+':'+u.uid;          // この番に進化した印(evoThisTurn)
   u.evo=true;                                // 戦闘中に進化した印(融合の条件)
-  (state.stats||(state.stats={evo:[0,0],fuse:[0,0]})).evo[u.owner]++;
+  (state.stats||(state.stats={evo:[0,0],fuse:[0,0]})).evo[u.owner]++; if(u.owner===1&&(m.level||1)===1&&(storyDiff()||{}).evo2) state.evo2N=(state.evo2N||0)+1;
   u.moved=true;                              // 進化は移動扱い＝この後すぐ攻撃できる(攻撃したら終了)
   firstFormShow('evo',u.owner,[m.id],nm.id);
   evolveFx(u.r,u.c,{from:m.id,to:nm.id,clutch:clutchShow});
@@ -1732,6 +1732,7 @@ function aiCanEvo(u){ return canEverEvolve(u.owner, u.mid, !!u.isBoss); }   // 2
 function canEverEvolve(owner, mid, isBoss){ const m=MID[mid]; if(!m||m.evolves_to==null) return false;
   if(ONLINE) return true;
   if(owner===0){ const nx=MID[m.evolves_to]; if(!nx||nx.role==='fusion') return false; if(BT.plBase||STORY.owned.includes(m.evolves_to)) return true; return STORY.owned.some(id=>MID[id]&&MID[id].level>=2&&MID[id].role!=='fusion'); }   /* 2026-12-22 オーナー「やっぱ進化できんバグ。中段に行ってんのに進化できん」: 物語の勝負など plBase の立たない勝負でも、進化が解禁されていれば(2段目以上の姿を1つでも持っていれば) 連れてきた子は進化できる */   /* 2026-12-21 オーナー「真ん中に行ってるのに進化しないバグ」: どの勝負も一段目から始まる(plBase)ので、連れてきた子は条件(マス・闘気)がそろえば進化できる。持っている姿の表(owned)で止めない */                 // 自分の子: 進化先を持っていれば
+  { const D=storyDiff()||{}; if(D.evo2 && (m.level||1)===1 && !(BT.opts&&BT.opts.enemy&&BT.opts.enemy.evoAt&&+BT.opts.enemy.evoAt.mid===+mid)){ const nx=MID[m.evolves_to]; return !!nx&&nx.role!=='fusion'&&!RETIRED.has(nx.id); } }   // 2026-12-24 オーナー「敵が二段目進化までガンガンするようにしてよ。弱い」: enemy.ai.evo2 の時、相手の1段目の子は 持っている姿・回数に関係なく 必ず2段目まで進化できる(3段目へは今までの決まり)
   if(BT.kind==='wild'){ const D=storyDiff()||{}; if(!D.wildEvo) return false; const nx=MID[m.evolves_to]; if(!nx||nx.role==='fusion'||(BT.noWild&&BT.noWild.has(nx.id))) return false; return enemyEvoLeft()>0; }   // 野生: 進化しない。2026-11-20 オーナー「グリズガルドとかにガンガン進化して欲しい」: enemy.ai.wildEvo の時は 回数(evo)まで進化する
   if(!(BT.enemyOwned && BT.enemyOwned.has(m.evolves_to))) return false;    // 人: その人が進化先を持っている時だけ(enemy.owned / party の evo:true)
   const D=storyDiff()||{}; if(D.eg!=null && !(D.eg>0)) return false; if(D.bossEvo===false && isBoss) return false; return enemyEvoLeft()>0; }
@@ -1754,7 +1755,7 @@ function refreshEvoArea(){ if(!state||BT.evoOn||state.phase!=='battle') return; 
 // 2026-10-29 進化の2段構え(AI): 進化のマスに入れば闘気なしで進化できる子(zoneGo)は、この手番で届くなら闘気を使わずに入る
 function aiZoneGo(u){ const me=u.owner; if(mon(u).level>=2 && TACT.ai.zone2===false) return false; return !u.anc && mon(u).evolves_to!=null && mon(u).role!=='fusion' && aiCanEvo(u) && !!EVO_CELLS.length && !evoZoneOK(u,u.r,u.c) && !(u.leader && mon(u).level>=2 && alive(me).length>1) && !bossHoldOn(u); }   // 2026-10-30: 相手のリーダー・ボスは進化のマスへ向かわない
 function aiZoneReach(u){ if(!aiZoneGo(u) || u.moved || !canMove(u)) return false; return moveTargets(u).move.some(([r,c])=>evoZoneOK(u,r,c)); }
-function wildEvoEarly(u){ return !!(u&&u.owner===1&&BT.kind==='wild'&&state&&(state.turn||1)<3); }   /* 2026-12-22: こちらの子は野生の勝負でも1番目から進化のマスで進化できる(一段目から始まるので) */   /* 2026-12-16 プレイ係「野生の勝負で毎回1行目がこちらの『コグリフ → グリフォ に進化！』」: こちらの子も3番目の番まで進化しない */   /* 2026-12-14 プレイ係「野生の勝負の1行目が『フクピィ → ヨルフク に進化！』」(12/7 オーナー「1ターン目から進化はやめて」): 野生の子は3番目の番まで進化しない */
+function wildEvoEarly(u){ return !!(u&&u.owner===1&&BT.kind==='wild'&&state&&(state.turn||1)<((storyDiff()||{}).evo2?2:3)); }   /* 2026-12-22: こちらの子は野生の勝負でも1番目から進化のマスで進化できる(一段目から始まるので) */   /* 2026-12-16 プレイ係「野生の勝負で毎回1行目がこちらの『コグリフ → グリフォ に進化！』」: こちらの子も3番目の番まで進化しない */   /* 2026-12-14 プレイ係「野生の勝負の1行目が『フクピィ → ヨルフク に進化！』」(12/7 オーナー「1ターン目から進化はやめて」): 野生の子は3番目の番まで進化しない */
 function aiGaugeEvo(u){ if(wildEvoEarly(u)) return false; if(canEvolveHere(u) && aiCanEvo(u) && !aiZoneReach(u)){ evolveUnit(u,false); return true; } return false; }
 function aiSideStart(me){ for(const u of (state.spd?spdMine(me):alive(me)).slice()){ if(u.anc){ u._ancN=0; if(BT.anc&&BT.anc.cd>0) BT.anc.cd--; } if(!aiGaugeEvo(u) && canAwaken(u)) doAwaken(u); } }
 function aiOrder(me){ const fl=leaderOf(1-me); const us=(state.spd?spdMine(me):alive(me)).slice();
