@@ -2866,7 +2866,7 @@ function loadScript(src){ return new Promise((res,rej)=>{ const e=document.creat
 let FXJS_P=null; function fxJsLoad(){ return FXJS_P||(FXJS_P=loadScript('../battle3d/fx.js?v=20261223cb').catch(()=>{ FXJS_P=null; })); }   /* 2026-12-23 演出 fx.js は 2Dの盤でも読む(ファイアレクスの隕石の登場の場面を 2Dの盤にも出す)。読めなくても勝負は始まる */
 let B3D_P=null, B3D_FX=null;   // 3Dの勝負の部品(表 places.js は最初の勝負で・演出と場 fx.js/arena.js は3Dの勝負が初めて要る時に読む)
 async function b3dPick(opt){ if(opt.special) return null; if(!B3D_P) B3D_P=loadScript('../battle3d/places.js?v=20261223q').catch(()=>null); await B3D_P; if(!window.B3D) return null;
-  let zn=''; try{ zn=zoneAt(HERO.x,HERO.z)||''; }catch(err){} const v3=B3D.pick(MAP, zn, {theme:opt.terrainTheme, time:TODN==='ash'?'evening':TODN, arena:opt.b3dArena}); if(!v3) return null;
+  let zn=''; try{ zn=zoneAt(HERO.x,HERO.z)||''; }catch(err){} const v3=B3D.pick(MAP, zn, {theme:opt.terrainTheme, time:opt.tod||(TODN==='ash'?'evening':TODN), arena:opt.b3dArena}); if(!v3) return null;
   if(!B3D_FX) B3D_FX=fxJsLoad().then(()=>{ if(!window.MonBattleFX) throw 0; loadScript('../battle3d/moves_kit.js?v=20261223cb').then(()=>loadScript('../battle3d/moves.js?v=20261224c')).then(()=>loadScript('../battle3d/moves_sig.js?v=20261223cb')).then(()=>loadScript('../battle3d/moves_combo.js?v=20261224a')).then(()=>{ try{ MonBattleFX.mk&&MonBattleFX.kit.ready&&MonBattleFX.mk.warm(); }catch(e){} }).catch(()=>{});   /* 2026-12-23 技ごとの演出(171本)と 合体攻撃30本(moves_combo.js)。読めなければ 前の演出のまま */ return loadScript('../battle3d/arena.js?v=20261225a'); }); if(v3.real&&!window.B3DReal) await Promise.all([loadScript('../battle3d/kit.js?v=20261223q'),loadScript('../battle3d/real.js?v=20261224f')]).catch(()=>{}); try{ await B3D_FX; }catch(err){ B3D_FX=null; return null; } return window.MonBattleView?v3:null; }
 function placeAt(x,z){ if(TER.streamQ(x,z)[0]<8) return 'stream'; if(TER.coastD(x,z)<14) return 'seaside'; for(const e of D.grass.tall){ if(inEll(x,z,[e[0],e[1],e[2]+2,e[3]+2])<1) return 'meadow'; } if(x>-34&&x<46&&z>23&&z<50) return 'olive'; return 'meadow'; }
 function inTown(x,z){ if(!D) return true; if(D.quiet) return D.quiet.some(r=>x>r[0]&&x<r[2]&&z>r[1]&&z<r[3]); return !D.nature; }   // 街のマップは全部が静域。quiet(矩形の列)があればその中だけ静域(アテネ・クレタ 2026-10-25)
@@ -2910,9 +2910,10 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   if(cnOn()&&opt.enemy){ const ai0=opt.enemy.ai||{}; opt.enemy.ai=Object.assign({},ai0,{evo2:1,eg:Math.max(1,+ai0.eg||0)}); }   // 2026-12-24 オーナー「敵が二段目進化までガンガンするようにしてよ。弱い」: 中国編の相手は 1段目の子がみんな2段目まで進化する(闘気も こちらと同じ速さでたまる)
   Object.assign(opt,WORLD.battleOpt||{});
   // 2026-12-17 オーナー「中国編からバトルのシステムも3Dのやつを実装して欲しい」: 中国編の勝負は3Dの場で(ギリシャ・北欧は今の2Dのまま)。どの編を3Dにするか・地図ごとの場は battle3d/places.js(B3D)の1か所
+  { const F=e.gr&&(e.gr.F||(e.gr.s&&e.gr.s.F)); if(F&&F.tod) opt.tod=F.tod; } const TB=opt.tod||TODN;   /* 2026-12-25 勝負ごとの時刻(11話の夜の雪山) */
   try{ const v3=await b3dPick(opt); if(v3) opt.view3d=v3; if(window.B3D) B3D.bigMids=opt.bigMids||null; }catch(err){ console.warn('battle3d',err&&err.message); }
-  if(TODN==='evening') opt.evening=true;   /* 2026-12-16 プレイ係「7話 台詞は夕方なのに勝負の盤が昼の色」: 夕方の場面の勝負は夕方の盤(battle.js eveningLook) */
-  if(TODN==='night'||TODN==='dawn') opt.night=true;   /* 2026-12-14 プレイ係「夜明け前の場面の勝負の盤も昼の明るさ」: 夜明け前も夜の盤 */   // 2026-12-14 本番の点検「7話 発掘場の月夜の場面のすぐ後の野生の勝負で、盤が昼の明るさ」: 夜の場所の勝負は夜の盤(battle.js nightLook)
+  if(TB==='evening') opt.evening=true;   /* 2026-12-16 プレイ係「7話 台詞は夕方なのに勝負の盤が昼の色」: 夕方の場面の勝負は夕方の盤(battle.js eveningLook) */
+  if(TB==='night'||TB==='dawn') opt.night=true;   /* 2026-12-14 プレイ係「夜明け前の場面の勝負の盤も昼の明るさ」: 夜明け前も夜の盤 */   // 2026-12-14 本番の点検「7話 発掘場の月夜の場面のすぐ後の野生の勝負で、盤が昼の明るさ」: 夜の場所の勝負は夜の盤(battle.js nightLook)
   if(SAVE&&SAVE.unlock&&!SAVE.unlock.evo) opt.noEvoWhy=true;   /* 2026-11-29 オーナー「最初ではフォルンが進化できないとか表示させなくていい」: 進化を覚える4話までは進化の知らせを出さない */
   try{ fuseFreeFlash(opt); }catch(err){ console.warn('fuseFree',err&&err.message); }
   let res=null; try{ res=await startBattle(opt); }catch(err){ console.error('battle',err); }
@@ -5403,7 +5404,7 @@ const CN_F={
   // === 段2 四川(9〜16話) ===
   c40_09_2:{ep:9,  foe:{n:'ドミニクの隊長', party:[cnHd(1005),...cnSub(1,1004,1040,1039,1037)]}, me:[FALC,RAPT,BIRI,SNOP,2009], fuse:[FREX], board:'cnVal', look:'desert', gim:{ally:[2009]}, ai:{hpX:0.9,atkX:0.75}},   // 隊長のスコルピオ・スコルン・ロボット兵(ギラクワ・コクワッコ【仮】)・アルマガネ。恐竜(トリケラス)が押し返す=自分で動く
   c40_10_2:{ep:10, foe:{n:'警備ロボット', party:[cnHd(1040),...cnSub(1,1039,1037,1036,1034)]}, me:[FALC,RAPT,BIRI,SNOP,KROK], board:'cnVil', look:'agora', ai:{hpX:0.8,atkX:0.7}},   // 配給トラックの前(小さな勝負)。警備ロボット【仮】=ギラクワ・コクワッコ・アルマガネ・アルマド・ヘラツノ
-  c40_11_2:{ep:11, foe:{n:'野生のゲンシマンモ', party:[cnHd1(2013),...cnSub(1,1063,1062,1065,1066)]}, me:[FALC,BIRI,SNOP,TOMA], own:[LEPA], board:'cnSnow', look:'snow', ai:{hpX:0.52,atkX:0.4}},   // スノピがレパルドに育つ。夜の雪山はヤマトとリュウとトマ(エリーとアレクは村の看病)=こちらはトマのカマコロを入れて4体・相手は夜の山の子(ヨルフク・フクピィ・コモリン・コモリーナ)
+  c40_11_2:{ep:11, foe:{n:'野生のゲンシマンモ', party:[cnHd1(2013),...cnSub(1,1063,1062,1065,1066)]}, me:[FALC,BIRI,SNOP,TOMA], own:[LEPA], board:'cnSnow', look:'snow', tod:'night', ai:{hpX:0.52,atkX:0.4}},   // スノピがレパルドに育つ。夜の雪山はヤマトとリュウとトマ(エリーとアレクは村の看病)=こちらはトマのカマコロを入れて4体・相手は夜の山の子(ヨルフク・フクピィ・コモリン・コモリーナ)
   c40_13_2:{ep:13, foe:{n:'ドミニクの本隊', party:[cnHd(2038),...cnSub(1,1005,1040,1037,1060)]}, me:[FALC,RAPT,BIRI,LEPA,2008], fuse:[FREX], board:'cnPond', look:'desert', gim:{ally:[2008]}, ai:{hpX:0.8,atkX:0.6}},   // 毒の池の堤(ブラキオが自分で動く)。モスノシシ・スコルピオ・ギラクワ・アルマガネ・ボロウル
   c40_14_2:{ep:14, foe:{n:'ドミニクの隊長', party:[cnHd(1037),...cnSub(1,1036,1040,1039,1005)]}, me:[FALC,RAPT,BIRI,LEPA,KROK], own:[RAIGA], board:'cnBrdg', look:'desert', ai:{hpX:1,atkX:0.8}},   // 吊り橋(重い守り)。ビリトラがライガに育つ。アルマガネ・アルマド・ロボット兵(ギラクワ・コクワッコ【仮】)・スコルピオ
   c40_15_2:{ep:15, foe:{n:'ルーカス', party:[cnHd1(1044),...cnSub(1,179,167,1054,1034)]}, me:[FALC,RAIGA,LEPA,RAPT,KROK], board:'cnSeal', look:'agora', ai:{hpX:0.75,atkX:0.6}, rounds:[{m:1},{m:2,me:[FALC,BYAK,RAPT,KROK,PIRI],big:CN_BIG_BYAK,ai:{hpX:0.5,atkX:0.6}}]},   // 父と子(続けて2戦: 2戦目は封印がとけてビャクガ)。オーナー12/19「一騎打ちとかもいらんよ」=ルーカスは マンモガイア・ベルクマ・イリュネ・グリフォ・ヘラツノ、こちらも5体
