@@ -2678,6 +2678,12 @@ function camZoomSet(z){ CAM.zoom=Math.max(ZOOM_MIN,Math.min(ZOOM_MAX,z)); try{ l
 cv.addEventListener('wheel',e=>{ e.preventDefault(); if(CAM.fixed) return; camZoomSet((CAM.zoom||1)*Math.exp(e.deltaY*0.0012)); },{passive:false});
 // 進む向きが +z の地図(村→丘→森、施設→港町→獅子門、雲の道→コリントス→大理石): 出口と着く所の向きをそろえ、進む先がいつも画面の上になるようカメラを反対側に置く
 const CAM_FLIP={oliva_town:0, oliva_hill:0, oliva_maze:0, nafria:1, corinth:0};   /* 2026-12-09 オーナー「横に出たら上に出る」: 23話版の道順(白い都の下の門→雲の山道→コリンタ→大理石の谷)で、出た向きと着いた向きが合わない所が3つあった(白い都を下へ出ると山道の下のはしに上向きで出て、そのまま下へ歩くと白い都へ戻る／コリンタを横へ出ると谷に上向きで出る／谷を上へ出ると獅子門の丘に横向きで出る)。白い都は下へ出るので、雲の山道(camFlip:1)とコリンタ(ここ 1→0)は上から入って下へ進む向きに。コリンタは海(港)が画面の下 */   // 2026-11-20 オーナー「最初はオリーヴァ村が北にあって南に下っていたのに、今は南にオリーヴァ村があって位置関係がおかしい」: オリーヴァ村・丘は北が上にもどす(村=上・丘=下。村の下の出口→丘の上に出る)
+// 2026-12-24 オーナー「四川の村へが下に行ったのに横に出てきてる」: 中国の地図は 出た向き(画面の上下左右)のまま次の地図へ入るように、着いた時に画面の向きを90度きざみで決める(SAVE.viewQ[地図]=0〜3)。ほかの編は今までの上下だけ
+function camQ(){ try{ return (typeof D!=='undefined'&&D&&SAVE&&SAVE.viewQ&&SAVE.viewQ[MAP]!=null)?(SAVE.viewQ[MAP]&3):null; }catch(e){ return null; } }
+function camYawNow(){ const q=camQ(); return q!=null?q*Math.PI/2:(camFlip()?Math.PI:0); }
+let EXIT_OUT=null;   // 出口を踏んだ時の 画面での向き(ラジアン・カメラから見た角度)
+function exitOut(e){ const r=e.r, w=D.walk, x=(r[0]+r[2])/2, z=(r[1]+r[3])/2, S=[[x-w[0],-Math.PI/2],[w[2]-x,Math.PI/2],[z-w[1],Math.PI],[w[3]-z,0]].sort((a,b)=>a[0]-b[0]); return (S[0][0]<=10?S[0][1]:HERO.yaw)-camYawNow(); }
+function viewQSet(to,at){ if(!SAVE||!String(to).startsWith('cn_')) { EXIT_OUT=null; return; } const a=HERO.yaw, out=EXIT_OUT==null?Math.PI:EXIT_OUT; EXIT_OUT=null; SAVE.viewQ=SAVE.viewQ||{}; SAVE.viewQ[to]=((Math.round((a-out)/(Math.PI/2))%4)+4)%4; }
 function camFlip(){ return !!(typeof D!=='undefined'&&D&&((!!(D.camFlip!=null?D.camFlip:CAM_FLIP[MAP]))!==!!(typeof SAVE!=='undefined'&&SAVE&&SAVE.viewFlip&&SAVE.viewFlip[MAP]))&&!(CAM.lv&&CAM.vk>0.01)); }
 // 2026-11-20 オーナー「角度的に写ってない」「見えてない」(迷宮の入口の屋根でヤマトが隠れた): その場の会話(#st.field)の間は、寄って高めから写す。屋根つきの門の中にいたら門の前へ出す
 function camFieldTalk(){ try{ return camFieldTalk0(); }catch(e){ return false; } }
@@ -2691,7 +2697,7 @@ const _camV=new THREE.Vector3(), _camW=new THREE.Vector3();
 // 物にじゃまされていないか(6コマに1回): ヤマトの胸→カメラの線が、地図の物(チャンクの形・草花など小さい物は除く)に当たれば、もう少し起こす。当たらなくなったら少しずつ戻す(戻した角度でも当たらない時だけ)
 const _occRC=new THREE.Raycaster(), _occO=new THREE.Vector3(), _occD=new THREE.Vector3(); let _occList=null, _occBuilt=-1, _occN=0;
 function camOccList(){ if(_occList&&_occBuilt===STATS.built&&_occList.n===chunkRoot.children.length) return _occList; const L=[]; chunkRoot.traverse(o=>{ if(!o.isMesh||o.isInstancedMesh||!o.visible||!o.geometry) return; const m=o.material; if(m&&(m.transparent||m.depthWrite===false)) return; if(!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if(o.geometry.boundingSphere&&o.geometry.boundingSphere.radius<0.9) return; L.push(o); }); L.n=chunkRoot.children.length; _occList=L; _occBuilt=STATS.built; return L; }
-function camHit(fx,fy,fz,fl,pp,d,ox){ _occO.set(HERO.x,HERO.y+0.9,HERO.z); _occD.set(fx+(ox||0),fy+Math.sin(pp)*d,fz+fl*Math.cos(pp)*d).sub(_occO); const len=_occD.length(); if(len<1) return false; _occD.divideScalar(len); _occRC.set(_occO,_occD); _occRC.near=0.6; _occRC.far=len-0.3; const L=camOccList(), sd=L.map(o=>o.material&&o.material.side); for(const o of L) if(o.material&&!Array.isArray(o.material)) o.material.side=THREE.DoubleSide; let h=false; try{ h=_occRC.intersectObjects(L,false).length>0; } finally { L.forEach((o,i)=>{ if(o.material&&!Array.isArray(o.material)) o.material.side=sd[i]; }); } return h; }   // 2026-12-07 カメラが建物の中に入ると、裏向きの面は当たらず起きなかった→両面で当てる
+function camHit(fx,fy,fz,fl,pp,d,ox){ _occO.set(HERO.x,HERO.y+0.9,HERO.z); _occD.set(fx+(ox||0)+Math.round(Math.sin(CAM.yaw))*Math.cos(pp)*d,fy+Math.sin(pp)*d,fz+fl*Math.cos(pp)*d).sub(_occO); const len=_occD.length(); if(len<1) return false; _occD.divideScalar(len); _occRC.set(_occO,_occD); _occRC.near=0.6; _occRC.far=len-0.3; const L=camOccList(), sd=L.map(o=>o.material&&o.material.side); for(const o of L) if(o.material&&!Array.isArray(o.material)) o.material.side=THREE.DoubleSide; let h=false; try{ h=_occRC.intersectObjects(L,false).length>0; } finally { L.forEach((o,i)=>{ if(o.material&&!Array.isArray(o.material)) o.material.side=sd[i]; }); } return h; }   // 2026-12-07 カメラが建物の中に入ると、裏向きの面は当たらず起きなかった→両面で当てる
 function camObjOcc(fx,fy,fz,fl,p,d){ if(CAM.fixed) return CAM.oo||0; if((++_occN)%6) return CAM.oo||0; try{ if(!READY.hero) return 0; const o=CAM.oo||0;
     /* 2026-12-10 白い都(低いカメラの町): カメラのすぐ横(左右3m)に建物がある時も起こす。前は ヤマトまでの線だけ見ていたので、カメラが大きな建物の中・すぐ前に入り、建物の面が画面の半分をふさいでいた。横は1回に片方ずつ見る */
     const city=!!(D&&D.cam&&D.cam.pitch<30), sx=city?((_occN/6)&1?3:-3):0, hit=q=>camHit(fx,fy,fz,fl,q,d)||(city&&camHit(fx,fy,fz,fl,q,d,sx));
@@ -2711,12 +2717,12 @@ function camUpdate(dt){ if(CAM.fixed){ const f=CAM.fixed; camera.position.set(f[
   if(Math.abs(camera.fov-camFov(camera.aspect<1))>0.01) resize();
   const cb=D&&D.cam, bd=cb?(camera.aspect<1?cb.dist:(cb.distW||cb.dist)):camDist(), bp=cb?cb.pitch*DEG:CAM.pitch;
   const tk=sm(0,1,CAM.tk||0); const tw=window.GR_TALKW||0, b0=lerp(bd,lv.dist||bd,vk), hf=2*Math.atan(Math.tan(camera.fov*DEG/2)*camera.aspect), dN=tw>0?(tw*0.62)/Math.tan(hf/2):0; const d=CAM.dist=lerp(CAM.zoom||1,1,tk)*(cb&&bd<camDist()?lerp(1,camDist()/bd,Math.min(1,Math.max(0,CAM.occ||0)/(30*DEG))*(1-tk)):1)*lerp(b0, Math.min(b0*1.9,Math.max(b0*0.68,dN)), tk),   /* 2026-11-20 入れたい幅(大物まで)からカメラの距離 */ p=CAM_AUTO?lerp(lerp(bp,(lv.pitch||45)*DEG,vk),Math.max(bp,58*DEG),tk):bp; const ah=camera.aspect<1?1.6:0.8;   // 主人公を画面の少し下に置く(進む先=北を広く)
-  const fl=camFlip()?-1:1; CAM.yaw=fl<0?Math.PI:0;   // 2026-11-18 オーナー「上に進んだら、画面の下からマップが広がるはず」: 物語で進む向きが南(+z)の地図は、カメラを北から見下ろす(進む先=画面の上)
-  const fx=CAM.tx, fz=CAM.tz-fl*(ah*(1-tk)+vk*(lv.ahead||0)), fy=CAM.ty+0.6+vk*(lv.yOff||0);
-  let pn=p; if(CAM_AUTO&&typeof groundAt==='function'&&!CAM.fixed){ for(let r=4;r<=d;r+=1.5){ const g=groundAt(fx,fz+fl*r); if(g+0.6>fy) pn=Math.max(pn,Math.atan2(g+0.6-fy,r)); } }   /* 2026-12-06 夜 オーナー「全然ついてこれてない」(大理石の谷の南のはしの坂): カメラとヤマトの間に山があると山はだしか写らなかった → 間の地面より上を通るまでカメラを起こす */
+  const yw=camYawNow(), sa=Math.round(Math.sin(yw)), fl=Math.round(Math.cos(yw)); CAM.yaw=yw;   // 2026-11-18 オーナー「上に進んだら、画面の下からマップが広がるはず」: 物語で進む向きが南(+z)の地図は、カメラを北から見下ろす(進む先=画面の上)
+  const aA=ah*(1-tk)+vk*(lv.ahead||0), fx=CAM.tx-sa*aA, fz=CAM.tz-fl*aA, fy=CAM.ty+0.6+vk*(lv.yOff||0);
+  let pn=p; if(CAM_AUTO&&typeof groundAt==='function'&&!CAM.fixed){ for(let r=4;r<=d;r+=1.5){ const g=groundAt(fx+sa*r,fz+fl*r); if(g+0.6>fy) pn=Math.max(pn,Math.atan2(g+0.6-fy,r)); } }   /* 2026-12-06 夜 オーナー「全然ついてこれてない」(大理石の谷の南のはしの坂): カメラとヤマトの間に山があると山はだしか写らなかった → 間の地面より上を通るまでカメラを起こす */
   pn=Math.max(pn,p+(CAM_AUTO?camObjOcc(fx,fy,fz,fl,p,d):0));   /* 2026-12-06 夜 オーナー「マップのカメラ問題深刻」: 地面だけでなく、建物・岩・崖の物がカメラとヤマトの間に入った時も、見えるまでカメラを起こす */
   /* 2026-12-07 オーナー「坂を登るとカメラが異様に近くなって見れない」(白い都はもとが低く近いカメラ。段が前に入ると近いまま真上へ起きていた): 低いカメラの地図(D.cam)は起きる上限を64度にし、起きた分だけふつうの距離まで引く(上の d) */ CAM.occ=(CAM.occ||0)+(Math.min(pn,(cb?(cb.pitch<30?78:64):78)*DEG)-p-(CAM.occ||0))*(1-Math.exp(-dt*4)); const pc=p+Math.max(0,CAM.occ);
-  camera.position.set(fx,fy+Math.sin(pc)*d,fz+fl*Math.cos(pc)*d); camera.lookAt(fx,fy,fz);
+  camera.position.set(fx+sa*Math.cos(pc)*d,fy+Math.sin(pc)*d,fz+fl*Math.cos(pc)*d); camera.lookAt(fx,fy,fz);
   if(!TF&&!CAM.fixed){ camera.updateMatrixWorld(); _camV.set(HERO.x,HERO.y+0.8,HERO.z).project(camera); const sx=_camV.x, sy=_camV.y; if(Math.abs(sx)>0.78||sy>0.6||sy<-0.75){ const ex=(Math.max(-0.78,Math.min(0.78,sx))-sx), ey=(Math.max(-0.75,Math.min(0.6,sy))-sy); _camV.set(sx-ex,sy-ey,_camV.z).unproject(camera); _camW.set(HERO.x,HERO.y+0.8,HERO.z).project(camera).unproject(camera); camera.position.x+=_camV.x-_camW.x; camera.position.z+=_camV.z-_camW.z; CAM.tx+=_camV.x-_camW.x; CAM.tz+=_camV.z-_camW.z; } }   // 念のため: ヤマトが画面のはし(上40%より上・左右のはし)へ出たら、その分カメラをずらす
   POST.U.uFocus.value=d; POST.U.uDof.value=(cb&&cb.dof!=null?cb.dof:D&&D.dof!=null?D.dof:0.25)   /* 2026-12-03 オーナー「モザイクきつい」: ぼかしの標準を森と同じ弱さに */*(1-vk*0.9); }
 
@@ -2835,7 +2841,7 @@ const GR_TIPS=[
 let TIP_I=(Math.random()*GR_TIPS.length)|0;
 function npcTip(n){ n._tk=(n._tk||0)+1; const h=grHintLine(); if(h&&n._tk%2===1) return h; return GR_TIPS[(TIP_I++)%GR_TIPS.length]; }   // 行き先がある時は1回目に道案内、次はこつ(住人ごとに交互)
 function grHintLine(){ try{ if(typeof grOn!=='function'||!grOn()) return null; const s=grCur(); if(!s) return null; const ob=s.wobj||(s.head&&GR_PLAN[s.ep]&&GR_PLAN[s.ep].obj)||null; if(!ob) return null;
-    let dir=''; if(s.kind==='go'){ dir='村の出口の方だよ。'; } else if(s.map===MAP&&s.at&&s.at!=='*'){ const at=Array.isArray(s.at)?s.at[0]:s.at; const p=grCastPt(at); if(p){ const fl=camFlip()?-1:1, dx=(p[0]-HERO.x)*fl, dz=(p[1]-HERO.z)*fl, L=Math.hypot(dx,dz);
+    let dir=''; if(s.kind==='go'){ dir='村の出口の方だよ。'; } else if(s.map===MAP&&s.at&&s.at!=='*'){ const at=Array.isArray(s.at)?s.at[0]:s.at; const p=grCastPt(at); if(p){ const yw=camYawNow(), wx=p[0]-HERO.x, wz=p[1]-HERO.z, dx=wx*Math.cos(yw)-wz*Math.sin(yw), dz=wx*Math.sin(yw)+wz*Math.cos(yw), L=Math.hypot(dx,dz);
         dir=L<8?'もう、すぐそこだよ。':(Math.abs(dz)>=Math.abs(dx)?(dz<0?'この道を、奥の方へ。':'この道を、手前の方へ。'):(dx>0?'右の方へ行ってごらん。':'左の方へ行ってごらん。')); } }
     else if(s.map!==MAP) dir='この先の、別の所だね。';
     const at0=(s.at&&s.at!=='*')?String(Array.isArray(s.at)?s.at[0]:s.at):'';   /* 2026-12-16 プレイ係「住人が画面の目的の文をかぎかっこのまま読み上げる」: 住人は行き先の場所の名前で、自分の言葉で言う */
@@ -3206,8 +3212,8 @@ async function settleMap(ms){ const t0=performance.now(); kickActors();
   while(performance.now()-t0<ms){ streamChunks(HERO.x,HERO.z,40); if(WORLD.pending()===0&&WORLD.modelsPending()===0&&WORLD.npcReady()) break; await sleep(16); } }
 // 地図に初めて入った時の見せ場(2026-12-17 オーナー「恐竜のいるエリアは圧巻なスケールに」): D.intro={from:[x,y,z],look:[x,y,z],hold,t} の遠い所から、主人公のいつものカメラへ寄ってくる。押せばとばせる。2回目からは出さない(旗 intro_<地図>)
 async function mapIntro(id){ const I=D&&D.intro; if(!I||!SAVE||!SAVE.flags||SAVE.flags['intro_'+id]||STORY) return; SAVE.flags['intro_'+id]=1;
-  const cb=D.cam, d=cb?(camera.aspect<1?cb.dist:(cb.distW||cb.dist)):camDist(), pt=(cb?cb.pitch:45)*DEG, fl=camFlip()?-1:1, ah=camera.aspect<1?1.6:0.8;
-  const dz=d*(CAM.zoom||1), E=[HERO.x,HERO.y+0.6+Math.sin(pt)*dz,HERO.z-fl*ah+fl*Math.cos(pt)*dz, HERO.x,HERO.y+0.6,HERO.z-fl*ah], M=I.far||3, S=[E[3]+(E[0]-E[3])*M,E[4]+(E[1]-E[4])*M,E[5]+(E[2]-E[5])*M,E[3],E[4],E[5]],   /* 2026-12-19 オーナー(iPhone)「いきなりマップが横から スタートしたりしてる」: 前は D.intro.from(地図の手前の低い所)から斜め・横向きに見て、主人公へ回りこみながら寄っていた → いつもの向き・角度のまま、同じ線の上を遠く(3倍)から寄るだけ(回らない・傾かない)。from/look は使わない */ hold=(I.hold!=null?I.hold:0.8)*1000, T=(I.t||2.4)*1000;
+  const cb=D.cam, d=cb?(camera.aspect<1?cb.dist:(cb.distW||cb.dist)):camDist(), pt=(cb?cb.pitch:45)*DEG, yw=camYawNow(), sa=Math.round(Math.sin(yw)), fl=Math.round(Math.cos(yw)), ah=camera.aspect<1?1.6:0.8;
+  const dz=d*(CAM.zoom||1), E=[HERO.x-sa*ah+sa*Math.cos(pt)*dz,HERO.y+0.6+Math.sin(pt)*dz,HERO.z-fl*ah+fl*Math.cos(pt)*dz, HERO.x-sa*ah,HERO.y+0.6,HERO.z-fl*ah], M=I.far||3, S=[E[3]+(E[0]-E[3])*M,E[4]+(E[1]-E[4])*M,E[5]+(E[2]-E[5])*M,E[3],E[4],E[5]],   /* 2026-12-19 オーナー(iPhone)「いきなりマップが横から スタートしたりしてる」: 前は D.intro.from(地図の手前の低い所)から斜め・横向きに見て、主人公へ回りこみながら寄っていた → いつもの向き・角度のまま、同じ線の上を遠く(3倍)から寄るだけ(回らない・傾かない)。from/look は使わない */ hold=(I.hold!=null?I.hold:0.8)*1000, T=(I.t||2.4)*1000;
   let skip=false; const sk=()=>{ skip=true; }; addEventListener('pointerdown',sk,true); addEventListener('keydown',sk,true); const t0=performance.now(); CAM.fixed=S.slice();
   try{ for(;;){ await new Promise(r=>requestAnimationFrame(r)); const t=performance.now()-t0; if(skip||t>=hold+T) break; const k=sm(0,1,Math.max(0,(t-hold)/T)); CAM.fixed=S.map((v,i)=>lerp(v,E[i],k)); } }
   finally{ removeEventListener('pointerdown',sk,true); removeEventListener('keydown',sk,true); CAM.tx=HERO.x; CAM.tz=HERO.z; CAM.ty=HERO.y; CAM.fixed=null; } }
@@ -3216,7 +3222,7 @@ async function mapIntro(id){ const I=D&&D.intro; if(!I||!SAVE||!SAVE.flags||SAVE
 function camSnap(){ if(CAM.fixed||!D) return; const tf=window.GR_TALKF; window.GR_TALKF=null; try{ HERO.y=groundAt(HERO.x,HERO.z); if(HERO.root) HERO.root.position.set(HERO.x,HERO.y,HERO.z); U.uHero.value.set(HERO.x,HERO.y,HERO.z); CAM.tx=HERO.x; CAM.tz=HERO.z; CAM.ty=HERO.y; CAM.occ=0; CAM.oo=0; for(let i=0;i<72;i++) camUpdate(0.12); }catch(e){ console.warn('camSnap',e&&e.message); } window.GR_TALKF=tf; }
 async function goMap(to,at){ if(TRANS) return; TRANS=true; const t0=performance.now(); AUTO=null; IN.active=false; IN.sx=IN.sy=0; stick.style.display='none';
   fadeEl.classList.add('on'); await sleep(260); PAUSED=true;
-  await loadMap(to,at); await settleMap(3500); camSnap(); LAST=performance.now(); PAUSED=false; await sleep(40);
+  await loadMap(to,at); viewQSet(to,at); await settleMap(3500); camSnap(); LAST=performance.now(); PAUSED=false; await sleep(40);
   fadeEl.classList.remove('on'); STATS.transMs=performance.now()-t0; await sleep(260); try{ await mapIntro(to); }catch(e){ CAM.fixed=null; } TRANS=false;
   if(D.nature) flag('hill'); flag(to); objUpdate(); saveGame(); showArea(D.name); AREA=D.name; grArrive(); }
 function exitCheck(){ if(TRANS||STORY||ENC||BRIEF||!D||!D.exits) return; for(const e of D.exits){ const r=e.r; if(e.step&&(grCur()||{}).id!==e.step) continue; if(HERO.x>r[0]&&HERO.x<r[2]&&HERO.z>r[1]&&HERO.z<r[3]){
@@ -3226,7 +3232,7 @@ function exitCheck(){ if(TRANS||STORY||ENC||BRIEF||!D||!D.exits) return; for(con
     if(e.todo||(e.need&&!TESTMODE&&!(SAVE&&SAVE.flags[e.need])&&!grExitOk(e))||(e.side&&typeof cnSideExitOk==='function'&&!cnSideExitOk(e))){   /* side=寄り道の地図(ダーインシャン火山)の出口: 物語で今いるはずの地図でない方へは出さない(2026-12-21) */ if(!(exitCheck.t>NOW-2500)){ exitCheck.t=NOW; toast(e.todo?e.todo+'へ。（まだ作っていない）':(e.lock||'まだ進めない')); }
       const cx=(r[0]+r[2])/2, cz=(r[1]+r[3])/2; const dx=HERO.x-cx, dz=HERO.z-cz, L=Math.hypot(dx,dz)||1; moveHero(HERO.x+dx/L*0.5,HERO.z+dz/L*0.5); return; }
     if(briefNeed(e)){ briefAsk(e); return; }   // 初めての土地: 地図の案内(行く/もどる)
-    goMap(e.to,e.at); return; } } }
+    EXIT_OUT=exitOut(e); goMap(e.to,e.at); return; } } }
 
 // ---------------------------------------------------------------- 地図の案内(2026-10-27 オーナー「毎回マップの説明もそのマップが出る前に街で説明があるといいね」)
 //  行き先のマップを表だけで出す(説明文なし): 盤(マップの battle の default/byArea → battle.js の PLACES)・地形ごとの得意/苦手とくちょう(battle.js の TYPE_TERR = 盤のマスの札と同じ表)・
@@ -3294,7 +3300,7 @@ function briefInside(e,R){ const rv=R&&(R.exits||[]).find(x=>x.to===MAP); const 
   const r=e.r, cx=(r[0]+r[2])/2, cz=(r[1]+r[3])/2, s=D.spawn, dx=s[0]-cx, dz=s[1]-cz, L=Math.hypot(dx,dz)||1; return [cx+dx/L*3.5, cz+dz/L*3.5]; }
 async function briefAsk(e){ BRIEF={e}; AUTO=null; IN.active=false; IN.sx=IN.sy=0; stick.style.display='none'; let r='go', R=null;
   /* 2026-11-30 オーナー「Lv4-7 1段目とか盤・戻るとか全部いらない。ただアルカディアの森と表示されれば」: 行く前の札は出さず そのまま行く(着いたら名前だけ) */
-  if(r==='go'){ BRIEF=null; goMap(e.to,e.at); return; }
+  if(r==='go'){ BRIEF=null; EXIT_OUT=exitOut(e); goMap(e.to,e.at); return; }
   const rc=e.r, cx=(rc[0]+rc[2])/2, cz=(rc[1]+rc[3])/2, P=briefInside(e,R); let dx=P[0]-cx, dz=P[1]-cz; const Ln=Math.hypot(dx,dz)||1; dx/=Ln; dz/=Ln;
   const inR=m=>HERO.x>rc[0]-m&&HERO.x<rc[2]+m&&HERO.z>rc[1]-m&&HERO.z<rc[3]+m;
   for(let i=0;i<40&&inR(0.6);i++) moveHero(HERO.x+dx*0.3,HERO.z+dz*0.3); if(inR(0)) WORLD.tp(P[0],P[1]); HERO.yaw=Math.atan2(dx,dz); HERO.speed=0; BRIEF=null; }
@@ -3324,7 +3330,7 @@ function briefFix(){ for(const n of NPCS){ const o=n.o; if(!o.cands) continue; c
 const btViewEl=document.getElementById('btView'); let VIEW_BUSY=false;
 let VIEW_T=0; btViewEl.addEventListener('pointerup',e=>{ if(e.pointerType!=='touch') return; VIEW_T=performance.now(); viewFlipGo(); });   /* 2026-12-16 点検(iPhoneの大きさ・2本の指): 1本目の指で歩きながら2本目の指で「向き」を押しても、ほかの指が置かれている間のタップは click にならず、向きが変わらなかった → 指を離した時(pointerup)にも切りかえる(1本指の時に click と二重にならないように) */
 btViewEl.addEventListener('click',()=>{ if(performance.now()-VIEW_T<700) return; viewFlipGo(); });
-async function viewFlipGo(){ if(VIEW_BUSY||BRIEF||STORY||TRANS||ENC||!D||!SAVE) return; VIEW_BUSY=true; const keep=IN.active?{id:IN.id,ox:IN.ox,oy:IN.oy}:null; IN.active=false; IN.sx=IN.sy=0; stick.style.display='none'; fadeEl.classList.add('on','pass'); await sleep(240); SAVE.viewFlip=SAVE.viewFlip||{}; if(SAVE.viewFlip[MAP]) delete SAVE.viewFlip[MAP]; else SAVE.viewFlip[MAP]=1; try{ saveGame(); }catch(e){} await sleep(60); fadeEl.classList.remove('on','pass'); VIEW_BUSY=false;
+async function viewFlipGo(){ if(VIEW_BUSY||BRIEF||STORY||TRANS||ENC||!D||!SAVE) return; VIEW_BUSY=true; const keep=IN.active?{id:IN.id,ox:IN.ox,oy:IN.oy}:null; IN.active=false; IN.sx=IN.sy=0; stick.style.display='none'; fadeEl.classList.add('on','pass'); await sleep(240); SAVE.viewFlip=SAVE.viewFlip||{}; if(camQ()!=null) SAVE.viewQ[MAP]=(camQ()+2)&3; else if(SAVE.viewFlip[MAP]) delete SAVE.viewFlip[MAP]; else SAVE.viewFlip[MAP]=1; try{ saveGame(); }catch(e){} await sleep(60); fadeEl.classList.remove('on','pass'); VIEW_BUSY=false;
     if(keep&&!IN.active&&pointers.has(keep.id)){ const p=pointers.get(keep.id); IN.active=true; IN.id=keep.id; IN.ox=keep.ox; IN.oy=keep.oy; let dx=p.x-keep.ox, dy=p.y-keep.oy; const L=Math.hypot(dx,dy), M=52; if(L>M){ dx*=M/L; dy*=M/L; } IN.sx=dx/M; IN.sy=dy/M; stick.style.left=keep.ox+'px'; stick.style.top=keep.oy+'px'; knob.style.transform=`translate(${dx}px,${dy}px)`; stick.style.display='block'; } }   /* 2026-12-16 点検(iPhoneの大きさ・タッチ): 走りながら「向き」を押すと、①暗転のあいだ(0.3秒)に置いた指が暗転の幕に吸われて、その指では歩けなかった ②置いたままの指があっても歩きが止まったままだった → 向きの暗転は指を素通りさせ、置いたままの指があれば暗転のあとそのまま歩く */
 function briefHud(){ briefFix(); btViewEl.style.display=btMapEl.style.display=(READY.scene&&D&&!STORY&&!TRANS&&!ENC&&!PAUSED&&!BRIEF)?'block':'none'; }
 // ---- 地図(HUD の「地図」・2026-11-05): 今いる土地を上から見た絵。北が上(カメラと同じ)。地面・道・水・建物・場所の名前・出口の行き先・自分の位置だけ(行き先の印や矢印は出さない)
@@ -3351,15 +3357,15 @@ async function mapShow(){ if(briefEl.classList.contains('on')||!D) return; BRIEF
     if(!inW(p)) continue; if(!labs.some(l=>l.t===a.n)) labs.push({t:a.n,x:p[0],z:p[1]}); }
   const ex=[]; for(const e of D.exits||[]){ if(e.todo||e.step||(e.need&&!(SAVE&&SAVE.flags[e.need]))) continue; let nm=e.to; try{ const R=await briefRegion(e.to); nm=R.name||e.to; }catch(_){ } const r=e.r; if(!ex.some(q=>q.t===nm)) ex.push({t:nm, x:Math.max(w[0],Math.min(w[2],(r[0]+r[2])/2)), z:Math.max(w[1],Math.min(w[3],(r[1]+r[3])/2))}); }
   if(MAP!==id){ BRIEF=null; return; }
-  const FLP=camFlip();   // 2026-12-01 地図の絵も歩く画面と同じ向き(カメラが反対の地図=森・ナフリア・コリントスは180度回す)
-  const pct=(x,z,m)=>{ m=m||0; if(FLP){ x=2*X0+W-x; z=2*Z0+H-z; } return [Math.max(m,Math.min(100-m,(x-X0)/W*100)).toFixed(2),Math.max(m*0.6,Math.min(100-m*0.6,(z-Z0)/H*100)).toFixed(2)]; };
+  const MYW=camYawNow(), MQ=Math.round(MYW/(Math.PI/2))&3, ODD=MQ%2===1;   // 2026-12-01 地図の絵も歩く画面と同じ向き(カメラが反対の地図=森・ナフリア・コリントスは180度回す)
+  const pct=(x,z,m)=>{ m=m||0; const px=x-X0-W/2, pz=z-Z0-H/2, c=Math.round(Math.cos(MYW)), s=Math.round(Math.sin(MYW)), u=(px*c-pz*s)/(ODD?H:W)+0.5, v=(px*s+pz*c)/(ODD?W:H)+0.5; return [Math.max(m,Math.min(100-m,u*100)).toFixed(2),Math.max(m*0.6,Math.min(100-m*0.6,v*100)).toFixed(2)]; };
   const put=[], hit=(p,t)=>put.some(q=>Math.abs(q[0]-p[0])<(q[2]+t.length)*1.9&&Math.abs(q[1]-p[1])<6.5);   // 名前が重なる時は後の方(場所の名前)を出さない
   const L=ex.map(l=>{ const p=pct(l.x,l.z,14); put.push([+p[0],+p[1],l.t.length]); return `<span class="ml mx" style="left:${p[0]}%;top:${p[1]}%">${l.t}</span>`; }).join('')+labs.map(l=>{ const p=pct(l.x,l.z,10); if(hit([+p[0],+p[1]],l.t)) return ''; put.push([+p[0],+p[1],l.t.length]); return `<span class="ml" style="left:${p[0]}%;top:${p[1]}%">${l.t}</span>`; }).join('');
   const hp=pct(HERO.x,HERO.z); const TG=objTarget(); const tp=TG&&pct(TG.x,TG.z,8); if(tp){ const m=Math.min(30,TG.t.length*2.1+4); tp[0]=Math.max(m,Math.min(100-m,+tp[0])).toFixed(2); }   /* 端の札が切れない */
-  briefEl.innerHTML=`<div class="bc mapc" role="dialog"><div class="bh">${BRIEF_IC('map')}<b>${D.name||id}</b></div><div class="mapw" style="aspect-ratio:${W}/${H}"><span class="ml me" style="left:${hp[0]}%;top:${hp[1]}%;transform:translate(-50%,-50%) rotate(${(-HERO.yaw/DEG+(FLP?180:0)).toFixed(0)}deg)"></span>${L}${TG?`<span class="ml tg" style="left:${tp[0]}%;top:${tp[1]}%">${TG.t}</span>`:''}</div>
+  briefEl.innerHTML=`<div class="bc mapc" role="dialog"><div class="bh">${BRIEF_IC('map')}<b>${D.name||id}</b></div><div class="mapw" style="aspect-ratio:${ODD?H:W}/${ODD?W:H}"><span class="ml me" style="left:${hp[0]}%;top:${hp[1]}%;transform:translate(-50%,-50%) rotate(${(-HERO.yaw/DEG+MYW/DEG).toFixed(0)}deg)"></span>${L}${TG?`<span class="ml tg" style="left:${tp[0]}%;top:${tp[1]}%">${TG.t}</span>`:''}</div>
     <div class="btns"><button data-b="close" class="pri">とじる</button></div></div>`;
-  const wrap=briefEl.querySelector('.mapw'); cv.className='mapcv'; cv.style.transform=FLP?'rotate(180deg)':''; wrap.prepend(cv);
-  briefEl.classList.add('on'); briefEl.scrollTop=0; { const bc=briefEl.querySelector('.bc'), cw=bc.clientWidth-28, mh=Math.max(160,innerHeight-190); wrap.style.width=Math.min(cw,mh*W/H)+'px'; }
+  const wrap=briefEl.querySelector('.mapw'); cv.className='mapcv'; cv.style.cssText=ODD?`inset:auto;left:50%;top:50%;width:${(W/H*100).toFixed(2)}%;height:${(H/W*100).toFixed(2)}%;transform:translate(-50%,-50%) rotate(${MQ*90}deg)`:(MQ?'transform:rotate(180deg)':''); wrap.prepend(cv);
+  briefEl.classList.add('on'); briefEl.scrollTop=0; { const bc=briefEl.querySelector('.bc'), cw=bc.clientWidth-28, mh=Math.max(160,innerHeight-190); wrap.style.width=Math.min(cw,mh*(ODD?H/W:W/H))+'px'; }
   const r=await new Promise(res=>{ briefEl.onclick=ev=>{ const b=ev.target.closest('[data-b]'); if(!b) return; ev.stopPropagation(); briefEl.classList.remove('on'); briefEl.onclick=null; res(b.dataset.b); }; });
   if(cv.parentNode) cv.remove(); BRIEF=null; if(r==='info') briefShow(MAP,'info',true); }
 
@@ -7825,7 +7831,7 @@ boot().catch(e=>{ console.error(e); });
 // 盤のバトル(battle.js)の盤の外の木も同じ作りにする: TreeKit.olive(seed, scale) → THREE.Group
 window.TreeKit={ olive(seed,sc){ const save=CUR; CUR={B:new Builder(),cols:[],dyn:[],extra:[]}; FLATG=true; try{ OB.olive({x:0,z:0,s:1,seed:(seed|0)}); } finally{ FLATG=false; }
   const g=new THREE.Group(); CUR.B.build(g); CUR=save; g.traverse(o=>{ if(o.isMesh){ o.userData.liquid=true; o.castShadow=true; } }); g.scale.setScalar(0.24*(sc||1)); return g; } };
-window.WORLD={ prof:{n:0,chunk:0,npc:0,mon:0,render:0,all:0,cam:0,ui:0}, READY, CFG, HERO, CAM, STATS, CHUNKS, MONS, NPCS, DOORS,
+window.WORLD={ camYaw:()=>camYawNow(),  prof:{n:0,chunk:0,npc:0,mon:0,render:0,all:0,cam:0,ui:0}, READY, CFG, HERO, CAM, STATS, CHUNKS, MONS, NPCS, DOORS,
   tp(x,z,yaw){ HERO.x=x; HERO.z=z; if(yaw!=null) HERO.yaw=yaw; CAM.tx=x; CAM.tz=z; HERO.y=groundAt(x,z); CAM.ty=HERO.y; },
   npcReady(){ return NPCS.filter(n=>n.want).every(n=>n.rig); },
   setTime, cam(){}, fixCam(a){ CAM.fixed=a; }, POST, FP, MIDX:()=>MIDX, modelsPending(){ return Object.values(PROPM).filter(p=>!p._done).length; },
