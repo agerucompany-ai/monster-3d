@@ -105,7 +105,16 @@ function camGoal(now){ const st=IN.state, ph=st&&st.phase, g={}; const topPx=(()
   else if(CAM.mode!=='all'&&CAM.anchor){ g.t=CAM.anchor.clone(); g.yaw=CAM.yaw; g.pitch=CAM.pitch; g.dist=portrait()?15:9.5; g.k=5; }
   else { const t=cw((NR-1)/2,(NC-1)/2); t.y=0.3; g.yaw=CAM.yaw-YAW0; g.pitch=Math.max(CAM.pitch,portrait()?(RL()?0.93:1.0):0.74); g.t=t; g.dist=fitDist(boardPts(-0.5,NR-0.5,true),g.yaw,g.pitch,t,lim); g.k=4; }
   g.dist*=CAM.zoom; g.t.x+=CAM.panx; g.t.z+=CAM.panz; return g; }
-function camTick(w,h){ cam=IN.camera; VW=w; VH=h; const now=performance.now(), raw=CAM.last?(now-CAM.last)/1000:0.016, dt=Math.min(0.1,raw); CAM.last=now;
+// 2026-12-25 オーナー「自分がリーダーのテリオンになりきって、目線をリーダーテリオンにして、バトルできるモードが欲しい」
+//   LV: 目の位置=リーダーの頭・自分の体は写さない。1本指=見まわす・2本指=広く/せまく。右のカメラのボタン=盤の全体と切りかえ(BT.leadTop)
+const LV={ yaw:Math.PI, pitch:-0.2, fov:1, x:0,y:0,z:0, on:false, uid:null, hid:null };
+function leadUnit(){ const b=IN&&IN.BT, st=IN&&IN.state; if(!b||!b.lead||b.leadTop||b.auto||!st||st.phase!=='battle') return null; for(const k in st.units){ const u=st.units[k]; if(u.owner===0&&u.leader&&u.hp>0) return IN.sprites[u.uid]?u:null; } return null; }
+function leadFace(){ const st=IN.state, me=leadUnit(); if(!me) return; let t=null; for(const k in st.units){ const u=st.units[k]; if(u.owner===1&&(!t||u.leader)) t=u; } if(!t) return; const a=unitPos(me.uid), b=unitPos(t.uid); if(a&&b){ LV.yaw=Math.atan2(b.x-a.x,b.z-a.z); LV.pitch=-0.2; } }
+function leadOff(){ if(LV.hid){ LV.hid.visible=true; LV.hid=null; } if(LV.on){ LV.on=false; LV.uid=null; CAM.cur=null; cam.fov=BASE_FOV; cam.updateProjectionMatrix(); const SG=RL()?RL().secs:SECT; if(SG) for(const q of SG) if(q) q.visible=true; } }
+function leadTick(u,dt){ const s=IN.sprites[u.uid], g=s.grp, h=clamp(unitTall(u.uid),1,3.2), ty=g.position.y+Math.max(1.25,h*0.95); if(!LV.on||LV.uid!==u.uid){ const f=!LV.on; LV.on=true; LV.uid=u.uid; LV.x=g.position.x; LV.y=ty; LV.z=g.position.z; if(f) leadFace(); }
+  if(LV.hid&&LV.hid!==g) LV.hid.visible=true; LV.hid=g; g.visible=false; const k=1-Math.exp(-dt*12); LV.x+=(g.position.x-LV.x)*k; LV.y+=(ty-LV.y)*k; LV.z+=(g.position.z-LV.z)*k; const gy=H(LV.x,LV.z)+0.9; const y=Math.max(LV.y,gy), cp=Math.cos(LV.pitch);
+  const fv=(portrait()?68:52)*LV.fov; if(Math.abs(cam.fov-fv)>0.01||cam.near!==0.1){ cam.fov=fv; cam.updateProjectionMatrix(); } cam.position.set(LV.x,y,LV.z); cam.lookAt(LV.x+Math.sin(LV.yaw)*cp,y+Math.sin(LV.pitch),LV.z+Math.cos(LV.yaw)*cp); cam.updateMatrixWorld(); if(RL()) RL().tick(cam); farSync(); const SG=RL()?RL().secs:SECT; if(SG) for(const q of SG) if(q&&!q.visible) q.visible=true; }
+function camTick(w,h){ cam=IN.camera; VW=w; VH=h; { const n0=performance.now(), u=leadUnit(); if(u){ const d=Math.min(0.1,CAM.last?(n0-CAM.last)/1000:0.016); CAM.last=n0; leadTick(u,d); return 8; } leadOff(); } const now=performance.now(), raw=CAM.last?(now-CAM.last)/1000:0.016, dt=Math.min(0.1,raw); CAM.last=now;
   const g=camGoal(now), c=CAM.cur||(CAM.cur={x:g.t.x,y:g.t.y,z:g.t.z,yaw:g.yaw,pitch:g.pitch,dist:g.dist});
   const k=1-Math.exp(-dt*(g.k||5)); let dy=g.yaw-c.yaw; while(dy>Math.PI) dy-=Math.PI*2; while(dy<-Math.PI) dy+=Math.PI*2;
   c.x+=(g.t.x-c.x)*k; c.y+=(g.t.y-c.y)*k; c.z+=(g.t.z-c.z)*k; c.yaw+=dy*k; c.pitch+=(g.pitch-c.pitch)*k; c.dist+=(g.dist-c.dist)*k;
@@ -280,9 +289,10 @@ function subTick(sc){ const st=IN.state, BT=IN.BT, hud=document.getElementById('
   let g=u.g; if(u.g2){ let m=clamp((t-u.mv[0])/u.mv[1],0,1); m=m*m*(3-2*m); g={t:{},yaw:u.yaw,pitch:u.g.pitch+(u.g2.pitch-u.g.pitch)*m,dist:u.g.dist+(u.g2.dist-u.g.dist)*m}; for(const n of ['x','y','z']) g.t[n]=u.g.t[n]+(u.g2.t[n]-u.g.t[n])*m; } else g=Object.assign({},g,{dist:g.dist*(1-0.1*clamp((t-u.t)/1200,0,1))});   // じわっと寄る
   subPlace(c,g); const gy=H(c.position.x,c.position.z)+0.35; if(c.position.y<gy){ c.position.y=gy; c.lookAt(g.t.x,g.t.y,g.t.z); c.updateMatrixWorld(); }
   const keep=new Set(u.L.concat(u.to||[]).map(z=>String(z.uid))), au=R.shadowMap.autoUpdate, gv=IN.gridGroup.visible, ov=OVL?OVL.visible:false; R.shadowMap.autoUpdate=false; IN.gridGroup.visible=false; if(OVL) OVL.visible=false; const bs=[]; const off=b=>{ if(b&&b.visible){ b.visible=false; bs.push(b); } };
+  const lh=LV.hid; if(lh) lh.visible=true;
   for(const id in IN.sprites){ const z=IN.sprites[id]; off(z.bar); off(z.lsp); off(z.ring); off(z.disc); off(z.lring); if(u.solo&&!keep.has(id)) off(z.grp); }   // 名札・体力の棒・足もとの輪は 盤だけに。出す子の正面のカットでは 手前に立つほかの子を写さない
   try{ if(RL()) RL().setCut([c.position.x,c.position.y,c.position.z],[g.t.x,g.t.y,g.t.z],1.1); R.setViewport(0,0,W/pr,HH/pr); if(!(RL()&&RL().renderSub&&RL().renderSub(sc,c,W,HH))) R.render(sc,c); SUB.cx.drawImage(cv,0,cv.height-HH,W,HH,0,0,W,HH); SUB.drawn=(SUB.drawn||0)+1; if(!SUB.on){ SUB.on=true; el.style.display='block'; } }
-  finally{ for(const b of bs) b.visible=true; R.shadowMap.autoUpdate=au; IN.gridGroup.visible=gv; if(OVL) OVL.visible=ov; if(RL()) RL().setCut(null); R.setRenderTarget(null); R.setViewport(0,0,cv.width/pr,cv.height/pr); } }
+  finally{ for(const b of bs) b.visible=true; if(lh&&LV.hid===lh) lh.visible=false; R.shadowMap.autoUpdate=au; IN.gridGroup.visible=gv; if(OVL) OVL.visible=ov; if(RL()) RL().setCut(null); R.setRenderTarget(null); R.setViewport(0,0,cv.width/pr,cv.height/pr); } }
 function subEnd(){ subHide(); SUB.sc=null; SUB.until=0; SUB.pt=0; SUB.k=''; if(SUB.el){ SUB.el.remove(); SUB.el=null; } }
 X.CAM=CAM; X.camMode=camMode; X.shotSide=shotSide; X.shotOrbit=shotOrbit;
 
@@ -290,18 +300,18 @@ function wireTouch(cv){ if(WIRED===cv) return; WIRED=cv; const pt=new Map(); let
   cv.addEventListener('pointerdown',e=>{ if(!ACTIVE) return; if(CAM.shot) shotEnd(); if(e.isPrimary){ pt.clear(); pinch=null; } pt.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pt.size===1){ drag={x:e.clientX,y:e.clientY,on:false}; CV().dragged=false; } else if(pt.size===2){ const [p,k]=[...pt.values()]; pinch={d:Math.hypot(p.x-k.x,p.y-k.y)||1,z:CAM.zoom,cx:(p.x+k.x)/2,cy:(p.y+k.y)/2}; drag=null; CV().dragged=true; IN.noLongPress(); } },true);
   cv.addEventListener('pointermove',e=>{ if(!ACTIVE||!pt.has(e.pointerId)) return; pt.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(pinch&&pt.size>=2){ const [p,k0]=[...pt.values()]; const dd=Math.hypot(p.x-k0.x,p.y-k0.y)||1; CAM.zoom=clamp(pinch.z*pinch.d/dd,0.4,1.7); const cx=(p.x+k0.x)/2, cy=(p.y+k0.y)/2, mx=cx-pinch.cx, my=cy-pinch.cy; pinch.cx=cx; pinch.cy=cy;
+    if(pinch&&pt.size>=2){ const [p,k0]=[...pt.values()]; const dd=Math.hypot(p.x-k0.x,p.y-k0.y)||1; if(LV.on){ LV.fov=clamp((pinch.f||(pinch.f=LV.fov))*pinch.d/dd,0.55,1.35); return; } CAM.zoom=clamp(pinch.z*pinch.d/dd,0.4,1.7); const cx=(p.x+k0.x)/2, cy=(p.y+k0.y)/2, mx=cx-pinch.cx, my=cy-pinch.cy; pinch.cx=cx; pinch.cy=cy;
       const k=(CAM.cur?CAM.cur.dist:12)/Math.max(300,VH)*0.9, yw=CAM.cur?CAM.cur.yaw:0; CAM.panx=clamp(CAM.panx-(Math.cos(yw)*mx+Math.sin(yw)*my)*k,-6,6); CAM.panz=clamp(CAM.panz-(-Math.sin(yw)*mx+Math.cos(yw)*my)*k,-8,8); CAM.shot=null; return; }
     if(!drag) return; if(!IN.state||IN.state.phase==='place') return;   // 並べる間は 1本指で回さない
     const mx=e.clientX-drag.x, my=e.clientY-drag.y; if(!drag.on){ if(Math.hypot(mx,my)<14) return; drag.on=true; CV().dragged=true; IN.noLongPress(); CAM.shot=null; }
-    CAM.yaw-=mx*0.0075; CAM.pitch=clamp(CAM.pitch+my*0.005,0.18,1.35); drag.x=e.clientX; drag.y=e.clientY; },true);
+    if(LV.on){ LV.yaw+=mx*0.0055; LV.pitch=clamp(LV.pitch+my*0.004,-1.1,0.6); drag.x=e.clientX; drag.y=e.clientY; return; } CAM.yaw-=mx*0.0075; CAM.pitch=clamp(CAM.pitch+my*0.005,0.18,1.35); drag.x=e.clientX; drag.y=e.clientY; },true);
   const up=e=>{ pt.delete(e.pointerId); if(pt.size<2) pinch=null; if(pt.size===0) drag=null; }; cv.addEventListener('pointerup',up,true); cv.addEventListener('pointercancel',up,true);
   cv.addEventListener('wheel',e=>{ if(!ACTIVE) return; e.preventDefault(); CAM.zoom=clamp(CAM.zoom*Math.exp(e.deltaY*0.0012),0.4,1.7); },{passive:false}); }
 
 // ------------------------------------------------------------ 触った所のマス・子(光線を地面までたどる)
 function pickAt(px,py){ cam=IN.camera; const rc=IN.renderer.domElement.getBoundingClientRect(); const nx=((px-rc.left)/rc.width)*2-1, ny=-((py-rc.top)/rc.height)*2+1; const o=cam.position, d=new THREE.Vector3(nx,ny,0.5).unproject(cam).sub(o).normalize();
   const sp=IN.sprites, st=IN.state, us=[], seen={}, cyl=[]; let cell=null;
-  for(const uid in sp){ const s=sp[uid]; if(!st.units[uid]) continue; const h=(s.m3d&&s.m3d.h)||s.sc||1; cyl.push({uid:+uid,x:s.grp.position.x,y:s.grp.position.y,z:s.grp.position.z,h:h*1.02,r:clamp(h*0.36,0.3,0.62)}); }
+  for(const uid in sp){ const s=sp[uid]; if(!st.units[uid]||(LV.on&&+uid===LV.uid)) continue; const h=(s.m3d&&s.m3d.h)||s.sc||1; cyl.push({uid:+uid,x:s.grp.position.x,y:s.grp.position.y,z:s.grp.position.z,h:h*1.02,r:clamp(h*0.36,0.3,0.62)}); }
   const p=new THREE.Vector3(); for(let t=0.5;t<160;t+=0.06){ p.copy(o).addScaledVector(d,t);
     for(const k of cyl){ if(!seen[k.uid]&&p.y>=k.y&&p.y<=k.y+k.h&&Math.hypot(p.x-k.x,p.z-k.z)<k.r){ seen[k.uid]=1; us.push(k.uid); } }
     if(p.y<=H(p.x,p.z)){ const c=Math.round(p.x+(NC-1)/2), r=Math.round(p.z+(NR-1)/2); if(r>=0&&c>=0&&r<NR&&c<NC) cell=[r,c]; break; } }
@@ -505,7 +515,8 @@ const MV=window.MonBattleView={ X,
       // 体の大きさ: 古代・ボスは3Dの場で大きく見せる(四神・テンリュウ)。battle.js の決まった大きさ k に掛ける
       // 体の大きさ: 3Dの場では どの子も大きめに(2026-12-19 見本A=1体が1マスをほぼうめる)。古代・ボスは さらに大きく(四神・テンリュウ)。battle.js の決まった大きさ k に掛ける
       sizeK(u,k){ const b=B3D.BIG[+u.mid]; if(u.anc||u.isBoss) return k*Math.max(B3D.BIG_ANC,b||0)*UNIT_BIG; const m=B3D.bigMids&&B3D.bigMids[+u.mid]; if(m&&u.owner===0) return k*m*UNIT_BIG; return k*(UNIT_K-0.3*clamp((k-1)/0.75,0,1)); }   /* 小さい子ほど大きくする(1段目 0.9→1.35・2段目 1.0→1.5・3段目/融合 1.35→1.84・3体融合 1.75→2.1) */,   /* bigMids=こちらの大きい子(ビャクガ) */
-      end(){ try{ subEnd(); SUB.bad=0; shotEnd(); if(RL()) RL().end(); }catch(e){ console.warn('b3d real end',e&&e.message); } ACTIVE=false; try{ { const g=farOf(); if(g){ g.visible=true; g.position.y=0; } FARG=null; } BLK=null; TIDY=0; disposeTree(OVL); disposeTree(PROPS); OVL=PROPS=null; SECT=null; MAT={}; const R=IN.renderer; if(R&&KEEP){ if(R.getPixelRatio()!==KEEP.pr) R.setPixelRatio(KEEP.pr); } KEEP=null; if(IN.lights&&IN.lights.sun) IN.lights.sun.castShadow=true;
+      leadFace, get lead(){ return LV; },
+      end(){ try{ leadOff(); LV.on=false; subEnd(); SUB.bad=0; shotEnd(); if(RL()) RL().end(); }catch(e){ console.warn('b3d real end',e&&e.message); } ACTIVE=false; try{ { const g=farOf(); if(g){ g.visible=true; g.position.y=0; } FARG=null; } BLK=null; TIDY=0; disposeTree(OVL); disposeTree(PROPS); OVL=PROPS=null; SECT=null; MAT={}; const R=IN.renderer; if(R&&KEEP){ if(R.getPixelRatio()!==KEEP.pr) R.setPixelRatio(KEEP.pr); } KEEP=null; if(IN.lights&&IN.lights.sun) IN.lights.sun.castShadow=true;
           for(const m of IN.gridGroup.children){ if(m.userData&&m.userData.labHide){ m.userData.labHide=0; m.visible=true; } } const b=document.getElementById('mb-camAll'); if(b) b.classList.remove('on'); X.unitGlow=0; }catch(e){} } };
     return V; } };
 })();

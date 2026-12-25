@@ -1685,6 +1685,11 @@ function foeFuseTick(u){ const F=BT.opts&&BT.opts.enemy&&BT.opts.enemy.fuseAt; i
 function foeEvoCan(u){ const F=BT.opts&&BT.opts.enemy&&BT.opts.enemy.evoAt; return !!(F&&state&&state.phase==='battle'&&!state.foeEvoDone&&u&&u.owner===1&&!u.anc&&u.mid===+F.mid&&MID[u.mid]&&MID[u.mid].evolves_to!=null&&MID[MID[u.mid].evolves_to]); }
 function foeEvoRun(u){ if(!foeEvoCan(u)||!state.units[u.uid]) return false; state.foeEvoDone=1; if(u.hp<1) u.hp=1; return !!scrForce(()=>evolveUnit(u,true,'script')); }
 function foeEvoTick(u){ if(!foeEvoCan(u)) return; const F=BT.opts.enemy.evoAt; if(!(u.hp<=u.maxhp*(F.hp||0.5) || (F.turn&&state.turn>=F.turn))) return; if(BT.headless||window._SIM) foeEvoRun(u); else setTimeout(()=>{ if(foeEvoRun(u)){ u.moved=false; syncUnits(); if(typeof updateUI==='function') updateUI(); } },500); }
+// 2026-12-25 リーダー目線: 自分が動かすのはリーダーだけ。仲間は自分で考えて動く(おまかせと同じ考え方)。カメラは battle3d/arena.js の LV
+function leadOn(){ return !!(BT.lead&&VIEW&&!ONLINE&&!BT.headless&&!window._SIM); }
+function leadSet(v){ BT.lead=!!v; BT.leadTop=false; try{ localStorage.setItem('mb_lead',v?'1':'0'); }catch(e){} const u=state&&state.spd&&state.units[state.spd.cur]; if(state&&state.phase==='battle'&&state.cur===0&&!BT.auto&&u&&leadOn()&&!u.leader&&!u.acted) leadAlly(u); updateUI(); }
+function leadAlly(u){ const st=state, n=st.spd.n; if(BT._ally) return; BT._ally=true; pickEnabled=false; clearSel(); updateUI(); const live=()=>state===st&&st.phase==='battle'&&st.spd&&st.spd.n===n&&st.cur===0; const out=()=>{ BT._ally=false; pickEnabled=true; };
+  let did=false; aiSideStart(0); const step=()=>{ if(!live()){ out(); return; } if(BT.auto){ out(); autoTurn(); return; } if(animBusy()){ setTimeout(step,90); return; } if(!did){ did=true; if(checkWin()){ out(); return; } if(state.units[u.uid]) aiStep(u); if(state.phase==='end'){ out(); return; } setTimeout(step,420); return; } out(); endTurn(); }; setTimeout(step,350); }
 function spdAct(u){ const S=state.spd;
   repairBoard(); if(!state.units[u.uid]){ u.sdone=true; spdNext(); return; }
   S.cur=u.uid; S.n++; state.cur=u.owner;
@@ -1701,7 +1706,7 @@ function spdAct(u){ const S=state.spd;
   if(window._SIM || BT.headless) return;
   if(state.gim&&gimAct(u)){ S.last=u.owner; return; }   // 2026-12-15 中国編24話版のしかけ
   const sw=S.last!==u.owner; S.last=u.owner;
-  if(u.owner===0){ undoStack=[]; if(sw) showBanner('あなたの番'); clearSel(); updateUI(); if(BT.auto) autoTurn(); else selectUnit(u); }
+  if(u.owner===0){ undoStack=[]; if(sw) showBanner('あなたの番'); clearSel(); updateUI(); if(BT.auto) autoTurn(); else if(leadOn()&&!u.leader) leadAlly(u); else selectUnit(u); }
   else { clearSel(); updateUI(); setTimeout(cpuTurn, 200); } }
 
 // ======================= AI（両陣営共通: リーダーを狙う・守る／進化エリア／融合） =======================
@@ -2108,7 +2113,7 @@ function camWire(cv){
   cv.addEventListener('wheel', e=>{ if(!camOn()) return; e.preventDefault(); CAMV.uz=Math.max(1,Math.min(CAM_ZMAX,CAMV.uz*Math.exp(-e.deltaY*0.0015))); CAMV.showZ=null; camBtnSync(); }, {passive:false});
 }
 // 「全体」ボタン(アイコンだけ): 全体 ⇔ 寄り
-function camAll(){ if(VIEW){ VIEW.all(); return; } if(CAMV.uz>1.05){ CAMV.prevUz=CAMV.uz; CAMV.uz=1; } else { CAMV.uz=Math.max(1.3,CAMV.prevUz||CAM_Z0); } CAMV.showZ=null; camBtnSync(); }
+function camAll(){ if(leadOn()&&state&&state.phase==='battle'){ BT.leadTop=!BT.leadTop; return; } if(VIEW){ VIEW.all(); return; } if(CAMV.uz>1.05){ CAMV.prevUz=CAMV.uz; CAMV.uz=1; } else { CAMV.uz=Math.max(1.3,CAMV.prevUz||CAM_Z0); } CAMV.showZ=null; camBtnSync(); }
 function camBtnSync(){ const b=$id('camAll'); if(b) b.classList.toggle('on', CAMV.uz<=1.05); }
 function camBtnPlace(topPx){ const b=$id('camAll'); if(!b) return; const on=!!(state&&(state.phase==='place'||state.phase==='battle')); const tp=Math.round(topPx+8)+'px';
   if(b._on!==on){ b._on=on; b.style.display=on?'flex':'none'; } if(b._tp!==tp){ b._tp=tp; b.style.top=tp; } }
@@ -2119,9 +2124,9 @@ const _stk={}; function stuckNote(k,e){ const t=k+':'+((e&&e.message)||e); _stk[
 let _wdT=0; const _wd={k:'',n:0};
 function watchTick(){ if(!BT.loop||!state||state.phase!=='battle'||ONLINE||BT.headless||window._SIM||document.hidden){ _wd.n=0; return; }
   if(document.getElementById('formFx')||document.getElementById('mb-flash')){ _wd.n=0; return; }
-  const S=state.spd, k=[state.turn,state.cur,S&&S.n].concat(Object.values(state.units).map(u=>[u.uid,Math.ceil(u.hp),u.r,u.c,u.moved?1:0,u.acted?1:0].join('.'))).join('|'); if(k!==_wd.k||(state.cur===0&&!BT.auto&&!animBusy())){ _wd.k=k; _wd.n=0; return; }
+  const S=state.spd, k=[state.turn,state.cur,S&&S.n].concat(Object.values(state.units).map(u=>[u.uid,Math.ceil(u.hp),u.r,u.c,u.moved?1:0,u.acted?1:0].join('.'))).join('|'); if(k!==_wd.k||(state.cur===0&&!BT.auto&&!BT._ally&&!animBusy())){ _wd.k=k; _wd.n=0; return; }
   _wd.n++; if(_wd.n===12){ stuckNote('stuck',new Error('turn '+state.turn+' cur '+state.cur)); BT.fxUntil=0; _ff.n=0; _ci.on=false; for(const u in _hold) delete _hold[u]; try{ syncUnits(); updateUI(); }catch(e){ stuckNote('ui',e); } if(state.cur===0&&BT.auto){ BT._autoRun=false; autoTurn(); } }
-  else if(_wd.n===17&&(state.cur===1||BT.auto)){ _wd.n=0; BT._autoRun=false; try{ if(!checkWin()) endTurn(); }catch(e){ stuckNote('next',e); } } }
+  else if(_wd.n===17&&(state.cur===1||BT.auto||BT._ally)){ _wd.n=0; BT._autoRun=false; BT._ally=false; pickEnabled=true; try{ if(!checkWin()) endTurn(); }catch(e){ stuckNote('next',e); } } }
 function animate(){ if(!BT.loop) return; requestAnimationFrame(animate); _frameNo++; BT.frames=(BT.frames||0)+1; try{ if(renderer){ fit(); applyShake(); applyCamPunch(); if(!fx2Frozen()){ PART.begin(); updateEffects(); tfxUpdate(); PART.flush(); updateAmbient(); if(VIEW){ VIEW.walkPre(); updateSpriteIdle(); VIEW.walkPost(); } else updateSpriteIdle(); } const t=performance.now()*0.001; updateLiquids(t); updateSky(t); updateHL(t); monUniforms(camera,sunLight,monLightLevel([hemiLight,ambLight,sunLight,fillLight])); if(!(VIEW&&VIEW.render&&VIEW.render(scene,camera))) renderer.render(scene,camera);   /* 2026-12-23 ギリシャの場は仕上げ(にじみ・ぼけ・色)つきで描く(battle3d/real.js) */ if(CI3.on) ci3Render(); } }catch(e){ stuckNote('draw',e); } }
 
 // ---- ハイライト(地形に沿う柔らかなマス) ----
@@ -5549,7 +5554,8 @@ function toggleStart2(i){ const p=placeList[i]; if(!canStart2(p)) return;
   if(!p.placed && up && placedLevel()+costLv(nm)>BT.budget){ toast(`Lv合計${BT.budget}まで`); return; }
   if(p.placed){ const pu=placedUnit(i); const r=pu.r, c=pu.c; unplace(i); p.mid=nm; placeOne(i,r,c); syncUnits(); } else p.mid=nm;
   renderPlaceRow(); drawPlaceHL(); }
-function enterPlace(){   // world_v2: 編成と配置を1画面に(パーティの札をタップ→黄色のマス)。Lv合計が盤の上限まで
+function leadBtn(){ const b=$id('btLead'); if(!b) return; b.style.display=(VIEW&&!ONLINE)?'':'none'; b.style.background=BT.lead?'linear-gradient(#ffd977,#e8a83a)':''; b.style.color=BT.lead?'#1d2742':''; }
+function enterPlace(){ leadBtn();   // world_v2: 編成と配置を1画面に(パーティの札をタップ→黄色のマス)。Lv合計が盤の上限まで
   $id('ovPlace').style.display='flex';
   state.phase='place'; pickEnabled=true;
   preparePlaceList();
@@ -6827,7 +6833,7 @@ const DOM=`<div id="mb-wrap"><canvas id="mb-cv"></canvas><div id="mb-hud"><div i
 <div id="mb-ovPlace"><div id="mb-placeBar">
   <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="font-size:14px;color:#ffd86b;white-space:nowrap">配置</b><span id="mb-placeHint" style="font-size:12px;color:#cfe0ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span><span id="mb-placeCount" style="margin-left:auto;font-size:12px;color:#8ee0ff;white-space:nowrap"></span></div>
   <div id="mb-placeRow"></div>
-  <div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="bt" id="mb-btAutoPlace">おまかせ配置</button><button class="bt" id="mb-btSwap" style="display:none">入れかえ</button><button class="bt" id="mb-btResetPlace">やり直す</button><button class="bt go" id="mb-btBegin" disabled style="flex:1 1 100%;margin-top:10px;min-height:50px;font-size:16px;padding:10px 18px">バトル開始</button></div>
+  <div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="bt" id="mb-btAutoPlace">おまかせ配置</button><button class="bt" id="mb-btLead">リーダー目線</button><button class="bt" id="mb-btSwap" style="display:none">入れかえ</button><button class="bt" id="mb-btResetPlace">やり直す</button><button class="bt go" id="mb-btBegin" disabled style="flex:1 1 100%;margin-top:10px;min-height:50px;font-size:16px;padding:10px 18px">バトル開始</button></div>
 </div></div>
 <div id="mb-ovDetail"><div class="box" id="mb-detailBox"></div></div>
 <div id="mb-ovEnd"><h1 id="mb-endTitle"></h1><div id="mb-endCard"></div><div id="mb-endList"></div><button class="bt go" id="mb-btEnd" style="font-size:16px;padding:12px 30px;margin-top:6px">もどる</button></div>
@@ -6840,7 +6846,7 @@ function buildDom(){
   ROOT=document.createElement('div'); ROOT.id='mbRoot'; ROOT.innerHTML=DOM; document.body.appendChild(ROOT);
   $id('cutin').addEventListener('pointerdown',(e)=>{ e.preventDefault(); _ci.q.length=0; _cutinEnd(); });
   $id('menu').addEventListener('click',(e)=>{ const b=e.target.closest('[data-m]'); if(b){ menuClick(b.dataset.m); return; } if(Date.now()-(BT._menuAt||0)<600) return;   /* 2026-12-09 オーナー「メニューでバツとかタイトルに戻るが押せない」: スマホでは ≡ を指で押した瞬間(pointerdown)に開き、同じタップの click がメニューの背景に当たって すぐ閉じていた(開いて0.6秒は背景の click を無視) */ if(!e.target.closest('#mb-menuBox')) closeMenu(); });
-  $id('btAutoPlace').onclick=autoPlace; $id('btSwap').onclick=benchOpen; $id('btResetPlace').onclick=resetPlace; { const bb=$id('btBegin'); let pd=0; bb.addEventListener('pointerdown',()=>{ pd=Date.now(); }); bb.onclick=()=>{ if(Date.now()-pd>1200) return; pd=0; beginBattle(); }; }   /* 2026-12-15 オーナー「バトルの始まりでやり直しって押したらバトルスタートするバグ」: iPhone は ボタンの少し外の押しを近いボタンへ回すので、すぐ下の幅いっぱいのバトル開始に入っていた → 指がバトル開始の上で下りた時だけ始める */
+  $id('btAutoPlace').onclick=autoPlace; $id('btLead').onclick=()=>{ leadSet(!BT.lead); leadBtn(); }; $id('btSwap').onclick=benchOpen; $id('btResetPlace').onclick=resetPlace; { const bb=$id('btBegin'); let pd=0; bb.addEventListener('pointerdown',()=>{ pd=Date.now(); }); bb.onclick=()=>{ if(Date.now()-pd>1200) return; pd=0; beginBattle(); }; }   /* 2026-12-15 オーナー「バトルの始まりでやり直しって押したらバトルスタートするバグ」: iPhone は ボタンの少し外の押しを近いボタンへ回すので、すぐ下の幅いっぱいのバトル開始に入っていた → 指がバトル開始の上で下りた時だけ始める */
   { const b=$id('camAll'); b.querySelector('img').src=icSrc('terrain'); b.addEventListener('click',e=>{ e.stopPropagation(); camAll(); }); }
   initThree();
 }
@@ -6889,7 +6895,7 @@ function startBattle(opts){ windFx(false);
   return init(opts.init||{}).then(()=>new Promise((resolve)=>{
     viewSet(opts);
     const kind=KIND_DEFAULTS[opts.kind]?opts.kind:'trainer'; const KD=KIND_DEFAULTS[kind];
-    BT.kind=kind; BT.opts=opts; BT.noEvoWhy=!!(opts&&opts.noEvoWhy); BT.order=(opts.turnOrder==='alt'||ONLINE)?null:'spd';   /* 2026-11-15 オーナー「素早さ順に行動してターン終了をなくす」: 素早さ順を既定に(turnOrder:'alt' で今までの交互) */ BT.v2=(opts.moveSystem?opts.moveSystem!=="v1":!(IS_NODE&&process.env.MOVESYS==="v1")); setStatMode(V2ON()); BT.onEnd=opts.onEnd||null; BT.resolve=resolve; BT.fusedNew=[]; BT.auto=false; BT._autoRun=false; BT.fxUntil=0; CAMV.ptrs.clear(); CAMV.pinch=null; CAMV.drag=null; CAMV.dragged=false;   /* 2026-11-20 前の勝負で残った指の数を持ち越さない */
+    BT.kind=kind; BT.opts=opts; BT.noEvoWhy=!!(opts&&opts.noEvoWhy); BT.order=(opts.turnOrder==='alt'||ONLINE)?null:'spd';   /* 2026-11-15 オーナー「素早さ順に行動してターン終了をなくす」: 素早さ順を既定に(turnOrder:'alt' で今までの交互) */ BT.v2=(opts.moveSystem?opts.moveSystem!=="v1":!(IS_NODE&&process.env.MOVESYS==="v1")); setStatMode(V2ON()); BT.onEnd=opts.onEnd||null; BT.resolve=resolve; BT.fusedNew=[]; BT.auto=false; BT._autoRun=false; BT._ally=false; BT.leadTop=false; try{ BT.lead=localStorage.getItem('mb_lead')==='1'; }catch(e){ BT.lead=false; } BT.fxUntil=0; CAMV.ptrs.clear(); CAMV.pinch=null; CAMV.drag=null; CAMV.dragged=false;   /* 2026-11-20 前の勝負で残った指の数を持ち越さない */
     try{ BT.fastPref=localStorage.getItem('mb_auto_fast')==='1'; BT.tac=localStorage.getItem('mb_auto_tac')||'nor'; }catch(e){ BT.fastPref=false; BT.tac='nor'; } BT.fast=false;
     setBoardSize(+opts.size||KD.size);
     const pl=opts.player||{}, en=opts.enemy||{};
@@ -6984,6 +6990,7 @@ function renderMenu(){ const box=$id('menuBox'); if(!box||!state) return;
   box.innerHTML = row('flee', flee, '', (state.phase==='battle'||state.phase==='place') && myT && !BT.auto)
     + row('title', 'タイトルに戻る', '', state.phase!=='end')
     + (BT.autoButton!==false ? `<div class="mrow"><span class="mlab">オート</span><span class="seg">${['切','オート','×2'].map((t,i)=>`<button class="bt ${am===i?'on':''}" data-m="auto-${i}">${t}</button>`).join('')}</span></div><div class="mrow"><span class="mlab">作戦</span><span class="seg">${['atk','nor','def'].map(t=>`<button class="bt ${(BT.tac||'nor')===t?'on':''}" data-m="tac-${t}">${TAC_JP[t]}</button>`).join('')}</span></div>` : '')
+    + (VIEW&&!ONLINE ? `<div class="mrow"><span class="mlab">目線</span><span class="seg">${[['0','盤'],['1','リーダー']].map(t=>`<button class="bt ${(BT.lead?'1':'0')===t[0]?'on':''}" data-m="lead-${t[0]}">${t[1]}</button>`).join('')}</span></div>` : '')
     + `<div class="mrow"><button class="bt mbig" data-m="tbl-type" style="flex:1">相性</button><button class="bt mbig" data-m="tbl-terr" style="flex:1">地形</button></div>`
     + `<div class="mrow"><span class="mlab">大技の演出</span><span class="seg"><button class="bt ${ci?'on':''}" data-m="ci-1">ON</button><button class="bt ${ci?'':'on'}" data-m="ci-0">OFF</button></span></div>`
     + `<div class="mrow"><span class="mlab">揺れ</span><span class="seg"><button class="bt ${FX2.motion?'on':''}" data-m="mo-1">ON</button><button class="bt ${FX2.motion?'':'on'}" data-m="mo-0">OFF</button></span></div>`
@@ -6998,6 +7005,7 @@ function menuClick(k){ if(k.indexOf('vc-')===0){ if(VIEW&&VIEW.setCine) VIEW.set
   if(k==='close'){ closeMenu(); return; }
   if(k==='yes-flee'){ closeMenu(); resignNow(); return; }
   if(k==='yes-title'){ closeMenu(); quitToTitle(); return; }
+  if(/^lead-/.test(k)){ leadSet(k==='lead-1'); closeMenu(); return; }
   if(/^tac-/.test(k)){ setTac(k.slice(4)); renderMenu(); return; }
   if(/^auto-/.test(k)){ const m=+k.slice(5); if(m) BT.fastPref=(m===2); setAutoMode(m); renderMenu(); return; }
   if(k==='tbl-type'||k==='tbl-terr'){ closeMenu(); showTable(k==='tbl-type'?'type':'terr'); return; }
