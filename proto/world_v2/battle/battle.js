@@ -1842,14 +1842,14 @@ function aiFuseKeep(u, f){ if(!u||u.owner!==0||ONLINE) return false; const L=BT.
   return L.some(id=>{ if(+id===+f) return false; const r=(((MID[+id]||{}).recipe)||[]).map(Number).map(stage2Of); if(r.length!==2||!r.includes(s)) return false; const o=r[0]===s?r[1]:r[0]; return alive(0).some(q=>q.uid!==u.uid&&stage2Of(q.mid)===o); }); }
 function aiFusePartner(u){ if(mon(u).level<2 || mon(u).role==='fusion') return null; let best=null;
   const pairOK=campFusionOK() && fuseWindow(u.owner); if(!pairOK && !BT.tripleOn) return null;
-  for(const p of alive(u.owner)){ if(p.uid===u.uid) continue; const t3=tripleResult(u,p); let f=t3?t3.id:null;   // 3体融合(ラスボス級)があれば最優先
+  for(const p of alive(u.owner)){ if(p.uid===u.uid||(u.owner===0&&p.leader&&leadOn()&&!BT.auto)) continue; const t3=tripleResult(u,p); let f=t3?t3.id:null;   // 3体融合(ラスボス級)があれば最優先
     if(f==null){ if(!pairOK || (!(u.evo||p.evo) && (u.owner===0 || !fuseRelaxed(u.owner)))) continue; f=fusePair(u.mid,p.mid); if(f==null||!(fuseKnownOk(u.owner,f)||(u.owner===0&&fuseFlashPend(f)))) continue; if(aiFuseKeep(u,f)||aiFuseKeep(p,f)) continue; }   /* 覚えた融合か、この勝負でひらめく融合の相手へ寄る */
     const sc=MID[f].atk-(Math.abs(p.r-u.r)+Math.abs(p.c-u.c))*3+aiFuseWeakScore(u.owner,[mon(u),mon(p)],MID[f]); if(!best||sc>best.sc) best={p,f,sc}; }
   return best; }
 function aiFuseCell(u){ if(u.acted) return null;   /* 2026-12-23 オーナー「オートにしてたら勝手に進化してその後融合するように」: こちらのおまかせも、融合できる形(覚えた融合・どちらかが この戦いの中で進化)になったら その番に融合する(前=物語の勝負と3番目の番まではしない。はじめから融合の心配は「戦いの中で進化した子」の決まりで無くなった) */   /* 2026-11-20 オーナー「こちらのテリオンが最初からエルレオンとかで出てる」: 自分の側のおまかせは1手目から融合しない(物語の勝負は台本の番だけ) */
   const cells=(canMove(u)?moveTargets(u).fuse:[]).concat(adjFuse(u));
   let best=null, bs=-1e9;
-  for(const [r,c] of cells){ const p=unitAt(r,c); if(!p) continue; const t3=tripleResult(u,p); const f=t3?t3.id:fusionResult(u,p); if(f==null) continue; if(!t3&&(aiFuseKeep(u,f)||aiFuseKeep(p,f))) continue; const sc=MID[f].atk+MID[f].hp*0.1+aiFuseWeakScore(u.owner,t3?[mon(u),mon(p),mon(t3.c)]:[mon(u),mon(p)],MID[f]); if(sc>bs){ bs=sc; best=[r,c]; } }
+  for(const [r,c] of cells){ const p=unitAt(r,c); if(!p||(u.owner===0&&p.leader&&leadOn()&&!BT.auto)) continue; const t3=tripleResult(u,p); const f=t3?t3.id:fusionResult(u,p); if(f==null) continue; if(!t3&&(aiFuseKeep(u,f)||aiFuseKeep(p,f))) continue; const sc=MID[f].atk+MID[f].hp*0.1+aiFuseWeakScore(u.owner,t3?[mon(u),mon(p),mon(t3.c)]:[mon(u),mon(p)],MID[f]); if(sc>bs){ bs=sc; best=[r,c]; } }
   return best; }
 // 2026-11-30 オーナー「オートでも攻めろとか守備的にとか指示を出せるように。今はリーダーが攻めていかない」: 自分の側のオートの作戦(攻め/ふつう/守り)
 const TAC_JP={atk:'攻め重視',nor:'ふつう',def:'守り重視'};   // 2026-12-02 オーナー「攻め重視とか守り重視と文言変えて」
@@ -6093,7 +6093,7 @@ function cmbFx(c, q){ if(BT.headless) return; cmbBanner(c,q); BT.fxUntil=perform
   addShake(0.35); }
 // AI: 合体のほうが「それぞれが攻撃する」より良い時だけ。相手(CPU)は ひかえめ(野生は出さない・2ターン目から・半分の確率・単独の合計より良い時だけ)
 function comboBestT(u, c, p){ p=p||cmbPartner(u,c); if(!p) return null; const tg=cmbTargets(c,u,p); let bt=null, bs=-1; for(const t of tg){ const ctx=cmbCtx(u,c,p,t); let s=0; for(const e of ctx.hits){ const d=cmbDmg(ctx,e); s+=Math.min(d, Math.max(1,e.hp))*(e.leader?1.6:1)+(d>=e.hp?(e.leader?5000:400):0); } if(s>bs){ bs=s; bt=t; } } return bt?{t:bt, sc:bs}:null; }
-function aiComboPlan(u){ const list=comboReady(u).filter(it=>!it.c.field);   /* 地形を変える合体は 人が決める(AI は使わない) */ if(!list.length) return null;
+function aiComboPlan(u){ const list=comboReady(u).filter(it=>!it.c.field&&!(u.owner===0&&leadOn()&&!BT.auto&&it.p.leader));   /* リーダー目線: 仲間は リーダー(自分)の番を勝手に使わない */   /* 地形を変える合体は 人が決める(AI は使わない) */ if(!list.length) return null;
   if(u.owner===1){ const hot=!!(BT.diff&&BT.diff.cmb); /* 2026-12-25 オーナー「野生も合体攻撃狙ってきたりしてよ。ちょっと弱すぎる」: 野生も撃つ。enemy.ai.cmb の時は 撃てるなら必ず・1番目から */ if(!hot){ if(state.turn<2) return null; if(!BT.headless&&!window._SIM&&Math.random()<0.5) return null; } }
   let best=null; for(const it of list){ const b=comboBestT(u,it.c,it.p); if(b&&(!best||b.sc>best.sc)) best={c:it.c, p:it.p, team:it.team, t:b.t, sc:b.sc}; }
   if(!best) return null;
