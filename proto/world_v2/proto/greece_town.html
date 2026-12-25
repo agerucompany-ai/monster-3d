@@ -270,7 +270,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 <script src="lib/v83char.js"></script>
 <script src="../chars/viewer/hero_v2.js"></script>
 <script src="../v3/chars/char_v3.js"></script>
-<script src="lib/progress.js?v=20261224e"></script>
+<script src="lib/progress.js?v=20261225b"></script>
 <script src="lib/pay.js"></script>
 <script src="lib/combo_panel.js?v=20261223h"></script>
 <script>
@@ -2881,7 +2881,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   if(e.n){ HERO.yaw=Math.atan2(e.n.x-HERO.x,e.n.z-HERO.z); e.n.yaw=Math.atan2(HERO.x-e.n.x,HERO.z-e.n.z); talkTo(e.n,e.n.o.n+'が勝負をしかけてきた！'); { const sc0=grTrainerScene(e.n); if(sc0&&SC[sc0]&&!(SAVE&&SAVE.flags['seen_'+sc0])){ await sleep(500); bangEl.style.display='none'; talkClose(); await grScene(sc0,e.n); if(SAVE) SAVE.flags['seen_'+sc0]=1; } } }
   if(e.m) toast(e.m.o.toast?e.m.o.toast:e.m.swim?(e.m.o.fuse?'湖のぬし・'+monName(e.m.o.id)+'が、水の中から現れた！':monName(e.m.o.id)+'が、岸に寄ってきた！'):e.m.o.ancient?'古代テリオン・'+monName(e.m.o.id)+'が、こちらを見た！':(e.m.o.boss?monName(e.m.o.id)+'が、嵐の中から現れた！':'野生の'+monName(e.m.o.id)+'が飛び出してきた！'));
   if(e.m&&e.m.o.scene&&SC[e.m.o.scene]&&!(SAVE&&SAVE.flags['seen_'+e.m.o.scene])){ await sleep(500); bangEl.style.display='none'; await storyField(e.m.o.scene); if(SAVE) SAVE.flags['seen_'+e.m.o.scene]=1; }   // 古代テリオン(守り)・ボスに会う場面
-  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261225a');
+  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261225b');
   await new Promise(r=>setTimeout(r,e.n?1300:700)); bangEl.style.display='none'; talkClose();
   flashEl.style.opacity=1; await load; await new Promise(r=>setTimeout(r,350));
   PAUSED=true; flashEl.style.opacity=0; const place=placeAt(HERO.x,HERO.z); STATS.battles=(STATS.battles||0)+1;
@@ -2907,7 +2907,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   if(e.m&&!(anc||boss)&&opt.kind==='wild'&&!e.gr&&!e.x&&!(typeof xStepOf==='function'&&xStepOf(e))){   // 2026-12-21 オーナー決定「野生も どの編でも一段目から。勝負の中で ふつうに進化する」: 野生の勝負は開始の段を1に(中国=2段目・北欧=3段目から、をやめる)・野生の子は一段目の姿で出す(融合の子はそのまま)。地図の古代・町の人・物語の相手は今までどおり
     opt.startStage=1; for(const q of ((opt.enemy&&opt.enemy.party)||[])){ if(!q||q.fixed||q.stage!=null) continue; const r=Progress.mon(+q.mid); if(r&&r.role!=='fusion') q.mid=+Progress.baseOf(+q.mid); }   /* 2026-12-23 オーナー: 野生は 12/21 の決まりに戻した=一段目で出て、勝負の中で進化する(12/22 の「2段目から」をやめた) */
     if(cnOn()) opt.enemy.ai=Object.assign({evo:2, wildEvo:1, eg:0.6}, opt.enemy.ai||{}); }   // 中国編から先の野生は 勝負の中で進化する(ギリシャ編の13話からと同じ決まり。12話までは今までどおり進化しない)
-  if(cnOn()&&opt.enemy){ const ai0=opt.enemy.ai||{}; opt.enemy.ai=Object.assign({},ai0,{evo2:1,eg:Math.max(1,+ai0.eg||0)}); }   // 2026-12-24 オーナー「敵が二段目進化までガンガンするようにしてよ。弱い」: 中国編の相手は 1段目の子がみんな2段目まで進化する(闘気も こちらと同じ速さでたまる)
+  if(cnOn()&&opt.enemy){ const ai0=opt.enemy.ai||{}; opt.enemy.ai=Object.assign({},ai0,{evo2:1,cmb:1,eg:Math.max(1,+ai0.eg||0)}); }   // 2026-12-24 オーナー「敵が二段目進化までガンガンするようにしてよ。弱い」: 中国編の相手は 1段目の子がみんな2段目まで進化する(闘気も こちらと同じ速さでたまる)
   Object.assign(opt,WORLD.battleOpt||{});
   // 2026-12-17 オーナー「中国編からバトルのシステムも3Dのやつを実装して欲しい」: 中国編の勝負は3Dの場で(ギリシャ・北欧は今の2Dのまま)。どの編を3Dにするか・地図ごとの場は battle3d/places.js(B3D)の1か所
   { const F=e.gr&&(e.gr.F||(e.gr.s&&e.gr.s.F)); if(F&&F.tod) opt.tod=F.tod; } const TB=opt.tod||TODN;   /* 2026-12-25 勝負ごとの時刻(11話の夜の雪山) */
@@ -3246,7 +3246,7 @@ const BRIEF_NO={};   // 野生のいない土地(村)
 const briefRegion=id=>MAPC[id]?Promise.resolve(MAPC[id]):fetch('regions/'+id+'.json?v='+REG_VER).then(r=>r.json()).then(j=>(MAPC[id]=j));
 const briefHas=R=>!!(R&&(R.wild||[]).some(w=>!w.ancient&&!w.boss));
 const briefArc=id=>id.startsWith('cn_')?'china':id.startsWith('eg_')?'egypt':id.startsWith('nr_')?'norse':'greece';
-async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261225a'); await MONS_P; return window.MonBattle; }
+async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261225b'); await MONS_P; return window.MonBattle; }
 const BRIEF_TK=['plain','forest','wasteland','sea','water','ruins','lava','snow','gloom'];
 function briefBoards(R){ const B=R.battle, out=[]; const add=(tt,a)=>{ if(!tt||typeof tt!=='string') return; let o=out.find(x=>x.tt===tt); if(!o){ o={tt,areas:[]}; out.push(o); } if(a&&!o.areas.includes(a)) o.areas.push(a); };
   if(!B){ add('meadow'); add('olive'); if(R.terrain&&(R.terrain.streams||[]).length) add('stream','川ぞい'); if(R.terrain&&(R.terrain.coast||[]).length) add('seaside','海ぞい'); return out; }   // 盤の指定が無いマップ(オリーブの丘)は placeAt と同じ(草原・オリーブ畑・小川・海辺)

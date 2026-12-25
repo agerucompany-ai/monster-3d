@@ -1889,7 +1889,7 @@ function aiBestMove(u){
     if(mode==='fuse' && goal && man(r,c,goal.r,goal.c)===1) sc+=TACT.ai.fuseAdj;
     sc+=terrBonusM(mon(u), terrAt(r,c))*120;
     if(V2ON() && hasType(mon(u),'水') && nearWetFront(r,c,me)) sc+=WET.aiPos;   // 2026-11-01 水の子は 水の近くに陣取る。夕: 自陣の側の水では陣取らない(真ん中の3行か相手の側の水へ=攻めに出る)
-    if(T3()){ if(TACT.cover.terr.includes(terrAt(r,c))) sc+=TACT.ai.cover*(u.leader?2:1); sc+=aiFormationScore(u,r,c); }   // 戦術v3: かげ・合体の陣形
+    if(T3()){ if(TACT.cover.terr.includes(terrAt(r,c))) sc+=TACT.ai.cover*(u.leader?2:1); sc+=aiFormationScore(u,r,c)+aiComboSeek(u,r,c); }   // 戦術v3: かげ・合体の陣形
     const th=threat(r,c)*(idle?Math.max(0.25,1-idle*0.25):1);
     if(u.dug>0 && u.digWhy==='flee') sc-=th*0.4;   // 2026-10-30: にげるために潜った子は 浮かぶ所も相手から離れる
     const push = u.leader && !u.anc && (tac ? (tac==='atk' || (tac==='nor' && hpR>=0.45)) : ((BT.kind==='wild' && me===1) || (bossHoldOn(u) ? bossAdv : shPush(me))));   // 2026-11-20 オーナー「クマッパとか全然攻めてこないので進化せず弱い」: 野生の群れの頭は自陣の奥で待たず前へ出る   // 人の3段目: 押している/長引いたらリーダーも前へ(STAGE_HUMAN.push)。2026-10-30 相手のリーダーは bossAdvance(手下が減った・近づかれた・長引いた)
@@ -5626,14 +5626,27 @@ function resetPlace(){
   placeList.forEach(p=>p.placed=false); state._placed=new Set(); placePick = placeList.length?0:null;
   syncUnits(); drawPlaceHL(); renderPlaceRow();
 }
-function autoPlace(){   // リーダーを自陣の奥の中央に、残りは並び順に Lv合計の上限まで
+// 2026-12-25 オーナー「お任せ配置は基本全員前線、融合可能性がある者は隣同士、地形と相性が良い組み合わせを配置、機動力が高い者は両端に」
+//   前線の行に全員。並び方を全部くらべて いちばん点の高い形に: 融合できる組が隣(いちばん大事) > 得意な地形 > 移動の多い子が 列の両端 > 合体攻撃の組が隣 > まとまり・中央寄り
+function placeMayFuse(a, b){ if(!campFusionOK()&&!(BT.opts&&BT.opts.fuseFlash&&BT.opts.fuseFlash.length)) return false; const F=((BT.opts&&BT.opts.fuseFlash)||[]).map(f=>+f.id); for(const x of lineUpIds(a)) for(const y of lineUpIds(b)){ const f=fusePair(x,y); if(f!=null&&(fuseKnownOk(0,f)||F.includes(+f))) return true; } return false; }
+function placeMayCombo(a, b){ const A=placePairSet(a); if(!A.size||lineKey(a)===lineKey(b)) return false; for(const c of placePairSet(b)) if(A.has(c)) return true; return false; }
+function placeFrontLine(){ const rows=START_ROWS[0], fr=rows[rows.length-1]; const L=[]; { let n=0; const room=BT.budget-placedLevel(); placeList.forEach((p,i)=>{ if(p.placed) return; const w=costLv(p.mid); if(n+w<=room){ n+=w; L.push(i); } }); } if(!L.length) return true;
+  const cols=castleArea(0).filter(([r,c])=>r===fr&&!unitAt(r,c)).map(x=>x[1]); if(cols.length<L.length||L.length>6) return false;
+  const M=L.map(i=>placeList[i].mid), n=M.length, T=M.map(m=>{ const o={}; for(const c of cols){ const t=state.terrain[fr][c], q=MID[m]; o[c]=terrBonusM(q,t)*400+((terrFx(q,t,'guard')||terrFx(q,t,'evade'))?20:0); } return o; });
+  const PR=M.map((a,x)=>M.map((b,y)=>x===y?0:(placeMayFuse(a,b)?1000:(placeMayCombo(a,b)?45:0))));
+  const mv=M.map(m=>(+MID[m].move||2)*100+(+MID[m].spd||0)*0.5), ord=mv.map((v,x)=>[v,x]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]), fast=new Set(n>2?ord.slice(0,2):[]);
+  const fixed=Object.values(state.units).filter(u=>u.owner===0&&u.r===fr); let best=null, bs=-1e9; const at=[], us=[];
+  const rec=(k,ci,sc)=>{ if(k===n){ let v=sc; if(fast.size){ if(fast.has(us[0])) v+=110; if(fast.has(us[n-1])) v+=110; } v-=(at[n-1]-at[0])*3+Math.abs((at[n-1]+at[0])/2-CC)*5; v+=Math.random()*0.5; if(v>bs){ bs=v; best=us.map((x,q)=>[x,at[q]]); } return; }
+    for(let q=ci;q<=cols.length-(n-k);q++){ const c=cols[q]; for(let x=0;x<n;x++){ if(us.includes(x)) continue; let v=sc+T[x][c]; if(k&&c-at[k-1]===1) v+=PR[x][us[k-1]]; for(const u of fixed) if(Math.abs(u.c-c)===1&&placeMayFuse(M[x],u.mid)) v+=1000; at[k]=c; us[k]=x; rec(k+1,q+1,v); us.length=k; at.length=k; } } };
+  rec(0,0,0); if(!best) return false; for(const [x,c] of best.sort((a,b)=>L[a[0]]-L[b[0]])) placeOne(L[x],fr,c); return true; }
+function autoPlace(){
   if(!placeList.length) preparePlaceList();
-  const cc=CASTLE[0];
-  const spots=castleArea(0).filter(([r,c])=>!unitAt(r,c)).sort((a,b)=>(Math.abs(a[0]-cc.r)+Math.abs(a[1]-cc.c)*0.9)-(Math.abs(b[0]-cc.r)+Math.abs(b[1]-cc.c)*0.9));
-  let si=0;
-  if(T3()&&TACT.place!==false) placeList.forEach((p,i)=>{ if(p.placed||!fitsBudget(i)) return; const sp=tactPickSpot(p.mid,0,i===0); if(sp) placeOne(i,sp[0],sp[1]); });   // 戦術v3: リーダー=奥の行の得意な地形・ほか=前の行
-  else
-  placeList.forEach((p,i)=>{ if(p.placed||si>=spots.length||!fitsBudget(i)) return; const [r,c]=spots[si++]; placeOne(i,r,c); });
+  if(!BT.headless&&!ONLINE&&placeList.every(p=>p.placed)){ for(let i=0;i<placeList.length;i++) unplace(i); }   // もう全員置いてある時に押したら 並べ直す
+  if(ONLINE||!T3()||TACT.place===false||!placeFrontLine()){ const cc=CASTLE[0];
+    const spots=castleArea(0).filter(([r,c])=>!unitAt(r,c)).sort((a,b)=>(Math.abs(a[0]-cc.r)+Math.abs(a[1]-cc.c)*0.9)-(Math.abs(b[0]-cc.r)+Math.abs(b[1]-cc.c)*0.9));
+    let si=0;
+    if(T3()&&TACT.place!==false) placeList.forEach((p,i)=>{ if(p.placed||!fitsBudget(i)) return; const sp=tactPickSpot(p.mid,0,false); if(sp) placeOne(i,sp[0],sp[1]); });
+    else placeList.forEach((p,i)=>{ if(p.placed||si>=spots.length||!fitsBudget(i)) return; const [r,c]=spots[si++]; placeOne(i,r,c); }); }
   placePick=null; if(!BT.headless){ syncUnits(); drawPlaceHL(); renderPlaceRow(); }
 }
 function beginBattle(){
@@ -6075,7 +6088,7 @@ function cmbFx(c, q){ if(BT.headless) return; cmbBanner(c,q); BT.fxUntil=perform
 // AI: 合体のほうが「それぞれが攻撃する」より良い時だけ。相手(CPU)は ひかえめ(野生は出さない・2ターン目から・半分の確率・単独の合計より良い時だけ)
 function comboBestT(u, c, p){ p=p||cmbPartner(u,c); if(!p) return null; const tg=cmbTargets(c,u,p); let bt=null, bs=-1; for(const t of tg){ const ctx=cmbCtx(u,c,p,t); let s=0; for(const e of ctx.hits){ const d=cmbDmg(ctx,e); s+=Math.min(d, Math.max(1,e.hp))*(e.leader?1.6:1)+(d>=e.hp?(e.leader?5000:400):0); } if(s>bs){ bs=s; bt=t; } } return bt?{t:bt, sc:bs}:null; }
 function aiComboPlan(u){ const list=comboReady(u).filter(it=>!it.c.field);   /* 地形を変える合体は 人が決める(AI は使わない) */ if(!list.length) return null;
-  if(u.owner===1){ if(BT.kind==='wild'||state.turn<2) return null; if(!BT.headless&&!window._SIM&&Math.random()<0.5) return null; }
+  if(u.owner===1){ const hot=!!(BT.diff&&BT.diff.cmb); /* 2026-12-25 オーナー「野生も合体攻撃狙ってきたりしてよ。ちょっと弱すぎる」: 野生も撃つ。enemy.ai.cmb の時は 撃てるなら必ず・1番目から */ if(!hot){ if(state.turn<2) return null; if(!BT.headless&&!window._SIM&&Math.random()<0.5) return null; } }
   let best=null; for(const it of list){ const b=comboBestT(u,it.c,it.p); if(b&&(!best||b.sc>best.sc)) best={c:it.c, p:it.p, team:it.team, t:b.t, sc:b.sc}; }
   if(!best) return null;
   let solo=0; for(const x of best.team){ const pl=aiPlanAt(x, x.moved, true); if(pl && pl.t){ const ev=expDmg(x,pl.t,pl.mv,pl.mv.target==='area').ev; solo+=Math.min(ev, Math.max(1,pl.t.hp))*(pl.t.leader?1.6:1)+(ev>=pl.t.hp?(pl.t.leader?5000:400):0); } }
@@ -6087,6 +6100,10 @@ function aiAway(u){ if(!(u.away>0 && u.acted) || !state.units[u.uid]) return; co
   for(const [r,c] of [[u.r,u.c]].concat(moveTargets(u).move)){ let th=0; for(const e of foes){ if(e.dug>0) continue; if(Math.max(0,Math.abs(e.r-r)+Math.abs(e.c-c)-effMove(e))<=effRange(e)) th+=mon(e).atk*(e.atkX||1); }
     const sc=-th; if(sc>bs){ bs=sc; best=[r,c]; } }
   if(best && (best[0]!==u.r||best[1]!==u.c)) moveUnit(u,best[0],best[1]); u.away=0; }
+// 相手(enemy.ai.cmb): そのマスへ動けば 今すぐ合体攻撃が撃てるなら 高い点。撃てない時は まだ動いていない組の相手のそばへ寄る
+function aiComboSeek(u, r, c){ if(!T3()||u.owner!==1||!(BT.diff&&BT.diff.cmb)) return 0; const ps=pairsOf(u.mid).filter(q=>!q.field&&!comboUsed(1,q)); if(!ps.length) return 0; const mates=alive(1).filter(a=>ps.some(q=>cmbMate(a,u,cmbWant(u,q)))); if(!mates.length) return 0;
+  const r0=u.r, c0=u.c; let hit=false; try{ u.r=r; u.c=c; hit=comboReady(u).some(x=>!x.c.field); } finally{ u.r=r0; u.c=c0; } if(hit) return 170;
+  let d=9; for(const a of mates) d=Math.min(d,Math.max(Math.abs(a.r-r),Math.abs(a.c-c))); return d<=TACT.combo.gather?25:-Math.min(24,(d-TACT.combo.gather)*8); }
 function aiFormationScore(u, r, c){ if(!T3()) return 0; let s=0; const ps=pairsOf(u.mid).filter(cb=>!comboUsed(u.owner,cb)); if(!ps.length) return 0;
   for(const a of alive(u.owner)){ if(a.uid===u.uid || a.acted || !ps.some(cb=>cmbWant(u,cb)===lineKey(a.mid)&&mon(a).role!=='fusion')) continue; const d=Math.max(Math.abs(a.r-r),Math.abs(a.c-c)); if(d<=TACT.combo.gather) s+=TACT.ai.formation; }
   return Math.min(s, TACT.ai.formation*3); }

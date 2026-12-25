@@ -339,8 +339,11 @@ function fieldCount(party, st, owned, bud){ const cap=(bud||3)*st; let used=0, n
 const WILD_SIZE={3:7, 4:9, 5:11, 6:13}, WILD_BUD={7:3, 9:4, 11:5, 13:6};
 P.wildSize=function(party){ const n=Math.max(1,Math.min(6,(party||[]).length||1)); return WILD_SIZE[Math.max(3,n)]; };
 P.packSize=function(area, party, owned, size){ const st=P.startStage(area); const bud=WILD_BUD[size||P.wildSize(party)]||3; return Math.max(1, fieldCount(party, st, owned, bud)||1); };
+// 合体攻撃の組(battle/data/series.json の pairs・地形を変える組は除く)。2026-12-25 オーナー「野生も合体攻撃狙ってきたりしてよ」: 中国編から先の群れ(3体以上)は、その地図の子で組めるなら 1組入れる
+const WILD_PAIRS=[[1001,70],[1001,1011],[1022,1045],[1033,1039],[70,1068],[1019,1014],[1022,1019],[1011,1019],[70,1014],[1048,16],[26,1048],[1068,1007],[1053,1030],[1053,166],[1004,1030],[1004,1011],[1026,178],[1026,70],[198,1068],[1059,1065],[1062,1065],[1036,1042],[1019,1033],[1036,1007],[178,16],[1017,166]];
+function wildPairIds(lead, ids){ const B=id=>+P.baseOf(+id), L=B(lead), H=new Map(ids.map(i=>[B(i),i])), out=[]; for(const [a,b] of WILD_PAIRS){ if(a===L&&H.has(b)) out.push([H.get(b)]); else if(b===L&&H.has(a)) out.push([H.get(a)]); else if(H.has(a)&&H.has(b)) out.push([H.get(a),H.get(b)]); } return out.length?out[Math.floor(Math.random()*out.length)]:[]; }
 P.wildPack=function(lead, area, pool, n){ const L=Object.assign({}, lead, {leader:true}); L.lv=Math.min(LV_MAX,(+L.lv||P.wildLvW(area))+CFG.packLeadLv); const out=[L];
-  const st=P.startStage(area); const ids=(pool||[]).map(Number).filter(id=>mon(id)&&!BOSS_FORMS.some(b=>lineOf(id).indexOf(b)>=0&&stageOf(b)<=st)); for(let k=1;k<n&&ids.length;k++) out.push({mid:ids[Math.floor(Math.random()*ids.length)], lv:P.wildLvW(area), pack:true}); return out; };
+  const st=P.startStage(area); const ids=(pool||[]).map(Number).filter(id=>mon(id)&&!BOSS_FORMS.some(b=>lineOf(id).indexOf(b)>=0&&stageOf(b)<=st)); if(n>=3&&P.arc()!=='greece') for(const id of wildPairIds(L.mid,ids)) if(out.length<n) out.push({mid:id, lv:P.wildLvW(area), pack:true}); for(let k=out.length;k<n&&ids.length;k++) out.push({mid:ids[Math.floor(Math.random()*ids.length)], lv:P.wildLvW(area), pack:true}); return out; };
 
 // ---------------------------------------------------------------- バトル(battle.js の startBattle に渡す物を作り、結果を反映)
 // 倒して仲間(G1): その系統を初めて → 段ごとの確率で仲間に / すでに持っている系統 → 何も起きない(null)
