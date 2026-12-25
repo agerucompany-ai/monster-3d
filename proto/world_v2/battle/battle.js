@@ -6092,7 +6092,7 @@ function aiComboPlan(u){ const list=comboReady(u).filter(it=>!it.c.field);   /* 
   let best=null; for(const it of list){ const b=comboBestT(u,it.c,it.p); if(b&&(!best||b.sc>best.sc)) best={c:it.c, p:it.p, team:it.team, t:b.t, sc:b.sc}; }
   if(!best) return null;
   let solo=0; for(const x of best.team){ const pl=aiPlanAt(x, x.moved, true); if(pl && pl.t){ const ev=expDmg(x,pl.t,pl.mv,pl.mv.target==='area').ev; solo+=Math.min(ev, Math.max(1,pl.t.hp))*(pl.t.leader?1.6:1)+(ev>=pl.t.hp?(pl.t.leader?5000:400):0); } }
-  return best.sc>=solo*(u.owner===1?1:TACT.ai.comboVsSolo) ? best : null; }
+  return best.sc>=solo*((u.owner===1&&!(BT.diff&&BT.diff.cmb))?1:TACT.ai.comboVsSolo) ? best : null; }
 // AI の移動: 同じシリーズの仲間(まだ動いていない)のそばはよい(合体の陣形)
 function awayArm(u){ if(T3() && TACT.charge.away>0 && state.units[u.uid] && u.hp>0 && hasType(mon(u),'風') && !u.anc) u.away=TACT.charge.away; }
 // AI: 攻撃のあと 相手の届きにくいマスへ
@@ -6102,7 +6102,7 @@ function aiAway(u){ if(!(u.away>0 && u.acted) || !state.units[u.uid]) return; co
   if(best && (best[0]!==u.r||best[1]!==u.c)) moveUnit(u,best[0],best[1]); u.away=0; }
 // 相手(enemy.ai.cmb): そのマスへ動けば 今すぐ合体攻撃が撃てるなら 高い点。撃てない時は まだ動いていない組の相手のそばへ寄る
 function aiComboSeek(u, r, c){ if(!T3()||u.owner!==1||!(BT.diff&&BT.diff.cmb)) return 0; const ps=pairsOf(u.mid).filter(q=>!q.field&&!comboUsed(1,q)); if(!ps.length) return 0; const mates=alive(1).filter(a=>ps.some(q=>cmbMate(a,u,cmbWant(u,q)))); if(!mates.length) return 0;
-  const r0=u.r, c0=u.c; let hit=false; try{ u.r=r; u.c=c; hit=comboReady(u).some(x=>!x.c.field); } finally{ u.r=r0; u.c=c0; } if(hit) return 170;
+  const r0=u.r, c0=u.c; let hit=false; try{ u.r=r; u.c=c; hit=comboReady(u).some(x=>!x.c.field); } finally{ u.r=r0; u.c=c0; } if(hit) return 300;
   let d=9; for(const a of mates) d=Math.min(d,Math.max(Math.abs(a.r-r),Math.abs(a.c-c))); return d<=TACT.combo.gather?25:-Math.min(24,(d-TACT.combo.gather)*8); }
 function aiFormationScore(u, r, c){ if(!T3()) return 0; let s=0; const ps=pairsOf(u.mid).filter(cb=>!comboUsed(u.owner,cb)); if(!ps.length) return 0;
   for(const a of alive(u.owner)){ if(a.uid===u.uid || a.acted || !ps.some(cb=>cmbWant(u,cb)===lineKey(a.mid)&&mon(a).role!=='fusion')) continue; const d=Math.max(Math.abs(a.r-r),Math.abs(a.c-c)); if(d<=TACT.combo.gather) s+=TACT.ai.formation; }

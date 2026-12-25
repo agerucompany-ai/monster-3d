@@ -2906,7 +2906,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   grBattleOpt(e,opt);   // ---- 物語(gr_story.js): 盤・強さ・相棒一体(one)・借りる子(guests)
   if(e.m&&!(anc||boss)&&opt.kind==='wild'&&!e.gr&&!e.x&&!(typeof xStepOf==='function'&&xStepOf(e))){   // 2026-12-21 オーナー決定「野生も どの編でも一段目から。勝負の中で ふつうに進化する」: 野生の勝負は開始の段を1に(中国=2段目・北欧=3段目から、をやめる)・野生の子は一段目の姿で出す(融合の子はそのまま)。地図の古代・町の人・物語の相手は今までどおり
     opt.startStage=1; for(const q of ((opt.enemy&&opt.enemy.party)||[])){ if(!q||q.fixed||q.stage!=null) continue; const r=Progress.mon(+q.mid); if(r&&r.role!=='fusion') q.mid=+Progress.baseOf(+q.mid); }   /* 2026-12-23 オーナー: 野生は 12/21 の決まりに戻した=一段目で出て、勝負の中で進化する(12/22 の「2段目から」をやめた) */
-    if(cnOn()) opt.enemy.ai=Object.assign({evo:2, wildEvo:1, eg:0.6}, opt.enemy.ai||{}); }   // 中国編から先の野生は 勝負の中で進化する(ギリシャ編の13話からと同じ決まり。12話までは今までどおり進化しない)
+    if(cnOn()) opt.enemy.ai=Object.assign({evo:2, wildEvo:1, eg:0.6, skill:1, hpX:1.15, atkX:1.1}, opt.enemy.ai||{});   /* 2026-12-25 オーナー「野生 ちょっと弱すぎる」: 手抜き(skill 0.7)をなくし、体力 0.85→1.15・攻撃 0.85→1.1 */ }   // 中国編から先の野生は 勝負の中で進化する(ギリシャ編の13話からと同じ決まり。12話までは今までどおり進化しない)
   if(cnOn()&&opt.enemy){ const ai0=opt.enemy.ai||{}; opt.enemy.ai=Object.assign({},ai0,{evo2:1,cmb:1,eg:Math.max(1,+ai0.eg||0)}); }   // 2026-12-24 オーナー「敵が二段目進化までガンガンするようにしてよ。弱い」: 中国編の相手は 1段目の子がみんな2段目まで進化する(闘気も こちらと同じ速さでたまる)
   Object.assign(opt,WORLD.battleOpt||{});
   // 2026-12-17 オーナー「中国編からバトルのシステムも3Dのやつを実装して欲しい」: 中国編の勝負は3Dの場で(ギリシャ・北欧は今の2Dのまま)。どの編を3Dにするか・地図ごとの場は battle3d/places.js(B3D)の1か所
