@@ -1632,7 +1632,7 @@ function spdHasMore(u){ if(!u||u.wait) return false; if(canMove(u)) return true;
   if(adjFuse(u).length) return true;
   if(!ONLINE && u.owner===0 && feedOn() && feedTargets().length) return true;
   return false; }
-function spdAutoCheck(){ const S=state&&state.spd; if(!S||state.phase!=='battle'||state.cur!==0||BT.auto||ONLINE||BT.headless||window._SIM) return;
+function spdAutoCheck(){ const S=state&&state.spd; if(!S||state.phase!=='battle'||state.cur!==0||BT.auto||BT._ally||ONLINE||BT.headless||window._SIM) return;
   const u=state.units[S.cur]; if(u && (u.owner!==0 || (spdHasMore(u) && !spdAwayOnly(u)))) return;
   const st=state, n=S.n; if(spdAutoCheck._k===st && spdAutoCheck._n===n) return; spdAutoCheck._k=st; spdAutoCheck._n=n;
   let t0=0; const stop=()=>{ spdAutoCheck._k=null; };
@@ -1713,7 +1713,7 @@ function leadHurtDraw(){ LH.raf=0; const c=leadCv(), cvs=renderer&&renderer.domE
   LH.raf=requestAnimationFrame(leadHurtDraw); }
 function leadHurtReset(){ BT._lko=0; LH.L.length=0; LH.hp=null; LH.uid=null; LH.ko=0; LH.from=null; LH.ty=null; LH.unit=null; if(LH.cv) LH.cv.style.display='none'; if(leadOn()&&!LH.raf) LH.raf=requestAnimationFrame(leadHurtDraw); }
 function leadSet(v){ BT.lead=!!v; BT.leadTop=false; if(v&&!LH.raf) LH.raf=requestAnimationFrame(leadHurtDraw); try{ localStorage.setItem('mb_lead',v?'1':'0'); }catch(e){} const u=state&&state.spd&&state.units[state.spd.cur]; if(state&&state.phase==='battle'&&state.cur===0&&!BT.auto&&u&&leadOn()&&!u.leader&&!u.acted) leadAlly(u); updateUI(); }
-function leadAlly(u){ const st=state, n=st.spd.n; if(BT._ally) return; BT._ally=true; pickEnabled=false; clearSel(); updateUI(); const live=()=>state===st&&st.phase==='battle'&&st.spd&&st.spd.n===n&&st.cur===0; const out=()=>{ BT._ally=false; pickEnabled=true; };
+function leadAlly(u){ const st=state, n=st.spd.n; if(BT._ally===n) return; BT._ally=n; pickEnabled=false;   /* 番ごとの印(n)で見る: 前の子の印が残っていても 次の子は動きだす */ clearSel(); updateUI(); const live=()=>state===st&&st.phase==='battle'&&st.spd&&st.spd.n===n&&st.cur===0; const out=()=>{ if(BT._ally===n){ BT._ally=false; pickEnabled=true; } };
   let did=false; aiSideStart(0); const step=()=>{ if(!live()){ out(); return; } if(BT.auto){ out(); autoTurn(); return; } if(animBusy()){ setTimeout(step,90); return; } if(!did){ did=true; if(checkWin()){ out(); return; } if(state.units[u.uid]) aiStep(u); if(state.phase==='end'){ out(); return; } setTimeout(step,420); return; } out(); endTurn(); }; setTimeout(step,350); }
 function spdAct(u){ const S=state.spd;
   repairBoard(); if(!state.units[u.uid]){ u.sdone=true; spdNext(); return; }
@@ -2149,6 +2149,7 @@ const _stk={}; function stuckNote(k,e){ const t=k+':'+((e&&e.message)||e); _stk[
 let _wdT=0; const _wd={k:'',n:0};
 function watchTick(){ if(!BT.loop||!state||state.phase!=='battle'||ONLINE||BT.headless||window._SIM||document.hidden){ _wd.n=0; return; }
   if(document.getElementById('formFx')||document.getElementById('mb-flash')){ _wd.n=0; return; }
+  if(leadOn()&&state.cur===0&&!BT.auto&&!BT._ally&&state.spd&&!animBusy()){ const q=state.units[state.spd.cur]; if(q&&!q.leader&&!q.acted) leadAlly(q); }   // 念のため: 仲間の番なのに動いていなければ 動かす
   const S=state.spd, k=[state.turn,state.cur,S&&S.n].concat(Object.values(state.units).map(u=>[u.uid,Math.ceil(u.hp),u.r,u.c,u.moved?1:0,u.acted?1:0].join('.'))).join('|'); if(k!==_wd.k||(state.cur===0&&!BT.auto&&!BT._ally&&!animBusy())){ _wd.k=k; _wd.n=0; return; }
   _wd.n++; if(_wd.n===12){ stuckNote('stuck',new Error('turn '+state.turn+' cur '+state.cur)); BT.fxUntil=0; _ff.n=0; _ci.on=false; for(const u in _hold) delete _hold[u]; try{ syncUnits(); updateUI(); }catch(e){ stuckNote('ui',e); } if(state.cur===0&&BT.auto){ BT._autoRun=false; autoTurn(); } }
   else if(_wd.n===17&&(state.cur===1||BT.auto||BT._ally)){ _wd.n=0; BT._autoRun=false; BT._ally=false; pickEnabled=true; try{ if(!checkWin()) endTurn(); }catch(e){ stuckNote('next',e); } } }
