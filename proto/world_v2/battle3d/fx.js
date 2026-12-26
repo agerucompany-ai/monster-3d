@@ -216,7 +216,8 @@ const SIG_M={
   fsig_2020:'breath', fsig_2024:'bolts', fsig_2025:'stomp', fsig_2027:'bite', fsig_2028:'breath', fsig_2030:'breath', fsig_2031:'wave', fsig_2032:'wave', fsig_2033:'horn', fsig_2035:'tornado', fsig_2036:'horn', fsig_2037:'dive', fsig_2038:'stomp', fsig_2039:'bite',
   fsig_2041:'claw', fsig_2042:'dive', fsig_2043:'horn', fsig_2044:'breath', fsig_2045:'bolts', fsig_2046:'breath', fsig_2047:'bolts', fsig_2048:'bite', fsig_2049:'horn', fsig_2051:'wing', fsig_2053:'stomp', fsig_2054:'beam', fsig_2055:'stomp', fsig_2056:'horn', fsig_2058:'breath', fsig_2059:'eclipse',
   fsig_2062:'bite', fsig_2063:'claw', fsig_2064:'bite', fsig_2065:'horn', fsig_2066:'horn', fsig_2067:'stomp', fsig_2068:'beam', fsig_2069:'horn', fsig_2070:'claw', fsig_2072:'breath', fsig_2073:'bite', fsig_2074:'bite', fsig_2075:'beam', fsig_2076:'bite', fsig_2077:'claw', fsig_2078:'tornado',
-  fsig_2079:'bite', fsig_2080:'wing', fsig_2081:'bolts', fsig_2082:'bite', fsig_2083:'tornado', fsig_2084:'stomp' };
+  fsig_2079:'bite', fsig_2080:'wing', fsig_2081:'bolts', fsig_2082:'bite', fsig_2083:'tornado', fsig_2084:'stomp',
+  sig_uma:'meteor', sig_uma_totsu:'horn', fsig_2085:'meteor', sig_sekien:'horn', fsig_2087:'bolts', sig_boltin:'horn', fsig_2086:'meteor', sig_kuroshade:'horn' };   /* 2026-12-26 ウマのテリオン: 飛車=走りながら矢の雨・突撃=まとって突っこむ(演出は moves_sig.js) */
 const COMBO_M={};   // 2026-12-21 シリーズの合体攻撃(ディノツインストンプ)はなくした。組の合体攻撃 30本は下の FX.combo
 FX.isBig=function(mv){ return !!mv&&(!!SIG_M[mv.id]||(+mv.power||0)>=170); };   // 寄って見せる技: 必殺技と 威力170以上
 FX.SIG_M=SIG_M; FX.COMBO_M=COMBO_M;

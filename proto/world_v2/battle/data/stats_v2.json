@@ -6748,6 +6748,253 @@
     "spd": 29
    },
    "note_1217": "2026-12-17 中国編40話版: 四神の玄武(亀と蛇)。数は前に玄武の役だったヒョウガイア(2053)の写し(素早さは 水／地 のポタミオスと同じ)。強さは人の手で合わせる前"
+  },
+  "1073": {
+   "name": "ロア",
+   "type": "地",
+   "type2": null,
+   "stage": 1,
+   "line": "uma",
+   "archetype": "地獣型",
+   "hp": 156,
+   "atk": 27,
+   "def": 39,
+   "mob": 3,
+   "spd": 14,
+   "red": 0.281,
+   "src_hp": 150,
+   "src_atk": 27,
+   "src_move": 3,
+   "learnset": [
+    {
+     "move": "earth_ladder1",
+     "lv": 1
+    },
+    {
+     "move": "earth_ladder2",
+     "lv": 8
+    },
+    {
+     "move": "earth_ladder3",
+     "lv": 15
+    }
+   ],
+   "note_1226": "2026-12-26 ウマの系統(オーナーのデザイン)。地タイプだが移動は風タイプと同じ3・地中にはもぐれない(earth_dig なし)。数は同じ段の地の系統・同じ格の融合に合わせた。強さは人の手で合わせる前"
+  },
+  "1074": {
+   "name": "ロアノ",
+   "type": "地",
+   "type2": null,
+   "stage": 2,
+   "line": "uma",
+   "archetype": "地獣型",
+   "hp": 535,
+   "atk": 78,
+   "def": 59,
+   "mob": 3,
+   "spd": 22,
+   "red": 0.371,
+   "src_hp": 510,
+   "src_atk": 78,
+   "src_move": 3,
+   "learnset": [
+    {
+     "move": "earth_ladder1",
+     "lv": 1,
+     "from": 1073
+    },
+    {
+     "move": "earth_spear",
+     "lv": 1,
+     "evo": true
+    },
+    {
+     "move": "earth_ladder2",
+     "lv": 8,
+     "from": 1073
+    },
+    {
+     "move": "earth_ladder3",
+     "lv": 15,
+     "from": 1073
+    },
+    {
+     "move": "earth_ladder4",
+     "lv": 34
+    }
+   ],
+   "note_1226": "2026-12-26 ウマの系統(オーナーのデザイン)。地タイプだが移動は風タイプと同じ3・地中にはもぐれない(earth_dig なし)。数は同じ段の地の系統・同じ格の融合に合わせた。強さは人の手で合わせる前"
+  },
+  "1075": {
+   "name": "テロアーノ",
+   "type": "地",
+   "type2": null,
+   "stage": 3,
+   "line": "uma",
+   "archetype": "地獣型",
+   "hp": 1580,
+   "atk": 138,
+   "def": 85,
+   "mob": 3,
+   "spd": 30,
+   "red": 0.459,
+   "src_hp": 1500,
+   "src_atk": 138,
+   "src_move": 3,
+   "learnset": [
+    {
+     "move": "earth_ladder1",
+     "lv": 1,
+     "from": 1073
+    },
+    {
+     "move": "earth_spear",
+     "lv": 1,
+     "from": 1074
+    },
+    {
+     "move": "earth_ring",
+     "lv": 1,
+     "evo": true
+    },
+    {
+     "move": "sig_uma",
+     "lv": 1,
+     "evo": true
+    },
+    {
+     "move": "sig_uma_totsu",
+     "lv": 1,
+     "evo": true
+    },
+    {
+     "move": "earth_ladder2",
+     "lv": 8,
+     "from": 1073
+    },
+    {
+     "move": "earth_ladder3",
+     "lv": 15,
+     "from": 1073
+    },
+    {
+     "move": "earth_ladder4",
+     "lv": 34,
+     "from": 1074
+    }
+   ],
+   "note_1226": "2026-12-26 ウマの系統(オーナーのデザイン)。地タイプだが移動は風タイプと同じ3・地中にはもぐれない(earth_dig なし)。数は同じ段の地の系統・同じ格の融合に合わせた。強さは人の手で合わせる前"
+  },
+  "2085": {
+   "name": "セキエン",
+   "type": "地",
+   "type2": "炎",
+   "stage": 3,
+   "line": null,
+   "archetype": "神格型",
+   "hp": 1480,
+   "atk": 174,
+   "def": 68,
+   "mob": 3,
+   "spd": 42,
+   "red": 0.405,
+   "src_hp": 1485,
+   "src_atk": 151,
+   "src_move": 3,
+   "learnset": [
+    {
+     "move": "earth_ladder4",
+     "lv": 1
+    },
+    {
+     "move": "fire_ring",
+     "lv": 1
+    },
+    {
+     "move": "fsig_2085",
+     "lv": 1
+    },
+    {
+     "move": "sig_sekien",
+     "lv": 1
+    }
+   ],
+   "fixed": true,
+   "note_1226": "2026-12-26 ウマの系統(オーナーのデザイン)。地タイプだが移動は風タイプと同じ3・地中にはもぐれない(earth_dig なし)。数は同じ段の地の系統・同じ格の融合に合わせた。強さは人の手で合わせる前"
+  },
+  "2086": {
+   "name": "クロシェイド",
+   "type": "地",
+   "type2": "闇",
+   "stage": 3,
+   "line": null,
+   "archetype": "神格型",
+   "hp": 1590,
+   "atk": 148,
+   "def": 70,
+   "mob": 3,
+   "spd": 40,
+   "red": 0.412,
+   "src_hp": 1595,
+   "src_atk": 148,
+   "src_move": 3,
+   "learnset": [
+    {
+     "move": "earth_ladder4",
+     "lv": 1
+    },
+    {
+     "move": "dark_ring",
+     "lv": 1
+    },
+    {
+     "move": "fsig_2086",
+     "lv": 1
+    },
+    {
+     "move": "sig_kuroshade",
+     "lv": 1
+    }
+   ],
+   "fixed": true,
+   "note_1226": "2026-12-26 ウマの系統(オーナーのデザイン)。地タイプだが移動は風タイプと同じ3・地中にはもぐれない(earth_dig なし)。数は同じ段の地の系統・同じ格の融合に合わせた。強さは人の手で合わせる前"
+  },
+  "2087": {
+   "name": "ボルティン",
+   "type": "地",
+   "type2": "雷",
+   "stage": 3,
+   "line": null,
+   "archetype": "神格型",
+   "hp": 1560,
+   "atk": 168,
+   "def": 64,
+   "mob": 3,
+   "spd": 48,
+   "red": 0.39,
+   "src_hp": 1630,
+   "src_atk": 163,
+   "src_move": 3,
+   "learnset": [
+    {
+     "move": "earth_ladder4",
+     "lv": 1
+    },
+    {
+     "move": "thunder_ring",
+     "lv": 1
+    },
+    {
+     "move": "fsig_2087",
+     "lv": 1
+    },
+    {
+     "move": "sig_boltin",
+     "lv": 1
+    }
+   ],
+   "fixed": true,
+   "note_1226": "2026-12-26 ウマの系統(オーナーのデザイン)。地タイプだが移動は風タイプと同じ3・地中にはもぐれない(earth_dig なし)。数は同じ段の地の系統・同じ格の融合に合わせた。強さは人の手で合わせる前"
   }
  }
 }

@@ -5711,6 +5711,208 @@
    "range_class": "mid",
    "cost": "few",
    "yomi": "ぽいずんふぁんぐ"
+  },
+  "sig_uma": {
+   "name": "白雨飛車",
+   "type": "地",
+   "category": "attack",
+   "role": "sig_line",
+   "rank": null,
+   "target": "area",
+   "range": [
+    1,
+    2
+   ],
+   "p": true,
+   "mp": 3,
+   "power": 139,
+   "hit": 100,
+   "crit": 10,
+   "effect": {
+    "pierce": 0.3
+   },
+   "desc": "走りながら たてがみを白い針にして 雨のように ふらせる",
+   "range_class": "mid",
+   "cost": "few",
+   "yomi": "はくうひしゃ"
+  },
+  "sig_uma_totsu": {
+   "name": "砂塵突",
+   "type": "地",
+   "category": "attack",
+   "role": "sig_line",
+   "rank": null,
+   "target": "single",
+   "range": [
+    1,
+    1
+   ],
+   "p": true,
+   "mp": 2,
+   "power": 216,
+   "hit": 100,
+   "crit": 20,
+   "effect": {},
+   "desc": "大きな体で 土けむりを上げて つっこむ",
+   "range_class": "near",
+   "cost": "few",
+   "yomi": "さじんとつ"
+  },
+  "fsig_2085": {
+   "name": "火炎飛車",
+   "type": "地",
+   "type2": "炎",
+   "category": "attack",
+   "role": "sig_fusion",
+   "rank": null,
+   "target": "area",
+   "range": [
+    1,
+    2
+   ],
+   "p": true,
+   "mp": 3,
+   "power": 139,
+   "hit": 100,
+   "crit": 10,
+   "effect": {
+    "ail": "burn",
+    "chance": "stage",
+    "pierce": 0.3
+   },
+   "desc": "走りながら 炎の矢を 雨のように あびせる",
+   "range_class": "mid",
+   "cost": "few",
+   "yomi": "かえんひしゃ"
+  },
+  "sig_sekien": {
+   "name": "猛炎撃",
+   "type": "炎",
+   "category": "attack",
+   "role": "sig_line",
+   "rank": null,
+   "target": "single",
+   "range": [
+    1,
+    1
+   ],
+   "p": true,
+   "mp": 2,
+   "power": 216,
+   "hit": 100,
+   "crit": 20,
+   "effect": {
+    "ail": "burn",
+    "chance": 0.5
+   },
+   "desc": "全身に炎をまとって つっこむ",
+   "range_class": "near",
+   "cost": "few",
+   "yomi": "もうえんげき"
+  },
+  "fsig_2087": {
+   "name": "雷光飛車",
+   "type": "地",
+   "type2": "雷",
+   "category": "attack",
+   "role": "sig_fusion",
+   "rank": null,
+   "target": "area",
+   "range": [
+    1,
+    2
+   ],
+   "p": true,
+   "mp": 3,
+   "power": 139,
+   "hit": 100,
+   "crit": 10,
+   "effect": {
+    "ail": "para",
+    "chance": "stage",
+    "pierce": 0.3
+   },
+   "desc": "走りながら 雷の矢を 雨のように あびせる",
+   "range_class": "mid",
+   "cost": "few",
+   "yomi": "らいこうひしゃ"
+  },
+  "sig_boltin": {
+   "name": "稲妻砕",
+   "type": "雷",
+   "category": "attack",
+   "role": "sig_line",
+   "rank": null,
+   "target": "single",
+   "range": [
+    1,
+    1
+   ],
+   "p": true,
+   "mp": 2,
+   "power": 216,
+   "hit": 100,
+   "crit": 20,
+   "effect": {
+    "ail": "para",
+    "chance": 0.5
+   },
+   "desc": "全身に雷をまとって つっこむ",
+   "range_class": "near",
+   "cost": "few",
+   "yomi": "いなずまくだき"
+  },
+  "fsig_2086": {
+   "name": "毒雨飛車",
+   "type": "地",
+   "type2": "闇",
+   "category": "attack",
+   "role": "sig_fusion",
+   "rank": null,
+   "target": "area",
+   "range": [
+    1,
+    2
+   ],
+   "p": true,
+   "mp": 3,
+   "power": 139,
+   "hit": 100,
+   "crit": 10,
+   "effect": {
+    "ail": "poison",
+    "chance": "stage",
+    "pierce": 0.3
+   },
+   "desc": "走りながら 毒の矢を 雨のように あびせる",
+   "range_class": "mid",
+   "cost": "few",
+   "yomi": "どくうひしゃ"
+  },
+  "sig_kuroshade": {
+   "name": "闇夜襲",
+   "type": "闇",
+   "category": "attack",
+   "role": "sig_line",
+   "rank": null,
+   "target": "single",
+   "range": [
+    1,
+    1
+   ],
+   "p": true,
+   "mp": 2,
+   "power": 216,
+   "hit": 100,
+   "crit": 20,
+   "effect": {
+    "ail": "poison",
+    "chance": 0.5
+   },
+   "desc": "闇にまぎれて つっこむ",
+   "range_class": "near",
+   "cost": "few",
+   "yomi": "やみよしゅう"
   }
  }
 }
