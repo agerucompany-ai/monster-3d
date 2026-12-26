@@ -543,7 +543,7 @@ function checkWin(){
 }
 
 // 廃止モンスター(IDは既存セーブ維持のため残すが、図鑑/ガチャ/出撃/徘徊/融合生成から除外)。※assemble.pyのRETIREDと一致させること
-const RETIRED=new Set([2068,2010,2012,2016,2011,2049,2053]);   /* 2026-12-26 オーナー「ブリザヤク廃止、ヒョウガイア廃止」: 2049・2053 を足す(レパルド＋ディーグル、アルマガネ＋キバラシ は融合できなくなる。別の子へはつながない) */   // 2026-12-16 オーナー「エジプト編なし」: アヌビド・オシラント・オベリオン・スフィンガ・ラーガは廃止(monsters.json の行は "retired":true を付けて残す=前のセーブと使わなくなったエジプトの地図のため。融合の表・図鑑には出さない)   // world_v2: data/monsters.json は遊べる80体だけ(前に廃止した子は入っていない)
+const RETIRED=new Set([2068,2010,2012,2016,2011,2049,2041]);   /* 2026-12-26 オーナー「タイガーベアも廃止していいよ」: 2041 を足す(ライガ＋ベルクマ は融合できなくなる。別の子へはつながない)。同日「廃止せんでもいいか。ノクトライガとヒョウガイアはデザインを変えてもらう」: ヒョウガイア2053 は廃止をやめて戻す・ノクトライガ2046 は廃止しない */   /* 2026-12-26 オーナー「ブリザヤク廃止」: 2049 を足す(レパルド＋ディーグル は融合できなくなる。別の子へはつながない) */   // 2026-12-16 オーナー「エジプト編なし」: アヌビド・オシラント・オベリオン・スフィンガ・ラーガは廃止(monsters.json の行は "retired":true を付けて残す=前のセーブと使わなくなったエジプトの地図のため。融合の表・図鑑には出さない)   // world_v2: data/monsters.json は遊べる80体だけ(前に廃止した子は入っていない)
 // 融合(2026-10-25 v3): 「決まった2体(2段目どうし)」のレシピ(monsters.json の recipe)だけ。タイプ対で決まる融合は廃止
 const FUSE_TYPE = {};   // (廃止・いつも空) 旧: "炎|光" -> 融合体id
 let FUSE_MATS = [];
@@ -6599,8 +6599,8 @@ function init(o){
     try{ applySeries(rd(CFG.series)); }catch(e){ applySeries(null); }   // 戦術v3: シリーズと合体攻撃
     return (_loadP=Promise.resolve(true)); }
   const gj=(f)=>fetch(CFG.base+f).then(r=>{ if(!r.ok) throw new Error(f+' '+r.status); return r.json(); });
-  _loadP=gj(CFG.data+'?v=20261226a').then(list=>{ setMonsters(list); return Promise.all([gj(CFG.stats+'?v=20261217o'),gj(CFG.moves+'?v=20261224d')]).then(([st,mv])=>applyV2Data(st,mv)).catch(e=>{ console.warn('技 v2 のデータが読めない',e); V2DATA=false; }); })
-    .then(()=>gj(CFG.series+'?v=20261226a').then(applySeries).catch(e=>{ console.warn('シリーズの表が読めない',e); applySeries(null); }))   // 戦術v3
+  _loadP=gj(CFG.data+'?v=20261226b').then(list=>{ setMonsters(list); return Promise.all([gj(CFG.stats+'?v=20261217o'),gj(CFG.moves+'?v=20261224d')]).then(([st,mv])=>applyV2Data(st,mv)).catch(e=>{ console.warn('技 v2 のデータが読めない',e); V2DATA=false; }); })
+    .then(()=>gj(CFG.series+'?v=20261226b').then(applySeries).catch(e=>{ console.warn('シリーズの表が読めない',e); applySeries(null); }))   // 戦術v3
     .then(()=>true);   // 2026-10-27 技 v2
   return _loadP;
 }

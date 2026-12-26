@@ -65,9 +65,9 @@ function lvFormOk(id){ const need=evoNeed(id); return !need || (P.hasLine(id) &&
 //   古代テリオン(マップの ancient の融合体)を倒す → bossLearn の確率でその融合の仕方を覚える(2026-12-21 仲間の記録には入らない・融合でだけ出る)
 //   古代テリオン以外の融合の仕方 = 物語で融合が解禁(守り④のあと unlock.fusion)された時にまとめて覚える
 //   ボスの姿(セイリュウ・ボルケン・トールガ)は野生・群れ・生み出すに出ない。倒す → bossLearn の確率でその進化の仕方を覚える
-const RETIRED=[2068,2010,2012,2016,2011,2049,2053];   /* 2026-12-26 オーナー: ブリザヤク2049・ヒョウガイア2053 も廃止 */   // 2026-12-16 オーナー「エジプト編なし」で廃止: アヌビド・オシラント・オベリオン・スフィンガ・ラーガ(monsters.json の "retired":true と battle.js の RETIRED に合わせる。融合の一覧・データ商人・ずかんに出さない)
+const RETIRED=[2068,2010,2012,2016,2011,2049,2041];   /* 2026-12-26 オーナー: ブリザヤク2049・タイガーベア2041 も廃止(ヒョウガイア2053 は同日に廃止をやめて戻した) */   // 2026-12-16 オーナー「エジプト編なし」で廃止: アヌビド・オシラント・オベリオン・スフィンガ・ラーガ(monsters.json の "retired":true と battle.js の RETIRED に合わせる。融合の一覧・データ商人・ずかんに出さない)
 const isFus=m=>!!m&&m.role==='fusion'&&!RETIRED.includes(+m.id);
-const ANCIENT_FUSIONS=[2042,2037,2036,2066,2017,2045,2067,2061,2028,2004,2046,2048,2022,2058,2032,2030,2059,2018,2027,2008,2035,2070,2069,2065,2044,2064,2062,2056,2013,2033,2071, 2041,2051,2038,2063, 2005,1018, 2084];   /* 2026-12-17 追加: ゲンブ2084(四神の玄武・材料の無い融合の札) */   /* 2026-12-16 追加: ラドーグ2005(中国の古代)・ユグドラン1018(アロエン＋リュバーンの融合に作り直し・世界樹の森の古代) */   // 2026-12-16 廃止の5体(2016,2010,2068,2012,2011)を外し、中国の地図に古代として出した4体(タイガーベア2041・ヤタクロウ2051・モスノシシ2038・デスカマキリ2063)を足す(スルヴァ2070・オーロフ2044は前から入っている)   // proto/regions の wild[].ancient の融合体(2071 ラグナディオ=3体融合)
+const ANCIENT_FUSIONS=[2042,2037,2036,2066,2017,2045,2067,2061,2028,2004,2053,2046,2048,2022,2058,2032,2030,2059,2018,2027,2008,2035,2070,2069,2065,2044,2064,2062,2056,2013,2033,2071, 2051,2038,2063, 2005,1018, 2084];   /* 2026-12-17 追加: ゲンブ2084(四神の玄武・材料の無い融合の札) */   /* 2026-12-16 追加: ラドーグ2005(中国の古代)・ユグドラン1018(アロエン＋リュバーンの融合に作り直し・世界樹の森の古代) */   // 2026-12-16 廃止の5体(2016,2010,2068,2012,2011)を外し、中国の地図に古代として出した4体(タイガーベア2041・ヤタクロウ2051・モスノシシ2038・デスカマキリ2063)を足す(スルヴァ2070・オーロフ2044は前から入っている)   // proto/regions の wild[].ancient の融合体(2071 ラグナディオ=3体融合)
 const BOSS_FORMS=[291,1024,1028];
 const TRUMP_FORMS=[1061];   // 2026-12-16 オーナー: 切り札のまま、中国編のドミニク・ヤン(雪の高原=国境の湖の町の使い手・24話のあと)の切り札に(前はエジプト編第17話ランサムの切り札)。2026-10-28 オーナー: 物語の人の切り札(ボス)の姿。野生・群れ・生み出すに出ない(野生は手前の姿で止まる)・倒すと bossLearn で覚える(greece_town の endEncounter)
 // 地方(編)ごとの野生のレベル帯と開始の段(オーナー 10/26: 後半は2段目/3段目から)。マップごとの上書きは P.config.areas[キー]={lv:[a,b], startStage:n}
@@ -134,7 +134,7 @@ P.state=()=>prog(); P.saveObj=()=>SAVE;
 // init({save, onSave, base, arc, monsters}) → Promise
 //   save: フィールドが持っている SAVE(同じ物を渡す。省略=localStorage から読む/無ければ作る) / onSave: フィールドの saveGame(省略=自分で localStorage に書く)
 P.init=function(o){ o=o||{}; BASE=o.base||scriptBase(); if(o.arc) CFG.arc=o.arc; onSave=o.onSave||null;
-  ready=(o.monsters?Promise.resolve(o.monsters):(root.MonBattle&&root.MonBattle.MID&&Object.keys(root.MonBattle.MID).length?Promise.resolve((root.MonBattle.MONSTERS&&root.MonBattle.MONSTERS.length?root.MonBattle.MONSTERS:Object.values(root.MonBattle.MID)).slice()):fetch(BASE+'data/monsters.json?v=20261226a').then(r=>r.json())))
+  ready=(o.monsters?Promise.resolve(o.monsters):(root.MonBattle&&root.MonBattle.MID&&Object.keys(root.MonBattle.MID).length?Promise.resolve((root.MonBattle.MONSTERS&&root.MonBattle.MONSTERS.length?root.MonBattle.MONSTERS:Object.values(root.MonBattle.MID)).slice()):fetch(BASE+'data/monsters.json?v=20261226b').then(r=>r.json())))
     .then(list=>{ MON={}; MORD={}; list.forEach((m,i)=>{ MON[m.id]=m; MORD[m.id]=i; });   /* 2026-11-13 ずかんの並び=monsters.json の順 */
       SAVE=o.save||readLS()||{v:1,flags:{},unlock:{evo:false,fusion:false},owned:[],stage:'field'};
       fusionBackup(SAVE); migrateRetiredLine(SAVE); if(!SAVE[CFG.sub]) SAVE[CFG.sub]=migrate(SAVE);
