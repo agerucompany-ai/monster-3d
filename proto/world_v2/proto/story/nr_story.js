@@ -8,7 +8,7 @@ const NR_MAPJ={nr_oslo:'オスロ',nr_fjord:'フィヨルドの町',nr_lofoten:'
 const NR_Q07=[['図面',['一階の、入口の部屋','屋上の、機械の部屋','地下の、いちばん下の部屋'],2]];
 const NR_Q10=[['教会の線',['七番の穴','十二番の穴','二十一番の穴'],1]];
 const NR_LINES=['眠る者よ','地の下で鳴れ','おまえの音のある所で','子らは生きる'];
-const NR_BOT=()=>P({mid:1050,lv:85,fixed:true,leader:true},{mid:290,lv:83,fixed:true},{mid:2049,lv:83,fixed:true},{mid:1052,lv:83,fixed:true});
+const NR_BOT=()=>P({mid:1050,lv:85,fixed:true,leader:true},{mid:290,lv:83,fixed:true},{mid:2064,lv:83,fixed:true},{mid:1052,lv:83,fixed:true});   /* 2026-12-26 オーナー「ブリザヤク廃止」: 2049 ブリザヤク → 2064 フェンガロ(同じ氷・同じ強さ帯) */
 const NR_RAGNA=o=>Object.assign({id:2071,tier:6,lv:96,size:13,flag:'nr_ragna_s',tune:{hp:2.6,atk:2.8,escort:5}},o||{});
 // 新4(三体融合・ゴルドレクス)が生まれた: 旗 nr_trio・融合の仕方を覚える
 function nrTrio(){ flag('nr_trio'); const pg=window.Progress&&Progress.state(); if(pg){ pg.fusions=pg.fusions||{}; pg.fusions[LOKI_ID]=1; } }
