@@ -4452,7 +4452,7 @@
   "fsig_2045": {
    "name": "天翔神雷",
    "type": "光",
-   "type2": "雷",
+   "type2": "地",
    "category": "attack",
    "role": "sig_fusion",
    "rank": null,
@@ -4467,11 +4467,9 @@
    "hit": 100,
    "crit": 10,
    "effect": {
-    "ail": "para",
-    "chance": "stage",
     "drain": 0.3
    },
-   "desc": "ゼウスの雷をはこぶ天馬が、空をかけて神の雷を落とす",
+   "desc": "金の翼の天馬が 空をかけ、金の羽と光を ふらせる",
    "range_class": "mid",
    "cost": "few",
    "yomi": "ケラウノス",

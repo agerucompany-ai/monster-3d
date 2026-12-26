@@ -21,7 +21,7 @@ function $id(k){ return IS_NODE?null:document.getElementById('mb-'+k); }
 const UI_ICONS=['ally','enemy','area','single','map','atk','heal','burn','poison','freeze','para','dig','cancel','undo','move','combo','cure','revive','elixir','potion','kicrystal','evolve','fuse','fuse3','gem','hint','warn','weak','resist','terrain','leader',
   'clutch','cover','flag','meat1','meat2','meat3','s_insect','s_greek','s_egypt','s_norse','s_china','s_dragon','s_sea','s_yokai','s_night','s_earth'];   // 2026-10-28 戦術v3: 背水・かげ・シリーズ
 function IC(n){ return '\u0001'+n+'\u0002'; }
-const IMG_VER={2041:'20261217o',2007:'20261225a',2072:'20261225a',2081:'20261225a',2082:'20261225a',1048:'20261225a',2046:'20261225a',16:'20261225a'};   // 2026-12-17 描き直した絵(同じ名前で差しかえ)は版名を付ける。2041=タイガーベア
+const IMG_VER={2041:'20261217o',2007:'20261225a',2072:'20261225a',2081:'20261225a',2082:'20261225a',1048:'20261225a',2046:'20261226r',16:'20261225a',2045:'20261226r',2053:'20261226r',2056:'20261226r'};   // 2026-12-17 描き直した絵(同じ名前で差しかえ)は版名を付ける。2041=タイガーベア
 function icSrc(n){ return CFG.base+CFG.img+'ui/'+n+'.webp'; }
 function LMK(){ return `<i class="lmk" style="background-image:url(${icSrc('leader')})"></i>`; }
 function icTag(n){ return `<img class="ui-ic" src="${icSrc(n)}" alt="">`; }
@@ -3162,9 +3162,9 @@ function set3D(on){ RENDER3D=!!on; try{ localStorage.setItem('ms3d_3d', on?'1':'
 function upd3DBtn(){ const b=$id('bt3D'); if(b) b.textContent=RENDER3D?'3D':'2D'; }
 // 2026-11-19 オーナー「ブレイグリオがバトルのときに変な方を向いてる」: モデルの前が +Z でない子(並べて撮って確かめた)。値=足す向き(ラジアン)
 //   2026-12-24 オーナー「カマケンは謎に横向いてる」: 全156体を正面から撮って、横を向いて作られていた37体を直した。greece_town.html の MON_YAW_FIX も同じ表
-const M3D_YAW_FIX={1008:0.55,1019:-1.35,1020:-0.6,1023:0.9,1025:1.35,1047:0.6,1051:1,167:1.3,195:1,291:0.7,3291:0.7,290:1.2,2008:1.1,2010:1,2014:1.45,2015:1.2,2018:1.2,2024:1.1,2028:1,2039:1,2044:1,2045:0.8,2047:1.2,2048:1.2,2054:0.4,2055:0.5,2056:1,2058:1,2062:0.7,2064:1,2065:0.9,2027:0.4,2030:0.4,2007:0.4,2073:1.2,2074:0.35,2079:1.2};
+const M3D_YAW_FIX={1008:0.55,1019:-1.35,1020:-0.6,1023:0.9,1025:1.35,1047:0.6,1051:1,167:1.3,195:1,291:0.7,3291:0.7,290:1.2,2008:1.1,2010:1,2014:1.45,2015:1.2,2018:1.2,2024:1.1,2028:1,2039:1,2044:1,2047:1.2,2048:1.2,2054:0.4,2055:0.5,2058:1,2062:0.7,2064:1,2065:0.9,2027:0.4,2030:0.4,2007:0.4,2073:1.2,2074:0.35,2079:1.2};
 // 2026-11-21 作り直した3D(古いモデルをキャッシュでつかまないように版をつける)
-const M3D_VER={1073:'20261226',1074:'20261226',1075:'20261226',2085:'20261226',2086:'20261226',2087:'20261226',1072:'20261220',2059:'20261219',2083:'20261217o',2084:'20261217o',2067:'20261213',1028:'20261213',1053:'20261212',166:'20261212',167:'20261212',2016:'20261212',2061:'20261212',2031:'20261213',1054:'20261210',1055:'20261210',1025:'20261204',2041:'20261204',1068:'20261122',1069:'20261122',1070:'20261122',2007:'20261121',2020:'20261121',2030:'20261121',2039:'20261121',2047:'20261121',2077:'20261121',2079:'20261121',2080:'20261121',2081:'20261121',2082:'20261121',2037:'20261121',2045:'20261121',2073:'20261121',2074:'20261121',2078:'20261121'};
+const M3D_VER={2045:'20261226r',2046:'20261226r',2053:'20261226r',2056:'20261226r',1073:'20261226',1074:'20261226',1075:'20261226',2085:'20261226',2086:'20261226',2087:'20261226',1072:'20261220',2059:'20261219',2083:'20261217o',2084:'20261217o',2067:'20261213',1028:'20261213',1053:'20261212',166:'20261212',167:'20261212',2016:'20261212',2061:'20261212',2031:'20261213',1054:'20261210',1055:'20261210',1025:'20261204',2041:'20261204',1068:'20261122',1069:'20261122',1070:'20261122',2007:'20261121',2020:'20261121',2030:'20261121',2039:'20261121',2047:'20261121',2077:'20261121',2079:'20261121',2080:'20261121',2081:'20261121',2082:'20261121',2037:'20261121',2073:'20261121',2074:'20261121',2078:'20261121'};
 const M3D={ ids:new Set((window._M3D||[]).map(Number)), nw:new Set((window._M3D_NEW||[]).map(Number)), proto:{}, prom:{}, bytes:0, loaded:0,
   isNew(mid){ return true; },                                                   // world_v2: 80体とも描き直しの新モデル design_v2/models/n{id}.glb
   has(mid){ return !!MID[+mid] && MID[+mid].model3d!==false && typeof THREE!=='undefined' && !!THREE.GLTFLoader && !BT.no3d; },   // v3: monsters.json の model3d:false(3Dがまだ無い/古い)は2Dの絵
@@ -6599,7 +6599,7 @@ function init(o){
     try{ applySeries(rd(CFG.series)); }catch(e){ applySeries(null); }   // 戦術v3: シリーズと合体攻撃
     return (_loadP=Promise.resolve(true)); }
   const gj=(f)=>fetch(CFG.base+f).then(r=>{ if(!r.ok) throw new Error(f+' '+r.status); return r.json(); });
-  _loadP=gj(CFG.data+'?v=20261226u').then(list=>{ setMonsters(list); return Promise.all([gj(CFG.stats+'?v=20261226u'),gj(CFG.moves+'?v=20261226u')]).then(([st,mv])=>applyV2Data(st,mv)).catch(e=>{ console.warn('技 v2 のデータが読めない',e); V2DATA=false; }); })
+  _loadP=gj(CFG.data+'?v=20261226w').then(list=>{ setMonsters(list); return Promise.all([gj(CFG.stats+'?v=20261226w'),gj(CFG.moves+'?v=20261226w')]).then(([st,mv])=>applyV2Data(st,mv)).catch(e=>{ console.warn('技 v2 のデータが読めない',e); V2DATA=false; }); })
     .then(()=>gj(CFG.series+'?v=20261226b').then(applySeries).catch(e=>{ console.warn('シリーズの表が読めない',e); applySeries(null); }))   // 戦術v3
     .then(()=>true);   // 2026-10-27 技 v2
   return _loadP;
@@ -7511,7 +7511,7 @@ function gimSway(u){ const G=state&&state.gim, W=G&&G.sway; if(!W||G.done.sway||
   G.done.sway=state.turn; if(state.stats) state.stats.sway=state.turn; let ice=0; for(let r=0;r<NR;r++) for(let c=0;c<NC;c++) if(state.terrain[r][c]==='ice'){ state.terrain[r][c]='sea'; ice++; }
   for(const e of alive(1).slice()){ if(!e.leader&&(W.fall||[]).includes(+e.mid)){ floatText(e.r,e.c,'海へ 落ちた','#bfe0ff','tag'); killUnit(e); continue; } gimRest(e); if(W.atkX) e.atkX=(e.atkX||1)*W.atkX; floatText(e.r,e.c,'ぐらついた','#ffd24a','tag'); }
   for(const x of Object.values(state.units)) hideOut(x); if(ice) gimRedraw(); if(!BT.headless){ addShake(0.6); showBanner(W.msg||'床が 大きく ゆれた！'); undoStack=[]; } syncUnits(); checkWin(); }
-// 2026-12-17 dry:{key,boss,keyAtkX,keyX,x,atkX,hint,msg} 水の道が止まった(40話版の29話・台本「氷が作れません！ 水の道が止まったからです」→ファイアレクスがクリスユニを押し倒す→「スルヴァも、熱がこもって動きがにぶいぞ」): key の相手(クリスユニ)は始めから攻撃×keyAtkX・受けるダメージ×keyX(氷を作れない)。key が倒れると一度だけ、boss の相手(スルヴァ)は1回休み、そのあとは攻撃×atkX・受けるダメージ×x(熱がこもる)
+// 2026-12-17 dry:{key,boss,keyAtkX,keyX,x,atkX,hint,msg} 水の道が止まった(40話版の29話・台本「氷が作れません！ 水の道が止まったからです」→ファイアレクスがクリスユニを押し倒す→「スルヴァも、熱がこもって動きがにぶいぞ」): key の相手(ユニフォーン。2026-12-26 クリスユニから改名)は始めから攻撃×keyAtkX・受けるダメージ×keyX(氷を作れない)。key が倒れると一度だけ、boss の相手(スルヴァ)は1回休み、そのあとは攻撃×atkX・受けるダメージ×x(熱がこもる)
 // 2026-12-17 low:{mid,r0,turn,atkX,inX,hint,msg} 天井の低い坑道(40話版の33話・台本「高いとこじゃ大きくふれるけど、低いとこじゃ梁に当たるんだ」「坑道の入口までさがってくれ」「逃がすな、デスカマキリ！」→追ってきた大鎌が梁にひっかかる): turn 番目の番からあと、番の頭に こちらの全員が手前の行(r0 行目から下=低い坑道)にいると一度だけ、mid の相手(デスカマキリ)が入口(r0 の1つ手前の行)まで追ってきて鎌が梁にひっかかる=1回休み・そのあとは攻撃×atkX・受けるダメージ×inX(pin:1 なら動けない)
 function gimDmgX(att,def,v){ const G=state&&state.gim; if(!G||(!G.dry&&!G.low)||!def) return v; let k=1; const D=G.dry, L=G.low;
   if(D&&def.owner===1){ if(+def.mid===+D.key) k*=D.keyX||1; else if(G.done.dry&&+def.mid===+D.boss) k*=D.x||1; }

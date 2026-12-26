@@ -192,7 +192,7 @@ function save(){ try{ localStorage.setItem(LSK, JSON.stringify(S)); }catch(e){} 
 const mon=id=>MID[+id];
 const canOwn=id=>{ const m=mon(id); return !!m&&m.role!=='fusion'&&!ANC.has(m.id); };   // 2026-10-28 オーナー: 融合体・3体融合・古代テリオンは最初から出せない(戦いの中の融合でだけ出る)。相手側は今まで通り
 const nm=id=>(mon(id)||{}).name||('#'+id);
-const art=id=>'img/'+id+'.webp';
+const art=id=>'img/'+id+'.webp?v=20261226r';
 const stg=id=>{ const m=mon(id); return m?(m.role==='fusion'?'融合':String(m.level||1)):''; };
 const tyHTML=id=>{ const m=mon(id); if(!m) return ''; return '<span class="ty">'+[m.type,m.type2].filter(Boolean).map(t=>`<span style="background:${TYPE_COL[t]||'#666'}">${t}</span>`).join('')+'</span>'; };
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
