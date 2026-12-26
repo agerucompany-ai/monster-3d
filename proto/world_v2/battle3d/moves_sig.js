@@ -494,14 +494,14 @@ const umaCharge=(C,cms,fly)=>{ const t=C.L[0].P, A=C.A, back=0.8, gap=clamp(0.55
   if(ok){ after(cms-90,()=>umaAnim(C.us,'Run',0.08)); after(cms+fly-140,()=>umaAnim(C.us,'Attack',0.08)); after(cms+fly+hold,()=>umaAnim(C.us,'Run',0.12)); umaRest(C,T); } return T; };
 const umaTrack=(C,t,ms,fn)=>{ let l=-99; run(0,ms,(k,tt)=>{ if(tt-l<(low()?36:18)) return; l=tt; fn(umaAt(C,C.h*0.5),k); }); };
 
-// 白雨飛車(テロアーノ): 走りながら たてがみが 何本もの白い針になって、雨のように降りそそぐ
+// 白雨飛車(ハクバオー): 走りながら たてがみが 何本もの白い針になって、雨のように降りそそぐ
 const HAKU=[0xffffff,0xf4f0e0,0xdfe8f4,0xfffbe8], hakuN=(i,len)=>umaNeedle(flat(HAKU[(i||0)%4],{add:(i||0)%3===0}),len||1.1,0.2);
 M.sig_uma={cms:520,fly:1050,stag:40,hold:1900,dim:0.3,pre(C,ms){ C.us=umaSp(C); const p=umaAt(C,C.h*0.92); glow(p,0xffffff,1.9,ms+260,{hold:true,op:0.75,pulse:0.06}); converge(p,26,1.6,ms,{c0:0xffffff,c1:0xd8e8ff,s0:0.06,s1:0.16});
     for(let j=0;j<12;j++){ const g=hakuN(j,0.8), a=(j-5.5)*0.2, o=side(C,Math.sin(a)*0.55), b=(j%3-1)*0.22; show(g,ms+200,k=>{ const e=ease.out(Math.min(1,k*2.2)); g.position.set(p.x+o[0]-C.ux*b,p.y+0.1+Math.cos(a)*0.45*e,p.z+o[1]-C.uz*b); g.lookAt(V(g.position.x+o[0]*0.9,g.position.y+1.4,g.position.z+o[1]*0.9)); g.scale.setScalar(0.4+0.6*e); setOp(g,io(k,0.1,0.8)); },{delay:j*22}); } },
   go(C,ms){ umaRide(C,ms,0xd8ccb0); umaVolley(C,C.B,14,ms*0.55,ms*0.5,i=>hakuN(i,1.25),{r:0.9+C.ar*0.25,arc:2.8,trail:tr(N.white,0.13,{n:1})}); run(0,ms*0.6,()=>{ const q=umaAt(C,C.h*0.95); pt({x:q.x,y:q.y,z:q.z,vx:rnd(-0.8,0.8),vy:rnd(1.5,3.2),vz:rnd(-0.8,0.8),life:rnd(260,480),s0:0.16,s1:0.03,c0:0xffffff,c1:0xcfe0ff}); }); },
   one(C,t,i,ms){ umaVolley(C,t,16,ms*0.52,ms*0.46,j=>hakuN(j),{r:0.62,arc:2.4,trail:tr(N.white,0.12,{n:1}),land(b,j){ glow(at(b,0.1),0xffffff,0.55,150,{op:0.9}); if(j%3===0){ ring(b,0xffffff,0.05,0.5,260); shake(0.05); } }}); },
   hit(C,P){ bang(P,N.white,C.S,1.25); umaStick(P,9,j=>hakuN(j,1.0),1100,0.75); ring(P,0xffffff,0.2,1.9,460); spray(P,N.white,24,{v1:5}); crackD(P,0xe8f0ff,1.7,1800); umaDust(P,0xe0d8c8,1.3); umaDust(P,0xd0c8b8,1.1); }};
-// 砂塵突(テロアーノ): 大きな体で 土けむりを上げて つっこむ
+// 砂塵突(ハクバオー): 大きな体で 土けむりを上げて つっこむ
 const SAJIN=[0x6a4a20,0xc8a060,0xfff0c8];
 M.sig_uma_totsu={cms:560,fly:300,hold:1400,dim:0.2,pre(C,ms){ umaRaw(C,()=>{ C.T=umaCharge(C,ms,300); const body=()=>umaAt(C,C.h*0.45); ball(body(),C.h*0.62,SAJIN,C.T-260,{r0:C.h*0.2,hold:0.92,ad:0.12,sc:[2.4,1.2],follow:body}); umaAura(C,C.T-200,46,(p,k)=>{ umaDust(p,k<0.5?0xc8ac80:0xb89868,0.9+k); if(Math.random()<0.5) pt({x:p.x+rnd(-0.3,0.3),y:p.y+0.1,z:p.z+rnd(-0.3,0.3),vx:rnd(-1.2,1.2),vy:rnd(1,3),vz:rnd(-1.2,1.2),g:6,life:rnd(300,600),s0:0.1,s1:0.03,c0:0xffe8b0,c1:0x8a6a40}); }); });
     each(3,ms/3.3,i=>{ const q=umaAt(C,0); decal(q,TX.foot(),0x1a0c04,0.9,1500,{dark:true,op:0.7,hold:0.6}); shake(0.18+i*0.06); }); },
