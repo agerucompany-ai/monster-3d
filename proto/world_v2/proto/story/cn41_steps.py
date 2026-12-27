@@ -5,7 +5,7 @@ import re,os,sys
 sys.stdout.reconfigure(encoding='utf-8')
 H=os.path.dirname(os.path.abspath(__file__));N=40
 GO={1:"go(1,'g',BA,BD,'in_bamboo',{auto:1,objAway:'丘の空の船乗り場から、中国の四川へ'});",4:"go(4,'g',OA,PL,'in_oasis');",6:"go(6,'g',PL,DW,'in_plateau');",7:"go(7,'g',DW,TH,'in_deepwood');",8:"go(8,'g',TH,FO,'in_lake');",9:"go(9,'g',FO,FR,'in_fossil');",
-11:"go(11,'g',FR,BA,'in_front');",12:"go(12,'g',BA,FR,'in_bamboo');",13:"go(13,'g',FR,VO,'in_thunder',{via:[FO,LK,TH]});",16:"go(16,'g',VO,CA,'from_gorges',{via:[GO]});",
+11:"go(11,'g',FR,BA,'in_front');",12:"go(12,'g',BA,FR,'in_bamboo');",13:"go(13,'g',FR,VO,'in_thunder',{via:[FO,LK,TH]});",16:"go(16,'g',VO,CA,'in_gorges',{via:[GO]});",
 19:"go(19,'g',CA,BA,'in_front',{via:[KU,FR]});",22:"go(22,'g',BA,KU,'in_front');",24:"go(24,'g',KU,SE,'in_outer',{via:[PIL,PS,GO,OU]});",27:"go(27,'g',SE,KA,'in_factory',{via:[OU,FA]});",
 30:"go(30,'g',KA,BY,'in_fleet',{via:[FL]});",34:"go(34,'g',BY,NO,'in_baiyun');",35:"go(35,'g',NO,FL,'in_baiyun',{via:[BY]});"}
 POST={(7,'last'):'cnJoin(1040)',(29,'last'):'cnJoin(2004)'}
