@@ -173,39 +173,39 @@ sc(2,2,OA,'泥の岸',{obj:'地図を見て、シダの原を進む'});
 sc(2,3,OA,['浅い沼','向こう岸'],{obj:'その先の、大きな沼へ'});
 // 第3話 雲の上の首
 sc(3,1,OA); bt(3,2,OA); sc(3,3,OA);
-go(4,'g',OA,PL,'in_oasis');
+go(4,'g',OA,PL,'in_oasis',{obj:'一晩で着く、骨の道へ'});
 // 第4話 音を立てるな
 sc(4,1,PL); bt(4,2,PL,{tod:'morning'}); sc(4,3,PL);
 // 第5話 谷の空中戦
 sc(5,1,PL); bt(5,2,PL,{tod:'noon'}); sc(5,3,PL); sc(5,4,PL);
-go(6,'g',PL,DW,'in_plateau');
+go(6,'g',PL,DW,'in_plateau',{obj:'王さまの山をさがして、深い森へ'});
 // 第6話 はぐれた小さな恐竜
 sc(6,1,DW); bt(6,2,DW,{tod:'morning'}); sc(6,3,DW);
-go(7,'g',DW,TH,'in_deepwood');
+go(7,'g',DW,TH,'in_deepwood',{obj:'ティラチについて、王さまの山へ'});
 // 第7話 三つ数えろ
 sc(7,1,TH); bt(7,2,TH,{tod:'morning'}); sc(7,3,TH,'*',{post:()=>cnJoin(1040)});   // 7話の終わりに ギラクワ(1040)が仲間に入る
-go(8,'g',TH,FO,'in_lake');
+go(8,'g',TH,FO,'in_lake',{obj:'恐竜の王に会いに、谷へ'});
 // 第8話 王の谷
 sc(8,1,FO); bt(8,2,FO,{tod:'evening'}); sc(8,3,FO); sc(8,4,FO);
-go(9,'g',FO,FR,'in_fossil');
+go(9,'g',FO,FR,'in_fossil',{obj:'門がもたない。急いで四川へ'});
 // 第9話 動く山
 sc(9,1,FR); bt(9,2,FR); sc(9,3,FR); sc(9,4,FR); sc(9,5,FR);
 // 第10話 世界一の男
 sc(10,1,FR); sc(10,2,FR); sc(10,3,FR); sc(10,4,FR); sc(10,5,FR);
-go(11,'g',FR,BA,'in_front');
+go(11,'g',FR,BA,'in_front',{obj:'動く山の、止め方をさがす'});
 // 第11話 一人じゃ勝てない
 sc(11,1,BA); sc(11,2,BA); sc(11,3,BA); sc(11,4,BA); sc(11,5,BA); sc(11,6,BA);
-go(12,'g',BA,FR,'in_bamboo');
+go(12,'g',BA,FR,'in_bamboo',{obj:'せまい谷で、待ちぶせする'});
 // 第12話 せまい谷
 sc(12,1,FR); bt(12,2,FR); sc(12,3,FR); sc(12,4,FR); sc(12,5,FR); sc(12,6,FR);
-go(13,'g',FR,VO,'in_thunder',{ride:{at:'*',n:'車に乗る'},obj:'車で、恐竜の森の火山へ'});
+go(13,'g',FR,VO,'in_thunder',{ride:{at:'*',n:'車に乗る'},obj:'森の火を止めに、車で火山へ'});
 // 第13話 こげた翼
 sc(13,1,'cn_volcano'); bt(13,2,'cn_volcano',{tod:'night'}); sc(13,3,'cn_volcano');   // 第13話 こげた翼
 // 第14話 ほら穴の足音
 sc(14,1,'cn_volcano'); bt(14,2,'cn_volcano'); sc(14,3,'cn_volcano');   // 第14話 ほら穴の足音(負けて進む。勝った時の場面 2w は無し=いつも 2l)
 // 第15話 足を止めろ
 sc(15,1,'cn_volcano'); bt(15,2,'cn_volcano'); fn(15,'j','cn_volcano',async()=>{ cnJoin(1063); }); sc(15,3,'cn_volcano'); sc(15,4,'cn_volcano');   // 第15話 足を止めろ。勝ったあと ヨルフクが仲間に
-go(16,'g',VO,CA,'from_thunder',{ride:{at:'*',n:'車に乗る'},obj:'車で、成都へもどる'});
+go(16,'g',VO,CA,'from_thunder',{ride:{at:'*',n:'車に乗る'},obj:'上海から来た船を見に、成都へ'});
 // 第16話 成都の城
 sc(16,1,'cn_capital'); sc(16,2,'cn_capital'); sc(16,3,'cn_capital');   // 第16話 成都の城
 ask(16,'q1','cn_capital','虎の どこを おす？',['ひげ','鼻','牙'],1);   // 手がかり=場面2 ノア「鼻をおせば開きます」。解くと門が開く(場面4の1行目)
@@ -222,7 +222,7 @@ ask(18,'q1','cn_capital','上の字だけ つなぐと？',['にしのとらへ'
 sc(18,2,'cn_capital');
 ask(18,'q2','cn_capital','左の足あとに 立つのは？',['スノピ','ビリトラ'],1);   // 手がかり=「牙に雷　爪に雪」・左は銅のみぞ。解くとビリトラが左に立つ
 sc(18,3,'cn_capital'); sc(18,4,'cn_capital'); fn(18,'j','cn_capital',async()=>{ cnJoin(2083); }); sc(18,5,'cn_capital');   // ビャクガの融合の仕方を覚える(いらなければ fn を外す)
-go(19,'g',CA,BA,'in_front',{ride:{at:'*',n:'車に乗る'},obj:'車で、四川の村へ'});
+go(19,'g',CA,BA,'in_front',{ride:{at:'*',n:'車に乗る'},obj:'次の守り神の相談に、四川の村へ'});
 // 第19話 ロア
 sc(19,1,BA); sc(19,2,BA); sc(19,3,BA); fn(19,'j',BA,async()=>{ cnJoin(1073); }); sc(19,4,BA);   // 第19話 ロア。ロアが仲間に(ピリポンはエリーと北へ 12/28)
 // 第20話 北の城
@@ -237,19 +237,19 @@ ask(21,'q1',BA,'「南のひしゃく」は どれ？',['北の 七つの星','�
 sc(21,2,BA);
 ask(21,'q2',BA,'六つ目の石は どうふむ？',['アレクが とぶ','エリーが とぶ','二人で 同時に'],2);   // 手がかり=二つならんだ石・一人の足ではとどかない。解くと星の光が門に集まり、城が立ち上がる
 sc(21,3,BA); sc(21,4,BA);
-go(22,'g',BA,KU,'in_front');
+go(22,'g',BA,KU,'in_front',{obj:'だれも通らない、雪の山をこえる'});
 // 第22話 追いつけない馬
 sc(22,1,KU); bt(22,2,KU); sc(22,3,KU);
 // 第23話 風のうら
 sc(23,1,KU); bt(23,2,KU); sc(23,3,KU); sc(23,4,KU);
-go(24,'g',KU,SE,'in_outer',{ride:{at:'*',n:'船に乗る'},obj:'川を下る船で、海の町へ'});
+go(24,'g',KU,SE,'in_outer',{ride:{at:'*',n:'船に乗る'},obj:'南へ行く船をかりに、海の町へ'});
 // 第24話 口の大きな川
 sc(24,1,SE); bt(24,2,SE,{tod:'noon'}); sc(24,3,SE);
 // 第25話 空の歌
 sc(25,1,SE); sc(25,3,SE); ask(25,'q1',SE,'四文字のかぎは？',['アルマド','スコルン','パオッコ','ドミニク'],1); sc(25,4,SE); sc(25,5,SE); bt(25,2,SE); sc(25,6,SE);
 // 第26話 船のいない海
 sc(26,1,SE); bt(26,2,SE); sc(26,3,SE);
-go(27,'g',SE,KA,'in_fleet',{ride:{at:'*',n:'船に乗る'},obj:'船で、南へ'});
+go(27,'g',SE,KA,'in_fleet',{ride:{at:'*',n:'ロアノに乗る'},obj:'海は通れない。砂の道で、南の城へ'});
 // 第27話 二回動く耳
 sc(27,1,KA); sc(27,3,KA); sc(27,4,KA); bt(27,2,KA); sc(27,5,KA);
 // 第28話 まっ暗な部屋
@@ -260,7 +260,7 @@ sc(28,5,KA); bt(28,2,KA); sc(28,6,KA);
 // 第29話 なべの中
 sc(29,1,KA); ask(29,'q1',KA,'鳥が帰るのは、どこ？',['ひかりの、へや','みずの、へや','かげのない、へや','ほしの、へや'],2);
 sc(29,3,KA); bt(29,2,KA); sc(29,4,KA); sc(29,5,KA,'*',{post:()=>cnJoin(2004)});
-go(30,'g',KA,BY,'in_fleet',{ride:{at:'*',n:'船に乗る'},obj:'船で、北の要塞へ'});
+go(30,'g',KA,BY,'in_fleet',{ride:{at:'*',n:'船に乗る'},obj:'エリーとアレクをむかえに、北の要塞へ'});
 // 第30話 見すてない
 sc(30,1,BY); sc(30,3,BY); sc(30,4,BY); sc(30,5,BY); bt(30,2,BY); sc(30,6,BY);
 // 第31話 大きすぎるいす
@@ -269,10 +269,10 @@ sc(31,1,BY); sc(31,3,BY); sc(31,4,BY); bt(31,2,BY); sc(31,5,BY);
 sc(32,1,BY); bt(32,2,BY); sc(32,3,BY); sc(32,4,BY); sc(32,5,BY);
 // 第33話 もう、おうちに帰っていいよ
 sc(33,1,BY); bt(33,2,BY); sc(33,3,BY); ask(33,'q1',BY,'水の形に、するには？',['つなぐ・つなぐ・つなぐ','つなぐ・切る・つなぐ','切る・つなぐ・切る','切る・切る・つなぐ'],2); sc(33,4,BY); sc(33,5,BY);   // ask の番号は0から数えて2(cnAsk の返す値)
-go(34,'g',BY,NO,'in_baiyun');
+go(34,'g',BY,NO,'in_baiyun',{obj:'龍を起こすのを止めに、都へ'});
 // 第34話 砂の海
 sc(34,1,NO); bt(34,2,NO); sc(34,3,NO); sc(34,4,NO);
-go(35,'g',NO,FL,'in_karst',{ride:{at:'*',n:'船に乗る'},obj:'船で、川口の町へ'});
+go(35,'g',NO,FL,'in_karst',{ride:{at:'*',n:'ロアノに乗る'},obj:'からっぽの町を守りに、川口へもどる'});
 // 第35話 持ち上がる海
 sc(35,1,FL); bt(35,2,FL,{tod:'morning'}); sc(35,3,FL);
 // 第36話 つないだ船
