@@ -113,7 +113,7 @@ const TYPE_TERR = {
   水:{up:['water','sea'],       dn:['wasteland'],   fx:{mob:['water','sea']}, tx:'水の上で 移動+1・水から2マス以内で 水の技は 射程+2・みんなに当たる'},   // 2026-11-01 水の技の決まり(wetMv)
   森:{up:['forest','water'],    dn:['wasteland'],   fx:{evade:['forest'], range:['forest']}, tx:'森で よけやすい・射程+1・森に つる'},
   雷:{up:['sea','ruins'],       dn:['forest'],      fx:{range:['ruins']},            tx:'海・水辺で 通電・遺跡で 射程+1'},
-  風:{up:['plain'],             dn:['ruins'],       fx:{mob:['plain']},              tx:'平原で 移動+1'},
+  風:{up:['plain'],             dn:['ruins'],       fx:{},                           tx:'平原で 攻撃+30%'},   // 2026-12-27 オーナー「風を3マスにしようか」: 平原の移動+1をなくし、風はどこでも3マス
   地:{up:['wasteland','ruins'], dn:['sea'],         fx:{guard:['wasteland','ruins']}, tx:'荒地・遺跡で 受けるダメージ−20%・荒地に 地割れ'},
   氷:{up:['snow','sea','ice'],        dn:['lava'],        fx:{range:['sea']},              tx:'海で 射程+1・海と水辺を 凍らせる'},
   光:{up:['ruins','snow'],      dn:['gloom'],       fx:{heal:['ruins']},             tx:'遺跡で 回復の技+50%'},
@@ -753,7 +753,7 @@ function effMove(u){ const m=mon(u); if(u.away>0 && u.acted) return u.away;   //
   if(u.freeze>0 || u.para>0) return 1;   // 凍結/マヒ：移動可能マスが最小(1)
   // 風は機動力タイプ＝移動3マス固定。他タイプは基本move。水は海上で+1（複属性は両方の適性）
   let v = hasType(m,'風') ? 3 : Math.max(1, m.move);
-  if(V2ON()){ if(terrFx(m, state.terrain[u.r][u.c], 'mob')) v+=TERR_FX.mob; }   // 技 v2: 水=水の上・風=平原で移動+1
+  if(V2ON()){ if(terrFx(m, state.terrain[u.r][u.c], 'mob')) v+=TERR_FX.mob; }   // 技 v2: 水=水の上で移動+1(風の平原+1は 2026-12-27 になくした)
   else if(hasType(m,'水') && (state.terrain[u.r][u.c]==='sea'||state.terrain[u.r][u.c]==='water')) v+=1;   // 水辺(浅い川)でも+1
   let cap=4;
   if(INSECT.has(u.mid) && state.terrain[u.r][u.c]==='forest'){ v+=1; cap=5; }   // 昆虫は森で移動+1
