@@ -5629,7 +5629,7 @@ async function cnScene(k,s){ const L0=SC[k]; if(!L0||!L0.length) return; const A
   if(A.length){ const L=L0.slice(); let first=null; for(const a of A){ const i=a.at==null?(a===A[0]?0:-1):(typeof a.at==='number'?a.at:L.findIndex(x=>x&&typeof x.t==='string'&&x.t.startsWith(a.at))); if(i<0||i>=L.length) continue; const b=a.use||a.k; L[i]=Object.assign({},L[i],{bg:b,bgF:1}); if(i===0) first=b; }
     await runScene(L,{bg:first||A[0].use||A[0].k}); return; }
   if(s&&s.bg) await runScene(L0,{bg:s.bg}); else await storyField(k); }
-async function cnStep(s){ const f=GF(); if(!f.cn40Mig) f.cn40Mig=1; if(!f.cn41Mig) f.cn41Mig=1;   // 40話版で始めた印(古いセーブの移しかえ cnMigrate をかけない)
+async function cnStep(s){ const f=GF(); if(!f.cn40Mig) f.cn40Mig=1; if(!f.cn41Mig) f.cn41Mig=1; if(f.cn41Give){ const n=+f.cn41Give; delete f.cn41Give; for(const [e,m] of [[3,2072],[6,2073],[7,1040],[7,2036],[8,2079],[15,1063],[15,2082],[18,2083],[19,1073],[22,2085],[29,2004],[29,2087],[33,2086],[39,2074]]) if(e<=n) cnJoin(m,true); }   /* 前の版から引きついだ人: とばした話で仲間になる子と融合を受け取る */   // 40話版で始めた印(古いセーブの移しかえ cnMigrate をかけない)
   if(s.todE&&s.kind!=='go'&&TODN!==s.todE&&TOD[s.todE]) setTime(s.todE,true);
   if(s.kind==='scene'){ await cnScene(s.key,s); }
   else if(s.kind==='go'){ if(MAP!==s.to){ if(!s.auto) return false; await goMap(s.to,s.toAt); if(MAP!==s.to) return false; } if(s.tod&&TOD[s.tod]) setTime(s.tod,true); }   // 2026-12-20 歩いて着いた時に済みにする(auto の段だけ前のようにすぐ移る)
@@ -5790,7 +5790,7 @@ const CN_OLD=['cn_bund','cn_bamboo','cn_dojo','cn_plateau','guard_w','cn_fossil'
 function cnMigrate(sv){ const f=sv&&sv.flags; if(!f) return;
   // 2026-12-27 新しい40話(案10)への移しかえ: 済んだ話は済みのまま、途中の話はその話の頭から
   if(!f.cn41Mig){ f.cn41Mig=1; if(f.ep30&&f.cn40Mig&&!f.c30){ let n=0; for(let e=1;e<=40;e++) if(f['c40_'+pad2(e)]) n=e; for(const k of Object.keys(f)) if(/^c40_/.test(k)) delete f[k];
-      let first=null; for(const s of CN_STEPS){ if(s.ep>n){ first=s; break; } f[s.id]=1; if(s.kind==='battle') f[s.id+'_b']=2; if(s.last) f['c40_'+pad2(s.ep)]=1; } if(first&&typeof sv.map==='string'&&sv.map.startsWith('cn_')){ sv.map=first.map; sv.x=sv.z=null; } }
+      let first=null; for(const s of CN_STEPS){ if(s.ep>n){ first=s; break; } f[s.id]=1; if(s.kind==='battle') f[s.id+'_b']=2; if(s.last) f['c40_'+pad2(s.ep)]=1; } if(first&&typeof sv.map==='string'&&sv.map.startsWith('cn_')){ sv.map=first.map; sv.x=sv.z=null; } if(n) f.cn41Give=n; }
     else if(f.c30) for(const s of CN_STEPS){ f[s.id]=1; if(s.kind==='battle') f[s.id+'_b']=2; if(s.last) f['c40_'+pad2(s.ep)]=1; } }
   if(f.cn40Mig) return; f.cn40Mig=1; if(!f.ep30) return;
   const old=Object.keys(f).some(k=>/^c(0[1-9]|[12]\d|30)_[0-9a-z]+$/.test(k)||/^c24_\d\d(_|$)/.test(k));   // 前の版の段の旗

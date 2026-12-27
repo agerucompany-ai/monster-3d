@@ -24,7 +24,7 @@ const CN_END='c40_40';   // 中国編が終わった旗(地図の出口 need も
 //  本物の絵: intro/anime_cn40_NN_M(+w/l)(+a,b,c…).webp と、絵の一覧 intro/cn40_art.json。一覧にある場面だけ全画面の絵になり、無い場面は今までどおり地図の上で流す。絵コンテ=テリオンアニメ/絵コンテ_中国編40話版/
 //   一覧の値: {at:その絵に替える行(頭の字か行の番号・無ければ a は場面の頭), has:'hero,elly'(絵の中に描いてある人=立ち絵を重ねない), v:'版', use:'ほかの絵の名前'(同じ絵をもう一度出す)}
 const CN_ART={};   // 絵の一覧(cn40_art.json)。cnInit で読む
-function cnArt(k){ const base='anime_cn40_'+k.slice(4), out=[]; for(const a in CN_ART){ if(a===base||(a.length===base.length+1&&a.startsWith(base)&&!SC['c40_'+a.slice(11)])) out.push(Object.assign({k:a},CN_ART[a])); } return out.sort((x,y)=>x.k<y.k?-1:1); }
+function cnArt(k){ const base='anime_cn41_'+k.slice(4), out=[]; for(const a in CN_ART){ if(a===base||(a.length===base.length+1&&a.startsWith(base)&&!SC['c40_'+a.slice(11)])) out.push(Object.assign({k:a},CN_ART[a])); } return out.sort((x,y)=>x.k<y.k?-1:1); }
 // ---- 仮の背景(s.bg を書いた段だけ) ----
 const CN_BG={ cn_port:['anime_tokyo_skyport',''], cn_car:['anime_airship_window',''], cn_wild:['anime_olive_hill',''], cn_wild_dusk:['anime_olive_hill','dusk'], cn_wild_dawn:['anime_olive_hill','dawn'], cn_camp_night:['anime_olive_hill','night'],
   cn_room:['anime_oliva_lab',''], cn_room_night:['anime_oliva_lab','night'], cn_village:['anime_oliva_plaza',''], cn_village_dusk:['anime_oliva_plaza','dusk'], cn_village_night:['anime_oliva_plaza','night'],
@@ -92,55 +92,51 @@ const cnHd1=(mid,o)=>cnFx(mid,Object.assign({leader:true,hpX:0.5},o||{}));   // 
 const CN_SIDE=5;
 function cnPickPlan(F){ F.cap=Math.max(CN_SIDE,F.me.length); }   // 2026-12-25 どの勝負も5体まで(37話1戦目の3体・38話の4体の上限をやめた)
 const CN_F={
-  // === 段1 禁区(1〜8話) ===
-  c40_01_2:{ep:1,  foe:{n:'ドミニクの隊長', party:[cnHd(1004),...cnSub(1,1039,1036,1059,1042)]}, me:[FALC,BIRI,SNOP,PIRI,KROK], board:'cnVil', look:'grove', ai:{hpX:0.75,atkX:0.6}},   // 隊長(スコルン)とロボット兵(コクワッコ【仮】)・アルマド・オバケロ・パオッコ=台本「相手は五体だぞ」。リュウのビリトラとスノピ・エリーのピリポン・アレクのクロッコが並ぶ
-  c40_02_2:{ep:2,  foe:{n:'野生のブラキオ', party:[cnHd1(2008),...cnSub(1,111,26,1017,1065)]}, me:[FALC,BIRI,SNOP,PIRI,KROK], board:'cnMud', look:'grove', ai:{hpX:0.42,atkX:0.26}},   // 浅い泥の岸。沼の子(ラッコン・プカッコ・アロピコ・コモリン)
-  c40_03_2:{ep:3,  foe:{n:'プラテノの群れ', party:[cnHd(2007),cnFx(2007),...cnSub(1,1031,1030,1065)]}, me:[FALC,TIRA,BIRI,SNOP,KROK], board:'cnSky', look:'desert', gim:{watch:[2007],watchRun:1}, ai:{hpX:0.46,atkX:0.26}},   // 群れの頭と勝負(もう1体のプラテノは飛びまわるだけ)。谷に残った空の子(ディーグル・ピーグル・コモリン)は向かってくる
-  c40_04_2:{ep:4,  foe:{n:'野生のトリケラス', party:[cnHd1(2009),...cnSub(1,179,178,1034,1033)]}, me:[FALC,TIRA,BIRI,SNOP,KROK], own:[RAPT], board:'cnWood', look:'grove', ai:{hpX:0.5,atkX:0.28}},   // ティラチがラプントに育つ。角の森の子(ベルクマ・クマッパ・ヘラツノ・カブッコ)
-  c40_05_2:{ep:5,  foe:{n:'野生のリノケロス', party:[cnHd1(2043),...cnSub(1,1027,1026,1037,1036)]}, me:[FALC,RAPT,BIRI,SNOP,KROK], must:0, board:'cnRock', look:'desert', ai:{hpX:1,atkX:0.6}},   // 1回目(一行を読まずに突っこんで負ける)。雷の岩場の子(トールジン・トールキッド・アルマガネ・アルマド)
-  c40_05_4:{ep:5,  foe:{n:'野生のリノケロス', party:[cnHd1(2043),...cnSub(1,1027,1026,1037,1036)]}, me:[FALC,RAPT,BIRI,SNOP,KROK], board:'cnRock', look:'desert', gim:{cut:{turn:3,atkX:0.55,msg:'雷が 止んだ！'}}, ai:{hpX:0.6,atkX:0.42}},   // 2回目(3番目の番に雷が止む=相手の攻撃が落ちる)
-  c40_06_2:{ep:6,  foe:{n:'ヨルフクの群れ', party:[cnHd(1063),...cnSub(1,1062,1062,1065,1066)]}, me:[FALC,RAPT,BIRI,SNOP,KROK], board:'cnRuin', look:'grove', ai:{hpX:0.8,atkX:0.7}},   // 研究所の跡の夜(小さな勝負)。フクピィ2体・コモリン・コモリーナ
-  c40_07_2:{ep:7,  foe:{n:'恐竜の王グリザウルス', party:[cnHd(2076),cnFx(RAPT),cnFx(RAPT),...cnSub(1,1070,2007)]}, me:[FALC,RAPT,BIRI,SNOP,KROK], must:0, board:'cnVal', look:'desert', gim:{watch:[RAPT]}, ai:{hpX:1,atkX:0.7}},   // 1回目(負ける)。ラプント2体は見ているだけ・王のそばの ティラノスとプラテノは向かってくる
-  c40_07_4:{ep:7,  foe:{n:'恐竜の王グリザウルス', party:[cnHd(2076),cnFx(RAPT),cnFx(RAPT),...cnSub(1,1070,2007)]}, me:[FALC,RAPT,BIRI,SNOP], ban:[KROK], fuse:[FREX], board:'cnVal', look:'desert', gim:{watch:[RAPT]}, ai:{hpX:0.85,atkX:0.5}},   // 2回目。2026-12-23 オーナー「フォルコン、ラプントスタートで最初から融合できてしまう」「アレクは一度グリザウルスに負けた後ブラキオに援軍を頼みにいくので、クロッコいない設定で」: フォルンとティラチは(どの勝負とも同じく)一段目で出て、この戦いの中で フォルコン・ラプントに進化 → 2体が近づくと「ファイアレクスの融合をひらめいた！」→ 融合。アレクのクロッコは隊に入れず、仲間の窓からも選べない(ban)
-  // === 段2 四川(9〜16話) ===
-  c40_09_2:{ep:9,  foe:{n:'ドミニクの隊長', party:[cnHd(1005),...cnSub(1,1004,1040,1039,1037)]}, me:[FALC,RAPT,BIRI,SNOP,2009], fuse:[FREX], board:'cnVal', look:'desert', gim:{ally:[2009]}, ai:{hpX:0.9,atkX:0.75}},   // 隊長のスコルピオ・スコルン・ロボット兵(ギラクワ・コクワッコ【仮】)・アルマガネ。恐竜(トリケラス)が押し返す=自分で動く
-  c40_10_2:{ep:10, foe:{n:'警備ロボット', party:[cnHd(1040),...cnSub(1,1039,1037,1036,1034)]}, me:[FALC,RAPT,BIRI,SNOP,KROK], board:'cnVil', look:'agora', ai:{hpX:0.8,atkX:0.7}},   // 配給トラックの前(小さな勝負)。警備ロボット【仮】=ギラクワ・コクワッコ・アルマガネ・アルマド・ヘラツノ
-  c40_11_2:{ep:11, foe:{n:'野生のゲンシマンモ', party:[cnHd1(2013),...cnSub(1,1063,1062,1065,1066)]}, me:[FALC,BIRI,SNOP,TOMA], own:[LEPA], board:'cnSnow', look:'snow', tod:'night', ai:{hpX:0.52,atkX:0.4}},   // スノピがレパルドに育つ。夜の雪山はヤマトとリュウとトマ(エリーとアレクは村の看病)=こちらはトマのカマコロを入れて4体・相手は夜の山の子(ヨルフク・フクピィ・コモリン・コモリーナ)
-  c40_13_2:{ep:13, foe:{n:'ドミニクの本隊', party:[cnHd(2038),...cnSub(1,1005,1040,1037,1060)]}, me:[FALC,RAPT,BIRI,LEPA,2008], fuse:[FREX], board:'cnPond', look:'desert', gim:{ally:[2008]}, ai:{hpX:0.8,atkX:0.6}},   // 毒の池の堤(ブラキオが自分で動く)。モスノシシ・スコルピオ・ギラクワ・アルマガネ・ボロウル
-  c40_14_2:{ep:14, foe:{n:'ドミニクの隊長', party:[cnHd(1037),...cnSub(1,1036,1040,1039,1005)]}, me:[FALC,RAPT,BIRI,LEPA,KROK], own:[RAIGA], board:'cnBrdg', look:'desert', ai:{hpX:1,atkX:0.8}},   // 吊り橋(重い守り)。ビリトラがライガに育つ。アルマガネ・アルマド・ロボット兵(ギラクワ・コクワッコ【仮】)・スコルピオ
-  c40_15_2:{ep:15, foe:{n:'ルーカス', party:[cnHd1(1044),...cnSub(1,179,167,1054,1034)]}, me:[FALC,RAIGA,LEPA,RAPT,KROK], board:'cnSeal', look:'agora', ai:{hpX:0.75,atkX:0.6}, rounds:[{m:1},{m:2,me:[FALC,BYAK,RAPT,KROK,PIRI],big:CN_BIG_BYAK,ai:{hpX:0.5,atkX:0.6}}]},   // 父と子(続けて2戦: 2戦目は封印がとけてビャクガ)。オーナー12/19「一騎打ちとかもいらんよ」=ルーカスは マンモガイア・ベルクマ・イリュネ・グリフォ・ヘラツノ、こちらも5体
-  c40_16_2:{ep:16, foe:{n:'ドミニク', party:[cnHd(2070),...cnSub(1,1005,1037,1040,1060)]}, me:[FALC,RAPT,BYAK,2076,KROK], fuse:[FREX], big:CN_BIG_BYAK, board:'cnMine', look:'desert', gim:{ally:[2076]}, ai:{hpX:1.1,atkX:0.9}},   // 鉱山(段2の頂点。ビャクガと恐竜=台本16話「グリザウルスを先頭に」。グリザウルスが自分で動く)
-  // === 段3 海門・南嶺(17〜24話) ===
-  c40_17_2:{ep:17, foe:{n:'野生のアルマディオ', party:[cnHd1(1038),...cnSub(1,1037,1036,1008,1007)]}, me:CN_T5, fuse:[FREX], board:'cnRail', look:'desert', gim:{stay:1}, ai:{hpX:0.9,atkX:0.8}},   // 線路の上で丸まって動かない。日なたのレールにいる子(アルマガネ・アルマド・オキヤモ・スミヤモ)
-  c40_18_2:{ep:18, foe:{n:'パオッコの群れ', party:[cnHd(1043),cnFx(1042),cnFx(1042),cnFx(26),cnFx(1030)]}, me:CN_T5, fuse:[FREX], board:'cnPort', look:'aegean', gim:{chain:1}, ai:{hpX:1.2,atkX:1,winAll:true}},   // 港の荷をあさる群れ(合図を出す頭を倒すと、残りが1回止まる)。パオドン・パオッコ2体・プカッコ・ピーグル
-  c40_19_2:{ep:19, anc:{mid:3291, tier:4, tune:{hp:2.6,atk:0.9}, minions:[26,111,1051,1049]}, me:CN_T5, fuse:[FREX], must:0, hold:false, board:'cnWall', look:'aegean', wind:{axis:'v',dir:1}, gim:{float:[3291], wall:{mid:3291,rows:13,x:0.1,free:1}}},   // 青龍1回目(歯が立たない。壁の上の勝負なので、どこにいても攻撃と状態異常が払われる・奥で待たずに攻めてくる)。海の子(プカッコ・ラッコン・キバラシ・グレイスペン。青龍と同じ系統の子は置かない)
-  c40_20_2:{ep:20, anc:{mid:3291, tier:4, tune:{hp:2.2,atk:0.8}, minions:[26,111,1051,1049], escX:1}, me:[FALC,RAPT,RAIGA,LEPA,HOEL], fuse:[FREX], board:'cnSea', look:'aegean', wind:{axis:'v',dir:-1}, gim:{ally:[HOEL], float:[3291], wall:{mid:3291,rows:4,x:0.2,msg:'セイリュウは 壁のそば(奥の4行)では 攻撃を払う。近づかずに 沖へ さそい出せ！',out:'セイリュウが 壁から はなれた！ 今だ！'}}},   // 青龍2回目(壁を守ることしか見ていない: 奥の4行にいる間は攻撃が払われ、当てる相手が遠い時だけ沖へ出てくる=引きはがして勝つ)。メイのホエリオスが自分で動く(台本「ホエリオス、そのまま沖へ押してくれる？」)
-  c40_21_2:{ep:21, foe:{n:'森の主メテオラ', party:[cnHd1(1006),...cnSub(1,1004,1008,1020,1034)]}, me:CN_T5, fuse:[FREX], board:'cnFact', look:'agora', ai:{hpX:1.6,atkX:0.95}},   // 冷たい水の取り合い。工場の森の子(スコルン・オキヤモ・カマケン・ヘラツノ)
-  c40_22_2:{ep:22, foe:{n:'ジュリア', party:[cnHd1(2046),...cnSub(1,167,1066,1027,1054)]}, me:CN_T5, fuse:[FREX], must:0, maxTurn:4, draw:1, board:'cnYard', look:'agora', ai:{hpX:1.3,atkX:0.9}},   // ジュリアのノクトライガ(4番でフェニクが割りこむ=勝負がつかない)。屋敷の子(イリュネ・コモリーナ・トールジン・グリフォ)
-  c40_22_4:{ep:22, anc:{mid:2004, tier:4, tune:{hp:2.6,atk:1}, minions:[1034,1005,1063,1020]}, me:CN_T5, fuse:[FREX], must:0, maxTurn:4, board:'cnYard', look:'agora', wind:{axis:'v',dir:1}},   // 朱雀1回目(ひと羽ばたきで払われる)。熱い風に集まった子(ヘラツノ・スコルピオ・ヨルフク・カマケン)
-  c40_23_2:{ep:23, foe:{n:'ジュリア', party:[cnHd1(2046),...cnSub(0.8,167,1066,1027,1054)]}, me:CN_T5, fuse:[FREX], board:'cnYard', look:'agora', ai:{hpX:1.2,atkX:0.85}},   // ノクトライガに勝ち直す
-  c40_23_4:{ep:23, anc:{mid:2004, tier:4, tune:{hp:2.3,atk:0.85}, minions:[1034,1005,1063,1020]}, me:CN_T5, fuse:[FREX], board:'cnSky', look:'desert', wind:{axis:'v',dir:-1}},   // 朱雀2回目(池から遠い高い空。段3の頂点)
-  c40_24_2:{ep:24, foe:{n:'ケイレブ', party:[cnHd(1060),...cnSub(1,1059,1062,1065,1063)]}, me:CN_T5, fuse:[FREX], board:'cnFact', look:'agora', ai:{hpX:1.5,atkX:1.1}},   // ダムの倉(部品を取り返す)。影の子(オバケロ・フクピィ・コモリン・ヨルフク)
-  // === 段4 北(25〜32話) ===
-  c40_25_2:{ep:25, foe:{n:'野生のボルケン', party:[cnHd1(1024),...cnSub(0.7,1027,1026,1008,1036)]}, me:CN_T5, fuse:[FREX], board:'cnDune', look:'desert', gim:{limit:{turns:10,msg:'送電線が 切れそうだ…'}}, ai:{hpX:1.5,atkX:0.95}},   // 送電線(10番までに勝つ=線を傷つけない)。荒野の子(トールジン・トールキッド・オキヤモ・アルマド)
-  c40_26_2:{ep:26, foe:{n:'ドミニク', party:[cnHd1(2065),...cnSub(1,1005,1040,1037,1060)]}, me:CN_T5, fuse:[FREX], must:0, board:'cnPit', look:'desert', ai:{hpX:1,atkX:1}},   // スレイプニア(歯が立たず退く)
-  c40_27_2:{ep:27, foe:{n:'レオン', party:[cnHd1(2077),...cnSub(1,1005,1040,1037,1060)]}, me:[BYAK,FALC,RAPT,KROK,PIRI], big:CN_BIG_BYAK, must:0, board:'cnPit', look:'desert', ai:{hpX:1,atkX:1.3}},   // リュウとビャクガの完敗(頭はビャクガ)。オーナー12/19「一騎打ちとかもいらんよ」=レオンの虎にドミニクの隊(スコルピオ・ギラクワ・アルマガネ・ボロウル)、こちらも5体
-  c40_28_2:{ep:28, anc:{mid:2048, tier:3, tune:{hp:2.2,atk:0.85}, minions:[1005,1008,1040,1034], escX:0.8}, me:CN_T5, fuse:[FREX], board:'cnDune', look:'desert', wind:{dir:1}},   // 古代サジンノオロチ(砂嵐=横風)。砂の子(スコルピオ・オキヤモ・ギラクワ・ヘラツノ)
-  c40_29_2:{ep:29, foe:{n:'ドミニク', party:[cnHd(2070),cnFx(2056),...cnSub(1.3,1040,1037,1060)]}, me:CN_T5, fuse:[FREX], board:'cnPit', look:'desert', gim:{dry:{key:2056, boss:2070, keyAtkX:0.6, keyX:1.3, x:3, atkX:0.5, hint:'水の道は 止まった。氷を作れない ユニフォーンを 先に たおせ！', msg:'スルヴァに 熱が こもった！ 動きが にぶい！'}}, ai:{hpX:1.1,atkX:0.9}},   // スルヴァとユニフォーン(2026-12-26 クリスユニから改名。水の道を押さえて勝つ=gim.dry: ユニフォーンは氷を作れず弱っている。先に倒すとスルヴァに熱がこもる。スルヴァからまっすぐ攻めると苦しい)。精錬所のロボット兵(ギラクワ・アルマガネ【仮】)とボロウル
-  c40_30_2:{ep:30, anc:{mid:GENBU, tier:4, tune:{hp:2.8,atk:1}, minions:[1051,1049,179,111]}, me:CN_T5, fuse:[FREX], must:0, maxTurn:4, board:'cnPit', look:'desert'},   // 玄武1回目(攻撃が全部消える)。北の土地の子(キバラシ・グレイスペン・ベルクマ・ラッコン)
-  c40_30_4:{ep:30, anc:{mid:GENBU, tier:4, tune:{hp:3.2,atk:0.85}, minions:[1051,1049,179,111]}, me:[FALC,RAPT,BYAK,KROK,PIRI], fuse:[FREX], big:CN_BIG_BYAK, board:'cnPit', look:'desert'},   // 玄武2回目(ファイアレクスとビャクガ)
-  c40_31_2:{ep:31, foe:{n:'ドミニク', party:[cnHd(1061),...cnSub(1,1060,1059,1066,1063)]}, me:CN_T5, fuse:[FREX], board:'cnGate', look:'desert', ai:{hpX:1.5,atkX:1.05}},   // 切り札ディアボーグ(段4の頂点)。ボロウル・オバケロ・コモリーナ・ヨルフク
-  // === 段5 決戦(33〜40話) ===
-  c40_33_2:{ep:33, foe:{n:'北辰の隊長', party:[cnHd(2063),...cnSub(0.8,1020,1040,1037,1066)]}, me:CN_T5, fuse:[FREX], board:'cnMine', look:'desert', gim:{low:{mid:2063, r0:9, turn:3, start:[7,8], atkX:0.6, hint:'広い部屋では 大鎌が とどく。全員で 手前の 低い坑道(青い印の4行)へ さがって さそいこめ！', msg:'大鎌が 天井の梁に ひっかかった！ 今だ！'}}, ai:{hpX:1.3,atkX:1}},   // 古い坑道(せまい所へさそう=gim.low: 3番目の番からあと、全員が手前の4行(天井の低い坑道)にさがっていると、デスカマキリが追ってきて大鎌が梁にひっかかる。広い部屋で攻め合うと苦しい)
-  c40_34_2:{ep:34, foe:{n:'ケイン', party:[cnHd(2051),...cnSub(1,1031,1030,1063,1034)]}, me:CN_T5, fuse:[FREX], board:'cnPort', look:'aegean', ai:{hpX:1.3,atkX:1}},   // 空から艦隊を見張るヤタクロウ。空の子(ディーグル・ピーグル・ヨルフク・ヘラツノ)
-  c40_35_2:{ep:35, foe:{n:'北辰の軍', party:[cnHd(2044),...cnSub(1,1040,1039,1037,1049)]}, me:CN_T5, fuse:[FREX], board:'cnLink', look:'aegean', gim:{ice:1, fuseFree:1, sway:{mid:FREX, r0:5,r1:7,c0:3,c1:5, fall:[1039,1040,1037], x:1.5, atkX:0.7, hint:'ファイアレクスで まん中の つなぎ目を ふめば 甲板が ゆれる', msg:'甲板が 大きく ゆれた！'}}, ai:{hpX:1.3,atkX:1}},   // つないだ船の上(オーロフの氷で海が凍る・ロボット兵【仮】=ギラクワ・コクワッコ・アルマガネは ゆれで海へ落ちる・グレイスペンは残る)
-  c40_36_2:{ep:36, foe:{n:'ワンのボディガード', party:[cnHd1(2005),...cnSub(1,1020,179,1040,1066)]}, me:CN_T5, fuse:[FREX], board:'cnDeck', look:'aegean', wind:{axis:'v',dir:-1}, ai:{hpX:1.9,atkX:1.1}},   // 燃える旗艦(フェニクの追い風=こちら→向こう)。ラドーグ・カマケン・ベルクマ・ギラクワ・コモリーナ
-  c40_37_2:{ep:37, foe:{n:'レオン', party:[cnHd1(2077),...cnSub(1,1040,1039,1037,1020)]}, me:[BYAK,KROK,TOMA], noPick:1, big:CN_BIG_BYAK, board:'cnPort', look:'aegean', gim:{cut:{turn:3,atkX:0.6,msg:'虎が せきこんだ…'}}, ai:{hpX:0.9,atkX:0.95}},   // 白虎対雷虎(3番目の番に虎がせきこむ)。オーナー12/19「一騎打ちとかもいらんよ」=レオンの虎に北辰の兵(ギラクワ・コクワッコ・アルマガネ・カマケン)、こちらは ビャクガ(頭)・クロッコ・トマのカマコロの3体(ヤマトとエリーは先に行く=フォルコン・ラプント・ピリポンはいない)
-  c40_37_4:{ep:37, foe:{n:'北辰の陸の軍', party:[cnHd(1041),...cnSub(1,1040,1039,1037,1005)]}, me:[FALC,RAPT,KROK,PIRI,HOEL], fuse:[FREX], board:'cnWall', look:'aegean', gim:{fuseFree:1,ally:[HOEL]}, ai:{hpX:1,atkX:0.9}},   // 壁の前(ロボット兵【仮】)。リュウは1戦目でレオンを止めている=フォルコン・ラプントに クロッコ・ピリポン・メイのホエリオス(自分で動く)。始めから融合できる
-  c40_38_2:{ep:38, anc:{mid:2030, tier:5, tune:{hp:3.2,atk:1.8}, minions:[199,1027,1040,1066]}, me:[FALC,RAPT,KROK,PIRI], fuse:[FREX], noPick:1, must:0, maxTurn:7, board:'cnTop', look:'aegean', wind:{axis:'v',dir:1}, gim:{crush:{turn:6,msg:'激しい雷に 押し切られた…'}}},   // テンリュウ1回目(完敗)。リュウは壁の下(台本)=こちら4体。ワンの軍の子(リュバーン・トールジン・ギラクワ・コモリーナ)
-  c40_39_2:{ep:39, anc:{mid:2030, tier:5, tune:{hp:3.0,atk:1}, minions:[199,1027,1040,1066]}, me:[FALC,RAPT,BYAK,KROK,PIRI], fuse:[FREX], big:CN_BIG_BYAK, board:'cnTop', look:'aegean', gim:{cut:{turn:4,atkX:0.6,msg:'水しぶき！ 首の傷が 見えた！'}} } };   // テンリュウ再戦(2026-12-24 オーナー「恐竜は上海までは来ない」=助っ人の恐竜をなくし 旅の隊の5体で・4番目の番にセイリュウの水しぶき=首の古傷があらわに。中国編でいちばん強い)
+/*CN41F*/
+  c40_01_2:{ep:1,  foe:{n:'ドミニクの隊長', party:[cnHd(1004),...cnSub(1,1039,1036,1059,1042)]}, me:[FALC,BIRI,SNOP,PIRI,KROK], board:'cnVil', look:'grove', ai:{hpX:0.75,atkX:0.6}},
+  
+  c40_03_2:{ep:3,  foe:{n:'野生のブラキオ', party:[cnHd1(2008),...cnSub(1,111,26,1017,1065)]}, me:[FALC,71,BIRI,SNOP,KROK], fuse:[2072], board:'cnMud', look:'grove', ai:{hpX:0.5,atkX:0.28}},   // 浅いどろへさそった所から。フォルンとピリポンがひらめいて エルレオン
+  c40_04_2:{ep:4, foe:{n:'野生のティラノス', party:[cnHd1(1070),...cnSub(1,1036,1039,198,1034)]}, me:[FALC,SNOP,BIRI,PIRI,KROK], own:[1047], fuse:[], board:'cnRock', look:'desert', ai:{hpX:0.55,atkX:0.35}},   // 骨の道の子(アルマド・コクワッコ・リュッコ・ヘラツノ)
+  c40_05_2:{ep:5, foe:{n:'プラテノの親分', party:[cnHd1(2007),...cnSub(1,1033,1034,198,1065)]}, me:[FALC,BIRI,SNOP,PIRI,KROK], own:[1024,1047], fuse:[], board:'cnSky', look:'desert', ai:{hpX:0.55,atkX:0.36}},   // フレアホークは もう一体(ディーグル1031)がいないので 勝負の中では融合させず、絵と語りだけ。谷の子(カブッコ・ヘラツノ・リュッコ・コモリン)
+  c40_06_2:{ep:6, foe:{n:'野生のトリケラス', party:[cnHd1(2009),...cnSub(1,179,178,1034,1033)]}, me:[FALC,KROK,TIRA,BIRI,SNOP], own:[RAPT], fuse:[2073], board:'cnWood', look:'grove', ai:{hpX:0.55,atkX:0.37}},   // グレンダイル=フォルコン+クロベク。森の子(ベルクマ・クマッパ・ヘラツノ・カブッコ)
+  c40_07_2:{ep:7, foe:{n:'野生のリノケロス', party:[cnHd1(2043),...cnSub(1,1027,1026,1037,1036)]}, me:[1040,PIRI,KROK,BIRI,SNOP], own:[1013], fuse:[2036], board:'cnRock', look:'desert', gim:{cut:{turn:3,atkX:0.55,msg:'角が まっ暗になった！'}}, ai:{hpX:0.6,atkX:0.4}},   // フォルンは けがで休み(出さない)。ボルトディア=ギラクワ+ピリムサ。岩場の子(トールジン・トールキッド・アルマガネ・アルマド)
+  c40_08_2:{ep:8, foe:{n:'恐竜の王グリザウルス', party:[cnHd1(2076),...cnSub(1,1017,198,179,1036)]}, me:[FALC,TIRA,BIRI,SNOP,KROK], own:[RAPT], fuse:[FREX], board:'cnVal', look:'grove', ai:{hpX:0.65,atkX:0.42}},   // ファイアレクス=フォルコン+ラプント。谷の子(アロピコ・リュッコ・ベルクマ・アルマド)
+  c40_09_2:{ep:9, foe:{n:'ドミニク', party:[cnHd(2013),...cnSub(1,1004,1036,1042,1037)]}, me:[FALC,KROK,PIRI,SNOP,BIRI], own:[1003,1013,1047], fuse:[], must:0, board:'cnGate', look:'desert', ai:{hpX:1,atkX:0.6}},   // 負けて進む(勝った時の場面 2w は無い=どちらでも 2l へ)。隊長の子(スコルン・アルマド・パオッコ・アルマガネ)
+  // なし(レオンに一秒で負けるのは 場面2の絵で),
+  // なし,
+  c40_12_2:{ep:12, foe:{n:'ドミニク', party:[cnHd1(2013),...cnSub(1,1004,1036,1042,1037)]}, me:[FALC,KROK,SNOP,BIRI,PIRI], own:[1003,1013,1047], fuse:[], board:'cnPond', look:'grove', ai:{hpX:0.65,atkX:0.45}},   // レイドパルドの氷・フォルレオンとクロコディアの合体攻撃。盤は上に水。隊長の子(スコルン・アルマド・パオッコ・アルマガネ)
+  c40_13_2:{ep:13, foe:{n:'野生のカザンガメ', party:[cnHd1(2025),...cnSub(1,1007,1008,1036,1037)]}, me:[FALC,KROK,BIRI,SNOP,PIRI], own:[1003,1013], fuse:[], board:'cnRock', look:'desert', tod:'night', ai:{hpX:0.6,atkX:0.4}},   // 甲羅に引っこんだ所へ フォルレオン＋クロコディアの合体攻撃スチームヴァイト
+  c40_14_2:{ep:14, foe:{n:'スルヴァ', party:[cnHd1(2070),...cnSub(1,1007,1008,1065,1066)]}, me:[FALC,KROK,BIRI,SNOP,PIRI], must:0, own:[1003,1013], fuse:[], board:'cnRuin', look:'desert', tod:'night', ai:{hpX:1,atkX:0.7}},
+  c40_15_2:{ep:15, foe:{n:'スルヴァ', party:[cnHd1(2070),...cnSub(1,1007,1008,1065,1066)]}, me:[KROK,1063,FALC,SNOP,PIRI], own:[1012], fuse:[2082], board:'cnRuin', look:'desert', tod:'night', ai:{hpX:0.6,atkX:0.4}},   // クロコアウル=クロベク1012＋ヨルフク1063(図鑑の組み合わせ)。1063 は一段目(フクピィ)に下げないこと
+  // 勝負なし,
+  // 勝負なし,
+  // 勝負なし,
+  // 勝負なし,
+  // 勝負なし,
+  // 勝負なし,
+  c40_22_2:{ep:22, foe:{n:'フロストディア', party:[cnHd1(2039),...cnSub(1,16,1048,1051,178)]}, me:[FALC,1073,BIRI,SNOP,PIRI], own:[1074], fuse:[2085], board:'cnSnow', look:'snow', ai:{hpX:0.6,atkX:0.4}},   // ロアがロアノに育つ→フォルンと融合してセキエン
+  c40_23_2:{ep:23, foe:{n:'ヒョウガイア', party:[cnHd1(2053),...cnSub(1,1048,1049,16,1036)]}, me:[FALC,1074,BIRI,SNOP,PIRI], fuse:[2085], board:'cnSnow', look:'snow', tod:'evening', ai:{hpX:0.65,atkX:0.42}},   // ロアノは22話で育ったまま
+  c40_24_2:{ep:24, foe:{n:'ケイン', party:[cnHd1(2032),...cnSub(1,111,26,1036,1039)]}, me:[BIRI,1040,PIRI,FALC,SNOP], own:[1024], fuse:[2036], board:'cnPort', look:'aegean', ai:{hpX:0.65,atkX:0.42}},   // ギラクワ＋ピリポン=ボルトディア、ビリトラ→ボルケン
+  c40_25_2:{ep:25, foe:{n:'セラホエル', party:[cnHd1(2031),...cnSub(1,1014,26,1033,166)]}, me:[1040,PIRI,1074,FALC,1063], fuse:[2036], board:'cnSea', look:'aegean', tod:'evening', ai:{hpX:0.65,atkX:0.42}},   // ヤマトの子だけ(ピリポンはあずかり物)
+  c40_26_2:{ep:26, foe:{n:'クラーク', party:[cnHd1(2035),...cnSub(1,111,1014,1065,1048)]}, me:[BIRI,SNOP,FALC,1074,PIRI], fuse:[BYAK], big:CN_BIG_BYAK, board:'cnDeck', look:'aegean', tod:'night', ai:{hpX:0.7,atkX:0.45}},   // ビリトラ＋スノピ=ビャクガ
+  c40_27_2:{ep:27, foe:{n:'レオン', party:[cnHd1(2077),...cnSub(1,1026,1005,1037,1008)]}, me:[1074,FALC,1040,1063,PIRI], own:[1075], board:'cnVal', look:'desert', tod:'morning', ai:{hpX:0.75,atkX:0.48}},   // ロアノ→ハクバオー。リュウは手を出さない=ヤマトの子だけ
+  c40_28_2:{ep:28, anc:{mid:2004, tier:4, tune:{hp:3,atk:2.4}, minions:[1007,1008,1033,1034]}, me:[BIRI,SNOP], fuse:[BYAK], big:CN_BIG_BYAK, must:0, maxTurn:5, gim:{crush:{turn:4,msg:'炎の羽ばたきに 飛ばされた…'}}, noPick:1, board:'cnSeal', look:'agora', tod:'night'},   // 負けて進む。部屋にはリュウだけ=2体
+  c40_29_2:{ep:29, anc:{mid:2004, tier:4, tune:{hp:1.6,atk:0.7}, minions:[1007,1008,1033,1034]}, me:[BIRI,SNOP,1074,FALC,PIRI], fuse:[BYAK,2087], big:CN_BIG_BYAK, board:'cnSeal', look:'agora', tod:'night'},   // ビャクガとボルティン(どちらもビリトラを使うので順番に)。勝つとフェニク2004が仲間になる
+  c40_30_2:{ep:30, foe:{n:'デスカマキリ', party:[cnHd1(2063),...cnSub(1,1020,1065,1059,1036)]}, me:[FALC,1074,BIRI,SNOP,1040], own:[1003], board:'cnMine', look:'desert', tod:'night', gim:{low:{mid:2063, r0:9, turn:3, start:[7,8], atkX:0.6, hint:'広い所では かまが とどく。低い道(青い印の4行)へ さがって さそいこもう！', msg:'かまが 天井に ささった！ 今だ！'}}, ai:{hpX:0.8,atkX:0.5}},   // フォルレオンだけで勝つ=融合なし。gim.low は前の33話のしかけ(天井の低い道へさがる)
+  c40_31_2:{ep:31, foe:{n:'ヤタクロウ', party:[cnHd1(2051),...cnSub(1,1031,1062,1065,1034)]}, me:[BIRI,SNOP,FALC,1074,1063], own:[1024], board:'cnBrdg', look:'desert', tod:'night', ai:{hpX:0.8,atkX:0.5}},   // 明かりを消した夜。ビリトラ→ボルケン
+  c40_32_2:{ep:32, foe:{n:'ディアボーグ', party:[cnHd1(1061),...cnSub(1,1060,1059,1066,1065)]}, me:[FALC,BIRI,SNOP,PIRI,1074], own:[1003,1024], fuse:[2083], big:CN_BIG_BYAK, board:'cnRuin', look:'agora', tod:'night', ai:{hpX:1,atkX:0.9}},   // ろう屋の門。ヤマト(フォルン・あずかったピリポン・ロアノ)とリュウだけ=エリーのティラチ・アレクのクロッコはろう屋の中
+  c40_33_2:{ep:33, foe:{n:'レオン', party:[cnHd1(2046),...cnSub(1,1061,1066,1063,1027)]}, me:[FALC,1074,1063,PIRI,KROK], own:[1003], fuse:[2086], board:'cnSnow', look:'snow', tod:'night', ai:{hpX:1.1,atkX:0.95}},   // 屋上のノクトライガ。ヨルフク1063＋ロアノでクロシェイド
+  c40_34_2:{ep:34, anc:{mid:2048, tier:3, tune:{hp:2.2,atk:0.85}, minions:[1005,1008,1037,1034], escX:0.8}, me:[FALC,KROK,1063,PIRI,BIRI], own:[1013], fuse:[2082], board:'cnDune', look:'desert', wind:{dir:1}},   // サジンノオロチ(前の28話の表と同じ強さ・砂あらし=横風)。クロコアウル=クロッコ＋ヨルフク
+  c40_35_2:{ep:35, anc:{mid:3291, tier:4, tune:{hp:2.4,atk:0.85}, minions:[26,111,1051,1049], escX:1}, me:[BIRI,SNOP,FALC,PIRI,KROK], own:[1024,1047], fuse:[2083], big:CN_BIG_BYAK, board:'cnPort', look:'aegean', gim:{float:[3291]}},   // セイリュウ。頭はリュウの二体=ビャクガの最後の勝負
+  c40_36_2:{ep:36, foe:{n:'ラドーグ', party:[cnHd1(2005),...cnSub(1,1072,1034,179,1020)]}, me:[FALC,1074,1063,1040], own:[1003], fuse:[2085], ban:[BIRI,RAIGA,1024,SNOP,LEPA,1047,2083], board:'cnLink', look:'aegean', ai:{hpX:1.2,atkX:0.95}},   // 船へ飛びうつったのはヤマトだけ=ヤマトの子4体。35話で力尽きたビリトラ・スノピ・ビャクガは40話まで出さない(ban)
+  c40_37_2:{ep:37, anc:{mid:2030, tier:5, tune:{hp:3.2,atk:1.8}, minions:[199,1027,1066,1028]}, me:[FALC,PIRI,1074,KROK,TIRA], fuse:[2072,2085], ban:[BIRI,RAIGA,1024,SNOP,LEPA,1047,2083,2004], must:0, maxTurn:5, board:'cnTop', look:'aegean', wind:{axis:'v',dir:1}, gim:{crush:{turn:4,msg:'大きな雷に おし切られた…'}}},   // テンリュウ1回目=完敗(負けて進む)。@2w は無し=勝っても負けの場面で先へ。フェニクは場面1でもうやられている
+  // なし,
+  c40_39_2:{ep:39, foe:{n:'モスノシシの群れ', party:[cnHd1(2038),cnFx(2038,{hpX:0.4,atkX:0.6}),...cnSub(1,1043,1037,1036)]}, me:[KROK,PIRI,TIRA,1042,1004], own:[1013,71], fuse:[2074], ban:[FALC,1001,1003,1073,1074,BIRI,RAIGA,1024,SNOP,LEPA,1047,2083], board:'cnMud', look:'grove', ai:{hpX:1,atkX:0.85}},   // 地上。アレクとエリーの子＋隊長のパオッコとスコルン。フォルン・ロアノは空の勝負にとっておく。同じ種類は2体まで=モスノシシ2頭と、土の子3体
+c40_39_4:{ep:39, anc:{mid:2030, tier:5, tune:{hp:4.4,atk:1.35}, minions:[199,1027,1066,1028]}, me:[FALC,TIRA,1074,1063,2004], own:[1003,RAPT], fuse:[2079,2086,2072], ban:[BIRI,RAIGA,1024,SNOP,LEPA,1047,2083], board:'cnTop', look:'aegean', wind:{axis:'v',dir:-1}},   // 決着。風はこちらから向こう(東南の風)。5体までなので、エルレオンはピリポンを入れかえた時だけ(台本でもピリムサは地上へ行ったあと)
+  // なし,
+/*CN41F_END*/};
 // 始めから融合できる勝負(gim.fuseFree): 台本でファイアレクスが出る話。17話からは隊が進化済みの姿で出るので、ふつうの決まり(戦いの中で進化した子がいる か 味方が1体倒れた)では融合のボタンが出ない。台本で出ない話(17・18・21・24・27・34)はそのまま
-const CN_FUSE_FREE=[19,20,22,23,25,26,28,29,30,31,33,35,36,37,38,39];
+const CN_FUSE_FREE=[];
 { let i=0; for(const k in CN_F){ const F=CN_F[k]; F.key=k; if(F.fuse&&F.fuse.length&&CN_FUSE_FREE.includes(F.ep)) F.gim=Object.assign({fuseFree:1},F.gim||{}); F.lv=F.lv0=cnLv(F.ep); F._ep=9000+(i++); if(F.must==null) F.must=1; if(F.foe) F.foe.noAdd=1;   // 相手は表どおり(こちらに合わせて足さない)
   if(F.must===0){ F.maxTurn=F.maxTurn||5; if(F.foe) F.ai=Object.assign({},F.ai,{hpX:Math.max((F.ai&&F.ai.hpX)||1,10)}); if(F.anc) F.anc.tune=Object.assign({},F.anc.tune,{hp:Math.max(F.anc.tune.hp||1,30)}); }   // 負けて進む勝負は勝てない形: 決めた番で打ち切り(時間切れ=残りの体力の多い相手の勝ち)・相手の体力は倒しきれない
   if(F.rounds) F.rounds=F.rounds.map(r=>Object.assign({},F,r,{rounds:null}));
@@ -152,147 +148,146 @@ const CN_STEPS=[]; const CN_BY={};
 function S(o){ CN_STEPS.push(o); CN_BY[o.id]=o; return o; }
 const cnKey=(ep,n)=>'c40_'+pad2(ep)+'_'+n;
 const sc=(ep,n,map,at,o)=>{ const key=cnKey(ep,n); return S(Object.assign({id:key,ep,kind:'scene',key,map,at:at||'*',tod:(typeof CN_TOD==='object'&&CN_TOD[key])||undefined},o||{})); };
-const bt=(ep,n,map,o)=>{ const key=cnKey(ep,n); return S(Object.assign({id:key+'b',ep,kind:'battle',key,map,at:'*',F:CN_F[key]},o||{})); };
+const bt=(ep,n,map,o)=>{ const key=cnKey(ep,n); return S(Object.assign({id:key+'b',ep,kind:'battle',key,map,at:'*',F:CN_F[key],tod:(CN_F[key]&&CN_F[key].tod)||undefined},o||{})); };
 const go=(ep,id,map,to,at,o)=>S(Object.assign({id:cnKey(ep,id),ep,kind:'go',map,to,toAt:at,at:'*'},o||{}));
 const tp=(ep,id,map,x,z,yaw,o)=>S(Object.assign({id:cnKey(ep,id),ep,kind:'tp',map,x,z,yaw,at:'*'},o||{}));
 const fn=(ep,id,map,f,o)=>S(Object.assign({id:cnKey(ep,id),ep,kind:'fn',map,f,at:'*'},o||{}));
 const BA='cn_bamboo', BD='cn_border', OA='cn_oasis', PL='cn_plateau', DW='cn_deepwood', TH='cn_thunder', LK='cn_lake', FO='cn_fossil', FR='cn_front', KU='cn_kunlun', PIL='cn_pillars', PS='cn_pass', GO='cn_gorges',
-  OU='cn_outer', B='cn_bund', SE='cn_sea', FA='cn_factory', KA='cn_karst', NO='cn_north', BY='cn_baiyun', FL='cn_fleet', WA='cn_wall';
+  OU='cn_outer', B='cn_bund', SE='cn_sea', FA='cn_factory', KA='cn_karst', NO='cn_north', BY='cn_baiyun', FL='cn_fleet', WA='cn_wall', VO='cn_volcano', CA='cn_capital';
+// 暗号や選ぶ所(2026-12-27): 直前の場面の最後の絵を見ながら選ぶ。まちがえたら「ちがう」と出て もう一度
+const ask=(ep,id,map,label,opts,ok,o)=>fn(ep,id,map,()=>cnQuiz(cnKey(ep,id),label,opts,ok),o);
+async function cnQuiz(sid,label,opts,ok){ const i0=CN_STEPS.findIndex(s=>s.id===sid); let bg=null; for(let j=i0-1;j>=0&&j>i0-6&&!bg;j--){ const t=CN_STEPS[j]; if(t.kind!=='scene') continue; const A=cnArt(t.key); if(A.length){ const a=A[A.length-1]; bg=a.use||a.k; } }
+  const w=document.createElement('div'); w.id='cnAsk'; w.className='cnQz'; w.innerHTML='<style>.cnQz{position:fixed;inset:0;z-index:29;background:#0d1424;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));box-sizing:border-box}.cnQz img{display:block;max-width:100%;max-height:52vh;border-radius:10px;min-height:0}.cnQz .q{width:min(92vw,460px);display:flex;flex-direction:column;gap:9px;flex:0 0 auto}.cnQz h4{margin:0 0 3px;color:#fff;font:800 18px/1.45 inherit;font-size:18px;text-align:center}.cnQz .cnAskB{padding:12px 16px;border-radius:12px;border:0;background:#fffaf0;color:#2c3e66;font:inherit;font-size:16px;font-weight:800;text-align:left;cursor:pointer}.cnQz .cnAskB.ng{background:#d9a39c}@media(orientation:landscape){.cnQz{flex-direction:row;gap:20px}.cnQz img{max-width:62vw;max-height:88vh;flex:0 1 auto}.cnQz .q{width:min(34vw,420px)}}@media(orientation:landscape) and (max-height:540px){.cnQz .cnAskB{padding:9px 12px;font-size:15px}.cnQz h4{font-size:16px}}</style>'; if(bg){ const im=new Image(); im.src=bgUrl(bg); im.alt=''; w.appendChild(im); }
+  const q=document.createElement('div'); q.className='q'; const h=document.createElement('h4'); h.textContent=label; q.appendChild(h); w.appendChild(q); document.body.appendChild(w); STORY=true;
+  try{ await new Promise(res=>opts.forEach((t,i)=>{ const b=document.createElement('button'); b.textContent=t; b.className='cnAskB'; b.onclick=e=>{ e.stopPropagation(); if(i===ok) res(); else { b.classList.add('ng'); toast('ちがう'); } }; q.appendChild(b); })); } finally{ STORY=false; w.remove(); } }
 function cnSteps(){   // CN_TOD(場面ごとの時刻・cn_scenes.js)を読んでから組む(cnInit から)
-// === 禁区(1〜8話) ===
-go(1,'g',BA,BD,'in_bamboo',{auto:1,objAway:'丘の空の船乗り場から、中国の四川へ'});   // 第1話 見捨てられた土地(入口=四川の村に着く→すぐ村はずれへ→勝負→村の広場)
-sc(1,1,BD);
-bt(1,2,BD);
-go(1,'g2',BD,BA,'in_border',{obj:'リュウと一緒に、四川の村へ'});
-sc(1,3,BA,'村の広場',{obj:'リュウと一緒に、村の広場へ'});
-go(2,'g',BA,OA,'in_border');   // 第2話 湿地の首(霧の湿地)
-sc(2,1,OA,'泥の岸',{obj:'足あとを追って、泥の岸へ'});
-bt(2,2,OA); sc(2,3,OA);
-go(3,'g',OA,PL,'in_oasis');   // 第3話 空の群れ(空の群れの谷)
-sc(3,1,PL);
-bt(3,2,PL,{at:'谷の道',obj:'群れの頭のいる、谷の道へ'});
-sc(3,3,PL);
-go(4,'g',PL,DW,'in_plateau');   // 第4話 森の角(角の森)
-sc(4,1,DW,'爪あとの道',{obj:'森の中の、爪あとの道へ'});
-bt(4,2,DW); sc(4,3,DW);
-go(5,'g',DW,TH,'in_deepwood');   // 第5話 雷の岩場
-sc(5,1,TH);
-bt(5,2,TH,{at:'黒い岩の原',obj:'雷の鳴る、黒い岩の原へ'});
-sc(5,3,TH);
-bt(5,4,TH); sc(5,5,TH);
-go(6,'g',TH,LK,'in_thunder');   // 第6話 研究所の跡
-sc(6,1,LK,'湖の入口',{obj:'霧の向こうの、崩れた建物へ'});
-bt(6,2,LK); sc(6,3,LK);
-go(7,'g',LK,FO,'in_lake');   // 第7話 群れの王(グリザウルスの谷)
-sc(7,1,FO,'赤い崖',{obj:'谷の奥へ'});
-bt(7,2,FO); sc(7,3,FO);   /* 2026-12-23 オーナー: 洞穴の場面で覚える(12/22)のをやめた。ファイアレクスの融合は 2戦目の中で、フォルンとティラチが進化して近づいた時にひらめく(battle.js の fuseFlash)。 */   /* 2026-12-22 オーナー「負けて、何か解読してこれで挑もうってなるもんよ」: ファイアレクスの融合は、1戦目に負けたあとの洞穴の場面(「一体じゃ、届かねえ」)で覚える(「ファイアレクスの融合を覚えた！」)。前は2戦目の直前にだまって覚えていた */
-bt(7,4,FO); sc(7,5,FO);   // pre=洞穴の場面をもう過ぎていたセーブ用(もう覚えていれば何もしない)
-go(8,'g',FO,FR,'in_fossil');   // 第8話 前線へ(前線の谷・勝負なし)
-sc(8,1,FR); sc(8,2,FR);
-// === 四川(9〜16話) ===
-sc(9,1,FR);   // 第9話 谷の守り
-bt(9,2,FR,{at:'守りの柵',obj:'谷の北の、守りの柵へ'});
-sc(9,3,FR);
-go(10,'g',FR,BA,'in_front');   // 第10話 ノー(四川の村の広場)
-sc(10,1,BA,'村の広場',{obj:'村の広場へ'});
-bt(10,2,BA); sc(10,3,BA);
-go(11,'g',BA,KU,'in_front');   // 第11話 止められた配給(凍った山道)
-sc(11,1,KU);
-bt(11,2,KU); sc(11,3,KU);
-go(12,'g',KU,BA,'in_front');   // 第12話 昔の机(四川の村・勝負なし)
-sc(12,1,BA); sc(12,2,BA);
-go(13,'g',BA,FR,'in_bamboo');   // 第13話 毒の水(前線の谷の毒の泥の池)
-sc(13,1,FR);
-bt(13,2,FR); sc(13,3,FR);
-go(14,'g',FR,PIL,'in_kunlun');   // 第14話 橋(吊り橋)
-sc(14,1,PIL,'吊り橋',{obj:'谷を南へ下って、吊り橋へ'});
-bt(14,2,PIL); sc(14,3,PIL);
-// 第15話 父と子(封印の岩)。吊り橋から歩いて戻る
-sc(15,1,PIL,'封印の岩',{obj:'光っている、封印の岩へ'});
-bt(15,2,PIL); sc(15,3,PIL);
-go(16,'g',PIL,PS,'in_pillars');   // 第16話 鉱山を取る(四川の鉱山)
-sc(16,1,PS);
-bt(16,2,PS,{at:'峠',obj:'峠を越えて、鉱山へ'});
-sc(16,3,PS);
-// === 海門・南嶺(17〜24話) ===
-go(17,'g',PS,GO,'in_pass');   // 第17話 真っ暗な四川(四川のダム→貨物の線路)
-sc(17,1,GO);
-bt(17,2,GO,{at:'貨物の駅',obj:'川の岸を東へ、貨物の駅へ'});
-sc(17,3,GO);
-go(18,'g',GO,OU,'in_gorges');   // 第18話 壁の内と外(壁の外の町→海門の港)
-sc(18,1,OU);
-go(18,'g2',OU,SE,'in_outer');
-bt(18,2,SE); sc(18,3,SE);
-go(19,'g',SE,OU,'in_sea');   // 第19話 台風(壁の外の町・古い水門)
-sc(19,1,OU,['古い水門','壁の上への階段'],{obj:'町の西のはしの、古い水門へ'});
-bt(19,2,OU); sc(19,3,OU);
-go(20,'g',OU,SE,'in_outer');   // 第20話 青龍(海門の港と防波堤)
-sc(20,1,SE,'防波堤',{obj:'港の先の、防波堤へ'});
-bt(20,2,SE); sc(20,3,SE);
-go(21,'g',SE,FA,'in_outer');   // 第21話 無人の森(南嶺・無人の工場の森)
-sc(21,1,FA);
-bt(21,2,FA,{at:'大通り',obj:'工場の森の、大通りへ'});
-sc(21,3,FA);
-go(22,'g',FA,KA,'in_factory');   // 第22話 朱雀(ジュリアの屋敷の中庭)
-sc(22,1,KA,'ジュリアの屋敷の中庭',{obj:'南嶺を抜けて、ジュリアの屋敷へ'});
-bt(22,2,KA); sc(22,3,KA);
-bt(22,4,KA); sc(22,5,KA);
-sc(23,1,KA);   // 第23話 現場統括
-bt(23,2,KA); sc(23,3,KA);
-bt(23,4,KA); sc(23,5,KA);
-go(24,'g',KA,GO,'in_outer');   // 第24話 なかなおりの約束(四川のダム)
-sc(24,1,GO);
-bt(24,2,GO,{at:'ダム',obj:'ダムの倉へ'});
-sc(24,3,GO);
-// === 北(25〜32話) ===
-go(25,'g',GO,NO,'in_gorges');   // 第25話 線をたどって(北の荒野・送電線の道)
-sc(25,1,NO);
-bt(25,2,NO,{at:'干からびた川',obj:'送電線をたどって、北へ'});
-sc(25,3,NO);
-go(26,'g',NO,BY,'in_north');   // 第26話 白雲の鉱山
-sc(26,1,BY);
-bt(26,2,BY); sc(26,3,BY);
-sc(27,1,BY);   // 第27話 完敗
-bt(27,2,BY); sc(27,3,BY);
-go(28,'g',BY,NO,'in_baiyun');   // 第28話 虎のせき(北の荒野の砂嵐)
-sc(28,1,NO);
-bt(28,2,NO); sc(28,3,NO);
-go(29,'g',NO,BY,'in_north');   // 第29話 水の道(精錬所)
-sc(29,1,BY);
-bt(29,2,BY); sc(29,3,BY);
-sc(30,1,BY);   // 第30話 玄武と川
-bt(30,2,BY); sc(30,3,BY);
-bt(30,4,BY); sc(30,5,BY);
-go(31,'g',BY,NO,'in_baiyun');   // 第31話 北の門
-sc(31,1,NO);
-bt(31,2,NO,{at:'北の門',obj:'南へ下って、北の門へ'});
-sc(31,3,NO);
-go(32,'g',NO,BY,'in_north');   // 第32話 レオンの裏切り(鉱山の事務所・勝負なし)
-sc(32,1,BY); sc(32,2,BY);
-// === 決戦(33〜40話) ===
-sc(33,1,BY);   // 第33話 落ちる南嶺(古い坑道)
-bt(33,2,BY); sc(33,3,BY);
-go(34,'g',BY,FL,'in_baiyun');   // 第34話 港の艦隊(広東の港)
-sc(34,1,FL);
-bt(34,2,FL,{at:'港の岸壁',obj:'古い線路の駅から、港の岸壁へ'});
-sc(34,3,FL);
-// 第35話 囮と朱雀の風(岸壁から歩いて、渡し板→つないだ船)
-sc(35,1,FL,['つないだ船','渡し板'],{obj:'渡し板を渡って、つないだ船へ'});
-bt(35,2,FL); sc(35,3,FL);
-sc(36,1,FL);   // 第36話 紅蓮の海、壁の上の本陣(旗艦)
-bt(36,2,FL); sc(36,3,FL);
-go(37,'g',FL,OU,'in_sea',{ride:{at:'冷たい水の船着き場',n:'船に乗る'},obj:'港の船着き場から、船で海門へ'});   // 第37話(海をこえるので、船着き場で「船に乗る」) 白虎対雷虎／壁をのぼる(壁の外の町)
-sc(37,1,OU);
-bt(37,2,OU); sc(37,3,OU);
-bt(37,4,OU,{at:'壁の上への階段',obj:'町の西の、壁の上への階段へ'}); sc(37,5,OU);
-go(38,'g',OU,WA,'in_outer');   // 第38話 真の切り札(防潮堤の上)
-sc(38,1,WA,'*',{near:[-16,0,7],obj:'壁の上を西へ、古い水門の上へ'});   // 古い水門の手前(壁の上は x=-24 の柵から西=ワンの本陣へは入れない)
-bt(38,2,WA); sc(38,3,WA);
-sc(39,1,WA);   // 第39話 夜明けまで
-bt(39,2,WA); sc(39,3,WA);
-sc(40,1,WA);   // 第40話 ひとつになる大地(壁の上→歩いて海門の港へ。防波堤の先の船で北欧へ)
-go(40,'g2',WA,SE,'in_outer',{obj:'壁を下りて、海門の港へ'});
-sc(40,2,SE,'*',{post:()=>{ flag('cn_dragon'); flag('c30'); }});   // c30=北欧編の始まり(本体の onFlag が egSkip で北欧へつなぐ)
+/*CN41S*/
+go(1,'g',BA,BD,'in_bamboo',{auto:1,objAway:'丘の空の船乗り場から、中国の四川へ'});
+// 第1話 恐竜を、仲間にしよう
+sc(1,1,BD); bt(1,2,BD); sc(1,3,BD);
+go(1,'g2',BD,OA,'in_border',{ride:{at:'*',n:'車に乗る'},obj:'ノアの車で、雲南の森へ'});
+sc(1,4,OA);
+// 第2話 地図だけ残して
+sc(2,1,OA);
+sc(2,2,OA,'泥の岸',{obj:'地図を見て、シダの原を進む'});
+sc(2,3,OA,['浅い沼','向こう岸'],{obj:'その先の、大きな沼へ'});
+// 第3話 雲の上の首
+sc(3,1,OA); bt(3,2,OA); sc(3,3,OA);
+go(4,'g',OA,PL,'in_oasis');
+// 第4話 音を立てるな
+sc(4,1,PL); bt(4,2,PL,{tod:'morning'}); sc(4,3,PL);
+// 第5話 谷の空中戦
+sc(5,1,PL); bt(5,2,PL,{tod:'noon'}); sc(5,3,PL); sc(5,4,PL);
+go(6,'g',PL,DW,'in_plateau');
+// 第6話 はぐれた小さな恐竜
+sc(6,1,DW); bt(6,2,DW,{tod:'morning'}); sc(6,3,DW);
+go(7,'g',DW,TH,'in_deepwood');
+// 第7話 三つ数えろ
+sc(7,1,TH); bt(7,2,TH,{tod:'morning'}); sc(7,3,TH,'*',{post:()=>cnJoin(1040)});   // 7話の終わりに ギラクワ(1040)が仲間に入る
+go(8,'g',TH,FO,'in_lake');
+// 第8話 王の谷
+sc(8,1,FO); bt(8,2,FO,{tod:'evening'}); sc(8,3,FO); sc(8,4,FO);
+go(9,'g',FO,FR,'in_fossil');
+// 第9話 動く山
+sc(9,1,FR); bt(9,2,FR); sc(9,3,FR); sc(9,4,FR); sc(9,5,FR);
+// 第10話 世界一の男
+sc(10,1,FR); sc(10,2,FR); sc(10,3,FR); sc(10,4,FR); sc(10,5,FR);
+go(11,'g',FR,BA,'in_front');
+// 第11話 一人じゃ勝てない
+sc(11,1,BA); sc(11,2,BA); sc(11,3,BA); sc(11,4,BA); sc(11,5,BA); sc(11,6,BA);
+go(12,'g',BA,FR,'in_bamboo');
+// 第12話 せまい谷
+sc(12,1,FR); bt(12,2,FR); sc(12,3,FR); sc(12,4,FR); sc(12,5,FR); sc(12,6,FR);
+go(13,'g',FR,VO,'in_thunder',{ride:{at:'*',n:'車に乗る'},obj:'車で、恐竜の森の火山へ'});
+// 第13話 こげた翼
+sc(13,1,'cn_volcano'); bt(13,2,'cn_volcano',{tod:'night'}); sc(13,3,'cn_volcano');   // 第13話 こげた翼
+// 第14話 ほら穴の足音
+sc(14,1,'cn_volcano'); bt(14,2,'cn_volcano'); sc(14,3,'cn_volcano');   // 第14話 ほら穴の足音(負けて進む。勝った時の場面 2w は無し=いつも 2l)
+// 第15話 足を止めろ
+sc(15,1,'cn_volcano'); bt(15,2,'cn_volcano'); fn(15,'j','cn_volcano',async()=>{ cnJoin(1063); }); sc(15,3,'cn_volcano'); sc(15,4,'cn_volcano');   // 第15話 足を止めろ。勝ったあと ヨルフクが仲間に
+go(16,'g',VO,CA,'from_thunder',{ride:{at:'*',n:'車に乗る'},obj:'車で、成都へもどる'});
+// 第16話 成都の城
+sc(16,1,'cn_capital'); sc(16,2,'cn_capital'); sc(16,3,'cn_capital');   // 第16話 成都の城
+ask(16,'q1','cn_capital','虎の どこを おす？',['ひげ','鼻','牙'],1);   // 手がかり=場面2 ノア「鼻をおせば開きます」。解くと門が開く(場面4の1行目)
+sc(16,4,'cn_capital');
+// 第17話 動く石の迷路
+sc(17,1,'cn_capital');   // 第17話 動く石の迷路
+ask(17,'q1','cn_capital','次に 動く石は？',['左の石','まん中の石','右の石'],2);   // 手がかり=リュウ「右の石、ざらざら鳴ってる」。解くと右のかべが動く
+sc(17,2,'cn_capital');
+ask(17,'q2','cn_capital','出口の門は どの字？',['休','死','景','開'],2);   // 手がかり=「出口の『景』の門が開いた」。解くと奥の広間へ
+sc(17,3,'cn_capital');
+// 第18話 いなずまと雪
+sc(18,1,'cn_capital');   // 第18話 いなずまと雪
+ask(18,'q1','cn_capital','上の字だけ つなぐと？',['にしのとらへ','ひとりでほえろ','にひきでほえろ','にひきでねむれ'],2);   // 手がかり=詩の絵 z1_1(読みがな付き)が後ろに出たまま選ぶ
+sc(18,2,'cn_capital');
+ask(18,'q2','cn_capital','左の足あとに 立つのは？',['スノピ','ビリトラ'],1);   // 手がかり=「牙に雷　爪に雪」・左は銅のみぞ。解くとビリトラが左に立つ
+sc(18,3,'cn_capital'); sc(18,4,'cn_capital'); fn(18,'j','cn_capital',async()=>{ cnJoin(2083); }); sc(18,5,'cn_capital');   // ビャクガの融合の仕方を覚える(いらなければ fn を外す)
+go(19,'g',CA,BA,'in_front',{ride:{at:'*',n:'車に乗る'},obj:'車で、四川の村へ'});
+// 第19話 ロア
+sc(19,1,BA); sc(19,2,BA); sc(19,3,BA); fn(19,'j',BA,async()=>{ cnJoin(1073); }); sc(19,4,BA);   // 第19話 ロア。ロアが仲間に(ピリポンもヤマトがあずかる)
+// 第20話 北の城
+sc(20,1,BA); sc(20,2,BA);   // 第20話 北の城(エリー・アレク・ノア)
+ask(20,'q1',BA,'まん中に 入れる石は？',['一','五','九'],1);   // 手がかり=どの列も十五・まん中は大きすぎても小さすぎてもだめ。解くと こうらが かたむいて止まる
+sc(20,3,BA);
+ask(20,'q2',BA,'二と 九と、あと一つは？',['三','四','六'],1);   // 2＋9＋4＝15。解くと門が上がる
+sc(20,4,BA); sc(20,5,BA); sc(20,6,BA); sc(20,7,BA);
+// 第21話 六つの星
+sc(21,1,BA);   // 第21話 六つの星
+ask(21,'q1',BA,'「南のひしゃく」は どれ？',['北の 七つの星','南の 六つの星','まるい月'],1);   // 手がかり=エリーが指さす南の低い空の六つ星。解くと星が線でつながる
+sc(21,2,BA);
+ask(21,'q2',BA,'六つ目の石は どうふむ？',['アレクが とぶ','エリーが とぶ','二人で 同時に'],2);   // 手がかり=二つならんだ石・一人の足ではとどかない。解くと星の光が門に集まり、城が立ち上がる
+sc(21,3,BA); sc(21,4,BA);
+go(22,'g',BA,KU,'in_front');
+// 第22話 追いつけない馬
+sc(22,1,KU); bt(22,2,KU); sc(22,3,KU);
+// 第23話 風のうら
+sc(23,1,KU); bt(23,2,KU); sc(23,3,KU); sc(23,4,KU);
+go(24,'g',KU,SE,'in_outer',{ride:{at:'*',n:'船に乗る'},obj:'川を下る船で、海の町へ'});
+// 第24話 口の大きな川
+sc(24,1,SE); bt(24,2,SE,{tod:'noon'}); sc(24,3,SE);
+// 第25話 空の歌
+sc(25,1,SE); sc(25,3,SE); ask(25,'q1',SE,'四文字のかぎは？',['アルマド','スコルン','パオッコ','ドミニク'],1); sc(25,4,SE); sc(25,5,SE); bt(25,2,SE); sc(25,6,SE);
+// 第26話 船のいない海
+sc(26,1,SE); bt(26,2,SE); sc(26,3,SE);
+go(27,'g',SE,KA,'in_fleet',{ride:{at:'*',n:'船に乗る'},obj:'船で、南へ'});
+// 第27話 二回動く耳
+sc(27,1,KA); sc(27,3,KA); sc(27,4,KA); bt(27,2,KA); sc(27,5,KA);
+// 第28話 まっ暗な部屋
+sc(28,1,KA); ask(28,'q1',KA,'門の中に、耳。何の字？',['開く','聞く','問う','閉じる'],1);
+sc(28,3,KA); ask(28,'q2',KA,'とりは、……つづきは？',['ねむる','うたう','かえる','とける'],2);
+sc(28,4,KA); ask(28,'q3',KA,'影をなくすには？',['火をふやす','門をしめる','かがみをふく','火をぜんぶ消す'],3);
+sc(28,5,KA); bt(28,2,KA); sc(28,6,KA);
+// 第29話 なべの中
+sc(29,1,KA); ask(29,'q1',KA,'鳥が帰るのは、どこ？',['ひかりの、へや','みずの、へや','かげのない、へや','ほしの、へや'],2);
+sc(29,3,KA); bt(29,2,KA); sc(29,4,KA); sc(29,5,KA,'*',{post:()=>cnJoin(2004)});
+go(30,'g',KA,BY,'in_fleet',{ride:{at:'*',n:'船に乗る'},obj:'船で、北の要塞へ'});
+// 第30話 見すてない
+sc(30,1,BY); sc(30,3,BY); sc(30,4,BY); sc(30,5,BY); bt(30,2,BY); sc(30,6,BY);
+// 第31話 大きすぎるいす
+sc(31,1,BY); sc(31,3,BY); sc(31,4,BY); bt(31,2,BY); sc(31,5,BY);
+// 第32話 四人と一人
+sc(32,1,BY); bt(32,2,BY); sc(32,3,BY); sc(32,4,BY); sc(32,5,BY);
+// 第33話 もう、おうちに帰っていいよ
+sc(33,1,BY); bt(33,2,BY); sc(33,3,BY); ask(33,'q1',BY,'水の形に、するには？',['つなぐ・つなぐ・つなぐ','つなぐ・切る・つなぐ','切る・つなぐ・切る','切る・切る・つなぐ'],2); sc(33,4,BY); sc(33,5,BY);   // ask の番号は0から数えて2(cnAsk の返す値)
+go(34,'g',BY,NO,'in_baiyun');
+// 第34話 砂の海
+sc(34,1,NO); bt(34,2,NO); sc(34,3,NO); sc(34,4,NO);
+go(35,'g',NO,FL,'in_karst',{ride:{at:'*',n:'船に乗る'},obj:'船で、川口の町へ'});
+// 第35話 持ち上がる海
+sc(35,1,FL); bt(35,2,FL,{tod:'morning'}); sc(35,3,FL);
+// 第36話 つないだ船
+sc(36,1,FL); ask(36,'q1',FL,'いちばん上の字を、横に読むと？',['ひによわい','ひをつけろ','にげられる','いそいでね'],0); sc(36,3,FL); bt(36,2,FL,{tod:'morning'}); sc(36,4,FL);   // 並びに注意: 暗号と夜の場面(3)が勝負(2)より先
+// 第37話 かさの人
+sc(37,1,FL); bt(37,2,FL); sc(37,3,FL);
+// 第38話 星のない夜
+sc(38,1,FL); sc(38,2,FL); sc(38,3,FL); sc(38,4,FL); sc(38,5,FL);
+// 第39話 黄色い空
+sc(39,1,FL); bt(39,2,FL); sc(39,3,FL); bt(39,4,FL); sc(39,5,FL);
+// 第40話 朝までの話
+sc(40,1,FL); sc(40,2,FL); sc(40,3,FL); sc(40,4,FL); sc(40,5,FL); sc(40,6,FL); ask(40,'q1',FL,'いちばん上の字を、横に読むと？',['ありがとうね','またあいましよう','さようなら','もうあいません'],1); sc(40,7,FL);
+go(40,'g9',FL,SE,'in_outer',{auto:1});
+fn(40,'z',SE,()=>{ flag('cn_dragon'); flag('c30'); });   // c30=北欧編の始まり
+/*CN41S_END*/
 { let t=null; CN_STEPS.forEach((s,i)=>{ const n=CN_STEPS[i+1]; s.last=!n||n.ep!==s.ep; if(s.kind==='go') t=s.tod||t; else if(s.tod) t=s.tod; s.todE=t; }); }   // todE=その段の時刻(前の段から引きつぐ)
 }
 
@@ -334,7 +329,7 @@ async function cnScene(k,s){ const L0=SC[k]; if(!L0||!L0.length) return; const A
   if(A.length){ const L=L0.slice(); let first=null; for(const a of A){ const i=a.at==null?(a===A[0]?0:-1):(typeof a.at==='number'?a.at:L.findIndex(x=>x&&typeof x.t==='string'&&x.t.startsWith(a.at))); if(i<0||i>=L.length) continue; const b=a.use||a.k; L[i]=Object.assign({},L[i],{bg:b,bgF:1}); if(i===0) first=b; }
     await runScene(L,{bg:first||A[0].use||A[0].k}); return; }
   if(s&&s.bg) await runScene(L0,{bg:s.bg}); else await storyField(k); }
-async function cnStep(s){ const f=GF(); if(!f.cn40Mig) f.cn40Mig=1;   // 40話版で始めた印(古いセーブの移しかえ cnMigrate をかけない)
+async function cnStep(s){ const f=GF(); if(!f.cn40Mig) f.cn40Mig=1; if(!f.cn41Mig) f.cn41Mig=1; if(f.cn41Give){ const n=+f.cn41Give; delete f.cn41Give; for(const [e,m] of [[3,2072],[6,2073],[7,1040],[7,2036],[8,2079],[15,1063],[15,2082],[18,2083],[19,1073],[22,2085],[29,2004],[29,2087],[33,2086],[39,2074]]) if(e<=n) cnJoin(m,true); }   /* 前の版から引きついだ人: とばした話で仲間になる子と融合を受け取る */   // 40話版で始めた印(古いセーブの移しかえ cnMigrate をかけない)
   if(s.todE&&s.kind!=='go'&&TODN!==s.todE&&TOD[s.todE]) setTime(s.todE,true);
   if(s.kind==='scene'){ await cnScene(s.key,s); }
   else if(s.kind==='go'){ if(MAP!==s.to){ if(!s.auto) return false; await goMap(s.to,s.toAt); if(MAP!==s.to) return false; } if(s.tod&&TOD[s.tod]) setTime(s.tod,true); }   // 2026-12-20 歩いて着いた時に済みにする(auto の段だけ前のようにすぐ移る)
@@ -370,7 +365,7 @@ function cnPrevArt(key){ const i=CN_STEPS.findIndex(s=>s.kind==='battle'&&s.key=
 function cnNameNow(L){ try{ if(!L||typeof L.t!=='string') return L; if(L.t0==null) L.t0=L.t; let t=L.t0; const st=window.MonBattle&&MonBattle._dbg&&MonBattle._dbg.state; if(!st||!st.units) { L.t=t; return L; }
     const back={}; for(const k in MEVO){ if(MEVO[k]) back[MEVO[k]]=+k; }
     for(const u of Object.values(st.units)){ if(!u||u.owner!==0||!u.mid||!(u.hp>0)) continue; let b=+u.mid; while(back[b]) b=back[b]; const chain=[]; for(let m=b, g=0; m&&g<5; m=MEVO[m], g++) chain.push(m);
-      const now=MNAME[u.mid]; if(!now) continue; for(const m of chain){ const nm=MNAME[m]; if(!nm||nm===now) continue; t=t.replace(new RegExp('(^|[^ァ-ヶー])'+nm,'g'),(x,a)=>a+now); } }
+      const now=MNAME[u.mid]; if(!now) continue; for(const m of chain){ const nm=MNAME[m]; if(!nm||nm===now) continue; t=t.replace(new RegExp('(^|[^ァ-ヶー])'+nm+'(?![ァ-ヶー])','g'),(x,a)=>a+now); } }
     L.t=t; }catch(e){} return L; }
 function cnInb(key,one){ const C=[]; for(let i=1;i<=9&&SC[key+'m'+i];i++) if(!one||one===i) C.push(SC[key+'m'+i]); if(!C.length||!storyOn()) return ()=>{};
   C.forEach(A=>A.forEach(cnNameNow));
@@ -405,7 +400,7 @@ function cnRoute(from,to){ if(!from||!to||!CN_LINKS[from]) return null; const pr
 function cnNextHop(from,to){ if(from===to) return null; const R=cnRoute(from,to); return R?R[1]:null; }
 function cnGoStep(){ const s=cnOn()?cnCur():null; return s&&s.kind==='go'&&!s.auto&&!s.ride&&MAP!==s.to?s:null; }   // 歩いて地図を移る段(今ここ)
 function cnRideStep(){ const s=cnOn()?cnCur():null; return s&&s.kind==='go'&&s.ride&&MAP===s.map?s:null; }   // 乗り場から移る段(今その地図にいる)
-function cnRideHere(s){ return !!s&&(Array.isArray(s.ride.at)?s.ride.at:[s.ride.at]).includes(zoneAt(HERO.x,HERO.z)); }
+function cnRideHere(s){ return !!s&&(s.ride.at==='*'||(Array.isArray(s.ride.at)?s.ride.at:[s.ride.at]).includes(zoneAt(HERO.x,HERO.z))); }
 async function cnRide(){ const s=cnRideStep(); if(!s||!cnRideHere(s)||TRANS||ENC||STORY) return; await goMap(s.to,s.toAt); }   // 着いたら grArrive→cnRun が段を済みにする
 // 今の行き先の地点 {x,z,t,exit}(地図の赤い印・黄色の印)。出口へ向かう段は出口のまん中
 function cnTarget(){ try{ const s=cnOn()?cnCur():null; if(!s||!D) return null;
@@ -420,16 +415,20 @@ function cnTarget(){ try{ const s=cnOn()?cnCur():null; if(!s||!D) return null;
 // ---- 地図に立っている相手・恐竜たち(2026-12-24 オーナー「ドミニクの手下とかいって姿ない。グリザウルスの姿もなかったし、マップ上にいないこと多すぎる」) ----
 //   今の段から先の、同じ話・同じ地図の勝負の相手(表 CN_F の隊)を、勝負が始まる所の先に立たせる。人は 3D のある人だけ(ドミニク・隊長・ルーカス・ジュリア)、ロボット兵は形を作る。勝ったら、人とロボットは引きあげ、野生の恐竜はその地図に残る。
 //   CN_HERD=物語でその土地にいる恐竜たち(8話で前線の谷へ来た群れ)
-const CN_BIGH={2084:6,2008:6.5,2076:5.2,2009:3.8,2043:3.4,2007:2.6,1005:2.3,1006:3.2,2070:4.6,2056:3,1044:3.8,3291:7,2004:5.5,2030:7,2065:3,2077:3.4,2041:2.8,2013:3.6,2046:2.8,1061:2.8,2063:3,2051:2.6,2044:3.4,2005:3.6,1038:2.2,1024:2.2,2048:5.5,2038:2.8,1040:1.6,1037:1.4,1041:2.2,1060:1.7,1070:3,1043:2};
+const CN_BIGH={2025:5,2039:3.2,2032:3.2,2031:6,2035:5,2053:3.4,2084:6,2008:6.5,2076:5.2,2009:3.8,2043:3.4,2007:2.6,1005:2.3,1006:3.2,2070:4.6,2056:3,1044:3.8,3291:7,2004:5.5,2030:7,2065:3,2077:3.4,2041:2.8,2013:6.5,2046:2.8,1061:2.8,2063:3,2051:2.6,2044:3.4,2005:3.6,1038:2.2,1024:2.2,2048:5.5,2038:2.8,1040:1.6,1037:1.4,1041:2.2,1060:1.7,1070:3,1043:2};
 const CN_MAN={'ドミニク':['glb:cn_dominic2',1.7],'ドミニクの隊長':['glb:grunt',1.7],'ドミニクの本隊':['glb:grunt',1.7],'北辰の隊長':['glb:grunt',1.7],'ルーカス':['glb:stavros',1.7],'ジュリア':['glb:cn_julia',1.62]};
-const CN_ROBO={c40_01_2:4,c40_09_2:4,c40_13_2:3,c40_14_2:4,c40_16_2:3,c40_29_2:3,c40_31_2:4,c40_33_2:2,c40_35_2:4,c40_37_4:4};
-const CN_HERD=[{map:'cn_front',from:'c40_08_1',until:'c40_16_1',L:[[2076,28,-30],[2008,44,-44],[2009,38,-12],[2043,20,-44],[1042,40,-34]]}];
+const CN_ROBO={};   // 2026-12-27 オーナー「ロボットをそんなに出す必然性がない」: 勝負の前の地図に立つロボットはなし(相手はテリオンと人だけ)
+const CN_HERD=[{map:'cn_front',from:'c40_09_1',until:'c40_13_g',L:[[2076,28,-30],[2008,44,-44],[2009,38,-12],[2043,20,-44],[1042,40,-34]]}];
 let CN_CAST={key:null,map:null,L:[]};
 const cnHgt=id=>{ if(CN_BIGH[id]) return CN_BIGH[id]; const st=(MSTAGE_OF(id)); return st===3?2:(st===2?1.3:0.8); };
 function MSTAGE_OF(id){ let n=1; try{ const back={}; for(const k in MEVO) if(MEVO[k]) back[MEVO[k]]=+k; let b=+id; while(back[b]&&n<3){ b=back[b]; n++; } if(+id>=2000) n=3; }catch(e){} return n; }
-function cnRobo(){ const B=new Builder(); CUR={B,cols:[],dyn:[],extra:[]}; const K=0x24262c, K2=0x3a3d46, G=0xc9a23a;   // 黒い体・金のふち・赤い目(場面の絵のロボット兵の形)
-  P_(rbox(0.92,0.7,0.56,0.09,1),K,T(0,1.32,0)); P_(rbox(0.96,0.06,0.6,0.03,1),G,T(0,1.62,0)); P_(rbox(0.5,0.3,0.42,0.06,1),K2,T(0,0.9,0)); P_(rbox(0.36,0.34,0.36,0.08,1),K,T(0,1.86,0.02)); B.add(rbox(0.28,0.06,0.04,0.01,1),MAT.glow,T(0,1.88,0.2),{col:0xff3020});
-  for(const s of [-1,1]){ P_(rbox(0.36,0.4,0.44,0.09,1),K2,T(s*0.62,1.5,0)); P_(rbox(0.38,0.05,0.46,0.02,1),G,T(s*0.62,1.36,0)); P_(rbox(0.22,0.44,0.24,0.05,1),K,T(s*0.66,1.08,0.02)); P_(rbox(0.28,0.42,0.32,0.06,1),K2,T(s*0.66,0.72,0.06)); P_(rbox(0.24,0.4,0.28,0.05,1),K,T(s*0.24,0.62,0)); P_(rbox(0.32,0.42,0.4,0.06,1),K2,T(s*0.25,0.23,0.03)); P_(rbox(0.34,0.05,0.42,0.02,1),G,T(s*0.25,0.42,0.03)); }
+function cnRobo(){ const B=new Builder(); CUR={B,cols:[],dyn:[],extra:[]}; const W=0xf1efea, N=0x26335f, K=0x1b1d24, G=0x8d93a0;   // 2026-12-27 オーナー「ロボットの絵も昔の絵になってる」: 公安仕様 H-80(白いまるい大きな体・紺の板・黒い顔・頭の横に青と赤の灯り・市松の帯)。前の黒い体と金のふちはやめた
+  const chk=(x,y,z,w,n)=>{ for(let i=0;i<n;i++) for(let k=0;k<2;k++) P_(rbox(w/n*0.96,0.045,0.02,0.004,1),(i+k)&1?N:W,T(x-w/2+w/n*(i+0.5),y+k*0.046,z)); };
+  P_(rbox(1.06,0.74,0.72,0.26,3),W,T(0,1.66,0)); P_(rbox(0.7,0.2,0.1,0.05,2),N,T(0,1.93,0.33)); P_(rbox(0.4,0.12,0.06,0.03,1),W,T(0,1.76,0.36)); chk(0,1.5,0.365,0.62,10); P_(rbox(0.74,0.36,0.1,0.06,2),N,T(0,1.72,-0.35)); P_(rbox(0.62,0.3,0.5,0.12,2),K,T(0,1.24,0)); P_(rbox(0.7,0.24,0.56,0.1,2),W,T(0,1.08,0)); P_(rbox(0.22,0.16,0.08,0.03,1),N,T(0,1.08,0.28));
+  P_(rbox(0.3,0.14,0.3,0.05,1),K,T(0,2.06,0.02)); P_(sph(0.23,16,12),W,T(0,2.26,0)); P_(rbox(0.38,0.24,0.2,0.09,3),K,T(0,2.25,0.13));
+  for(const s of [-1,1]){ B.add(sph(0.06,8,6),MAT.glow,T(s*0.235,2.28,0.02),{col:s<0?0xff4a30:0x2f8cff});
+    P_(sph(0.31,14,10),W,T(s*0.7,1.82,0)); P_(sph(0.16,10,8),N,T(s*0.9,1.84,0.02)); P_(cyl(0.12,0.12,0.26,10),K,T(s*0.78,1.5,0)); P_(rbox(0.36,0.5,0.4,0.15,3),W,T(s*0.82,1.18,0.05)); chk(s*0.82,1.24,0.26,0.24,4); P_(rbox(0.2,0.2,0.06,0.04,1),N,T(s*0.82,1.06,0.25)); P_(rbox(0.26,0.24,0.28,0.09,2),K,T(s*0.82,0.82,0.08));
+    P_(rbox(0.38,0.42,0.42,0.15,3),W,T(s*0.29,0.84,0)); P_(rbox(0.2,0.24,0.06,0.05,1),N,T(s*0.31,0.86,0.21)); P_(sph(0.15,10,8),K,T(s*0.3,0.6,0.04)); P_(rbox(0.38,0.42,0.42,0.13,3),W,T(s*0.31,0.36,0)); P_(rbox(0.16,0.1,0.05,0.03,1),N,T(s*0.31,0.4,0.21)); P_(rbox(0.42,0.18,0.56,0.07,2),N,T(s*0.31,0.09,0.06)); P_(rbox(0.36,0.05,0.44,0.02,1),G,T(s*0.31,0.19,0.03)); }
   CUR=null; const g=new THREE.Group(); B.build(g); return g; }
 function cnCastWant(){ const s=cnOn()?cnCur():null; if(!s||!MAP||!MAP.startsWith('cn_')) return null; const i0=CN_STEPS.indexOf(s); if(s.kind==='go'&&s.to!==MAP&&s.map===MAP){ for(let j=i0-1;j>=0&&CN_STEPS[j].ep===s.ep-1||(j>=0&&CN_STEPS[j].ep===s.ep);j--){ const t=CN_STEPS[j]; if(t.map!==MAP) break; if(t.kind==='battle') return {key:'after_'+t.id,s:t,calm:1}; } return null; }
   let at=null; for(let j=i0;j<CN_STEPS.length;j++){ const t=CN_STEPS[j]; if(t.ep!==s.ep) break; if(t.kind==='go'){ if(t.to===MAP&&j===i0) continue; break; } if(t.map!==MAP) break; if(!at&&t.at&&t.at!=='*') at=Array.isArray(t.at)?t.at[0]:t.at; if(!at&&t.near) at=t.near; if(t.kind==='battle') return {key:t.id,s:t,at}; }
@@ -440,7 +439,7 @@ function cnCastKill(a){ if(a.m){ a.m.dead=true; if(a.m.inst){ if(a.m.inst.root.p
   if(a.n){ a.n.dead=true; scene.remove(a.n.g); skFree(a.n.g); a.n.lbl.remove(); if(a.n.rig){ const i=C3.indexOf(a.n.rig); if(i>=0) C3.splice(i,1); } const i=NPCS.indexOf(a.n); if(i>=0) NPCS.splice(i,1); a.n=null; }
   if(a.g){ scene.remove(a.g); a.g=null; } }
 // 勝負の隊 → 立たせる物 [横,奥](前の列から)
-function cnCastList(w){ const F=cnFNow(w.s)||w.s.F, L=[]; if(!F) return L; const ids=F.anc?[F.anc.mid].concat((F.anc.minions||[]).slice(0,2)):F.foe.party.map(x=>+(x.mid||x)); const man=!F.anc&&CN_MAN[F.foe.n], wild=!F.anc&&(w.s.ep<=7||w.s.ep===17)&&/野生|群れ|王|主/.test(F.foe.n);   // 勝負のあとも残るのは 野生の恐竜だけ(四神などは去る)
+function cnCastList(w){ const F=cnFNow(w.s)||w.s.F, L=[]; if(!F) return L; const ids=F.anc?[F.anc.mid].concat((F.anc.minions||[]).slice(0,2)):F.foe.party.map(x=>+(x.mid||x)); const man=!F.anc&&CN_MAN[F.foe.n], wild=!F.anc&&w.s.ep<=8;   // 勝負のあとも残るのは 野生の恐竜だけ(四神などは去る)
   if(w.calm&&!wild) return L; const h0=cnHgt(ids[0]);
   L.push({id:ids[0],h:h0,u:man?-1.2-h0*0.5:0,v:h0*0.4}); if(man) L.push({man:F.foe.n,u:1.1,v:0});
   if(!w.calm){ const nr=CN_ROBO[w.s.key]||0; for(let i=0;i<nr;i++) L.push({robo:1,u:(i-(nr-1)/2)*1.7+0.6,v:3.2+h0*0.3}); let side=1, off=h0*0.5+1.4; ids.slice(1,nr?3:5).forEach((id,i)=>{ const h=cnHgt(id); L.push({id,h,u:side*(off+h*0.3),v:0.8+(i>>1)*1.6}); if(side<0) off+=h*0.6+1; side=-side; }); }
@@ -472,8 +471,14 @@ function cnWalkTick(){ try{ cnCastTick(); }catch(e){ if(!cnWalkTick.w){ cnWalkTi
   if(!idle) CN_IDLE=0; else if(!CN_IDLE) CN_IDLE=performance.now(); else if(performance.now()-CN_IDLE>(s.near?250:1500)){ CN_IDLE=0; cnRun(); } }catch(e){ console.warn('cnWalk',e&&e.message); } }
 
 // ---- 目的の表示 ----
-const CN_MAPJ={cn_bamboo:'四川の村',cn_border:'四川の村はずれ',cn_oasis:'霧の湿地',cn_plateau:'空の群れの谷',cn_deepwood:'角の森',cn_thunder:'雷の岩場',cn_volcano:'ダーインシャン火山',cn_lake:'研究所の跡',cn_fossil:'グリザウルスの谷',cn_front:'前線の谷',cn_kunlun:'凍った山道',cn_pillars:'吊り橋と封印の岩',cn_pass:'四川の鉱山',cn_gorges:'四川のダム',
-  cn_outer:'海門・壁の外の町',cn_bund:'海門・壁の内の町',cn_sea:'海門の港',cn_factory:'南嶺・無人の工場の森',cn_karst:'南嶺',cn_north:'北の荒野',cn_baiyun:'白雲の鉱山',cn_fleet:'広東の港',cn_wall:'海門・防潮堤の上',cn_capital:'古い都'};
+const CN_MAPJ={cn_bamboo:'四川の村',cn_border:'四川の村はずれ',cn_oasis:'霧の湿地',cn_plateau:'空の群れの谷',cn_deepwood:'角の森',cn_thunder:'雷の岩場',cn_volcano:'ダーインシャン火山',cn_lake:'霧の湖',cn_fossil:'王の谷',cn_front:'剣門関の谷',cn_kunlun:'雪の山',cn_pillars:'吊り橋の谷',cn_pass:'山の道',cn_gorges:'四川のダム',
+  cn_outer:'海の町のはずれ',cn_bund:'上海の町',cn_sea:'海の町の港',cn_factory:'工場の森',cn_karst:'南の岩山',cn_north:'北の平原',cn_baiyun:'北の要塞',cn_fleet:'赤いがけの川',cn_wall:'海のかべの上',cn_capital:'成都の城'};
+// 2026-12-27 新しい話に合わせて、地図を開いた時に名前と人を直す(regions の json は変えない)
+const CN_AREAJ={'禁区への切り通し':'森への切り通し','毒の泥の池':'泥の池','研究所の跡':'霧の湖','崩れた研究所':'くずれた建物','ジュリアの屋敷の中庭':'岩山の中庭','ワンの本陣':'かべの西','かまきり拳の道場':'道場','白雲の鉱山':'北の要塞','鉱山の事務所':'要塞の小屋','巨大な穴':'大きな穴','グリザウルスの谷':'王の谷','前線の谷':'剣門関の谷','都の通り':'城の通り','宮殿':'城の奥','海門の港':'海の町の港','南嶺':'南の岩山','北の荒野':'北の平原','艦隊の海':'赤いがけの川','凍った山道':'雪の山'};
+window.cnMapName=function(id,d){ if(!CN_MAPJ[id]||d._cn41) return; d._cn41=1; d.name=CN_MAPJ[id]; if(d.intro&&d.intro.n) d.intro.n=d.name;
+  d.npcs=(d.npcs||[]).filter(n=>!/^(トマ|リュウの祖母|母親|鉱山の年寄り)$/.test(n.n)); for(const n of d.npcs) if(n.c40) n.need=(n.n==='ルーカス'||n.n==='アーサー')?'c40_18':'c40_40'; };
+const cnAreaJ=n=>(MAP&&MAP.startsWith('cn_')&&CN_AREAJ[n])||n;
+
 function cnObjText(f){ const s=cnCur(); if(!s) return null; if(CN_RETRY&&s.kind==='battle') return 'もう一度、勝負する';
   if(s.kind==='go'&&!s.auto&&!(s.ride&&MAP!==s.map)){ if(s.ride) return s.obj||(CN_MAPJ[s.to]+'へ'); const h=cnNextHop(MAP,s.to), t=s.obj||(CN_MAPJ[s.to]+'へ'); return (h&&h!==s.to)?(CN_MAPJ[s.to]+'へ（'+CN_MAPJ[h]+'を通って）'):t; }
   if(MAP!==s.map) return s.objAway||(CN_MAPJ[s.map]+'へ'); return s.obj||''; }
@@ -483,6 +488,10 @@ const CN_OLD=['cn_bund','cn_bamboo','cn_dojo','cn_plateau','guard_w','cn_fossil'
 //  途中だった人(前の版の段の旗あり・c30 なし)=新しい1話の頭から(中国の地図にいたら四川の村へ移す)。手持ち・Lv・図鑑・お金はそのまま
 //  終わっていた人(c30 あり)=新しい中国編は「済み」(40話の旗を全部立てる)。先(北欧)はそのまま
 function cnMigrate(sv){ const f=sv&&sv.flags; if(!f) return;
+  // 2026-12-27 新しい40話(案10)への移しかえ: 済んだ話は済みのまま、途中の話はその話の頭から
+  if(!f.cn41Mig){ f.cn41Mig=1; if(f.ep30&&f.cn40Mig&&!f.c30){ let n=0; for(let e=1;e<=40;e++) if(f['c40_'+pad2(e)]) n=e; for(const k of Object.keys(f)) if(/^c40_/.test(k)) delete f[k];
+      let first=null; for(const s of CN_STEPS){ if(s.ep>n){ first=s; break; } f[s.id]=1; if(s.kind==='battle') f[s.id+'_b']=2; if(s.last) f['c40_'+pad2(s.ep)]=1; } if(first&&typeof sv.map==='string'&&sv.map.startsWith('cn_')){ sv.map=first.map; sv.x=sv.z=null; } if(n) f.cn41Give=n; }
+    else if(f.c30) for(const s of CN_STEPS){ f[s.id]=1; if(s.kind==='battle') f[s.id+'_b']=2; if(s.last) f['c40_'+pad2(s.ep)]=1; } }
   if(f.cn40Mig) return; f.cn40Mig=1; if(!f.ep30) return;
   const old=Object.keys(f).some(k=>/^c(0[1-9]|[12]\d|30)_[0-9a-z]+$/.test(k)||/^c24_\d\d(_|$)/.test(k));   // 前の版の段の旗
   if(f.cn_dragon&&!f.c30) f.c30=1;
@@ -493,37 +502,34 @@ function cnMigGive(){}
 // ---- 地図に置いた人(regions の c40:1 の人)に話しかけた時の一言。台本(台本_中国編_40話版)の本人の台詞をそのまま。[今の話, 台詞]=今の話がその数以上の時に出る(下ほど後・41=40話が終わったあと) ----
 //  地図は物語が終わるまで自由に歩けないので、物語の途中で話せるのは「歩いて行く場面の前」と「負けてもう一度の前」だけ(四川の村=10話・南嶺=22〜23話・白雲の鉱山=26〜33話)。ほかは40話のあと
 const CN_TALK={
-  'ルーカス':[[11,'ヤマトさん、リュウ。ありがとうございました。'],[13,'村のことは、村のみんなで決める。薬は、ありがたく受け取るよ。'],[17,'ヤマトさん、リュウ、みなさん。鉱山を守ってくださって、ありがとうございます。'],[25,'……ありがとう、タオさん。みなさん。'],[41,'いつでも戻ってきてください、ヤマトさん。この土地は、みなさんの居場所でもあります。']],
-  'アーサー':[[10,'北の動きには、これまで以上に気をつけます。'],[15,'……村は守れました。橋は、またいつか架け直せばいいのです。'],[41,'道中、お気をつけて。']],
-  'トマ':[[2,'いっぱい食べて、早く元気になろうね、カマコロ。'],[10,'やったあ！ 追い返したよ！'],[11,'やったあ！ これでみんな食べられるね！'],[14,'やったあ！ 村を守ったよ！'],[25,'カマコロ、ついたよ！ 電気が戻ったよ！'],[41,'ヤマト、これ持ってってよ！ うちで作った干し芋、ぜんぶ詰めたんだ！']],
-  'ショーン':[[41,'……これからは、壁の内も外もなく、やり直しましょう。']],
-  'メイ':[[41,'兄さんが自分で決めたことだよ。わたしは、救助隊の仕事に戻る。']],
-  'ジュリア':[[22,'勝負で示しなさい。私に勝てたら、話を聞きます。'],[23,'ヤマトくん。きのう負けたばかりで、もう一度とは。'],[24,'部品と技術者の件、明日、工場へ来なさい。'],[41,'私も、南嶺の代表を降ります。次の形は、みなさんと一緒に決めます。']],
-  'ゲイリー':[[23,'坊主、無茶をするな！ あの鳥は、だれの手にも負えんのだ！'],[24,'……ほう。あの鳥を、空で押し返したか。'],[41,'運ぶ段取りなら、わしが港の連中と組んで見とこう。']],
-  'タオ':[[22,'すっごい！ ジュリアさんのノクトライガ、今日の出力も完璧だ！ 数値がぜんぜんぶれてない！'],[23,'すごい速さだ……！ さすがジュリアさんのノクトライガです！'],[24,'はいっ、ジュリアさん！ 今すぐ開けます！'],[41,'川の水をきれいにする装置、ぼくが図面を引きます！ すっごいのを作りますよ！']],
-  '鉱山の年寄り':[[26,'さあ、奥へおいで。ここはドミニクの番犬も入ってこないからね。'],[28,'入口の鉄の板も、半分だけふさいで帰っていったよ。人が通れるくらいは、あいてる。'],[29,'精錬所を止めるなら、これが役に立つかもしれん！'],[31,'……冷たい……。ほんとに、川の水が戻ってきたんだね……。'],[32,'ありがとな、若いのたち。おかげで外へ出られたよ。'],[34,'そうだ。この土地は、おれたちが守るよ。'],[41,'わしは賛成だ。これで、川も工場も残る。']],
-  '鉱山の年寄り#2':[[26,'こっちだ、ついておいで！'],[29,'男の子は、痛い時は笑うもんだよ。'],[31,'初めてさわったよ……きれいな水だ……。']],   // 二人目(年寄りのばあさん・年寄りＢ)
-  'ドミニク':[[41,'……ふん。おれの工場が動くなら、乗ってやる。']] };
+  'ルーカス':[[19,'気をつけて行くんだぞ。みんなの町は、わたしたちが守る。'],[22,'リュウを、たのんだよ。'],[41,'いつでも帰ってきなさい。ここは、みんなの家だ。']],
+  'アーサー':[[19,'道中、お気をつけて。'],[41,'お帰りなさい。みなさん、お元気そうで何よりです。']],
+  'ショーン':[[41,'……ありがとう。やっと、海がしずかになったよ。']],
+  'メイ':[[41,'わたしは、救助隊の仕事にもどるね。']],
+  'ジュリア':[[41,'……べつに、さみしくなんか、ありませんから。']],
+  'ゲイリー':[[41,'わしの船は、いつでも空いとるぞ。']],
+  'タオ':[[41,'今度は、ぜったい爆発しないやつを作ります！']],
+  'ドミニク':[[41,'ガハハハ！ 飯なら、いつでも食わせてやるぞ！']] };
 const cnEpNow=()=>{ const f=GF(); let n=0; for(let e=1;e<=40;e++) if(f['c40_'+pad2(e)]) n=e; return n+1; };   // 今の話(済んだ話のいちばん後＋1)
 function cnTalkLine(o){ if(!o||!o.c40) return null; const two=o.n==='鉱山の年寄り'&&/folk9|petra/.test(o.m||''); const T=CN_TALK[o.n+(two?'#2':'')]; if(!T) return null; const ep=cnEpNow(); let t=null; for(const [e,x] of T) if(ep>=e) t=x; return t; }
 
 // ---- 確かめ用: 中国編の第 ep 話の頭から、物語つきで始める(test=1 の「全部ためす」→ワープの一番下。ふつうの記録とは別の鍵に書く) ----
 const CN_JUMP_KEY='w2_save_cn40_v1';
 async function cnJump(ep){ ep=Math.max(1,Math.min(40,+ep||1)); const sv=await testSaveNew(); delete sv.test;
-  const f=sv.flags={arrived:1,king:1,ep30:1,cn40Mig:1,cn_bund:1,cn_bamboo:1}; let first=null;
-  for(const s of CN_STEPS){ if(s.ep>=ep){ first=first||s; continue; } f[s.id]=1; if(s.kind==='battle') f[s.id+'_b']=2; if(s.last) f['c40_'+pad2(s.ep)]=1; }
+  const f=sv.flags={arrived:1,king:1,ep30:1,cn40Mig:1,cn41Mig:1,cn_bund:1,cn_bamboo:1}; let first=null;
+  for(const s of CN_STEPS){ if(s.ep>=ep){ if(!first&&s.kind==='go'){ f[s.id]=1; continue; }   /* 話選び: 前の話の地図から移る段はとばして、その話の場面から */ first=first||s; continue; } f[s.id]=1; if(s.kind==='battle') f[s.id+'_b']=2; if(s.last) f['c40_'+pad2(s.ep)]=1; }
   sv.prog.arc='china'; sv.prog.partyMax=5; sv.map=first.map; sv.x=sv.z=sv.yaw=null; if(first.map==='cn_wall'){ sv.x=-16; sv.z=0; sv.yaw=-1.5708; }   /* 壁の上の話(39・40話)は、前の話の勝負の場所(柵の東)から */ sv.tod=first.todE||'noon';
-  if(ep>7) sv.prog.fusions=Object.assign(sv.prog.fusions||{},{[FREX]:1});
+  { const L={3:2072,5:2078,6:2073,7:2036,8:FREX,15:2082,18:BYAK,22:2085,29:2087,33:2086,39:2074}, fu=sv.prog.fusions=sv.prog.fusions||{}; for(const e in L) if(ep>+e) fu[L[e]]=1; }
   $('warp').classList.remove('on'); PAUSED=true; TESTMODE=false; SKEY=CN_JUMP_KEY; NOSAVE=true; testHud(); CN_RETRY=false;   // 読みこみが終わるまで記録しない(今の地図の場所で上書きされないように)
   try{ localStorage.setItem(CN_JUMP_KEY,JSON.stringify(sv)); }catch(e){}
   try{ await contGame(sv); } finally{ NOSAVE=false; } }
 
 // ---- 本体とギリシャのしかけにつなぐ(ここで包む。本体の html は直さない) ----
 function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==null) L.keep=1;   // 語りは全部出す(名前の入る語りを消す仕組み narDrop は、まとめた文にはかけない)
-  fetch('intro/cn40_art.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ for(const k in j){ const v=j[k]; if(!v) continue; CN_ART[k]=v; if(v.use) continue; if(v.v) BG_VER[k]=v.v; if(v.has!=null) IMG_HAS[k]=String(v.has); } }).catch(()=>{});
+  fetch('intro/cn41_art.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ for(const k in j){ const v=j[k]; if(!v) continue; CN_ART[k]=v; if(v.use) continue; if(v.v) BG_VER[k]=v.v; if(v.has!=null) IMG_HAS[k]=String(v.has); } }).catch(()=>{});
   Object.assign(SC,CN_SC); cnSteps(); toastEl.style.zIndex=40; Object.assign(WHO,{hao:'リュウ'});
   GR_BOARD_T.i='ice'; for(const k in CN_BOARDS) GR_BOARDS[k]=CN_BOARDS[k];
-  for(const k in CN_F){ const F=CN_F[k]; GR_SCRIPT[F._ep]={head:1, nohead:((F.gim&&F.gim.ally)||[]).slice()}; }   // 2026-12-20 オーナー「フォルコンスタートじゃなくて毎回フォルンスタートにして」: ギリシャ編と同じ決まり(grFightOpt の head:1)=表の隊は一段目(フォルン・ティラチ・ビリトラ・スノピ…)で出て、勝負の中でふつうに進化する(表の姿までは進化できる・頭の「進化！」の演出はなし)。自分で動く助っ人(gim.ally のホエリオス)は表の姿のまま。融合の子(ビャクガ・恐竜)は一段目が無いのでそのまま。ファイアレクスは フォルン→フォルコン・ティラチ→ラプント に進化してから融合
+  for(const k in CN_F){ const F=CN_F[k]; GR_SCRIPT[F._ep]={head:1, nohead:((F.gim&&F.gim.ally)||[]).concat([1040,1063,1074,RAPT].filter(m=>F.me.includes(m)))}; }   // 2026-12-20 オーナー「フォルコンスタートじゃなくて毎回フォルンスタートにして」: ギリシャ編と同じ決まり(grFightOpt の head:1)=表の隊は一段目(フォルン・ティラチ・ビリトラ・スノピ…)で出て、勝負の中でふつうに進化する(表の姿までは進化できる・頭の「進化！」の演出はなし)。自分で動く助っ人(gim.ally のホエリオス)は表の姿のまま。融合の子(ビャクガ・恐竜)は一段目が無いのでそのまま。ファイアレクスは フォルン→フォルコン・ティラチ→ラプント に進化してから融合
   for(const k in CN_BG) BG_ALIAS[k]=CN_BG[k];
   const _grBg=grBg; grBg=function(b){ const a=CN_BG[b]; if(a){ if(ST&&ST.bg) ST.bg.style.filter=CN_FILT[a[1]]||''; return a[0]; } return _grBg(b); };
   // 場所に入った時: 中国の地図はどこでも、今の段がここなら流す
@@ -551,7 +557,7 @@ function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==nul
   const _ab=grAfterBattle; grAfterBattle=function(e,win){ const s=storyOn()&&cnStepOf(e); if(s){ SAVE.flags[s.id+'_b']=win?2:1; return {after:null,next:()=>cnRun(),keep:true}; } return _ab(e,win); };
   // 着いた時: 再戦の印・地図を移る段は道すじの出口を歩いて通る(2026-12-20)。道すじの外にいる時・ほかの段で地図がずれている時だけ、今の段の地図へ移す
   const _ar=grArrive; grArrive=function(){ cnTrials(); _ar();
-    if(CN_SIDEMAP.includes(MAP)) return;   // 2026-12-21 寄り道の地図(ダーインシャン火山)にいる間は、物語の地図へ移さない(自分で歩いて戻る)
+    if(CN_SIDEMAP.includes(MAP)&&!(cnCur()&&(cnCur().map===MAP||cnCur().to===MAP))) return;   // 2026-12-21 寄り道の地図(ダーインシャン火山)にいる間は、物語の地図へ移さない(自分で歩いて戻る)
     if(cnOn()&&!TESTMODE&&MAP&&MAP.startsWith('cn_')){ const s=cnCur(); if(!s||s===CN_STEPS[0]) return;
       if(s.kind==='go'&&!s.auto&&!s.ride){ if(MAP===s.to){ setTimeout(()=>cnRun(),50); return; } const R=cnRoute(s.map,s.to); if(R&&R.includes(MAP)&&grExitTo(s.to)) return;   /* 道すじの上=歩いて行く */
         setTimeout(()=>{ if(!STORY&&!ENC&&!TRANS&&cnCur()===s&&MAP!==s.to) goMap(s.to,s.toAt).then(()=>cnRun()); },600); return; }   // 道すじの外にいる(古いセーブ)時だけ、前のように移す
@@ -572,6 +578,6 @@ function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==nul
   const _wo=warpOpen; warpOpen=async function(){ await _wo(); const el=$('wpList'); if(!el||!$('warp').classList.contains('on')) return;
     const h=document.createElement('h3'); h.textContent='中国編40話(物語)'; el.appendChild(h); const g=document.createElement('div'); g.className='wg'; el.appendChild(g);
     for(let ep=1;ep<=40;ep++){ const b=document.createElement('button'); b.textContent='第'+ep+'話'; b.onclick=()=>{ cnJump(ep).catch(e=>console.error(e)); }; g.appendChild(b); } };
-  window.CN_DBG={ cast:()=>({key:CN_CAST.key,L:CN_CAST.L.map(a=>({id:a.id||a.man||'robo',x:a.x,z:a.z,no:a.no||0,in:!!(a.g||(a.m&&a.m.inst)||(a.n&&a.n.rig))}))}), simOpt:(k,ri)=>{ const F0=CN_F[k], s=CN_STEPS.find(x=>x.F===F0), F=(F0.rounds||[F0])[ri||0]; let e, enemy; if(F.anc){ const o={id:F.anc.mid, ancient:1, tier:F.anc.tier, lv:F.lv, h:1.6, size:9}; e={type:'wild', m:{o,stub:1}, gr:{s,F}, cn:s}; enemy={party:[{mid:o.id,lv:F.lv,fixed:true}], ancient:{tier:o.tier,minions:[]}}; } else { e={type:'trainer', n:{o:{n:F.foe.n}}, gr:{s,F}, cn:s}; enemy={name:F.foe.n, party:F.foe.party.map(x=>Object.assign({lv:F.lv},x))}; } const opt={kind:F.anc?'ancient':'trainer', size:9, terrainTheme:'plain', backdrop:'olive', player:{items:{}}, enemy}; Progress.prepare(opt,{area:MAP}); opt.fusionUnlocked=true; grBattleOpt(e,opt); return opt; }, loadBt:()=>window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261227x'),   /* 確かめ用(shots/_tool/sim5.py): 表の勝負の opt を組むだけ(AI同士のシム用) */ cur:()=>{ const s=cnCur(); return s&&{id:s.id,ep:s.ep,map:s.map,at:s.at,kind:s.kind,must:s.F?s.F.must:null,to:s.to,near:s.near,ride:s.ride,auto:s.auto}; }, goal:()=>{ const t=cnTarget(), s=cnCur(); return t&&Object.assign({hop:s&&s.kind==='go'?cnNextHop(MAP,s.to):null},t); }, route:cnRoute, rideHere:()=>{ const s=cnRideStep(); return !!(s&&cnRideHere(s)); }, steps:CN_STEPS, run:()=>cnRun(), here:()=>cnHere(cnCur()), obj:()=>cnObjText(GF()), retry:()=>CN_RETRY, fights:CN_F, art:CN_ART, join:cnJoin, jump:cnJump, talk:cnTalkLine, epNow:cnEpNow, npcs:()=>NPCS.map(n=>({n:n.o.n,m:n.o.m,x:n.x,z:n.z,c40:n.o.c40,vis:npcShown(n),rig:!!n.rig,line:cnTalkLine(n.o)})),
+  window.CN_DBG={ goMap:(m,a)=>goMap(m,a||(cnCur()&&cnCur().toAt)), cast:()=>({key:CN_CAST.key,L:CN_CAST.L.map(a=>({id:a.id||a.man||'robo',x:a.x,z:a.z,no:a.no||0,in:!!(a.g||(a.m&&a.m.inst)||(a.n&&a.n.rig))}))}), simOpt:(k,ri)=>{ const F0=CN_F[k], s=CN_STEPS.find(x=>x.F===F0), F=(F0.rounds||[F0])[ri||0]; let e, enemy; if(F.anc){ const o={id:F.anc.mid, ancient:1, tier:F.anc.tier, lv:F.lv, h:1.6, size:9}; e={type:'wild', m:{o,stub:1}, gr:{s,F}, cn:s}; enemy={party:[{mid:o.id,lv:F.lv,fixed:true}], ancient:{tier:o.tier,minions:[]}}; } else { e={type:'trainer', n:{o:{n:F.foe.n}}, gr:{s,F}, cn:s}; enemy={name:F.foe.n, party:F.foe.party.map(x=>Object.assign({lv:F.lv},x))}; } const opt={kind:F.anc?'ancient':'trainer', size:9, terrainTheme:'plain', backdrop:'olive', player:{items:{}}, enemy}; Progress.prepare(opt,{area:MAP}); opt.fusionUnlocked=true; grBattleOpt(e,opt); return opt; }, loadBt:()=>window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261227x'),   /* 確かめ用(shots/_tool/sim5.py): 表の勝負の opt を組むだけ(AI同士のシム用) */ cur:()=>{ const s=cnCur(); return s&&{id:s.id,ep:s.ep,map:s.map,at:s.at,kind:s.kind,must:s.F?s.F.must:null,to:s.to,near:s.near,ride:s.ride,auto:s.auto}; }, goal:()=>{ const t=cnTarget(), s=cnCur(); return t&&Object.assign({hop:s&&s.kind==='go'?cnNextHop(MAP,s.to):null},t); }, route:cnRoute, rideHere:()=>{ const s=cnRideStep(); return !!(s&&cnRideHere(s)); }, steps:CN_STEPS, run:()=>cnRun(), here:()=>cnHere(cnCur()), obj:()=>cnObjText(GF()), retry:()=>CN_RETRY, fights:CN_F, art:CN_ART, join:cnJoin, jump:cnJump, talk:cnTalkLine, epNow:cnEpNow, npcs:()=>NPCS.map(n=>({n:n.o.n,m:n.o.m,x:n.x,z:n.z,c40:n.o.c40,vis:npcShown(n),rig:!!n.rig,line:cnTalkLine(n.o)})),
     st:()=>({TRANS:!!TRANS,STORY:!!STORY,ENC:!!ENC,PAUSED:!!PAUSED,RUN:CN_RUN,RETRY:CN_RETRY,map:MAP,area:AREA,tod:TODN,hero:[+HERO.x.toFixed(1),+HERO.z.toFixed(1)]}), areas:()=>(D.areas||[]), zone:(x,z)=>zoneAt(x,z) }; }
 function cnStepOf(e){ if(!e) return null; if(e.cn) return e.cn; return null; }
