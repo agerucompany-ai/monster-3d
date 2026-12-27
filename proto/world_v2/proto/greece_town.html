@@ -5685,6 +5685,8 @@ function cnTrials(){ if(!cnOn()||!MONS) return; const f=GF(); for(const m of MON
 //  地図を移る段(kind:'go')は、ギリシャ編(2026-11-17)と同じに、ヤマトが自分で歩いて出口を通る。遠い地図へは、出口のつながり(CN_LINKS・regions/cn_*.json の exits と同じ)をたどった次の地図への出口を目的にする。
 //  道すじの出口は、物語の旗(need:c40_40)がまだでも通れる(本体の grExitOk が grGoStep・grNextHop を見る=cnInit でつなぐ)。出口の上の黄色の印も本体の grGoMarkTick。
 //  歩く道の無い所(海をこえる)は ride: 乗り場(場所の名前)まで歩くと「乗る」のボタンが出て、押した時だけ移る。壁の内の町 cn_bund・古い都 cn_capital・壁の上の柵の向こう(広東の港↔防潮堤)は道すじに入れない
+//  2026-12-28 オーナー「車の移動が多すぎ。マップを基本的に自分たちで歩いて進まないと」: 乗り場(ride)の段は使わない=どの移動も歩いて出口を通る(ride のしかけは残してある)。遠い地図へは go の via=[通る地図…] で道すじを決める。
+//   足した出口: 火山↔四川のダム・四川のダム↔成都の城 cn_capital・成都の城↔雪の山。場面の at='場所の名前'=そこまで歩いた時に始まる(nm=行き先の札に出す呼び名)。歩いて行く先の小さな場所は regions/make_china40.py の AREAS41
 const CN_LINKS={cn_bamboo:['cn_border','cn_front'], cn_border:['cn_bamboo','cn_oasis'], cn_oasis:['cn_border','cn_plateau'], cn_plateau:['cn_oasis','cn_deepwood'], cn_deepwood:['cn_plateau','cn_thunder'], cn_thunder:['cn_deepwood','cn_lake','cn_volcano'], cn_volcano:['cn_thunder','cn_north','cn_gorges'],   /* 2026-12-21 ダーインシャン火山(雷の岩場の東と 北の荒野の東)。2026-12-28 物語の13〜15話の地図。南の出口から四川のダムへ(16話) */
   cn_lake:['cn_thunder','cn_fossil'], cn_fossil:['cn_lake','cn_front'],
   cn_front:['cn_fossil','cn_bamboo','cn_kunlun'], cn_kunlun:['cn_front','cn_pillars','cn_capital'], cn_pillars:['cn_kunlun','cn_pass'], cn_pass:['cn_pillars','cn_gorges'], cn_gorges:['cn_pass','cn_outer','cn_north','cn_volcano','cn_capital'], cn_capital:['cn_gorges','cn_kunlun'], cn_outer:['cn_gorges','cn_sea','cn_factory','cn_wall'], cn_sea:['cn_outer'],
