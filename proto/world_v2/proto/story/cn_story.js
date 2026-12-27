@@ -114,17 +114,17 @@ const CN_F={
   // 勝負なし,
   // 勝負なし,
   // 勝負なし,
-  c40_22_2:{ep:22, foe:{n:'フロストディア', party:[cnHd1(2039),...cnSub(1,16,1048,1051,178)]}, me:[FALC,1073,BIRI,SNOP,PIRI], own:[1074], fuse:[2085], board:'cnSnow', look:'snow', ai:{hpX:0.6,atkX:0.4}},   // ロアがロアノに育つ→フォルンと融合してセキエン
-  c40_23_2:{ep:23, foe:{n:'ヒョウガイア', party:[cnHd1(2053),...cnSub(1,1048,1049,16,1036)]}, me:[FALC,1074,BIRI,SNOP,PIRI], fuse:[2085], board:'cnSnow', look:'snow', tod:'evening', ai:{hpX:0.65,atkX:0.42}},   // ロアノは22話で育ったまま
-  c40_24_2:{ep:24, foe:{n:'ケイン', party:[cnHd1(2032),...cnSub(1,111,26,1036,1039)]}, me:[BIRI,1040,PIRI,FALC,SNOP], own:[1024], fuse:[2036], board:'cnPort', look:'aegean', ai:{hpX:0.65,atkX:0.42}},   // ギラクワ＋ピリポン=ボルトディア、ビリトラ→ボルケン
-  c40_25_2:{ep:25, foe:{n:'セラホエル', party:[cnHd1(2031),...cnSub(1,1014,26,1033,166)]}, me:[1040,PIRI,1074,FALC,1063], fuse:[2036], board:'cnSea', look:'aegean', tod:'evening', ai:{hpX:0.65,atkX:0.42}},   // ヤマトの子だけ(ピリポンはあずかり物)
-  c40_26_2:{ep:26, foe:{n:'クラーク', party:[cnHd1(2035),...cnSub(1,111,1014,1065,1048)]}, me:[BIRI,SNOP,FALC,1074,PIRI], fuse:[BYAK], big:CN_BIG_BYAK, board:'cnDeck', look:'aegean', tod:'night', ai:{hpX:0.7,atkX:0.45}},   // ビリトラ＋スノピ=ビャクガ
-  c40_27_2:{ep:27, foe:{n:'レオン', party:[cnHd1(2077),...cnSub(1,1026,1005,1037,1008)]}, me:[1074,FALC,1040,1063,PIRI], own:[1075], board:'cnVal', look:'desert', tod:'morning', ai:{hpX:0.75,atkX:0.48}},   // ロアノ→ハクバオー。リュウは手を出さない=ヤマトの子だけ
+  c40_22_2:{ep:22, foe:{n:'フロストディア', party:[cnHd1(2039),...cnSub(1,16,1048,1051,178)]}, me:[FALC,1073,BIRI,SNOP,1040], own:[1074], fuse:[2085], board:'cnSnow', look:'snow', ai:{hpX:0.6,atkX:0.4}},   // ロアがロアノに育つ→フォルンと融合してセキエン
+  c40_23_2:{ep:23, foe:{n:'ヒョウガイア', party:[cnHd1(2053),...cnSub(1,1048,1049,16,1036)]}, me:[FALC,1074,BIRI,SNOP,1063], fuse:[2085], board:'cnSnow', look:'snow', tod:'evening', ai:{hpX:0.65,atkX:0.42}},   // ロアノは22話で育ったまま
+  c40_24_2:{ep:24, foe:{n:'ケイン', party:[cnHd1(2032),...cnSub(1,111,26,1036,1039)]}, me:[BIRI,1040,1063,FALC,SNOP], own:[1024,1041], fuse:[], board:'cnPort', look:'aegean', ai:{hpX:0.65,atkX:0.42}},   // ギラクワ→ギラファノ、ビリトラ→ボルケン。12/28 オーナー「ピリポンはエリーと一緒」で ボルトディアをやめた
+  c40_25_2:{ep:25, foe:{n:'セラホエル', party:[cnHd1(2031),...cnSub(1,1014,26,1033,166)]}, me:[BIRI,1040,1074,FALC,1063], own:[1024], fuse:[], board:'cnSea', look:'aegean', tod:'evening', ai:{hpX:0.65,atkX:0.42}},   // ビリトラ→ボルケンが 水の柱に雷(12/28 ピリポンはエリーと北へ)
+  c40_26_2:{ep:26, foe:{n:'クラーク', party:[cnHd1(2035),...cnSub(1,111,1014,1065,1048)]}, me:[BIRI,SNOP,FALC,1074,1063], fuse:[BYAK], big:CN_BIG_BYAK, board:'cnDeck', look:'aegean', tod:'night', ai:{hpX:0.7,atkX:0.45}},   // ビリトラ＋スノピ=ビャクガ
+  c40_27_2:{ep:27, foe:{n:'レオン', party:[cnHd1(2077),...cnSub(1,1026,1005,1037,1008)]}, me:[1074,FALC,1040,1063,SNOP], own:[1075], board:'cnVal', look:'desert', tod:'morning', ai:{hpX:0.75,atkX:0.48}},   // ロアノ→ハクバオー。リュウは手を出さない=ヤマトの子だけ
   c40_28_2:{ep:28, anc:{mid:2004, tier:4, tune:{hp:3,atk:2.4}, minions:[1007,1008,1033,1034]}, me:[BIRI,SNOP], fuse:[BYAK], big:CN_BIG_BYAK, must:0, maxTurn:5, gim:{crush:{turn:4,msg:'炎の羽ばたきに 飛ばされた…'}}, noPick:1, board:'cnSeal', look:'agora', tod:'night'},   // 負けて進む。部屋にはリュウだけ=2体
-  c40_29_2:{ep:29, anc:{mid:2004, tier:4, tune:{hp:1.6,atk:0.7}, minions:[1007,1008,1033,1034]}, me:[BIRI,SNOP,1074,FALC,PIRI], fuse:[BYAK,2087], big:CN_BIG_BYAK, board:'cnSeal', look:'agora', tod:'night'},   // ビャクガとボルティン(どちらもビリトラを使うので順番に)。勝つとフェニク2004が仲間になる
+  c40_29_2:{ep:29, anc:{mid:2004, tier:4, tune:{hp:1.6,atk:0.7}, minions:[1007,1008,1033,1034]}, me:[BIRI,SNOP,1074,FALC,1063], fuse:[BYAK,2087], big:CN_BIG_BYAK, board:'cnSeal', look:'agora', tod:'night'},   // ビャクガとボルティン(どちらもビリトラを使うので順番に)。勝つとフェニク2004が仲間になる
   c40_30_2:{ep:30, foe:{n:'デスカマキリ', party:[cnHd1(2063),...cnSub(1,1020,1065,1059,1036)]}, me:[FALC,1074,BIRI,SNOP,1040], own:[1003], board:'cnMine', look:'desert', tod:'night', gim:{low:{mid:2063, r0:9, turn:3, start:[7,8], atkX:0.6, hint:'広い所では かまが とどく。低い道(青い印の4行)へ さがって さそいこもう！', msg:'かまが 天井に ささった！ 今だ！'}}, ai:{hpX:0.8,atkX:0.5}},   // フォルレオンだけで勝つ=融合なし。gim.low は前の33話のしかけ(天井の低い道へさがる)
   c40_31_2:{ep:31, foe:{n:'ヤタクロウ', party:[cnHd1(2051),...cnSub(1,1031,1062,1065,1034)]}, me:[BIRI,SNOP,FALC,1074,1063], own:[1024], board:'cnBrdg', look:'desert', tod:'night', ai:{hpX:0.8,atkX:0.5}},   // 明かりを消した夜。ビリトラ→ボルケン
-  c40_32_2:{ep:32, foe:{n:'ディアボーグ', party:[cnHd1(1061),...cnSub(1,1060,1059,1066,1065)]}, me:[FALC,BIRI,SNOP,PIRI,1074], own:[1003,1024], fuse:[2083], big:CN_BIG_BYAK, board:'cnRuin', look:'agora', tod:'night', ai:{hpX:1,atkX:0.9}},   // ろう屋の門。ヤマト(フォルン・あずかったピリポン・ロアノ)とリュウだけ=エリーのティラチ・アレクのクロッコはろう屋の中
+  c40_32_2:{ep:32, foe:{n:'ディアボーグ', party:[cnHd1(1061),...cnSub(1,1060,1059,1066,1065)]}, me:[FALC,BIRI,SNOP,1063,1074], own:[1003,1024], fuse:[2083], big:CN_BIG_BYAK, board:'cnRuin', look:'agora', tod:'night', ai:{hpX:1,atkX:0.9}},   // ろう屋の門。ヤマト(フォルン・ヨルフク・ロアノ)とリュウだけ=エリーのティラチ・アレクのクロッコはろう屋の中
   c40_33_2:{ep:33, foe:{n:'レオン', party:[cnHd1(2046),...cnSub(1,1061,1066,1063,1027)]}, me:[FALC,1074,1063,PIRI,KROK], own:[1003], fuse:[2086], board:'cnSnow', look:'snow', tod:'night', ai:{hpX:1.1,atkX:0.95}},   // 屋上のノクトライガ。ヨルフク1063＋ロアノでクロシェイド
   c40_34_2:{ep:34, anc:{mid:2048, tier:3, tune:{hp:2.2,atk:0.85}, minions:[1005,1008,1037,1034], escX:0.8}, me:[FALC,KROK,1063,PIRI,BIRI], own:[1013], fuse:[2082], board:'cnDune', look:'desert', wind:{dir:1}},   // サジンノオロチ(前の28話の表と同じ強さ・砂あらし=横風)。クロコアウル=クロッコ＋ヨルフク
   c40_35_2:{ep:35, anc:{mid:3291, tier:4, tune:{hp:2.4,atk:0.85}, minions:[26,111,1051,1049], escX:1}, me:[BIRI,SNOP,FALC,PIRI,KROK], own:[1024,1047], fuse:[2083], big:CN_BIG_BYAK, board:'cnPort', look:'aegean', gim:{float:[3291]}},   // セイリュウ。頭はリュウの二体=ビャクガの最後の勝負
@@ -224,7 +224,7 @@ ask(18,'q2','cn_capital','左の足あとに 立つのは？',['スノピ','ビ�
 sc(18,3,'cn_capital'); sc(18,4,'cn_capital'); fn(18,'j','cn_capital',async()=>{ cnJoin(2083); }); sc(18,5,'cn_capital');   // ビャクガの融合の仕方を覚える(いらなければ fn を外す)
 go(19,'g',CA,BA,'in_front',{ride:{at:'*',n:'車に乗る'},obj:'車で、四川の村へ'});
 // 第19話 ロア
-sc(19,1,BA); sc(19,2,BA); sc(19,3,BA); fn(19,'j',BA,async()=>{ cnJoin(1073); }); sc(19,4,BA);   // 第19話 ロア。ロアが仲間に(ピリポンもヤマトがあずかる)
+sc(19,1,BA); sc(19,2,BA); sc(19,3,BA); fn(19,'j',BA,async()=>{ cnJoin(1073); }); sc(19,4,BA);   // 第19話 ロア。ロアが仲間に(ピリポンはエリーと北へ 12/28)
 // 第20話 北の城
 sc(20,1,BA); sc(20,2,BA);   // 第20話 北の城(エリー・アレク・ノア)
 ask(20,'q1',BA,'まん中に 入れる石は？',['一','五','九'],1);   // 手がかり=どの列も十五・まん中は大きすぎても小さすぎてもだめ。解くと こうらが かたむいて止まる

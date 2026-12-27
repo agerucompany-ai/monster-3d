@@ -7,7 +7,7 @@ H=os.path.dirname(os.path.abspath(__file__));P=os.path.dirname(H)
 WHO={'ヤマト':'hero','エリー':'elly','アレク':'alek','リュウ':'hao','ルーカス':'lucas','ノア':'noa','ワン':'wang','ドミニク':'dominic','ジュリア':'julian','ゲイリー':'gary','ショーン':'shawn','レオン':'leon','ケイン':'kane','ジョナサン':'jonathan','アーサー':'arthur','トマ':'toma','ケイレブ':'caleb','メイ':'mei','タオ':'tao'}
 FACE='normal smile surprised serious sad angry'.split();TODS='morning noon evening night dawn'.split()
 BAN=re.compile('三国志|赤壁|軍師|テロアーノ|スチームバイト|ピーグル|コグリフ|トマ')
-SC={};TOD={};ART={};SRC={};n=0;V='20261227d'
+SC={};TOD={};ART={};SRC={};n=0;V='20261228a'
 for f in sorted(glob.glob(H+'/cn41_src/ep*.txt')):
     ep=os.path.basename(f)[2:4];k=None
     for ln,x in enumerate(open(f,encoding='utf-8').read().split('\n'),1):
