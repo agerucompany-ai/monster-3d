@@ -5482,7 +5482,7 @@ const CN_PZ_CSS='.cnPz{position:fixed;inset:0;z-index:29;background:#0d1424;colo
 // 詩(たて書き・右から左)
 +'.cnPz .pzPoem{display:flex;flex-direction:row-reverse;justify-content:center;background:#f5efdc;color:#2a2622;border-radius:8px;padding:.45em .7em;font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;box-shadow:0 6px 22px rgba(0,0,0,.5)}.cnPz .pzPoem .ln{display:flex;flex-direction:column;align-items:center;width:1.86em}.cnPz .pzPoem .tk{position:relative;width:1.5em;height:1.14em;line-height:1.14em;text-align:center;border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;border-radius:.2em}.cnPz .pzPoem .tk.sel{background:#2c3e66;color:#fff}.cnPz .pzPoem .tk.ok{background:#2e8b57;color:#fff}.cnPz .pzPoem .tk.bad{background:#c8423a;color:#fff}.cnPz .pzPoem .rb{position:absolute;left:92%;top:0;font-size:.4em;line-height:1.05;writing-mode:vertical-rl;color:#8a5a3a;pointer-events:none;white-space:nowrap}.cnPz .pzPoem .sp{height:.62em}'
 // 盤(正方形)
-+'.cnPz .pzSq{position:relative;width:min(100%,var(--s,60vh));aspect-ratio:1/1;max-height:100%}.cnPz svg{display:block;width:100%;height:100%;overflow:visible}.cnPz .hz{cursor:pointer}'
++'.cnPz .pzSq{position:relative;width:min(100%,var(--s,60vh));aspect-ratio:1/1;max-height:100%;flex:0 0 auto}@media(orientation:landscape){.cnPz .pzSq{width:min(100%,calc(100vh - 66px),62vw)}}.cnPz svg{display:block;width:100%;height:100%;overflow:visible}.cnPz .hz{cursor:pointer}'
 +'@keyframes pzGlow{0%{opacity:0}30%{opacity:1}100%{opacity:1}}@keyframes pzDrop{to{transform:translateY(120%) rotate(8deg);opacity:0}}@keyframes pzRing{0%{r:6;opacity:.9}100%{r:120;opacity:0}}@keyframes pzFire{0%{opacity:0;transform:translateY(30%)}30%{opacity:.95}100%{opacity:0;transform:translateY(-10%)}}@keyframes pzFlood{0%{height:0}100%{height:100%}}@keyframes pzPulse{0%,100%{opacity:.35}50%{opacity:1}}';
 const cnEl=(tag,cls,txt,par)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; if(par) par.appendChild(e); return e; };
 const cnSvg=(tag,at,par)=>{ const e=document.createElementNS('http://www.w3.org/2000/svg',tag); for(const k in at) e.setAttribute(k,at[k]); if(par) par.appendChild(e); return e; };
@@ -5557,7 +5557,7 @@ CN_PZ_KIND.roar=(P,c)=>new Promise(res=>{ const q=cnEl('div','pzSq',null,P.board
       if(t[1-i]&&now-t[1-i]<1000){ done=true; clearTimeout(tm[1-i]); eye.forEach(e=>{ e.setAttribute('fill','#fff'); e.style.filter='drop-shadow(0 0 16px #fff)'; }); setTimeout(()=>flash.setAttribute('opacity',.9),350); setTimeout(()=>res(true),1300); return; }
       tm[i]=setTimeout(()=>{ if(done) return; eye[i].setAttribute('fill','#3a3f4e'); b.classList.remove('sel'); t[i]=0; P.miss(); },1000); }); }); });
 // ---- 三×三の石(20話): たて・よこ・ななめが同じ重さ ----
-CN_PZ_KIND.msq=(P,c)=>new Promise(res=>{ const q=cnEl('div','pzSq',null,P.board); q.style.setProperty('--s','min(56vh,92vw)'); q.style.transition='transform .5s'; q.style.background='#3d4a44'; q.style.borderRadius='26% / 22%'; q.style.boxShadow='inset 0 0 0 6px #26302c,0 8px 26px rgba(0,0,0,.5)';
+CN_PZ_KIND.msq=(P,c)=>new Promise(res=>{ const q=cnEl('div','pzSq',null,P.board); q.style.setProperty('--s','min(54vh,80vw)'); q.style.transition='transform .5s'; q.style.background='#3d4a44'; q.style.borderRadius='26% / 22%'; q.style.boxShadow='inset 0 0 0 6px #26302c,0 8px 26px rgba(0,0,0,.5)';
   const KJ='一二三四五六七八九', g=cnEl('div',null,null,q); g.style.cssText='position:absolute;inset:11%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:5%'; const cell=[], val=c.fix.slice(); let sel=0, busy=false; const chips={};
   const stone=(n,el)=>{ el.textContent=''; if(!n) return; const d=cnEl('div',null,KJ[n-1],el); d.style.cssText='width:82%;height:82%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9d5cc,#8e8a84);color:#26221e;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,6vmin,40px);box-shadow:0 3px 6px rgba(0,0,0,.5)'; };
   for(let i=0;i<9;i++){ const b=cnEl('button',null,null,g); b.dataset.k='c'+i; b.style.cssText='border:0;border-radius:18%;background:#1d2623;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;font:inherit;transition:box-shadow .2s'; cell.push(b); b.onclick=()=>tapCell(i); }
@@ -5582,7 +5582,7 @@ CN_PZ_KIND.stars=(P,c)=>new Promise(res=>{ const q=cnEl('div','pzSq',null,P.boar
   draw(); });
 // ---- 星の石をふむ(21話): 空と同じ ならびを順に。六つ目は二つの石を1秒のうちに ----
 CN_PZ_KIND.stones=(P,c)=>new Promise(res=>{ const q=cnEl('div','pzSq',null,P.board); q.style.setProperty('--s','min(66vh,92vw)'); const s=cnSvg('svg',{viewBox:'0 0 400 400'},q); let k=0, busy=false, t6=0, tm=0, first=null; const el={};
-  cnSvg('rect',{x:4,y:4,width:392,height:392,rx:16,fill:'#2b3140'},s); const G=cnSvg('g',{},s);
+  cnSvg('rect',{x:4,y:4,width:392,height:392,rx:16,fill:'#2b3140'},s); const G0=cnSvg('g',{transform:'translate(200,200) scale(1.0) translate(-201,-256)'},s), G=cnSvg('g',{},G0);
   const star=(cx,cy,r)=>{ let d=''; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r*0.45:r; d+=(i?'L':'M')+(cx+Math.cos(a)*rr).toFixed(1)+' '+(cy+Math.sin(a)*rr).toFixed(1); } return d+'Z'; };
   const D=CN_STARS.dip, L=D.slice(0,5).map((p,i)=>[p,'d'+i]).concat([[[D[5][0]-11,D[5][1]],'d5a'],[[D[5][0]+17,D[5][1]],'d5b']]).concat(CN_STARS.dec.map((p,i)=>[p,'x'+i])).concat([[[30,120],'x12'],[[236,116],'x13'],[[180,288],'x14'],[[120,296],'x15'],[[372,206],'x16'],[[316,292],'x17']]);
   for(const [p,key] of L){ const g=cnSvg('g',{class:'hz'},G); g.dataset.k=key; const y=p[1]+50; cnSvg('circle',{cx:p[0],cy:y,r:13.5,fill:'#454d62',stroke:'#1c212d','stroke-width':2.5},g); const st=cnSvg('path',{d:star(p[0],y,8.5),fill:'#8a93ab'},g); el[key]={g,st}; g.addEventListener('pointerdown',ev=>{ ev.preventDefault(); step(key); }); }
@@ -5658,7 +5658,7 @@ const CN_PZ={
   c40_21_q2:{kind:'stones', label:'星の石の 床', hint:['空の星と、同じ ならび。','ひしゃくの 柄の先から。二つならんだ石が さいご。二人で、同時に。'], read:'{北|きた}の{門|もん}は、<br>{南|みなみ}のひしゃくで{開|ひら}く。'},
   c40_25_q1:{kind:'rings', label:'金の扉　文字の輪', ans:'スコルン', rings:['アスパドギク','ルコオミラワ','マルッニクン','ドンコクワス'], init:[3,4,0,2], hint:['隊長が、いつも だいている子。','北へ行く列車で、くしゃみをした子。']},
   c40_28_q1:{kind:'kanji', label:'赤い門', ok:'耳', wait:8, parts:['口','日','耳','木','人','音'], hint:['門に ほってある字を、よく見る。','その字の とおりにする。手をはなして、しずかに 待つ。']},
-  c40_28_q2:{kind:'tiles', label:'岩の字', art:false, mirror:['とりは　かえる','かげのない　へやに'], ans:['かげのない','へやに','とりは','かえる'], words:['ねむる','とりは','ひかりの','かえる','へやに','みずの','かげのない','うたう'], hint:['水に、うつしてみる。','さかさまの字。上の行が、あとに来る。']},
+  c40_28_q2:{kind:'tiles', label:'岩の字', art:false, mirror:['かげのない　へやに','とりは　かえる']   /* 上下さかさにすると行の順も入れかわる=岩では上が「とりは かえる」(絵 b28_2 と同じ) */, ans:['かげのない','へやに','とりは','かえる'], words:['ねむる','とりは','ひかりの','かえる','へやに','みずの','かげのない','うたう'], hint:['水に、うつしてみる。','さかさまの字。上の行が、あとに来る。']},
   c40_28_q3:{kind:'candles', label:'丸い部屋', art:false, n:30, hint:['影が 一枚、消えた時。何が 起きた？','明かりが あるから、影が できる。']},
   c40_29_q1:{kind:'tiles', label:'しまった門', fire:1, ans:['かげのない','へやに','とりは','かえる'], words:['ほしの','とりは','ひかりの','そらに','かえる','さかなは','へやに','みずの','にわに','かげのない','ねむる','うたう'], hint:['水たまりの、あの字。','「……のない、へやに、……は、かえる」。']},
   c40_33_q1:{kind:'bars', label:'古い水門', ans:'010', hint:['「水」の字を、横に たおす。','まん中は、すっと一本。両わきは、切れている。']},
@@ -5715,7 +5715,7 @@ sc(15,1,'cn_volcano'); bt(15,2,'cn_volcano'); fn(15,'j','cn_volcano',async()=>{ 
 go(16,'g',VO,CA,'from_thunder',{ride:{at:'*',n:'車に乗る'},obj:'車で、成都へもどる'});
 // 第16話 成都の城
 sc(16,1,'cn_capital'); sc(16,2,'cn_capital','宮殿',{obj:'城の庭へ'}); sc(16,3,'cn_capital','宮殿');   // 第16話 成都の城(広場の話のあと、歩いて城の庭へ)
-pz(16,'q1','cn_capital',{near:[6,-30.4,1.8],obj:'庭のおくの、石の門へ'});   // 虎の顔のどこかを押す(手がかり=場面2のノア)。ちがう所を押すと石がとじて、庭の手前へ戻される
+pz(16,'q1','cn_capital',{near:[6,-28.4,1.5],obj:'庭のおくの、石の門へ'});   // 虎の顔のどこかを押す(手がかり=場面2のノア)。ちがう所を押すと石がとじて、庭の手前へ戻される
 go(16,'g2','cn_capital','cn_gates','from_capital',{obj:'石の門の かいだんを下りる'});   // 門が開く→歩いて地下へ
 sc(16,4,'cn_gates');
 // 第17話 動く石の迷路
