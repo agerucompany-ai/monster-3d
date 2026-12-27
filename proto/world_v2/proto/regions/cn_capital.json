@@ -40,6 +40,11 @@
    0,
    60,
    3.14159
+  ],
+  "in_gorges": [
+   8.5,
+   62,
+   3.14159
   ]
  },
  "exits": [
@@ -51,7 +56,7 @@
     70
    ],
    "to": "cn_gorges",
-   "at": "from_capital",
+   "at": "in_capital",
    "was": "cn_thunder",
    "need": "c40_40",
    "lock": "今は、先にやることがある"
@@ -64,7 +69,7 @@
     -88
    ],
    "to": "cn_kunlun",
-   "at": "from_capital",
+   "at": "in_capital",
    "need": "c40_40",
    "lock": "今は、先にやることがある"
   }
