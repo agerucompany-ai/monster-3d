@@ -99,11 +99,12 @@ function camMode(m){ CAM.mode=m; CAM.panx=CAM.panz=0; CAM.zoom=1; CAM.anchor=nul
   camBtn(); }
 function unitPos(uid){ const s=IN.sprites[uid]; return s?s.grp.position.clone():null; }
 function unitTall(uid){ const s=IN.sprites[uid]; return (s&&s.m3d&&s.m3d.h)||(s&&s.sc)||1; }
-function camGoal(now){ const st=IN.state, ph=st&&st.phase, g={}; const topPx=(()=>{ const tb=document.getElementById('mb-topbar'); return (tb&&tb.offsetParent&&tb.innerHTML)?tb.offsetHeight:0; })(); const y1=1-2*(topPx+6)/VH-0.04;
-  const lim={x:portrait()?0.9:0.86,y0:-0.86,y1};
+const FITC={k:'',d:0,o:0};
+function camGoal(now){ const st=IN.state, ph=st&&st.phase, g={}; const topPx=(()=>{ const tb=document.getElementById('mb-topbar'); return (tb&&tb.offsetParent&&tb.innerHTML&&!tb.classList.contains('lite'))?tb.offsetHeight:0; })(); const y1=1-2*(topPx+6)/VH-0.04;
+  const lim={x:0.95,y0:-0.95,y1};
   if(ph==='place'){ const t=cw(NR-2.2,(NC-1)/2); g.yaw=0; g.pitch=0.95;   /* 2026-12-24 オーナー「バトル始まる前にマップの角度を変えられるのもうっとおしい」: 並べる間は 角度を固定 */   /* 2026-12-19 オーナー(iPhone): 並べる時(横向き 41度)と勝負の時(54度)で高さが自分で変わっていた → 同じ高さ */ g.t=t; g.dist=fitDist(boardPts(NR-4.4,NR-0.5),g.yaw,g.pitch,t,lim); g.k=4; }
   else if(CAM.mode!=='all'&&CAM.anchor){ g.t=CAM.anchor.clone(); g.yaw=CAM.yaw; g.pitch=CAM.pitch; g.dist=portrait()?15:9.5; g.k=5; }
-  else { const t=cw((NR-1)/2,(NC-1)/2); t.y=0.3; g.yaw=CAM.yaw-YAW0; g.pitch=Math.max(CAM.pitch,portrait()?(RL()?0.93:1.0):0.74); g.t=t; g.dist=fitDist(boardPts(-0.5,NR-0.5,true),g.yaw,g.pitch,t,lim); g.k=4; }
+  else { const t=cw((NR-1)/2,(NC-1)/2); t.y=0.3; g.yaw=CAM.yaw-YAW0; g.pitch=Math.max(CAM.pitch,portrait()?(RL()?0.93:1.0):0.74); g.t=t; const ky=[g.yaw.toFixed(3),g.pitch.toFixed(3),VW,VH,y1.toFixed(3),NR,NC,!!BLK].join(); if(FITC.k!==ky){ FITC.k=ky; FITC.d=1e9; const P0=boardPts(-0.5,NR-0.5,true), sx=Math.sin(g.yaw), cx=Math.cos(g.yaw), q=t.clone(); const C=[]; for(let i=-15;i<=14;i++){ const o=i*0.2; q.set(t.x+sx*o,t.y,t.z+cx*o); const d=fitDist(P0,g.yaw,g.pitch,q,lim); C.push([d,o]); if(d<FITC.d) FITC.d=d; } const b=C.find(v=>v[0]<=FITC.d*1.02); FITC.d=b[0]; FITC.o=b[1]; }   /* 2026-12-27 盤をできるだけ大きく: 見る所を手前へずらして 上下の余りをなくす。縦のスマホ(横幅で決まる)では余りを上へ(ボタンとせりふの場所) */ t.x+=Math.sin(g.yaw)*FITC.o; t.z+=Math.cos(g.yaw)*FITC.o; g.dist=FITC.d; g.k=4; }
   g.dist*=CAM.zoom; g.t.x+=CAM.panx; g.t.z+=CAM.panz; return g; }
 // 2026-12-25 オーナー「自分がリーダーのテリオンになりきって、目線をリーダーテリオンにして、バトルできるモードが欲しい」
 //   LV: 目の位置=リーダーの頭・自分の体は写さない。1本指=見まわす・2本指=広く/せまく。右のカメラのボタン=盤の全体と切りかえ(BT.leadTop)

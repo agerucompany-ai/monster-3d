@@ -2027,7 +2027,7 @@ function camPlace(dist, tz, polar){ camera.position.set(0, Math.sin(polar)*dist,
 function camBounds(){ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; for(const p of camFitPoints()){ _cfV.set(p[0],p[1],p[2]).project(camera); x0=Math.min(x0,_cfV.x); x1=Math.max(x1,_cfV.x); y0=Math.min(y0,_cfV.y); y1=Math.max(y1,_cfV.y); } return {x0,x1,y0,y1}; }
 const _sideMQ=(typeof window!=='undefined'&&window.matchMedia)?window.matchMedia('(orientation:landscape) and (max-height:540px)'):null;
 function sideLayout(){ return !!(_sideMQ&&_sideMQ.matches); }   // 横向きのスマホ(CSS の @media と同じ条件)
-function fitView(){   // 3Dの場: カメラは VIEW.camTick が決める(回せる・寄る・横から映す)
+function fitView(){ if(ROOT&&!ROOT.classList.contains('v3')) ROOT.classList.add('v3');   // 3Dの場: カメラは VIEW.camTick が決める(回せる・寄る・横から映す)
   const cv=renderer.domElement; const cw=cv.clientWidth, ch=cv.clientHeight; darkSync(); if(cw===0||ch===0) return; if(cw!==_cw||ch!==_ch){ renderer.setSize(cw,ch,false); _cw=cw;_ch=ch; }
   const pb=(state&&state.phase==='place')?$id('placeBar'):null; const side=sideLayout(); if(ROOT){ const sp=!!(side&&pb); if(ROOT._sp!==sp){ ROOT._sp=sp; ROOT.classList.toggle('mb-sidePlace',sp); } }
   const tb=$id('topbar'); const topPx=(tb&&tb.offsetParent&&tb.innerHTML)?tb.offsetHeight:0; camBtnPlace(topPx);
@@ -5320,12 +5320,13 @@ function updateUI(){ if(BT.headless) return;
       return `<span class="meter ${o?'foe':''}" style="flex-grow:${need}">${LMK()}<span class="track${o===0&&L?' hn':''}"><i style="width:${p}%;background:${col}"></i>${o===0&&L?`<em class="hpn">${Math.ceil(Math.max(0,L.hp))}</em>`:''}</span>${tail}${cl?icTag('clutch'):''}</span>`; };   // 戦術v3: 背水のアイコン
     const am=autoMode();
     const autoB = BT.autoButton!==false && state.phase==='battle' ? `<button class="tbb auto ${am?'on':''}" data-m="cycleAuto">${am===2?'オート×2':am?'オート':'手動'}</button>`+(am?`<button class="tbb on tac" data-m="cycleTac">${TAC_JP[BT.tac||'nor']}</button>`:'') : '';
-    const tbH = (state.phase==='battle'
+    const lite=!!VIEW; tb.classList.toggle('lite',lite);   // 2026-12-27 オーナー「上のバーとか、その下のテリオンの小さいマークとかなくしてマップをもう少し大きく」: 3Dの場では ターン・2本の体力の帯・順番の並びを出さない(ボタンと「のこり」だけ盤の上に浮かべる)
+    const tbH = lite ? `<span class="sp"></span>`+(state.phase==='battle'?(state.sp?`<span class="tchip ${state.cur===0?'me':'foe'}">のこり<b>${Math.max(0,MAX_TURN-state.turn+1)}</b></span>`+spChip():'')+gimChip():'')+autoB+`<button class="tbb help" data-m="help" aria-label="遊び方">？</button><button class="tbb menu" data-m="menu" aria-label="メニュー">≡</button>` : (state.phase==='battle'
       ? (state.sp?`<span class="tchip ${state.cur===0?'me':'foe'}">のこり<b>${Math.max(0,MAX_TURN-state.turn+1)}</b><i>${state.cur===0?'自分':'相手'}</i></span>`+spChip()+(state.sp.mode==='sneak'&&!state.sp.alert?'':lm(0)+lm(1)):`<span class="tchip ${state.cur===0?'me':'foe'}">T<b>${state.turn}</b>${noTL()||BT.quietTL?'':'/'+MAX_TURN}<i>${state.cur===0?'自分':(BT.kind==='wild'?'野生':'相手')}</i></span>`+gimChip()+lm(0)+lm(1))
       : `<span class="tchip">配置</span><span class="sp"></span>`)
       +autoB+`<button class="tbb help" data-m="help" aria-label="遊び方">？</button>`+`<button class="tbb menu" data-m="menu" aria-label="メニュー">≡</button>`+(state.phase==='battle'&&state.spd?spdRowHTML():'');
     if(tb._h!==tbH){ tb._h=tbH; tb.innerHTML=tbH; }   // 2026-11-18 オーナー「バトル中オートにできない」: 前は毎回作り直していた(オート中は6秒に27回)→押した指を離す前にボタンが消えて押せなかった。中身が同じなら作り直さない
-    tb.classList.toggle('spdq', state.phase==='battle'&&!!state.spd);
+    tb.classList.toggle('spdq', !lite&&state.phase==='battle'&&!!state.spd);
     if(!tb._wired){ tb._wired=true; let downAt=0;
       const act=(k)=>{ if(k==='help'){ helpOpen(); return; } if(k==='menu'){ menuOpen()?closeMenu():openMenu(); } else if(k==='cycleAuto'){ cycleAuto(); if(menuOpen()) renderMenu(); } else if(k==='cycleTac'){ cycleTac(); if(menuOpen()) renderMenu(); } };
       // 2026-11-18: 指が触れた瞬間に効かせる(体力の数字などで帯が作り直されても押しそこねない)。そのあとの click は二度押しにしない
@@ -6616,6 +6617,8 @@ const CSS=`
 #mb-hud{background:linear-gradient(180deg,rgba(16,21,38,.96),rgba(10,13,24,.98));border-top:1px solid rgba(255,216,107,.28);box-shadow:0 -6px 20px rgba(0,0,0,.35);padding:7px 10px calc(8px + env(safe-area-inset-bottom));font-size:13px;flex:0 0 auto;max-height:46vh;overflow:auto}
 #mb-topbar{position:absolute;top:0;left:0;right:0;background:linear-gradient(180deg,rgba(10,13,24,.92),rgba(10,13,24,.72));border-bottom:1px solid rgba(255,255,255,.08);padding:calc(5px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 5px calc(8px + env(safe-area-inset-left));font-size:12px;display:flex;gap:5px;align-items:center;flex-wrap:nowrap;z-index:25}
 #mb-topbar:empty{display:none}
+#mb-topbar.lite{background:none;border-bottom:0;pointer-events:none}#mb-topbar.lite .tbb{pointer-events:auto;background:rgba(10,13,24,.72)}#mb-topbar.lite .tbb.on{background:linear-gradient(180deg,#2f6fd0,#22468a)}#mb-topbar.lite .tchip{background:rgba(10,13,24,.72)}
+@media (min-width:900px) and (min-height:541px){#mbRoot.v3 #mb-hud{display:flex;align-items:center;gap:16px;padding-top:6px;padding-bottom:6px}#mbRoot.v3 #mb-sel{flex:0 0 auto;max-width:34vw}#mbRoot.v3 #mb-actions{flex:1 1 0;min-width:0;margin-top:0;align-items:center}#mbRoot.v3 #mb-actions .mainrow{width:auto;flex:1 0 260px;margin-top:0!important}#mbRoot.v3 #mb-actions .mvgrid{width:auto;flex:3 1 300px;margin-bottom:0}}
 #mb-topbar.spdq{flex-wrap:wrap;row-gap:4px}
 #mb-topbar .qrow{flex:0 0 100%;display:flex;gap:4px;align-items:center;height:38px;overflow:hidden}
 #mb-topbar .qrow img{width:30px;height:30px;border-radius:50%;border:2px solid #4f8bff;background:#17284c;object-fit:contain;flex:0 0 auto;opacity:.9}
