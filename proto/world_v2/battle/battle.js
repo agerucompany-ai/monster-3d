@@ -5681,7 +5681,7 @@ function fitsBudget(i){ const p=placeList[i]; return p && (p.placed || placedLev
 // 2026-11-21 オーナー「牧場システムはなくていい。どこでも戦闘時に入れ替えられるように」: 並べる画面で、選んだ子を控え(opts.player.bench)と入れかえる。入れかえはセーブのパーティにも残す(opts.player.swap)
 function benchList(){ const P=BT.opts&&BT.opts.player; if(!P||!Array.isArray(P.bench)||ONLINE||(BT.opts&&BT.opts.script)) return []; return P.bench; }
 function benchOpen(){ const B=benchList(); if(!B.length||state.phase!=='place') return; const i=placePick!=null?placePick:0; const cur=placeList[i]; if(!cur) return;
-  let el=$id('mb-bench'); if(!el){ el=document.createElement('div'); el.id='mb-bench'; el.style.cssText=`position:fixed;inset:0;z-index:${(CFG.zIndex||9000)+40};background:rgba(5,8,16,.6);display:flex;align-items:flex-end;justify-content:center;padding:0 10px calc(14px + env(safe-area-inset-bottom))`; (ROOT||document.body).appendChild(el); }
+  let el=$id('bench'); if(!el){ el=document.createElement('div'); el.id='mb-bench'; el.style.cssText=`position:fixed;inset:0;z-index:${(CFG.zIndex||9000)+40};background:rgba(5,8,16,.6);display:flex;align-items:flex-end;justify-content:center;padding:0 10px calc(14px + env(safe-area-inset-bottom))`; (ROOT||document.body).appendChild(el); }
   const card=(e,k)=>{ const m=MID[playerStartMid(e.mid)]||MID[e.mid]; return `<div data-k="${k}" style="width:84px;flex:0 0 auto;background:#fbf7ee;border-radius:10px;padding:6px 4px;text-align:center;color:#2d2620;font-size:12px"><img src="${IMG[m.id]}" style="width:64px;height:64px;object-fit:contain"><div style="font-weight:700">${m.name}</div><div>Lv${e.lv||1}</div></div>`; };
   el.innerHTML=`<div style="width:100%;max-width:480px;background:#22283a;border-radius:14px;padding:12px;color:#fff;font-size:14px"><div style="margin-bottom:8px"><b>${(MID[cur.mid]||{}).name||''}</b> と入れかえる子</div><div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px">${B.map((e,k)=>card(e,k)).join('')}</div><button data-k="x" class="bt" style="width:100%;margin-top:8px">やめる</button></div>`;
   el.style.display='flex'; el.onpointerdown=e=>e.stopPropagation();
@@ -5760,7 +5760,7 @@ function autoPlace(){
   placePick=null; if(!BT.headless){ syncUnits(); drawPlaceHL(); renderPlaceRow(); }
 }
 function beginBattle(){
-  if(!placeList[0]||!placeList[0].placed) autoPlace();
+  if(!placeList[0]||!placeList[0].placed||(!ONLINE&&placeList.some((p,i)=>!p.placed&&fitsBudget(i)))) autoPlace();   /* 2026-12-28 オーナー「入れ替えて戦闘開始にしたら選んだやつが出てこなくて2体で戦闘開始になる」: 途中まで置いて始めると、置いていない子が黙って抜けていた → 残りの子は自動で並べて全員出す(置いた子の場所はそのまま) */
   if(!BT.headless){ for(const id of ['ovPlace','ovDetail']) $id(id).style.display='none'; setBoardVisible(true); }
   state.phase='battle'; pickEnabled=true; if(!BT.headless) clearSel();
   ensureLeaders(); firstSetup(); BT.startedAt=(typeof performance!=='undefined'?performance.now():Date.now());
@@ -7094,7 +7094,7 @@ function renderMenu(){ const box=$id('menuBox'); if(!box||!state) return;
     ? `<div class="mrow ask"><button class="bt warn" data-m="yes-${k}">${label}</button><button class="bt" data-m="no">やめる</button></div>`
     : `<button class="bt mbig ${cls||''}" data-m="${k}" ${en?'':'disabled'}>${label}</button>`;
   const am=autoMode(), ci=cutinOn();
-  box.innerHTML = row('flee', flee, '', (state.phase==='battle'||state.phase==='place') && myT && !BT.auto)
+  box.innerHTML = row('flee', flee, '', (state.phase==='battle'||state.phase==='place') && (!ONLINE||(myT&&!BT.auto)))
     + row('title', 'タイトルに戻る', '', state.phase!=='end')
     + (BT.autoButton!==false ? `<div class="mrow"><span class="mlab">オート</span><span class="seg">${['切','オート','×2'].map((t,i)=>`<button class="bt ${am===i?'on':''}" data-m="auto-${i}">${t}</button>`).join('')}</span></div><div class="mrow"><span class="mlab">作戦</span><span class="seg">${['atk','nor','def'].map(t=>`<button class="bt ${(BT.tac||'nor')===t?'on':''}" data-m="tac-${t}">${TAC_JP[t]}</button>`).join('')}</span></div>` : '')
     + (VIEW&&!ONLINE ? `<div class="mrow"><span class="mlab">目線</span><span class="seg">${[['0','盤'],['1','リーダー']].map(t=>`<button class="bt ${(BT.lead?'1':'0')===t[0]?'on':''}" data-m="lead-${t[0]}">${t[1]}</button>`).join('')}</span></div>` : '')
@@ -7134,7 +7134,7 @@ function showTable(kind){ const box=$id('detailBox'); let h='';
   }
   box.innerHTML=h+`<button class="bt go" id="mb-detailClose" style="margin-top:12px;width:100%">とじる</button>`;
   $id('ovDetail').style.display='flex'; $id('detailClose').onclick=()=>{ $id('ovDetail').style.display='none'; }; }
-function resignNow(){ if(!state||(state.phase!=='battle'&&state.phase!=='place')) return; if(state.phase==='battle'&&state.cur!==0) return;
+function resignNow(){ if(!state||(state.phase!=='battle'&&state.phase!=='place')) return; if(ONLINE&&state.phase==='battle'&&state.cur!==0) return;   /* 2026-12-28 オーナー「逃げられもせず、タイトルに戻るしかない」: オートの間・相手の番の間は押せなかった → いつでも */
   BT.auto=false; state.endHow='resign'; endGame(1, BT.kind==='wild'?'にげた':'降参しました'); }
 function quitToTitle(){ if(!state||state.phase==='end') return;
   BT.auto=false; BT.fxUntil=0; _ci.q.length=0; _ci.after.length=0; if(_ci.on) _cutinEnd();
