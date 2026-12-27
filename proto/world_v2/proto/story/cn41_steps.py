@@ -1,12 +1,13 @@
 # 中国編40話の段と勝負の表を組む。 story/cn41_src/steps/epNN.js(「// STEPS」の後=段、「// FIGHT」の後=勝負の表)と、下の GO(話の頭・終わりの地図の移動)から
 #  cn_story.js の「/*CN41F*/〜/*CN41F_END*/」(勝負) と「/*CN41S*/〜/*CN41S_END*/」(段) の間を書きかえる。 python story/cn41_steps.py
+#  2026-12-28 オーナー「車の移動が多すぎ。マップを基本的に自分たちで歩いて進まないと」: 乗り物(ride)の段をやめ、どの移動も歩いて出口を通る。via=通る地図の順(道すじを決める)
 import re,os,sys
 sys.stdout.reconfigure(encoding='utf-8')
 H=os.path.dirname(os.path.abspath(__file__));N=40
 GO={1:"go(1,'g',BA,BD,'in_bamboo',{auto:1,objAway:'丘の空の船乗り場から、中国の四川へ'});",4:"go(4,'g',OA,PL,'in_oasis');",6:"go(6,'g',PL,DW,'in_plateau');",7:"go(7,'g',DW,TH,'in_deepwood');",8:"go(8,'g',TH,FO,'in_lake');",9:"go(9,'g',FO,FR,'in_fossil');",
-11:"go(11,'g',FR,BA,'in_front');",12:"go(12,'g',BA,FR,'in_bamboo');",13:"go(13,'g',FR,VO,'in_thunder',{ride:{at:'*',n:'車に乗る'},obj:'車で、恐竜の森の火山へ'});",16:"go(16,'g',VO,CA,'from_thunder',{ride:{at:'*',n:'車に乗る'},obj:'車で、成都へもどる'});",
-19:"go(19,'g',CA,BA,'in_front',{ride:{at:'*',n:'車に乗る'},obj:'車で、四川の村へ'});",22:"go(22,'g',BA,KU,'in_front');",24:"go(24,'g',KU,SE,'in_outer',{ride:{at:'*',n:'船に乗る'},obj:'川を下る船で、海の町へ'});",27:"go(27,'g',SE,KA,'in_fleet',{ride:{at:'*',n:'船に乗る'},obj:'船で、南へ'});",
-30:"go(30,'g',KA,BY,'in_fleet',{ride:{at:'*',n:'船に乗る'},obj:'船で、北の要塞へ'});",34:"go(34,'g',BY,NO,'in_baiyun');",35:"go(35,'g',NO,FL,'in_karst',{ride:{at:'*',n:'船に乗る'},obj:'船で、川口の町へ'});"}
+11:"go(11,'g',FR,BA,'in_front');",12:"go(12,'g',BA,FR,'in_bamboo');",13:"go(13,'g',FR,VO,'in_thunder',{via:[FO,LK,TH]});",16:"go(16,'g',VO,CA,'from_gorges',{via:[GO]});",
+19:"go(19,'g',CA,BA,'in_front',{via:[KU,FR]});",22:"go(22,'g',BA,KU,'in_front');",24:"go(24,'g',KU,SE,'in_outer',{via:[PIL,PS,GO,OU]});",27:"go(27,'g',SE,KA,'in_factory',{via:[OU,FA]});",
+30:"go(30,'g',KA,BY,'in_fleet',{via:[FL]});",34:"go(34,'g',BY,NO,'in_baiyun');",35:"go(35,'g',NO,FL,'in_baiyun',{via:[BY]});"}
 POST={(7,'last'):'cnJoin(1040)',(29,'last'):'cnJoin(2004)'}
 S='';F='';n=0
 for e in range(1,N+1):
