@@ -40,6 +40,16 @@
    0,
    60,
    3.14159
+  ],
+  "in_gorges": [
+   8.5,
+   62,
+   3.14159
+  ],
+  "from_gates": [
+   6,
+   -25,
+   0
   ]
  },
  "exits": [
@@ -51,7 +61,7 @@
     70
    ],
    "to": "cn_gorges",
-   "at": "from_capital",
+   "at": "in_capital",
    "was": "cn_thunder",
    "need": "c40_40",
    "lock": "今は、先にやることがある"
@@ -64,9 +74,21 @@
     -88
    ],
    "to": "cn_kunlun",
-   "at": "from_capital",
+   "at": "in_capital",
    "need": "c40_40",
    "lock": "今は、先にやることがある"
+  },
+  {
+   "r": [
+    3.8,
+    -30.6,
+    8.2,
+    -29.2
+   ],
+   "to": "cn_gates",
+   "at": "from_capital",
+   "need": "c40_16_q1",
+   "lock": "石の門は、しまっている"
   }
  ],
  "nature": true,
