@@ -110,7 +110,7 @@ const CN_F={
   c40_15_2:{ep:15, foe:{n:'スルヴァ', party:[cnHd1(2070),...cnSub(1,1007,1008,1065,1066)]}, me:[KROK,1063,FALC,SNOP,PIRI], own:[1012], fuse:[2082], board:'cnRuin', look:'desert', tod:'night', ai:{hpX:0.6,atkX:0.4}},   // クロコアウル=クロベク1012＋ヨルフク1063(図鑑の組み合わせ)。1063 は一段目(フクピィ)に下げないこと
   // 勝負なし,
   // 勝負なし,
-  // 勝負なし,
+  c40_18_6:{ep:18, foe:{n:'ビャクガ', party:[cnHd1(2083),...cnSub(1,1026,1048,1027,1051)]}, me:[BIRI,SNOP,FALC,KROK,PIRI], fuse:[], ban:[2083], board:'cnRuin', look:'agora', tod:'night', ai:{hpX:0.8,atkX:0.6}},   // 石の虎=ビャクガが、リュウたちを ためす(強さは仮)。取り巻き=雷と雪の子(トールキッド・ペンギー・トールジン・キバラシ)。勝つと二体が光って一つに→融合を覚える。こちらはビャクガになれない(ban)
   // 勝負なし,
   // 勝負なし,
   // 勝負なし,
@@ -160,6 +160,213 @@ async function cnQuiz(sid,label,opts,ok){ const i0=CN_STEPS.findIndex(s=>s.id===
   const w=document.createElement('div'); w.id='cnAsk'; w.className='cnQz'; w.innerHTML='<style>.cnQz{position:fixed;inset:0;z-index:29;background:#0d1424;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));box-sizing:border-box}.cnQz img{display:block;max-width:100%;max-height:52vh;border-radius:10px;min-height:0}.cnQz .q{width:min(92vw,460px);display:flex;flex-direction:column;gap:9px;flex:0 0 auto}.cnQz h4{margin:0 0 3px;color:#fff;font:800 18px/1.45 inherit;font-size:18px;text-align:center}.cnQz .cnAskB{padding:12px 16px;border-radius:12px;border:0;background:#fffaf0;color:#2c3e66;font:inherit;font-size:16px;font-weight:800;text-align:left;cursor:pointer}.cnQz .cnAskB.ng{background:#d9a39c}@media(orientation:landscape){.cnQz{flex-direction:row;gap:20px}.cnQz img{max-width:62vw;max-height:88vh;flex:0 1 auto}.cnQz .q{width:min(34vw,420px)}}@media(orientation:landscape) and (max-height:540px){.cnQz .cnAskB{padding:9px 12px;font-size:15px}.cnQz h4{font-size:16px}}</style>'; if(bg){ const im=new Image(); im.src=bgUrl(bg); im.alt=''; w.appendChild(im); }
   const q=document.createElement('div'); q.className='q'; const h=document.createElement('h4'); h.textContent=label; q.appendChild(h); w.appendChild(q); document.body.appendChild(w); STORY=true;
   try{ await new Promise(res=>opts.forEach((t,i)=>{ const b=document.createElement('button'); b.textContent=t; b.className='cnAskB'; b.onclick=e=>{ e.stopPropagation(); if(i===ok) res(); else { b.classList.add('ng'); toast('ちがう'); } }; q.appendChild(b); })); } finally{ STORY=false; w.remove(); } }
+// ============================================================================
+// 暗号を自分の手で解く(2026-12-28 オーナー「全部暗号も会話にするんじゃなくて、自分で解くようにして」)
+//  pz(話,段,地図) の段で cnPz が窓を出す。中身は CN_PZ[段の id]。手で動かして解く。まちがい=赤く光ってゆれる＋罰(最初から・入口へ戻る など)。
+//  右上: 「絵」(前の場面の絵を見直す)・「読む」(詩や碑文)・「ヒント」(1回目=弱い／3回まちがえた後=強い。答えそのものは出さない)。音が無くても解ける。
+// ============================================================================
+const pz=(ep,id,map,o)=>fn(ep,id,map,()=>cnPz(cnKey(ep,id)),o);
+const CN_PZ_CSS='.cnPz{position:fixed;inset:0;z-index:29;background:#0d1424;color:#fff;display:flex;flex-direction:column;box-sizing:border-box;padding:calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));user-select:none;-webkit-user-select:none;touch-action:manipulation;font-weight:800}'
++'.cnPz .pzBg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.16;filter:blur(3px);pointer-events:none}'
++'.cnPz .pzTop{position:relative;display:flex;align-items:center;gap:8px;min-height:40px;flex:0 0 auto}.cnPz .pzTop h4{margin:0;flex:1 1 auto;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
++'.cnPz .pzB{border:0;border-radius:999px;background:#fffaf0;color:#2c3e66;font:inherit;font-size:14px;font-weight:800;padding:8px 14px;cursor:pointer;flex:0 0 auto}.cnPz .pzB.hot{box-shadow:0 0 0 3px #e0b040}.cnPz .pzB.go{background:#2c3e66;color:#fff;border:2px solid #fffaf0;font-size:16px;padding:11px 20px}.cnPz .pzB:disabled{opacity:.45}'
++'.cnPz .pzMain{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center}'
++'.cnPz .pzBoard{position:relative;flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;border-radius:12px;transition:box-shadow .15s}'
++'.cnPz .pzSide:empty{display:none}.cnPz .pzSide{position:relative;flex:0 0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;max-width:100%}'
++'@media(orientation:landscape){.cnPz .pzMain{flex-direction:row;gap:12px}.cnPz .pzSide{flex-direction:column;flex-wrap:nowrap;width:min(30vw,250px);max-height:100%}.cnPz .pzSide.wrapL{flex-direction:row;flex-wrap:wrap}}'
++'.cnPz .ng{animation:pzNg .45s}.cnPz .pzBoard.ng{box-shadow:0 0 0 4px #c8423a inset,0 0 26px #c8423a}@keyframes pzNg{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}'
++'.cnPz .pzTip{position:absolute;right:0;top:44px;z-index:5;max-width:min(86vw,360px);background:#fffaf0;color:#2c3e66;border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.5;box-shadow:0 4px 18px rgba(0,0,0,.5)}'
++'.cnPz .pzOv{position:absolute;inset:0;z-index:6;background:rgba(8,12,22,.94);display:flex;align-items:center;justify-content:center;padding:8px}.cnPz .pzOv img{max-width:100%;max-height:100%;border-radius:10px}.cnPz .pzOv .txt{background:#f5efdc;color:#2a2622;border-radius:10px;padding:16px 20px;font-size:19px;line-height:1.9;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;max-height:100%;overflow:auto}.cnPz ruby rt{font-size:.5em}'
++'.cnPz .pzSlots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}.cnPz .pzSlot{min-width:34px;height:40px;padding:0 6px;border-radius:9px;border:2px dashed #8fa0c8;display:flex;align-items:center;justify-content:center;font-size:19px;box-sizing:border-box;background:rgba(255,255,255,.05)}.cnPz .pzSlot.on{border:2px solid #fffaf0;background:#2c3e66}.cnPz .pzSlot.ok{background:#2e8b57;border-color:#bfe8cf}.cnPz .pzSlot.bad{background:#c8423a}'
++'.cnPz .pzChip{border:2px solid transparent;border-radius:12px;background:#fffaf0;color:#2c3e66;font:inherit;font-size:16px;font-weight:800;padding:9px 13px;cursor:pointer;min-width:44px;min-height:44px;box-sizing:border-box}.cnPz .pzChip.sel{border-color:#e0b040;box-shadow:0 0 0 3px #2c3e66,0 0 0 5px #e0b040}.cnPz .pzChip.used{opacity:.25;pointer-events:none}.cnPz .pzChip img{display:block;width:46px;height:46px;object-fit:contain;margin:0 auto}.cnPz .pzChip.mon{padding:4px 6px;font-size:11px;text-align:center}'
+// 詩(たて書き・右から左)
++'.cnPz .pzPoem{display:flex;flex-direction:row-reverse;justify-content:center;background:#f5efdc;color:#2a2622;border-radius:8px;padding:.45em .7em;font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;box-shadow:0 6px 22px rgba(0,0,0,.5)}.cnPz .pzPoem .ln{display:flex;flex-direction:column;align-items:center;width:1.86em}.cnPz .pzPoem .tk{position:relative;width:1.5em;height:1.14em;line-height:1.14em;text-align:center;border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;border-radius:.2em}.cnPz .pzPoem .tk.sel{background:#2c3e66;color:#fff}.cnPz .pzPoem .tk.ok{background:#2e8b57;color:#fff}.cnPz .pzPoem .tk.bad{background:#c8423a;color:#fff}.cnPz .pzPoem .rb{position:absolute;left:92%;top:0;font-size:.4em;line-height:1.05;writing-mode:vertical-rl;color:#8a5a3a;pointer-events:none;white-space:nowrap}.cnPz .pzPoem .sp{height:.62em}'
+// 盤(正方形)
++'.cnPz .pzSq{position:relative;width:min(100%,var(--s,60vh));aspect-ratio:1/1;max-height:100%}.cnPz svg{display:block;width:100%;height:100%;overflow:visible}.cnPz .hz{cursor:pointer}'
++'@keyframes pzGlow{0%{opacity:0}30%{opacity:1}100%{opacity:1}}@keyframes pzDrop{to{transform:translateY(120%) rotate(8deg);opacity:0}}@keyframes pzRing{0%{r:6;opacity:.9}100%{r:120;opacity:0}}@keyframes pzFire{0%{opacity:0;transform:translateY(30%)}30%{opacity:.95}100%{opacity:0;transform:translateY(-10%)}}@keyframes pzFlood{0%{height:0}100%{height:100%}}@keyframes pzPulse{0%,100%{opacity:.35}50%{opacity:1}}';
+const cnEl=(tag,cls,txt,par)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; if(par) par.appendChild(e); return e; };
+const cnSvg=(tag,at,par)=>{ const e=document.createElementNS('http://www.w3.org/2000/svg',tag); for(const k in at) e.setAttribute(k,at[k]); if(par) par.appendChild(e); return e; };
+function cnPzArt(sid){ const i0=CN_STEPS.findIndex(s=>s.id===sid); for(let j=i0-1;j>=0&&j>i0-6;j--){ const t=CN_STEPS[j]; if(t.kind!=='scene') continue; const A=cnArt(t.key); if(A.length){ const a=A[A.length-1]; return a.use||a.k; } } return null; }
+const cnRuby=s=>s.replace(/\{([^|}]+)\|([^}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
+// 窓の わく。o={label,hint:[弱い,強い],read:html,art:絵の名前|false}
+function cnPzOpen(sid,o){ const w=cnEl('div','cnPz'); w.id='cnPz'; w.dataset.sid=sid; cnEl('style',null,CN_PZ_CSS,w); const art=o.art===false?null:(o.art||cnPzArt(sid));
+  if(art){ const b=cnEl('div','pzBg',null,w); b.style.backgroundImage='url('+bgUrl(art)+')'; }
+  const top=cnEl('div','pzTop',null,w); cnEl('h4',null,o.label||'',top); const P={w,sid,n:o._n||0,o,off:[]};   /* まちがいの数は、窓を出し直しても その場で遊んでいる間は覚えておく(虎の顔=まちがうと窓がとじる) */
+  const ov=(build)=>{ const v=cnEl('div','pzOv',null,w); build(v); v.onclick=()=>v.remove(); };
+  if(art&&!o.noArtBtn){ const b=cnEl('button','pzB','絵',top); b.dataset.k='art'; b.onclick=()=>ov(v=>{ const im=new Image(); im.src=bgUrl(art); im.alt=''; v.appendChild(im); }); }
+  if(o.read){ const b=cnEl('button','pzB','読む',top); b.dataset.k='read'; b.onclick=()=>ov(v=>{ const t=cnEl('div','txt',null,v); t.innerHTML=cnRuby(o.read); }); }
+  if(o.hint){ const b=cnEl('button','pzB','ヒント',top); b.dataset.k='hint'; P.hintB=b; b.onclick=()=>{ const old=w.querySelector('.pzTip'); if(old){ old.remove(); return; } const t=cnEl('div','pzTip',(P.n>=3&&o.hint[1])?o.hint[1]:o.hint[0],top); t.dataset.lv=(P.n>=3&&o.hint[1])?2:1; t.onclick=()=>t.remove(); P.hinted=(P.hinted||0)+1; }; }
+  const main=cnEl('div','pzMain',null,w); P.board=cnEl('div','pzBoard',null,main); P.side=cnEl('div','pzSide',null,main);
+  P.miss=()=>{ P.n++; o._n=P.n; w.dataset.miss=P.n; for(const e of [P.board]){ e.classList.remove('ng'); void e.offsetWidth; e.classList.add('ng'); setTimeout(()=>e.classList.remove('ng'),700); } if(P.n>=3&&P.hintB) P.hintB.classList.add('hot'); const t=w.querySelector('.pzTip'); if(t) t.remove(); return P.n; };
+  if(P.n>=3&&P.hintB) P.hintB.classList.add('hot'); w.dataset.miss=P.n;
+  P.close=()=>{ for(const f of P.off) try{ f(); }catch(e){} w.remove(); };
+  document.body.appendChild(w); return P; }
+async function cnPz(sid){ const c=CN_PZ[sid]; if(!c) return; STORY=true; let P=null, r;
+  try{ P=cnPzOpen(sid,c); window.CN_PZNOW=P; r=await CN_PZ_KIND[c.kind](P,c); if(r!==false){ P.w.dataset.done=1; await sleep(c.outMs||500); } }
+  catch(e){ console.error('cnPz',sid,e); r=true; }
+  finally{ if(P) P.close(); window.CN_PZNOW=null; STORY=false; }
+  if(r===false&&c.fail) await c.fail(); return r; }
+const CN_PZ_KIND={};
+// ---- 虎の顔(16話): 石の顔のどこかを押す ----
+CN_PZ_KIND.tiger=(P,c)=>new Promise(res=>{ const q=cnEl('div','pzSq',null,P.board); q.style.setProperty('--s','min(74vh,92vw)'); const s=cnSvg('svg',{viewBox:'0 0 400 400'},q); s.style.overflow='hidden'; s.style.borderRadius='18px'; let busy=false;
+  const st='#77717f', dk='#4b4654', lt='#928c9b', Z=(k,el)=>{ el.classList.add('hz'); el.dataset.k=k; el.addEventListener('click',()=>hit(k,el)); return el; };
+  cnSvg('rect',{x:10,y:10,width:380,height:380,rx:18,fill:'#3a3643'},s);
+  Z('ear',cnSvg('path',{d:'M70 120 L92 34 L160 86 Z',fill:st,stroke:dk,'stroke-width':5,'stroke-linejoin':'round'},s)); Z('ear',cnSvg('path',{d:'M330 120 L308 34 L240 86 Z',fill:st,stroke:dk,'stroke-width':5,'stroke-linejoin':'round'},s));
+  cnSvg('path',{d:'M200 60 C300 60 352 130 348 214 C344 300 280 360 200 362 C120 360 56 300 52 214 C48 130 100 60 200 60 Z',fill:st,stroke:dk,'stroke-width':6},s);
+  for(const [a,b] of [[86,150],[78,196],[90,244],[314,150],[322,196],[310,244]]) cnSvg('path',{d:'M'+a+' '+b+' q'+(a<200?26:-26)+' 6 '+(a<200?44:-44)+' -4',fill:'none',stroke:dk,'stroke-width':7,'stroke-linecap':'round'},s);
+  const brow=Z('brow',cnSvg('g',{},s)); cnSvg('ellipse',{cx:200,cy:112,rx:44,ry:34,fill:lt},brow); for(const y of [94,112,130]) cnSvg('path',{d:'M172 '+y+' H228',stroke:dk,'stroke-width':7,'stroke-linecap':'round'},brow); cnSvg('path',{d:'M200 94 V130',stroke:dk,'stroke-width':7},brow);
+  for(const x of [138,262]){ const e=Z('eye',cnSvg('g',{},s)); cnSvg('path',{d:'M'+(x-38)+' 178 Q'+x+' 140 '+(x+38)+' 178 Q'+x+' 206 '+(x-38)+' 178 Z',fill:lt,stroke:dk,'stroke-width':5},e); cnSvg('ellipse',{cx:x,cy:176,rx:8,ry:15,fill:dk},e); }
+  const nose=Z('nose',cnSvg('g',{},s)); cnSvg('path',{d:'M166 222 H234 Q238 250 200 268 Q162 250 166 222 Z',fill:lt,stroke:dk,'stroke-width':5,'stroke-linejoin':'round'},nose); cnSvg('path',{d:'M184 236 q16 10 32 0',fill:'none',stroke:dk,'stroke-width':4},nose);
+  cnSvg('path',{d:'M200 268 V292 M200 292 Q170 316 140 296 M200 292 Q230 316 260 296',fill:'none',stroke:dk,'stroke-width':6,'stroke-linecap':'round'},s);
+  for(const sg of [-1,1]){ const g=Z('whisker',cnSvg('g',{},s)); cnSvg('rect',{x:sg<0?40:252,y:252,width:108,height:62,fill:'transparent'},g); for(const [dy,k] of [[0,-8],[18,0],[36,8]]) cnSvg('path',{d:'M'+(200+sg*62)+' '+(266+dy)+' L'+(200+sg*152)+' '+(258+dy+k),stroke:lt,'stroke-width':[7,5,3][dy/18],'stroke-linecap':'round'},g); }
+  for(const x of [168,232]) Z('fang',cnSvg('path',{d:'M'+(x-13)+' 304 L'+(x+13)+' 304 L'+x+' 350 Z',fill:'#e8e2d2',stroke:dk,'stroke-width':4,'stroke-linejoin':'round'},s));
+  const seam=cnSvg('rect',{x:197,y:10,width:6,height:0,fill:'#ffe9a8'},s), L=cnSvg('rect',{x:-200,y:10,width:200,height:380,fill:'#1a1820'},s), R=cnSvg('rect',{x:400,y:10,width:200,height:380,fill:'#1a1820'},s);
+  for(const e of [L,R,seam]) e.style.transition='all .5s ease-in';
+  function hit(k,el){ if(busy) return; busy=true;
+    if(k===c.ok){ el.style.transformOrigin='200px 245px'; el.style.transition='transform .25s'; el.style.transform='scale(.86)'; setTimeout(()=>{ seam.setAttribute('height',380); seam.style.filter='drop-shadow(0 0 14px #ffe9a8)'; },300); setTimeout(()=>{ q.style.transition='opacity .6s'; q.style.opacity=0; },900); setTimeout(()=>res(true),1500); }
+    else { el.querySelectorAll('*').forEach(x=>{ if(x.getAttribute('fill')&&x.getAttribute('fill')!=='transparent') x.setAttribute('fill','#c8423a'); }); if(el.getAttribute('fill')) el.setAttribute('fill','#c8423a'); P.miss(); setTimeout(()=>{ L.setAttribute('x',10); L.setAttribute('width',190); R.setAttribute('x',200); R.setAttribute('width',190); },450); setTimeout(()=>res(false),1300); } } });
+// ---- 詩の頭の字(18・36・40話): 字を順に押して言葉を作る ----
+CN_PZ_KIND.acro=(P,c)=>new Promise(res=>{ const poem=cnEl('div','pzPoem',null,P.board), slots=cnEl('div','pzSlots',null,P.side), S=[], got=[]; let busy=false, maxLen=0;
+  for(let i=0;i<c.ans.length;i++) S.push(cnEl('div','pzSlot','',slots));
+  const del=cnEl('button','pzB','けす',P.side); del.dataset.k='del'; del.onclick=()=>{ if(busy) return; clear(); };
+  c.lines.forEach((ln,li)=>{ const col=cnEl('div','ln',null,poem); let n=0; const re=/\{([^|}]+)\|([^}]+)\}|(\s)|(.)/g; let m; while((m=re.exec(ln))){ if(m[3]){ cnEl('div','sp',null,col); n+=0.6; continue; } const ch=m[1]||m[4], yomi=m[2]||m[4]; const b=cnEl('button','tk',ch,col); b.dataset.y=yomi[0]; b.dataset.li=li; b.dataset.i=col.querySelectorAll('.tk').length-1; if(m[2]) cnEl('span','rb',m[2],b); b.onclick=()=>tap(b); n++; } maxLen=Math.max(maxLen,n); });
+  const fit=()=>{ const bw=P.board.clientWidth-10, bh=P.board.clientHeight-10; const fs=Math.max(12,Math.min(40,bw/(c.lines.length*1.86+1.5),bh/(maxLen*1.14+1.0))); poem.style.fontSize=fs.toFixed(1)+'px'; }; fit(); addEventListener('resize',fit); P.off.push(()=>removeEventListener('resize',fit));
+  const clear=()=>{ got.length=0; S.forEach(s=>{ s.textContent=''; s.className='pzSlot'; }); poem.querySelectorAll('.tk').forEach(b=>b.classList.remove('sel','bad')); };
+  function tap(b){ if(busy) return; const k=got.length; if(b.classList.contains('sel')) return; b.classList.add('sel'); got.push(b); S[k].textContent=b.dataset.y; S[k].classList.add('on');
+    if(b.dataset.y!==c.ans[k]){ busy=true; b.classList.add('bad'); S[k].classList.add('bad'); P.miss(); setTimeout(()=>{ clear(); busy=false; },750); return; }
+    if(got.length===c.ans.length){ busy=true; S.forEach(s=>s.classList.add('ok')); poem.querySelectorAll('.tk').forEach(x=>{ if(+x.dataset.i===0){ x.classList.remove('sel'); x.classList.add('ok'); } else x.style.opacity=.28; }); setTimeout(()=>res(true),1500); } } });
+// ---- 足あとに二体を置く(18話) ----
+CN_PZ_KIND.place=(P,c)=>new Promise(res=>{ const q=cnEl('div','pzSq',null,P.board); q.style.setProperty('--s','min(60vh,92vw)'); const s=cnSvg('svg',{viewBox:'0 0 400 400'},q); let sel=null, busy=false; const at=[null,null];
+  cnSvg('rect',{x:6,y:6,width:388,height:388,rx:16,fill:'#2a3044'},s); cnSvg('path',{d:'M150 40 h100 l22 46 h-144 Z',fill:'#8d93a0'},s); cnSvg('circle',{cx:176,cy:62,r:7,fill:'#3a3f4e',id:'pzEyeL'},s); cnSvg('circle',{cx:224,cy:62,r:7,fill:'#3a3f4e'},s);
+  const gv=[cnSvg('path',{d:'M110 250 C90 190 150 150 176 96',fill:'none',stroke:'#7a4f2c','stroke-width':9,'stroke-linecap':'round'},s), cnSvg('path',{d:'M290 250 C310 190 250 150 224 96',fill:'none',stroke:'#2f6f8f','stroke-width':9,'stroke-linecap':'round'},s)];
+  const paw=(cx,i)=>{ const g=cnSvg('g',{class:'hz'},s); g.dataset.k='paw'+i; cnSvg('ellipse',{cx,cy:312,rx:62,ry:50,fill:'#161a26',stroke:'#59607a','stroke-width':4},g); for(const [dx,dy] of [[-46,-62],[-16,-78],[16,-78],[46,-62]]) cnSvg('ellipse',{cx:cx+dx,cy:312+dy,rx:15,ry:19,fill:'#161a26',stroke:'#59607a','stroke-width':3},g); const im=cnSvg('image',{x:cx-46,y:266,width:92,height:92},g); im.style.pointerEvents='none'; g.addEventListener('click',()=>put(i)); return im; };
+  const IM=[paw(110,0),paw(290,1)]; const chips={};
+  for(const [id,n] of c.mons){ const b=cnEl('button','pzChip mon',null,P.side); const im=new Image(); im.src=monImg(id); im.alt=''; b.appendChild(im); cnEl('div',null,n,b); b.dataset.k='m'+id; chips[id]=b; b.onclick=()=>{ if(busy) return; if(sel) chips[sel].classList.remove('sel'); sel=(sel===id)?null:id; if(sel) b.classList.add('sel'); }; }
+  P.side.classList.add('wrapL');
+  const draw=()=>{ for(let i=0;i<2;i++){ if(at[i]) IM[i].setAttribute('href',monImg(at[i])); else IM[i].removeAttribute('href'); } for(const id in chips) chips[id].classList.toggle('used',at.includes(+id)); };
+  function put(i){ if(busy) return; if(!sel){ if(at[i]){ at[i]=null; draw(); } return; } const j=at.indexOf(sel); if(j>=0) at[j]=null; at[i]=sel; chips[sel].classList.remove('sel'); sel=null; draw();
+    if(at[0]&&at[1]){ busy=true; const ok=at[0]===c.ok[0]&&at[1]===c.ok[1]; setTimeout(()=>{ gv[0].setAttribute('stroke',ok?'#ffb347':'#c8423a'); gv[1].setAttribute('stroke',ok?'#8fe4ff':'#c8423a'); gv.forEach(g=>g.style.filter='drop-shadow(0 0 8px '+(ok?'#fff':'#c8423a')+')');
+        if(ok) setTimeout(()=>res(true),1300); else { P.miss(); setTimeout(()=>{ gv[0].setAttribute('stroke','#7a4f2c'); gv[1].setAttribute('stroke','#2f6f8f'); gv.forEach(g=>g.style.filter=''); at[0]=at[1]=null; draw(); busy=false; },900); } },450); } } });
+// ---- 二体が同時にほえる(18話): 二つのボタンを1秒のうちに ----
+CN_PZ_KIND.roar=(P,c)=>new Promise(res=>{ const q=cnEl('div','pzSq',null,P.board); q.style.setProperty('--s','min(52vh,92vw)'); const s=cnSvg('svg',{viewBox:'0 0 400 400'},q); let done=false; const t=[0,0], tm=[0,0];
+  cnSvg('rect',{x:6,y:6,width:388,height:388,rx:16,fill:'#2a3044'},s); cnSvg('path',{d:'M110 330 V170 C110 90 150 60 200 60 C250 60 290 90 290 170 V330 Z',fill:'#8d93a0',stroke:'#59607a','stroke-width':5},s); cnSvg('path',{d:'M120 130 L132 62 L176 96 Z M280 130 L268 62 L224 96 Z',fill:'#8d93a0',stroke:'#59607a','stroke-width':5,'stroke-linejoin':'round'},s);
+  const eye=[cnSvg('ellipse',{cx:238,cy:170,rx:22,ry:14,fill:'#3a3f4e'},s), cnSvg('ellipse',{cx:162,cy:170,rx:22,ry:14,fill:'#3a3f4e'},s)]; cnSvg('path',{d:'M180 226 H220 L200 250 Z',fill:'#59607a'},s); eye.forEach(e=>e.style.transition='fill .2s');
+  const flash=cnSvg('rect',{x:6,y:6,width:388,height:388,rx:16,fill:'#fff',opacity:0},s); flash.style.transition='opacity .25s'; flash.style.pointerEvents='none';
+  P.side.classList.add('wrapL'); c.mons.forEach(([id,n],i)=>{ const b=cnEl('button','pzChip mon',null,P.side); b.dataset.k='roar'+i; const im=new Image(); im.src=monImg(id); im.alt=''; b.appendChild(im); cnEl('div',null,'ほえる',b); b.style.minWidth='96px'; im.style.width=im.style.height='64px';
+    b.addEventListener('pointerdown',ev=>{ ev.preventDefault(); if(done) return; const now=performance.now(); t[i]=now; eye[i].setAttribute('fill',i?'#8fe4ff':'#ffb347'); b.classList.add('sel'); clearTimeout(tm[i]);
+      if(t[1-i]&&now-t[1-i]<1000){ done=true; clearTimeout(tm[1-i]); eye.forEach(e=>{ e.setAttribute('fill','#fff'); e.style.filter='drop-shadow(0 0 16px #fff)'; }); setTimeout(()=>flash.setAttribute('opacity',.9),350); setTimeout(()=>res(true),1300); return; }
+      tm[i]=setTimeout(()=>{ if(done) return; eye[i].setAttribute('fill','#3a3f4e'); b.classList.remove('sel'); t[i]=0; P.miss(); },1000); }); }); });
+// ---- 三×三の石(20話): たて・よこ・ななめが同じ重さ ----
+CN_PZ_KIND.msq=(P,c)=>new Promise(res=>{ const q=cnEl('div','pzSq',null,P.board); q.style.setProperty('--s','min(56vh,92vw)'); q.style.transition='transform .5s'; q.style.background='#3d4a44'; q.style.borderRadius='26% / 22%'; q.style.boxShadow='inset 0 0 0 6px #26302c,0 8px 26px rgba(0,0,0,.5)';
+  const KJ='一二三四五六七八九', g=cnEl('div',null,null,q); g.style.cssText='position:absolute;inset:11%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:5%'; const cell=[], val=c.fix.slice(); let sel=0, busy=false; const chips={};
+  const stone=(n,el)=>{ el.textContent=''; if(!n) return; const d=cnEl('div',null,KJ[n-1],el); d.style.cssText='width:82%;height:82%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9d5cc,#8e8a84);color:#26221e;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,6vmin,40px);box-shadow:0 3px 6px rgba(0,0,0,.5)'; };
+  for(let i=0;i<9;i++){ const b=cnEl('button',null,null,g); b.dataset.k='c'+i; b.style.cssText='border:0;border-radius:18%;background:#1d2623;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;font:inherit;transition:box-shadow .2s'; cell.push(b); b.onclick=()=>tapCell(i); }
+  P.side.classList.add('wrapL'); for(let n=1;n<=9;n++){ if(c.fix.includes(n)) continue; const b=cnEl('button','pzChip',KJ[n-1],P.side); b.dataset.k='n'+n; b.style.fontSize='20px'; chips[n]=b; b.onclick=()=>{ if(busy) return; if(sel) chips[sel].classList.remove('sel'); sel=(sel===n)?0:n; if(sel) b.classList.add('sel'); }; }
+  const LN=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const draw=()=>{ let good=0; const lit=new Set(); for(const L of LN){ if(L.every(i=>val[i])&&L.reduce((a,i)=>a+val[i],0)===15){ good++; L.forEach(i=>lit.add(i)); } } for(let i=0;i<9;i++){ stone(val[i],cell[i]); cell[i].style.boxShadow=lit.has(i)?'0 0 0 3px #2e8b57,0 0 12px #2e8b57':(c.fix[i]?'0 0 0 2px #59605c':''); } for(const n in chips) chips[n].classList.toggle('used',val.includes(+n)); q.style.transform='rotate('+((8-good)*1.4).toFixed(1)+'deg)'; q.dataset.good=good; return good; };
+  function tapCell(i){ if(busy||c.fix[i]) return; if(val[i]&&!sel){ val[i]=0; draw(); return; } if(!sel) return; const j=val.indexOf(sel); if(j>=0) val[j]=0; val[i]=sel; chips[sel].classList.remove('sel'); sel=0; const good=draw();
+    if(val.every(v=>v)){ busy=true; if(good===8) setTimeout(()=>res(true),1400); else { P.miss(); setTimeout(()=>{ for(let k=0;k<9;k++) if(!c.fix[k]&&val[k]){ const d=cell[k].firstChild; if(d) d.style.animation='pzDrop .6s forwards'; } },300); setTimeout(()=>{ for(let k=0;k<9;k++) if(!c.fix[k]) val[k]=0; draw(); busy=false; },950); } } }
+  draw(); });
+// ---- 星をつなぐ(21話) ----
+const CN_STARS={ dip:[[70,150],[110,170],[150,195],[160,240],[215,245],[225,200]], dec:[[40,232],[96,258],[128,128],[192,150],[262,162],[292,218],[332,182],[346,252],[266,274],[58,196],[302,124],[366,142]] };
+CN_PZ_KIND.stars=(P,c)=>new Promise(res=>{ const q=cnEl('div','pzSq',null,P.board); q.style.setProperty('--s','min(62vh,92vw)'); const s=cnSvg('svg',{viewBox:'0 0 400 400'},q); let busy=false; const got=[];
+  cnSvg('rect',{x:4,y:4,width:392,height:392,rx:16,fill:'#0b1230'},s); cnSvg('path',{d:'M4 330 Q110 300 200 322 T396 310 V380 Q396 396 380 396 H20 Q4 396 4 380 Z',fill:'#dfe7f2'},s);
+  const N=[[36,84],[66,70],[94,80],[122,94],[128,122],[166,128],[170,98]]; cnSvg('rect',{x:16,y:44,width:176,height:104,rx:10,fill:'#111a40',stroke:'#3d4a86','stroke-width':2},s); cnSvg('polyline',{points:N.concat([N[3]]).map(p=>p.join(',')).join(' '),fill:'none',stroke:'#ffe9a8','stroke-width':2.5},s); for(const p of N) cnSvg('circle',{cx:p[0],cy:p[1],r:4.5,fill:'#fff6cf'},s);
+  const lab=(t,x,y)=>{ const e=cnSvg('text',{x,y,fill:'#8fa0c8','font-size':17,'font-weight':800},s); e.textContent=t; }; lab('北',26,36); lab('南',356,378);
+  const line=cnSvg('polyline',{points:'',fill:'none',stroke:'#8fe4ff','stroke-width':3.5,'stroke-linejoin':'round'},s); const all=CN_STARS.dip.map((p,i)=>[p,'d'+i]).concat(CN_STARS.dec.map((p,i)=>[p,'x'+i])), dot={};
+  for(const [p,k] of all){ const g=cnSvg('g',{class:'hz'},s); g.dataset.k=k; const y=p[1]+60; cnSvg('circle',{cx:p[0],cy:y,r:19,fill:'transparent'},g); dot[k]=cnSvg('circle',{cx:p[0],cy:y,r:k[0]==='d'?4.2:(3.2+(+k.slice(1)%3)*0.7),fill:'#fff6cf'},g); g.addEventListener('click',()=>{ if(busy) return; const i=got.indexOf(k); if(i>=0) got.splice(i); else got.push(k); draw(); }); }
+  const pos=k=>{ const p=(k[0]==='d'?CN_STARS.dip:CN_STARS.dec)[+k.slice(1)]; return p[0]+','+(p[1]+60); };
+  const draw=(col)=>{ line.setAttribute('points',got.map(pos).join(' ')); line.setAttribute('stroke',col||'#8fe4ff'); for(const k in dot){ dot[k].setAttribute('fill',got.includes(k)?(col||'#8fe4ff'):'#fff6cf'); dot[k].setAttribute('r',got.includes(k)?6.5:(k[0]==='d'?4.2:(3.2+(+k.slice(1)%3)*0.7))); } go.disabled=got.length<2; };
+  const del=cnEl('button','pzB','けす',P.side); del.dataset.k='del'; del.onclick=()=>{ if(busy) return; got.length=0; draw(); }; const go=cnEl('button','pzB go','むすぶ',P.side); go.dataset.k='go';
+  go.onclick=()=>{ if(busy||got.length<2) return; busy=true; const a=got.join(','), f='d0,d1,d2,d3,d4,d5'; if(a===f||a===f.split(',').reverse().join(',')){ draw('#ffe9a8'); line.style.filter='drop-shadow(0 0 8px #ffe9a8)'; setTimeout(()=>res(true),1400); } else { draw('#c8423a'); P.miss(); setTimeout(()=>{ got.length=0; draw(); busy=false; },850); } };
+  draw(); });
+// ---- 星の石をふむ(21話): 空と同じ ならびを順に。六つ目は二つの石を1秒のうちに ----
+CN_PZ_KIND.stones=(P,c)=>new Promise(res=>{ const q=cnEl('div','pzSq',null,P.board); q.style.setProperty('--s','min(66vh,92vw)'); const s=cnSvg('svg',{viewBox:'0 0 400 400'},q); let k=0, busy=false, t6=0, tm=0, first=null; const el={};
+  cnSvg('rect',{x:4,y:4,width:392,height:392,rx:16,fill:'#2b3140'},s); const G=cnSvg('g',{},s);
+  const star=(cx,cy,r)=>{ let d=''; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r*0.45:r; d+=(i?'L':'M')+(cx+Math.cos(a)*rr).toFixed(1)+' '+(cy+Math.sin(a)*rr).toFixed(1); } return d+'Z'; };
+  const D=CN_STARS.dip, L=D.slice(0,5).map((p,i)=>[p,'d'+i]).concat([[[D[5][0]-11,D[5][1]],'d5a'],[[D[5][0]+17,D[5][1]],'d5b']]).concat(CN_STARS.dec.map((p,i)=>[p,'x'+i])).concat([[[30,120],'x12'],[[236,116],'x13'],[[180,288],'x14'],[[120,296],'x15'],[[372,206],'x16'],[[316,292],'x17']]);
+  for(const [p,key] of L){ const g=cnSvg('g',{class:'hz'},G); g.dataset.k=key; const y=p[1]+50; cnSvg('circle',{cx:p[0],cy:y,r:13.5,fill:'#454d62',stroke:'#1c212d','stroke-width':2.5},g); const st=cnSvg('path',{d:star(p[0],y,8.5),fill:'#8a93ab'},g); el[key]={g,st}; g.addEventListener('pointerdown',ev=>{ ev.preventDefault(); step(key); }); }
+  const lit=(key,col)=>{ el[key].st.setAttribute('fill',col); el[key].g.firstChild.setAttribute('stroke',col); };
+  const fall=()=>{ busy=true; clearTimeout(tm); P.miss(); G.style.animation='pzDrop .7s forwards'; setTimeout(()=>{ G.style.animation=''; for(const key in el) lit(key,'#8a93ab'), el[key].g.firstChild.setAttribute('stroke','#1c212d'); k=0; first=null; busy=false; },1100); };
+  function step(key){ if(busy) return; if(k<5){ if(key==='d'+k){ lit(key,'#8fe4ff'); k++; } else { if(key[0]==='d'&&+key[1]<k) return; lit(key,'#c8423a'); fall(); } return; }
+    if(key!=='d5a'&&key!=='d5b'){ if(key[0]==='d') return; lit(key,'#c8423a'); fall(); return; } if(first===key) return;
+    if(!first){ first=key; lit(key,'#8fe4ff'); t6=performance.now(); tm=setTimeout(()=>{ lit(first,'#c8423a'); fall(); },1000); return; }
+    clearTimeout(tm); busy=true; for(const kk in el) if(kk[0]==='d') lit(kk,'#ffe9a8'); G.style.filter='drop-shadow(0 0 8px #ffe9a8)'; setTimeout(()=>res(true),1400); } });
+// ---- 文字の輪(25話) ----
+CN_PZ_KIND.rings=(P,c)=>new Promise(res=>{ const box=cnEl('div',null,null,P.board); box.style.cssText='display:flex;gap:10px;padding:16px 14px;border-radius:16px;background:linear-gradient(#c9a044,#8f6a22);box-shadow:inset 0 0 0 4px #5e4414,0 8px 26px rgba(0,0,0,.5)'; const pos=(c.init||[0,0,0,0]).slice(), lab=[]; let busy=false;
+  const tri=(up)=>{ const d=cnEl('span'); d.style.cssText='display:block;width:0;height:0;margin:0 auto;border-left:11px solid transparent;border-right:11px solid transparent;'+(up?'border-bottom:14px solid #2c3e66':'border-top:14px solid #2c3e66'); return d; };
+  c.rings.forEach((r,i)=>{ const col=cnEl('div',null,null,box); col.style.cssText='display:flex;flex-direction:column;align-items:center;gap:6px'; const mk=(up)=>{ const b=cnEl('button','pzB',null,col); b.dataset.k=(up?'u':'d')+i; b.style.cssText='padding:10px 14px;border-radius:12px'; b.appendChild(tri(up)); b.onclick=()=>{ if(busy) return; pos[i]=(pos[i]+(up?-1:1)+r.length)%r.length; draw(); }; };
+    mk(true); const w=cnEl('div',null,null,col); w.style.cssText='width:clamp(50px,15vmin,78px);height:clamp(56px,17vmin,86px);border-radius:10px;background:#f5efdc;color:#2a2622;display:flex;align-items:center;justify-content:center;font-size:clamp(26px,8vmin,42px);box-shadow:inset 0 0 0 3px #5e4414'; w.dataset.k='w'+i; lab.push(w); mk(false); });
+  const draw=()=>lab.forEach((w,i)=>{ w.textContent=c.rings[i][pos[i]]; }); draw();
+  const go=cnEl('button','pzB go','あける',P.side); go.dataset.k='go'; go.onclick=()=>{ if(busy) return; busy=true; const a=lab.map(w=>w.textContent).join(''); if(a===c.ans){ lab.forEach(w=>{ w.style.background='#2e8b57'; w.style.color='#fff'; }); box.style.transition='transform .6s .5s,opacity .6s .5s'; box.style.transform='translateX(60%)'; box.style.opacity=0; setTimeout(()=>res(true),1300); } else { lab.forEach(w=>{ w.style.background='#c8423a'; w.style.color='#fff'; }); P.miss(); setTimeout(()=>{ c.rings.forEach((r,i)=>{ pos[i]=(pos[i]+2+i+P.n)%r.length; }); if(lab.map((w,i)=>c.rings[i][pos[i]]).join('')===c.ans) pos[0]=(pos[0]+1)%c.rings[0].length; lab.forEach(w=>{ w.style.background='#f5efdc'; w.style.color='#2a2622'; }); draw(); busy=false; },800); } }; });
+// ---- 門の中に字を入れる→その字のとおりにする(28話): 「聞」= 8秒 さわらずに待つ ----
+CN_PZ_KIND.kanji=(P,c)=>new Promise(res=>{ const q=cnEl('div','pzSq',null,P.board); q.style.setProperty('--s','min(58vh,92vw)'); const s=cnSvg('svg',{viewBox:'0 0 400 400'},q); let cur=null, t0=0, done=false, timer=0; const chips={};
+  cnSvg('rect',{x:6,y:6,width:388,height:388,rx:14,fill:'#7c2a22'},s); const gate=cnSvg('g',{fill:'none',stroke:'#e2b64a','stroke-width':17,'stroke-linejoin':'miter','stroke-linecap':'square'},s);
+  cnSvg('path',{d:'M70 372 V56 H174 V168 H70 M70 112 H174',},gate); cnSvg('path',{d:'M330 372 V56 H226 V168 H330 M226 112 H330'},gate); cnSvg('path',{d:'M330 372 h-18'},gate);
+  const hole=cnSvg('rect',{x:120,y:196,width:160,height:170,rx:12,fill:'rgba(0,0,0,.22)',stroke:'#e2b64a','stroke-width':2,'stroke-dasharray':'8 8',class:'hz'},s); hole.dataset.k='hole'; const tx=cnSvg('text',{x:200,y:336,'text-anchor':'middle','font-size':150,'font-weight':900,fill:'#fff6e0','font-family':'"Yu Mincho","Hiragino Mincho ProN",serif'},s); tx.style.pointerEvents='none';
+  const rings=[0,1,2].map(i=>{ const r=cnSvg('circle',{cx:310,cy:330,r:10+i*22,fill:'none',stroke:'#8fe4ff','stroke-width':4,opacity:0},s); r.style.pointerEvents='none'; return r; });
+  P.side.classList.add('wrapL'); for(const k of c.parts){ const b=cnEl('button','pzChip',k,P.side); b.dataset.k='p'+k; b.style.fontSize='24px'; b.style.fontFamily='"Yu Mincho","Hiragino Mincho ProN",serif'; chips[k]=b; b.onclick=()=>{ if(done) return; set(cur===k?null:k); }; }
+  const set=k=>{ cur=k; tx.textContent=k||''; for(const x in chips) chips[x].classList.toggle('sel',x===k); t0=performance.now(); P.w.dataset.kanji=k||''; };
+  hole.addEventListener('click',()=>{ if(!done&&cur) set(null); });
+  const touch=()=>{ t0=performance.now(); }; P.w.addEventListener('pointerdown',touch,true); P.off.push(()=>{ clearInterval(timer); });
+  timer=setInterval(()=>{ if(done) return; const dt=cur?(performance.now()-t0)/1000:0; P.w.dataset.wait=dt.toFixed(1); const ok=cur===c.ok;
+    rings.forEach((r,i)=>{ const a=ok?Math.max(0,Math.min(1,(dt-1.5-i*1.4)/3)):0; r.setAttribute('opacity',(a*(0.55+0.45*Math.sin(performance.now()/260-i))).toFixed(2)); r.setAttribute('r',10+i*22+((performance.now()/40)%22)); });
+    if(ok&&dt>=c.wait){ done=true; rings.forEach(r=>{ r.setAttribute('opacity',1); r.setAttribute('stroke','#ffe9a8'); }); setTimeout(()=>res(true),1300); }
+    else if(!ok&&cur&&dt>=c.wait+1){ tx.setAttribute('fill','#c8423a'); P.miss(); const k0=cur; cur=null; setTimeout(()=>{ tx.setAttribute('fill','#fff6e0'); if(!cur) set(null); },700); } },100); });
+// ---- 言葉の札をならべる(28話=水にうつる字・29話=思い出す) ----
+CN_PZ_KIND.tiles=(P,c)=>new Promise(res=>{ let busy=false; const got=[];
+  if(c.mirror){ const rock=cnEl('div',null,null,P.board); rock.style.cssText='background:#55564c;border-radius:14px;padding:6% 7%;box-shadow:inset 0 0 0 5px #3c3d35,0 8px 22px rgba(0,0,0,.5);max-width:100%;box-sizing:border-box'; const t=cnEl('div',null,null,rock); t.dataset.k='mirror'; t.style.cssText='transform:scaleY(-1);font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-weight:900;font-size:clamp(22px,7.4vmin,46px);line-height:1.7;color:#22231d;letter-spacing:.08em;white-space:nowrap;text-align:center'; for(const ln of c.mirror) cnEl('div',null,ln,t); }
+  else { const im=new Image(); const a=cnPzArt(P.sid); if(a) im.src=bgUrl(a); im.alt=''; im.style.cssText='max-width:100%;max-height:100%;border-radius:10px;min-height:0'; P.board.appendChild(im); }
+  const fire=cnEl('div',null,null,P.board); fire.style.cssText='position:absolute;inset:0;border-radius:12px;pointer-events:none;opacity:0;background:linear-gradient(0deg,#ff7a1a 0%,#ffcf4a 45%,rgba(255,120,30,0) 85%)';
+  const box=cnEl('div',null,null,P.side); box.style.cssText='display:flex;flex-direction:column;gap:8px;align-items:center;max-width:100%'; const slots=cnEl('div','pzSlots',null,box), S=[], tray=cnEl('div',null,null,box); tray.style.cssText='display:flex;flex-wrap:wrap;gap:6px;justify-content:center'; const chips=[];
+  for(let i=0;i<c.ans.length;i++){ const d=cnEl('div','pzSlot','',slots); d.style.minWidth='64px'; d.style.fontSize='15px'; d.dataset.k='s'+i; S.push(d); d.onclick=()=>{ if(busy||i>=got.length) return; got.splice(i); draw(); }; }
+  c.words.forEach((t,i)=>{ const b=cnEl('button','pzChip',t,tray); b.dataset.k='w'+i; b.style.fontSize='15px'; b.style.padding='8px 10px'; chips.push(b); b.onclick=()=>{ if(busy||got.includes(i)||got.length>=c.ans.length) return; got.push(i); draw(); if(got.length===c.ans.length) check(); }; });
+  const draw=()=>{ S.forEach((d,i)=>{ d.textContent=got[i]!=null?c.words[got[i]]:''; d.className='pzSlot'+(got[i]!=null?' on':''); }); chips.forEach((b,i)=>b.classList.toggle('used',got.includes(i))); };
+  function check(){ busy=true; const ok=got.every((g,i)=>c.words[g]===c.ans[i]); setTimeout(()=>{ if(ok){ S.forEach(d=>d.classList.add('ok')); setTimeout(()=>res(true),1300); } else { S.forEach(d=>d.classList.add('bad')); P.miss(); if(c.fire){ fire.style.animation='none'; void fire.offsetWidth; fire.style.animation='pzFire 1.1s'; } setTimeout(()=>{ got.length=0; draw(); busy=false; },c.fire?1200:800); } },350); } });
+// ---- ろうそく(28話): 火の数=影の数。ぜんぶ消す ----
+CN_PZ_KIND.candles=(P,c)=>new Promise(res=>{ const q=cnEl('div','pzSq',null,P.board); q.style.setProperty('--s','min(66vh,94vw)'); q.style.touchAction='none'; const s=cnSvg('svg',{viewBox:'0 0 400 400'},q); let done=false, last=null, down=false; const C=[];
+  cnSvg('circle',{cx:200,cy:200,r:194,fill:'#3a2c2a',stroke:'#1e1615','stroke-width':6},s); const glow=cnSvg('circle',{cx:200,cy:200,r:188,fill:'#ffb347',opacity:.25},s); const SH=cnSvg('g',{},s); const N=c.n;
+  for(let i=0;i<N;i++){ const ring=i<N*0.6?0:1, m=ring?N-Math.round(N*0.6):Math.round(N*0.6), j=ring?i-Math.round(N*0.6):i, a=(j+(ring?0.5:0))/m*Math.PI*2-Math.PI/2, r=ring?118:168, x=200+Math.cos(a)*r, y=200+Math.sin(a)*r;
+    const sh=cnSvg('path',{d:'M200 200 L'+(200-Math.cos(a-0.09)*150).toFixed(1)+' '+(200-Math.sin(a-0.09)*150).toFixed(1)+' L'+(200-Math.cos(a+0.09)*150).toFixed(1)+' '+(200-Math.sin(a+0.09)*150).toFixed(1)+' Z',fill:'#120c0c',opacity:.55},SH);
+    const g=cnSvg('g',{class:'hz'},s); g.dataset.k='k'+i; cnSvg('circle',{cx:x,cy:y,r:17,fill:'transparent'},g); cnSvg('rect',{x:x-4,y:y-2,width:8,height:14,rx:2,fill:'#f1e6cf'},g); const f=cnSvg('path',{d:'M'+x+' '+(y-16)+' q7 8 0 14 q-7 -6 0 -14 Z',fill:'#ffcf4a'},g); f.style.filter='drop-shadow(0 0 5px #ff9a2a)'; C.push({g,f,sh,on:true}); }
+  cnSvg('circle',{cx:200,cy:190,r:11,fill:'#2c3e66'},s); cnSvg('path',{d:'M186 222 Q200 196 214 222 Z',fill:'#2c3e66'},s); const star=cnSvg('path',{d:'M200 0 L200 0',stroke:'#ff5a4a','stroke-width':5,'stroke-linecap':'round',opacity:0},s); star.style.transition='all .8s';
+  const draw=()=>{ let n=0; for(const k of C){ k.f.style.display=k.on?'':'none'; k.sh.style.display=k.on?'':'none'; if(k.on) n++; } glow.setAttribute('opacity',(0.25*n/N).toFixed(3)); P.w.dataset.lit=n; if(!n&&!done){ done=true; q.style.transition='filter .6s'; setTimeout(()=>{ star.setAttribute('d','M200 8 L200 196'); star.setAttribute('opacity',1); },500); setTimeout(()=>res(true),1700); } };
+  const idx=el=>{ const g=el&&el.closest&&el.closest('g.hz'); return g&&g.dataset.k?+g.dataset.k.slice(1):-1; };
+  q.addEventListener('pointerdown',ev=>{ if(done) return; down=true; const i=idx(ev.target); last=i; if(i>=0){ C[i].on=!C[i].on; draw(); if(C[i].on) P.miss(); }   /* 火をつけ直す=影がふえる(まちがい) */ try{ q.releasePointerCapture(ev.pointerId); }catch(e){} });
+  q.addEventListener('pointermove',ev=>{ if(done||!down) return; const i=idx(document.elementFromPoint(ev.clientX,ev.clientY)); if(i>=0&&i!==last){ last=i; if(C[i].on){ C[i].on=false; draw(); } } });
+  const up=()=>{ down=false; last=null; }; addEventListener('pointerup',up); addEventListener('pointercancel',up); P.off.push(()=>{ removeEventListener('pointerup',up); removeEventListener('pointercancel',up); }); draw(); });
+// ---- 水門の三本の棒(33話): つなぐ／切る → 水門を上げる ----
+CN_PZ_KIND.bars=(P,c)=>new Promise(res=>{ const q=cnEl('div','pzSq',null,P.board); q.style.setProperty('--s','min(58vh,92vw)'); q.style.overflow='hidden'; q.style.borderRadius='14px'; const s=cnSvg('svg',{viewBox:'0 0 400 400'},q); let busy=false, lv=0; const st=[1,1,1], B=[];
+  cnSvg('rect',{x:0,y:0,width:400,height:400,fill:'#39404e'},s); cnSvg('rect',{x:28,y:30,width:344,height:340,rx:10,fill:'#252a35',stroke:'#59607a','stroke-width':4},s);
+  [0,1,2].forEach(i=>{ const y=96+i*104, g=cnSvg('g',{class:'hz'},s); g.dataset.k='b'+i; cnSvg('rect',{x:40,y:y-40,width:320,height:80,fill:'transparent'},g); cnSvg('rect',{x:52,y:y-11,width:112,height:22,rx:6,fill:'#9aa3b5'},g); cnSvg('rect',{x:236,y:y-11,width:112,height:22,rx:6,fill:'#9aa3b5'},g); const mid=cnSvg('rect',{x:160,y:y-11,width:80,height:22,rx:6,fill:'#c4ccd9'},g); mid.style.transition='transform .25s,opacity .25s'; const tag=cnSvg('text',{x:200,y:y+40,'text-anchor':'middle','font-size':17,'font-weight':800,fill:'#8fa0c8'},g); B.push({mid,tag,g}); g.addEventListener('click',()=>{ if(busy) return; st[i]=1-st[i]; draw(); }); });
+  const water=cnSvg('rect',{x:0,y:400,width:400,height:0,fill:'#2f7fb8',opacity:.72},s); water.style.transition='all .6s'; water.style.pointerEvents='none';
+  const draw=(col)=>{ B.forEach((b,i)=>{ b.mid.style.transform=st[i]?'':'translateY(-30px) rotate(-14deg)'; b.mid.style.transformOrigin='200px '+(96+i*104)+'px'; b.mid.style.opacity=st[i]?1:.55; b.tag.textContent=st[i]?'つなぐ':'切る'; b.g.dataset.on=st[i]; b.g.querySelectorAll('rect').forEach(r=>{ if(r.getAttribute('fill')!=='transparent') r.style.filter=col?'drop-shadow(0 0 7px '+col+')':''; }); }); const h=lv*96; water.setAttribute('y',400-h); water.setAttribute('height',h); P.w.dataset.lv=lv; };
+  const go=cnEl('button','pzB go','水門を上げる',P.side); go.dataset.k='go'; go.onclick=()=>{ if(busy) return; busy=true; if(st.join('')===c.ans){ draw('#8fe4ff'); lv=0; draw('#8fe4ff'); setTimeout(()=>res(true),1400); return; }
+    P.miss(); lv++; draw('#c8423a'); if(lv>=3){ setTimeout(()=>{ lv=4.2; draw('#c8423a'); },500); setTimeout(()=>{ lv=0; st[0]=st[1]=st[2]=1; draw(); busy=false; },1900); } else setTimeout(()=>{ draw(); busy=false; },700); }; draw(); });
+// ---- 読むだけ(迷路の碑文) ----
+CN_PZ_KIND.readonly=(P,c)=>new Promise(res=>{ const t=cnEl('div',null,null,P.board); t.style.cssText='background:#55564c;color:#f1e8cf;border-radius:14px;padding:7% 9%;box-shadow:inset 0 0 0 5px #3c3d35;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(26px,8vmin,50px);line-height:1.8;text-align:center;letter-spacing:.12em'; t.innerHTML=cnRuby(c.text).replace(/\n/g,'<br>'); const b=cnEl('button','pzB go','とじる',P.side); b.dataset.k='go'; b.onclick=()=>res(true); });
+// 暗号ごとの中身
+const CN_PZ={
+  c40_16_q1:{kind:'tiger', label:'石の門　虎の顔', ok:'nose', hint:['昼に、ノアが 言っていた。','顔の まん中。においを かぐ所。'], fail:async()=>{ await cnTp(0,-14,Math.PI); toast('石の門が とじた'); }},
+  c40_18_q1:{kind:'acro', label:'詩の紙', art:false, ans:'にひきでほえろ', hint:['紙を、横にして 見る。','行の いちばん上の字だけを、右から 順に。'],
+    lines:['{西|にし}の{門|もん}は かたくとじ','ひとりでは {開|ひら}かない','{牙|きば}に{雷|かみなり} {爪|つめ}に{雪|ゆき}','{伝|でん}{説|せつ}の{虎|とら}は ねむる','{星|ほし}が{消|き}える その{前|まえ}に','えいと{力|ちから}で {押|お}すなかれ','{牢|ろう}{屋|や}のかぎは {声|こえ}にあり']},
+  c40_18_q2:{kind:'place', label:'二つの 足あと', ok:[BIRI,SNOP], mons:[[1001,'フォルン'],[SNOP,'スノピ'],[KROK,'クロッコ'],[BIRI,'ビリトラ'],[PIRI,'ピリポン'],[1063,'ヨルフク'],[TIRA,'ティラチ']], hint:['「牙に雷　爪に雪」。','左のみぞは 銅。右のみぞは 水。雷の子と、雪の子は だれ？'],
+    read:'{西|にし}の{門|もん}は　かたくとじ<br>ひとりでは　{開|ひら}かない<br>{牙|きば}に{雷|かみなり}　{爪|つめ}に{雪|ゆき}<br>{伝説|でんせつ}の{虎|とら}は　ねむる<br>{星|ほし}が{消|き}える　その{前|まえ}に<br>えいと{力|ちから}で　{押|お}すなかれ<br>{牢屋|ろうや}のかぎは　{声|こえ}にあり'},
+  c40_18_q3:{kind:'roar', label:'石の虎の 前', mons:[[BIRI,'ビリトラ'],[SNOP,'スノピ']], hint:['かぎは、声にあり。','二つを、同時に。指を 二本つかう。']},
+  c40_20_q1:{kind:'msq', label:'亀のこうら　九つの部屋', fix:[2,9,0,0,0,0,0,0,0], hint:['どの列も、同じ重さ。','ぜんぶ足して、三つの列に分ける。まん中の石は、四つの列に入る。'], read:'{亀|かめ}の{背中|せなか}の、{九|ここの}つの{部屋|へや}。<br>たても、よこも、ななめも、<br>{同|おな}じ{重|おも}さ。'},
+  c40_21_q1:{kind:'stars', label:'南の ひしゃく', hint:['北の ひしゃくと、同じ形。','南の 低い空。北より 小さくて、星が 一つ少ない。'], read:'{北|きた}の{門|もん}は、<br>{南|みなみ}のひしゃくで{開|ひら}く。'},
+  c40_21_q2:{kind:'stones', label:'星の石の 床', hint:['空の星と、同じ ならび。','ひしゃくの 柄の先から。二つならんだ石が さいご。二人で、同時に。'], read:'{北|きた}の{門|もん}は、<br>{南|みなみ}のひしゃくで{開|ひら}く。'},
+  c40_25_q1:{kind:'rings', label:'金の扉　文字の輪', ans:'スコルン', rings:['アスパドギク','ルコオミラワ','マルッニクン','ドンコクワス'], init:[3,4,0,2], hint:['隊長が、いつも だいている子。','北へ行く列車で、くしゃみをした子。']},
+  c40_28_q1:{kind:'kanji', label:'赤い門', ok:'耳', wait:8, parts:['口','日','耳','木','人','音'], hint:['門に ほってある字を、よく見る。','その字の とおりにする。手をはなして、しずかに 待つ。']},
+  c40_28_q2:{kind:'tiles', label:'岩の字', art:false, mirror:['とりは　かえる','かげのない　へやに'], ans:['かげのない','へやに','とりは','かえる'], words:['ねむる','とりは','ひかりの','かえる','へやに','みずの','かげのない','うたう'], hint:['水に、うつしてみる。','さかさまの字。上の行が、あとに来る。']},
+  c40_28_q3:{kind:'candles', label:'丸い部屋', art:false, n:30, hint:['影が 一枚、消えた時。何が 起きた？','明かりが あるから、影が できる。']},
+  c40_29_q1:{kind:'tiles', label:'しまった門', fire:1, ans:['かげのない','へやに','とりは','かえる'], words:['ほしの','とりは','ひかりの','そらに','かえる','さかなは','へやに','みずの','にわに','かげのない','ねむる','うたう'], hint:['水たまりの、あの字。','「……のない、へやに、……は、かえる」。']},
+  c40_33_q1:{kind:'bars', label:'古い水門', ans:'010', hint:['「水」の字を、横に たおす。','まん中は、すっと一本。両わきは、切れている。']},
+  c40_36_q1:{kind:'acro', label:'計算帳', art:false, ans:'ひによわい', hint:['アレクは「ちがう読み方がある」と言った。','行の いちばん上の字だけを、右から 順に。'],
+    lines:['{一|ひと}せきずつでは しずむ','{二|に}{重|じゅう}に{綱|つな}で つなぐこと','{横|よこ}にびっしり すき{間|ま}なく','{忘|わす}れず{板|いた}を わたすこと','{急|いそ}いでやれば {間|ま}に{合|あ}う']},
+  c40_40_q1:{kind:'acro', label:'手紙', art:false, ans:'またあいましよう', hint:['計算帳の時と、同じ手。','行の いちばん上の字だけを、右から 順に。'],
+    lines:['まだ{寒|さむ}い{日|ひ}が {続|つづ}きますね','たのしい{旅|たび}を していますか','あなたの{計|けい}{算|さん}は みごとでした','{一|いち}{度|ど}だけ ほめてあげます','まちがいは {一|ひと}つもなし','しばらく {北|きた}へ{行|い}きます','よい{子|こ}は まねをしないこと','{後|うし}ろに {気|き}をつけて']},
+  cn_stele:{kind:'readonly', label:'石の字', art:false, text:'{日|ひ}は\n{京|みやこ}の {上|うえ}に\nのぼる'} };
 function cnSteps(){   // CN_TOD(場面ごとの時刻・cn_scenes.js)を読んでから組む(cnInit から)
 /*CN41S*/
 go(1,'g',BA,BD,'in_bamboo',{auto:1,objAway:'丘の空の船乗り場から、中国の四川へ'});
@@ -207,35 +414,39 @@ sc(14,1,'cn_volcano'); bt(14,2,'cn_volcano'); sc(14,3,'cn_volcano');   // 第14�
 sc(15,1,'cn_volcano'); bt(15,2,'cn_volcano'); fn(15,'j','cn_volcano',async()=>{ cnJoin(1063); }); sc(15,3,'cn_volcano'); sc(15,4,'cn_volcano');   // 第15話 足を止めろ。勝ったあと ヨルフクが仲間に
 go(16,'g',VO,CA,'from_thunder',{ride:{at:'*',n:'車に乗る'},obj:'車で、成都へもどる'});
 // 第16話 成都の城
-sc(16,1,'cn_capital'); sc(16,2,'cn_capital'); sc(16,3,'cn_capital');   // 第16話 成都の城
-ask(16,'q1','cn_capital','虎の どこを おす？',['ひげ','鼻','牙'],1);   // 手がかり=場面2 ノア「鼻をおせば開きます」。解くと門が開く(場面4の1行目)
-sc(16,4,'cn_capital');
+sc(16,1,'cn_capital'); sc(16,2,'cn_capital','宮殿',{obj:'城の庭へ'}); sc(16,3,'cn_capital','宮殿');   // 第16話 成都の城(広場の話のあと、歩いて城の庭へ)
+pz(16,'q1','cn_capital',{near:[6,-30.4,1.8],obj:'庭のおくの、石の門へ'});   // 虎の顔のどこかを押す(手がかり=場面2のノア)。ちがう所を押すと石がとじて、庭の手前へ戻される
+go(16,'g2','cn_capital','cn_gates','from_capital',{obj:'石の門の かいだんを下りる'});   // 門が開く→歩いて地下へ
+sc(16,4,'cn_gates');
 // 第17話 動く石の迷路
-sc(17,1,'cn_capital');   // 第17話 動く石の迷路
-ask(17,'q1','cn_capital','次に 動く石は？',['左の石','まん中の石','右の石'],2);   // 手がかり=リュウ「右の石、ざらざら鳴ってる」。解くと右のかべが動く
-sc(17,2,'cn_capital');
-ask(17,'q2','cn_capital','出口の門は どの字？',['休','死','景','開'],2);   // 手がかり=「出口の『景』の門が開いた」。解くと奥の広間へ
-sc(17,3,'cn_capital');
+sc(17,1,'cn_gates');   // 第17話 動く石の迷路(本物の迷路を歩く。ちがう門に入ると入口へ戻る=cn_story.js「石の迷路」)
+sc(17,2,'cn_gates','生の門の先',{hide:1,obj:'字の門を えらんで、先へ'});   // 一の間: 八つの門。ざらざら ゆれる石の門(生)
+sc(17,5,'cn_gates','三の間',{hide:1,obj:'分かれ道を、三つ ぬける'});   // 二の間: 右・左・まっすぐ(石のゆれ)
+sc(17,6,'cn_gates','景の門の先',{hide:1,obj:'石の字を読んで、出口の門へ'});   // 三の間: 碑文「日は京の上にのぼる」=景。足あとは「死」の門へ(わな)
+sc(17,3,'cn_gates','石の虎の広間',{obj:'いちばんおくの広間へ'});
 // 第18話 いなずまと雪
-sc(18,1,'cn_capital');   // 第18話 いなずまと雪
-ask(18,'q1','cn_capital','上の字だけ つなぐと？',['にしのとらへ','ひとりでほえろ','にひきでほえろ','にひきでねむれ'],2);   // 手がかり=詩の絵 z1_1(読みがな付き)が後ろに出たまま選ぶ
-sc(18,2,'cn_capital');
-ask(18,'q2','cn_capital','左の足あとに 立つのは？',['スノピ','ビリトラ'],1);   // 手がかり=「牙に雷　爪に雪」・左は銅のみぞ。解くとビリトラが左に立つ
-sc(18,3,'cn_capital'); sc(18,4,'cn_capital'); fn(18,'j','cn_capital',async()=>{ cnJoin(2083); }); sc(18,5,'cn_capital');   // ビャクガの融合の仕方を覚える(いらなければ fn を外す)
+sc(18,1,'cn_gates','石の虎の広間');   // 第18話 いなずまと雪
+pz(18,'q1','cn_gates',{at:'石の虎の広間'});   // 詩の頭の字を順に押す=にひきでほえろ
+sc(18,2,'cn_gates','石の虎の広間');
+pz(18,'q2','cn_gates',{at:'石の虎の広間'});   // 足あと二つに、ビリトラ(左=銅)とスノピ(右=水)を置く
+sc(18,3,'cn_gates','石の虎の広間');
+pz(18,'q3','cn_gates',{at:'石の虎の広間'});   // 二体が同時にほえる(二つのボタンを1秒のうちに)
+sc(18,7,'cn_gates','石の虎の広間'); sc(18,4,'cn_gates','石の虎の広間');
+bt(18,6,'cn_gates',{at:'石の虎の広間'});   // 石の虎=ビャクガが目をあけて、ためす。勝つと融合を覚える
+sc(18,8,'cn_gates','石の虎の広間'); fn(18,'j','cn_gates',async()=>{ cnJoin(2083); },{at:'石の虎の広間'}); sc(18,5,'cn_gates','石の虎の広間');
+go(18,'g9','cn_gates','cn_capital','from_gates',{auto:1});   // 滝から外へ(成都の城の庭にもどる)
 go(19,'g',CA,BA,'in_front',{ride:{at:'*',n:'車に乗る'},obj:'車で、四川の村へ'});
 // 第19話 ロア
 sc(19,1,BA); sc(19,2,BA); sc(19,3,BA); fn(19,'j',BA,async()=>{ cnJoin(1073); }); sc(19,4,BA);   // 第19話 ロア。ロアが仲間に(ピリポンもヤマトがあずかる)
 // 第20話 北の城
 sc(20,1,BA); sc(20,2,BA);   // 第20話 北の城(エリー・アレク・ノア)
-ask(20,'q1',BA,'まん中に 入れる石は？',['一','五','九'],1);   // 手がかり=どの列も十五・まん中は大きすぎても小さすぎてもだめ。解くと こうらが かたむいて止まる
-sc(20,3,BA);
-ask(20,'q2',BA,'二と 九と、あと一つは？',['三','四','六'],1);   // 2＋9＋4＝15。解くと門が上がる
+pz(20,'q1',BA);   // 三×三の石を自分で置く(二と九だけ置いてある)。そろうと こうらが平らになって門が上がる
 sc(20,4,BA); sc(20,5,BA); sc(20,6,BA); sc(20,7,BA);
 // 第21話 六つの星
 sc(21,1,BA);   // 第21話 六つの星
-ask(21,'q1',BA,'「南のひしゃく」は どれ？',['北の 七つの星','南の 六つの星','まるい月'],1);   // 手がかり=エリーが指さす南の低い空の六つ星。解くと星が線でつながる
+pz(21,'q1',BA);   // 南の空の星をつないで ひしゃくを作る
 sc(21,2,BA);
-ask(21,'q2',BA,'六つ目の石は どうふむ？',['アレクが とぶ','エリーが とぶ','二人で 同時に'],2);   // 手がかり=二つならんだ石・一人の足ではとどかない。解くと星の光が門に集まり、城が立ち上がる
+pz(21,'q2',BA);   // 星の石を空と同じ ならびでふむ。六つ目は二つの石を同時に
 sc(21,3,BA); sc(21,4,BA);
 go(22,'g',BA,KU,'in_front');
 // 第22話 追いつけない馬
@@ -246,19 +457,19 @@ go(24,'g',KU,SE,'in_outer',{ride:{at:'*',n:'船に乗る'},obj:'川を下る船�
 // 第24話 口の大きな川
 sc(24,1,SE); bt(24,2,SE,{tod:'noon'}); sc(24,3,SE);
 // 第25話 空の歌
-sc(25,1,SE); sc(25,3,SE); ask(25,'q1',SE,'四文字のかぎは？',['アルマド','スコルン','パオッコ','ドミニク'],1); sc(25,4,SE); sc(25,5,SE); bt(25,2,SE); sc(25,6,SE);
+sc(25,1,SE); sc(25,3,SE); pz(25,'q1',SE); sc(25,4,SE); sc(25,5,SE); bt(25,2,SE); sc(25,6,SE);
 // 第26話 船のいない海
 sc(26,1,SE); bt(26,2,SE); sc(26,3,SE);
 go(27,'g',SE,KA,'in_fleet',{ride:{at:'*',n:'船に乗る'},obj:'船で、南へ'});
 // 第27話 二回動く耳
 sc(27,1,KA); sc(27,3,KA); sc(27,4,KA); bt(27,2,KA); sc(27,5,KA);
 // 第28話 まっ暗な部屋
-sc(28,1,KA); ask(28,'q1',KA,'門の中に、耳。何の字？',['開く','聞く','問う','閉じる'],1);
-sc(28,3,KA); ask(28,'q2',KA,'とりは、……つづきは？',['ねむる','うたう','かえる','とける'],2);
-sc(28,4,KA); ask(28,'q3',KA,'影をなくすには？',['火をふやす','門をしめる','かがみをふく','火をぜんぶ消す'],3);
+sc(28,1,KA); pz(28,'q1',KA);
+sc(28,3,KA); pz(28,'q2',KA);
+sc(28,4,KA); pz(28,'q3',KA);
 sc(28,5,KA); bt(28,2,KA); sc(28,6,KA);
 // 第29話 なべの中
-sc(29,1,KA); ask(29,'q1',KA,'鳥が帰るのは、どこ？',['ひかりの、へや','みずの、へや','かげのない、へや','ほしの、へや'],2);
+sc(29,1,KA); pz(29,'q1',KA);
 sc(29,3,KA); bt(29,2,KA); sc(29,4,KA); sc(29,5,KA,'*',{post:()=>cnJoin(2004)});
 go(30,'g',KA,BY,'in_fleet',{ride:{at:'*',n:'船に乗る'},obj:'船で、北の要塞へ'});
 // 第30話 見すてない
@@ -268,7 +479,7 @@ sc(31,1,BY); sc(31,3,BY); sc(31,4,BY); bt(31,2,BY); sc(31,5,BY);
 // 第32話 四人と一人
 sc(32,1,BY); bt(32,2,BY); sc(32,3,BY); sc(32,4,BY); sc(32,5,BY);
 // 第33話 もう、おうちに帰っていいよ
-sc(33,1,BY); bt(33,2,BY); sc(33,3,BY); ask(33,'q1',BY,'水の形に、するには？',['つなぐ・つなぐ・つなぐ','つなぐ・切る・つなぐ','切る・つなぐ・切る','切る・切る・つなぐ'],2); sc(33,4,BY); sc(33,5,BY);   // ask の番号は0から数えて2(cnAsk の返す値)
+sc(33,1,BY); bt(33,2,BY); sc(33,3,BY); pz(33,'q1',BY); sc(33,4,BY); sc(33,5,BY);   // ask の番号は0から数えて2(cnAsk の返す値)
 go(34,'g',BY,NO,'in_baiyun');
 // 第34話 砂の海
 sc(34,1,NO); bt(34,2,NO); sc(34,3,NO); sc(34,4,NO);
@@ -276,7 +487,7 @@ go(35,'g',NO,FL,'in_karst',{ride:{at:'*',n:'船に乗る'},obj:'船で、川口�
 // 第35話 持ち上がる海
 sc(35,1,FL); bt(35,2,FL,{tod:'morning'}); sc(35,3,FL);
 // 第36話 つないだ船
-sc(36,1,FL); ask(36,'q1',FL,'いちばん上の字を、横に読むと？',['ひによわい','ひをつけろ','にげられる','いそいでね'],0); sc(36,3,FL); bt(36,2,FL,{tod:'morning'}); sc(36,4,FL);   // 並びに注意: 暗号と夜の場面(3)が勝負(2)より先
+sc(36,1,FL); pz(36,'q1',FL); sc(36,3,FL); bt(36,2,FL,{tod:'morning'}); sc(36,4,FL);   // 並びに注意: 暗号と夜の場面(3)が勝負(2)より先
 // 第37話 かさの人
 sc(37,1,FL); bt(37,2,FL); sc(37,3,FL);
 // 第38話 星のない夜
@@ -284,7 +495,7 @@ sc(38,1,FL); sc(38,2,FL); sc(38,3,FL); sc(38,4,FL); sc(38,5,FL);
 // 第39話 黄色い空
 sc(39,1,FL); bt(39,2,FL); sc(39,3,FL); bt(39,4,FL); sc(39,5,FL);
 // 第40話 朝までの話
-sc(40,1,FL); sc(40,2,FL); sc(40,3,FL); sc(40,4,FL); sc(40,5,FL); sc(40,6,FL); ask(40,'q1',FL,'いちばん上の字を、横に読むと？',['ありがとうね','またあいましよう','さようなら','もうあいません'],1); sc(40,7,FL);
+sc(40,1,FL); sc(40,2,FL); sc(40,3,FL); sc(40,4,FL); sc(40,5,FL); sc(40,6,FL); pz(40,'q1',FL); sc(40,7,FL);
 go(40,'g9',FL,SE,'in_outer',{auto:1});
 fn(40,'z',SE,()=>{ flag('cn_dragon'); flag('c30'); });   // c30=北欧編の始まり
 /*CN41S_END*/
@@ -334,7 +545,7 @@ async function cnStep(s){ const f=GF(); if(!f.cn40Mig) f.cn40Mig=1; if(!f.cn41Mi
   if(s.kind==='scene'){ await cnScene(s.key,s); }
   else if(s.kind==='go'){ if(MAP!==s.to){ if(!s.auto) return false; await goMap(s.to,s.toAt); if(MAP!==s.to) return false; } if(s.tod&&TOD[s.tod]) setTime(s.tod,true); }   // 2026-12-20 歩いて着いた時に済みにする(auto の段だけ前のようにすぐ移る)
   else if(s.kind==='tp'){ await cnTp(s.x,s.z,s.yaw); }
-  else if(s.kind==='fn'){ await s.f(); }
+  else if(s.kind==='fn'){ if((await s.f())===false){ saveGame(); return false; } }   /* 2026-12-28 暗号をまちがえて戻された時(虎の顔)は、段を済みにしない */
   else if(s.kind==='battle'){ const b=f[s.id+'_b'];
     if(!b){ CN_RETRY=false; if(s.pre) await s.pre(); await cnFight(s); return false; }
     const win=b===2; await cnInbLeft(s.key);   // 勝負が早く終わって出なかった勝負中の台詞を先に流す(続けて戦う勝負は 1戦ごと)
@@ -581,3 +792,49 @@ function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==nul
   window.CN_DBG={ goMap:(m,a)=>goMap(m,a||(cnCur()&&cnCur().toAt)), cast:()=>({key:CN_CAST.key,L:CN_CAST.L.map(a=>({id:a.id||a.man||'robo',x:a.x,z:a.z,no:a.no||0,in:!!(a.g||(a.m&&a.m.inst)||(a.n&&a.n.rig))}))}), simOpt:(k,ri)=>{ const F0=CN_F[k], s=CN_STEPS.find(x=>x.F===F0), F=(F0.rounds||[F0])[ri||0]; let e, enemy; if(F.anc){ const o={id:F.anc.mid, ancient:1, tier:F.anc.tier, lv:F.lv, h:1.6, size:9}; e={type:'wild', m:{o,stub:1}, gr:{s,F}, cn:s}; enemy={party:[{mid:o.id,lv:F.lv,fixed:true}], ancient:{tier:o.tier,minions:[]}}; } else { e={type:'trainer', n:{o:{n:F.foe.n}}, gr:{s,F}, cn:s}; enemy={name:F.foe.n, party:F.foe.party.map(x=>Object.assign({lv:F.lv},x))}; } const opt={kind:F.anc?'ancient':'trainer', size:9, terrainTheme:'plain', backdrop:'olive', player:{items:{}}, enemy}; Progress.prepare(opt,{area:MAP}); opt.fusionUnlocked=true; grBattleOpt(e,opt); return opt; }, loadBt:()=>window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261227x'),   /* 確かめ用(shots/_tool/sim5.py): 表の勝負の opt を組むだけ(AI同士のシム用) */ cur:()=>{ const s=cnCur(); return s&&{id:s.id,ep:s.ep,map:s.map,at:s.at,kind:s.kind,must:s.F?s.F.must:null,to:s.to,near:s.near,ride:s.ride,auto:s.auto}; }, goal:()=>{ const t=cnTarget(), s=cnCur(); return t&&Object.assign({hop:s&&s.kind==='go'?cnNextHop(MAP,s.to):null},t); }, route:cnRoute, rideHere:()=>{ const s=cnRideStep(); return !!(s&&cnRideHere(s)); }, steps:CN_STEPS, run:()=>cnRun(), here:()=>cnHere(cnCur()), obj:()=>cnObjText(GF()), retry:()=>CN_RETRY, fights:CN_F, art:CN_ART, join:cnJoin, jump:cnJump, talk:cnTalkLine, epNow:cnEpNow, npcs:()=>NPCS.map(n=>({n:n.o.n,m:n.o.m,x:n.x,z:n.z,c40:n.o.c40,vis:npcShown(n),rig:!!n.rig,line:cnTalkLine(n.o)})),
     st:()=>({TRANS:!!TRANS,STORY:!!STORY,ENC:!!ENC,PAUSED:!!PAUSED,RUN:CN_RUN,RETRY:CN_RETRY,map:MAP,area:AREA,tod:TODN,hero:[+HERO.x.toFixed(1),+HERO.z.toFixed(1)]}), areas:()=>(D.areas||[]), zone:(x,z)=>zoneAt(x,z) }; }
 function cnStepOf(e){ if(!e) return null; if(e.cn) return e.cn; return null; }
+
+// ============================================================================
+// 城の地下・石の迷路 cn_gates(17〜18話。2026-12-28 オーナー「八卦の陣は実際に迷路を作って。正解の門以外は振り出しに戻るようなギミック」)
+//  地図の gates(regions/make_cn_gates.py): ちがう門(trap の四角)に入ると、暗くなって いちばん初めの入口へ戻る。正しい門(shake)は、近づくと石がゆれて砂がこぼれる(目で見て分かる)。
+//   shake 'z'=ざらざら(一の間) / 1=とん / 2=ととん(二の間の分かれ道)。三の間はどの石も動かない(碑文で解く)。同じ間で3回戻されると、仲間が一言(強い手がかり)。
+// ============================================================================
+CN_MAPJ.cn_gates='城の地下・石の迷路'; BGM_MAP.cn_gates=['map_hill_maze'];
+CN_LINKS.cn_gates=['cn_capital']; CN_LINKS.cn_capital=(CN_LINKS.cn_capital||[]).concat(['cn_gates']);   // 成都の城の庭 ↔ 地下の迷路(歩いて入る)
+const CN_GT={D:null,grp:null,live:[],busy:false,fails:{},n:0};
+const CN_GATE_HINT={1:{w:'hao',t:'……ざらざら鳴ってる石が、どこかにあるよ。そばまで行って、よく見て。'}, 2:{w:'hao',t:'分かれ道のたびに、石が鳴るよ。ゆれてる方を、見て。'}, 3:{w:'alek',t:'まん中の石の字を読め。日が、京の上。……二つの字を、かさねるのか？'}};
+const CN_GATE_ROT={N:0,S:180,E:270,W:90};
+function cnGatesBuild(){ cnGatesClear(); CN_GT.D=D; const grp=CN_GT.grp=new THREE.Group(); scene.add(grp); CN_GT.live=[];
+  for(const g of (D.gates||[])){ if(!g.shake) continue; const B=new Builder(), sv=CUR; CUR={B,cols:[],dyn:[],extra:[]}; try{ cnGateParts(T(0,0,0),5,3.2,0); } finally{ CUR=sv; } const m=new THREE.Group(); B.build(m); const y=groundAt(g.x,g.z); m.position.set(g.x,y,g.z); m.rotation.y=CN_GATE_ROT[g.d]*DEG; grp.add(m);
+    const fl=cnGateFloor(g.ch), fx=g.x+Math.sin(CN_GATE_ROT[g.d]*DEG)*2.6, fz=g.z+Math.cos(CN_GATE_ROT[g.d]*DEG)*2.6; fl.position.set(fx,y+0.07,fz); grp.add(fl);
+    const N=170, pos=new Float32Array(N*3), ph=[]; for(let i=0;i<N;i++) ph.push([Math.random(),Math.random(),Math.random()]); const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(pos,3)); const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:0xffedb8,size:0.34,transparent:true,opacity:0.95,depthWrite:false})); pts.frustumCulled=false; pts.visible=false; grp.add(pts);
+    CN_GT.live.push({g,m,y,pts,pos,ph,N,fl,fx,fz,rot:CN_GATE_ROT[g.d]*DEG,a:0}); } }
+function cnGatesClear(){ if(CN_GT.grp){ scene.remove(CN_GT.grp); CN_GT.grp.traverse(o=>{ if(o.geometry&&!o.geometry._cached) o.geometry.dispose(); }); } CN_GT.grp=null; CN_GT.D=null; CN_GT.live=[]; }
+function cnGatesFrame(now){ requestAnimationFrame(cnGatesFrame); try{
+  if(typeof MAP==='undefined'||MAP!=='cn_gates'||!D||!D.gates||typeof HERO.x!=='number'){ if(CN_GT.grp) cnGatesClear(); return; }
+  if(!CN_GT.grp||CN_GT.D!==D) cnGatesBuild();
+  if(TODN!=='cave'&&TOD.cave&&!TRANS&&!ENC) setTime('cave',true);
+  const t=now/1000;
+  for(const L of CN_GT.live){ const g=L.g, d=Math.hypot(HERO.x-g.x,HERO.z-g.z), want=(d<(g.room===1?11:8.5)&&!TRANS)?1:0; L.a+=(want-L.a)*0.12; let k=0, puff=0;
+    if(g.shake==='z') k=0.6+0.4*Math.sin(t*5.1), puff=1;
+    else { const T2=1.7, u=t%T2; for(const b of (g.shake===2?[0.1,0.45]:[0.1])){ if(u>=b){ const e=Math.exp(-(u-b)*3.6); k=Math.max(k,e*1.9); } } puff=1; }
+    const a=L.a*k, sx=Math.sin(t*61)*0.2*a, sz=Math.cos(t*47)*0.2*a; L.m.position.set(g.x+sx,L.y+Math.abs(Math.sin(t*53))*0.12*a,g.z+sz); L.m.rotation.set(Math.sin(t*39)*0.035*a,L.rot+Math.sin(t*43)*0.04*a,Math.cos(t*31)*0.035*a); L.k=a;
+    L.fl.position.set(L.fx+Math.sin(t*57)*0.16*a,L.y+0.07+Math.abs(Math.sin(t*49))*0.22*a,L.fz+Math.cos(t*51)*0.16*a); L.fl.rotation.set(-Math.PI/2+Math.sin(t*37)*0.07*a,0,Math.sin(t*45)*0.09*a);   // 床の字の石も はねる(いちばん目につく)
+    const on=L.a>0.05; L.pts.visible=on; if(on){ const cs=Math.cos(L.rot), sn=Math.sin(L.rot); for(let i=0;i<L.N;i++){ const p=L.ph[i], life=(t*(0.55+p[2]*0.5)+p[1])%1, third=i%3===2, lx=third?(p[0]-0.5)*3.0:(p[0]-0.5)*5.6, ly=third?(0.15+Math.sin(life*Math.PI)*0.9):(3.3*(1-life*life)+0.05), lz=third?(2.6+(p[2]-0.5)*3.0):(0.95*(i%2?1:-1)+(p[2]-0.5)*0.3),   /* 3つに1つは、床の字の石の上で はねる砂 */ vis=(g.shake==='z'||puff>0.12+p[1]*0.5)?1:0; L.pos[i*3]=g.x+lx*cs+lz*sn; L.pos[i*3+1]=vis?L.y+ly:L.y-5; L.pos[i*3+2]=g.z-lx*sn+lz*cs; } L.pts.geometry.attributes.position.needsUpdate=true; } }
+  if(STORY||TRANS||ENC||CN_GT.busy||CN_RUN||PAUSED||BRIEF) return;
+  for(const g of D.gates){ const r=g.trap; if(r&&HERO.x>r[0]&&HERO.x<r[2]&&HERO.z>r[1]&&HERO.z<r[3]){ cnGateFail(g); return; } }
+  const s=cnOn()?cnCur():null; if(s&&s.map==='cn_gates'&&s.at==='石の虎の広間'&&(s.ep===18||GF().c40_17_q2)&&zoneAt(HERO.x,HERO.z)!=='石の虎の広間'){ CN_GT.busy=true; const p=D.arrive.hall; cnTp(p[0],p[1],p[2]).then(()=>{ CN_GT.busy=false; cnRun(); },()=>{ CN_GT.busy=false; }); }   // 18話は奥の広間で(話選び・前の版の途中の記録)
+ }catch(e){ if(!cnGatesFrame.w){ cnGatesFrame.w=1; console.warn('cnGates',e&&e.message); } } }
+async function cnGateFail(g){ CN_GT.busy=true; STORY=true; try{ const n=CN_GT.fails[g.room]=(CN_GT.fails[g.room]||0)+1; CN_GT.n++; CN_GT.last=g.id; AUTO=null; const p=D.start||D.spawn;
+    STORY=false; await cnTp(p[0],p[1],p[2]); const L=[{w:null,t:g.kind==='slide'?'「休」の道は、すべり台。ころん。……さいしょの、かいだんの下だ。':'ゴゴゴ。石がすべって、道がとじた。……さいしょの、かいだんの下だ。',keep:1}]; if(n>=3&&CN_GATE_HINT[g.room]) L.push(CN_GATE_HINT[g.room]);
+    await runScene(L,{field:true}); }catch(e){ console.warn('cnGateFail',e&&e.message); } finally{ STORY=false; CN_GT.busy=false; } }
+SPOT_RULE.cn_stele=f=>(()=>cnPz('cn_stele'));
+{ const _t=cnTarget; cnTarget=function(){ const s=cnOn()?cnCur():null; if(s&&s.hide&&s.map===MAP) return null; return _t(); }; }   // 迷路の中は、行き先の印を出さない(答えになってしまう)
+// 前の版(暗号が選ぶ窓・迷路が会話だけ)の途中の記録を引きつぐ(一度だけ・旗 cn42Mig): 前の版で済んだ所にあたる新しい段は済みにする
+function cnWalkMig(sv){ const f=sv&&sv.flags; if(!f||f.cn42Mig) return; f.cn42Mig=1; if(!f.ep30) return;
+  if(f.c40_17_2){ f.c40_17_5=1; f.c40_17_6=1; }   // 前の場面2=分かれ道と覆面を助ける所まで
+  if(f.c40_18_3){ f.c40_18_q3=1; f.c40_18_7=1; }   // 前の場面3=二体がほえて鐘が鳴る所まで
+  if(f.c40_18_4){ f.c40_18_6b=1; f.c40_18_6b_b=2; f.c40_18_8=1; }   // 前の場面4=融合する所まで(ビャクガの勝負は無かった)
+  if(f.c40_18_5&&!f.c40_18) f.c40_18_g9=1; }
+{ const _mg=cnMigrate; cnMigrate=function(sv){ _mg(sv); try{ cnWalkMig(sv); }catch(e){} }; const _st=cnStep; cnStep=async function(s){ const f=GF(); if(!f.cn42Mig) f.cn42Mig=1; return _st(s); }; }
+requestAnimationFrame(cnGatesFrame);
+window.CN_GT=CN_GT; window.CN_PZ=CN_PZ; CN_GT.save=()=>{ saveGame(); return localStorage.getItem(SKEY); }; CN_GT.load=sv=>{ SKEY=CN_JUMP_KEY; TESTMODE=false; NOSAVE=false; return contGame(JSON.parse(sv)); };   // 確かめ用

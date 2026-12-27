@@ -398,3 +398,30 @@ function eruptTick(dt,now){ lavaTick(now,ERUPT?ERUPT.burst:0); const E=ERUPT; if
   { const el=E.el; if(quiet){ if(el.style.display!=='none') el.style.display='none'; } else { if(el.style.display==='none') el.style.display=''; _v.set(E.cx,E.y0+9,E.cz).project(camera); let sx=_v.x, sy=_v.y; if(_v.z>1){ sx=-sx; sy=-sy; } const m=Math.max(Math.abs(sx)/1.15,Math.abs(sy)/1.15,1); sx/=m; sy/=m;
       const bg='radial-gradient(circle at '+Math.round((sx*0.5+0.5)*100)+'% '+Math.round((-sy*0.5+0.5)*100)+'%, rgba(255,96,32,0.7) 0%, rgba(255,64,20,0.3) 24%, rgba(255,40,10,0) 60%)'; if(bg!==E.bg){ E.bg=bg; el.style.background=bg; }
       el.style.opacity=((0.42+0.06*Math.sin(now*0.003)+b*0.5)*Math.max(0.6,Math.min(1,1.25-hd/130))).toFixed(3); } } }
+// ============================================================================
+// 城の地下・石の迷路 cn_gates の置き物(2026-12-28 オーナー「八卦の陣は実際に迷路を作って。正解の門以外は振り出しに戻る」)。地図は regions/make_cn_gates.py が作る。しかけ(入口へ戻る・石のゆれ)は cn_story.js。
+// ============================================================================
+const CN_GLYPH={};
+function cnGlyphMat(ch,floor){ const k=ch+(floor?'f':''); if(CN_GLYPH[k]) return CN_GLYPH[k]; const [c,x]=canvas(256,256); x.fillStyle=floor?'#2b2a33':'#3b3944'; x.fillRect(0,0,256,256); x.strokeStyle=floor?'#6d6878':'#8a8494'; x.lineWidth=10; x.strokeRect(9,9,238,238);
+  x.fillStyle=floor?'#d9c58c':'#f6e4b0'; x.font='900 '+(ch.length>1?64:190)+'px "Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif'; x.textAlign='center'; x.textBaseline='middle'; const L=ch.split('\n'); L.forEach((t,i)=>x.fillText(t,128,L.length>1?(128+(i-(L.length-1)/2)*74):140));
+  const t=new THREE.CanvasTexture(c); t.anisotropy=4; return CN_GLYPH[k]=new THREE.MeshBasicMaterial({map:t,color:floor?0x9a958c:0xd8d2c4}); }
+// 門の石(両わきの柱と、上の横石)。正しい門(live)は、ゆらすために cn_story.js が別に作る
+function cnGateParts(M,w,h,y){ for(const s of [-1,1]) CUR.B.add(rbox(1.0,h+0.1,1.7,0.1,1),MAT.stone,local(M,s*(w/2-0.1),(h+0.1)/2,0),{col:0x77717f,ao:y,vary:0.1,wob:0.03}); CUR.B.add(rbox(w+1.6,0.9,1.8,0.1,1),MAT.stone,local(M,0,h+0.45,0),{col:0x625d6b,vary:0.1,wob:0.02}); }
+// 字の付いた門。{t:'cngate',x,z,rot,ch,w,h,live}  rot=0 で字の板が南(+Z)を向く。門の前の床にも同じ字(どの向きからでも読める)
+OB.cngate=(o)=>{ const y=G(o.x,o.z), rot=(o.rot||0)*DEG, M=T(o.x,y,o.z,rot), w=o.w||5, h=o.h||3.2; if(!o.live) cnGateParts(M,w,h,y);
+  P_(rbox(3.1,3.1,0.5,0.08,1),0x4a4654,local(M,0,h+0.9+1.55,-0.2),{vary:0.06});
+  const pl=new THREE.Mesh(cached('cnGl25',()=>{ const g=new THREE.PlaneGeometry(2.6,2.6); g._cached=true; return g; }),cnGlyphMat(o.ch)); _v.set(0,h+0.9+1.55,0.07).applyMatrix4(M); pl.position.copy(_v); pl.rotation.y=rot; CUR.extra.push(pl);
+  if(!o.live){ const fl=cnGateFloor(o.ch); _v.set(0,0.07,2.6).applyMatrix4(M); fl.position.copy(_v); CUR.extra.push(fl); } };   // 正しい門(live)の床の字は、ゆらすために cn_story.js が置く
+function cnGateFloor(ch){ const fl=new THREE.Mesh(cached('cnGl26',()=>{ const g=new THREE.PlaneGeometry(2.6,2.6); g._cached=true; return g; }),cnGlyphMat(ch,1)); fl.rotation.x=-Math.PI/2; return fl; }
+// 碑文の石(三の間)。{t:'cnstele',x,z,rot}
+OB.cnstele=(o)=>{ const y=G(o.x,o.z), rot=(o.rot||0)*DEG, M=T(o.x,y,o.z,rot); P_(rbox(5.0,0.5,1.6,0.08,1),0x5a5664,local(M,0,0.25,0)); P_(rbox(4.4,4.0,0.7,0.1,1),0x4a4654,local(M,0,2.5,0),{vary:0.06,ao:y});
+  const pl=new THREE.Mesh(cached('cnGl40',()=>{ const g=new THREE.PlaneGeometry(4.0,3.6); g._cached=true; return g; }),cnGlyphMat('日は\n京の 上に\nのぼる')); _v.set(0,2.55,0.37).applyMatrix4(M); pl.position.copy(_v); pl.rotation.y=rot; CUR.extra.push(pl); addCol({t:'b',x:o.x,z:o.z,hw:2.5,hd:0.8,rot,top:y+4.5}); };
+// 小さな足あと(覆面のくつ)。{t:'cnprints',pts}
+OB.cnprints=(o)=>{ let side=1; for(let k=0;k<o.pts.length-1;k++){ const [ax,az]=o.pts[k],[bx,bz]=o.pts[k+1], L=Math.hypot(bx-ax,bz-az), ry=Math.atan2(bx-ax,bz-az), n=Math.max(1,Math.round(L/0.9)); for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=lerp(ax,bx,t)+Math.cos(ry)*side*0.16, z=lerp(az,bz,t)-Math.sin(ry)*side*0.16; side=-side; CUR.B.add(cyl(0.5,0.5,0.03,10),MAT.glow,T(x,G(x,z)+0.05,z,ry,0.22,1,0.5),{col:0x8fa6c4,shadow:false}); } } };
+// 石の虎(いちばん奥の広間)と、足あとのくぼみ二つ(左=銅のみぞ・右=水のみぞ)。{t:'cntiger',x,z,rot}
+OB.cntiger=(o)=>{ const y=G(o.x,o.z)+0.9, M=T(o.x,y,o.z,(o.rot||0)*DEG,2.4), st=0x9a96a2, st2=0x7f7b88;
+  P_(rbox(1.5,0.5,2.6,0.08,1),st2,local(M,0,0.25,0),{ao:y}); P_(rbox(1.0,1.0,2.0,0.3,1),st,local(M,0,1.05,-0.15),{vary:0.05}); P_(sph(0.5,12,10),st,local(M,0,1.75,0.85)); P_(rbox(0.5,0.3,0.4,0.1,1),st,local(M,0,1.6,1.25));
+  for(const s of [-1,1]){ P_(prism(0.26,0.3,0.14),st2,local(M,s*0.3,2.22,0.8)); P_(sph(0.07,6,5),0x2a2630,local(M,s*0.2,1.86,1.26)); P_(rbox(0.3,0.9,0.34,0.1,1),st,local(M,s*0.36,0.75,0.7)); P_(rbox(0.3,0.8,0.4,0.1,1),st,local(M,s*0.36,0.7,-0.9)); for(let i=0;i<4;i++) P_(rbox(0.06,0.5,0.32,0.02,1),st2,local(M,s*0.5,1.1,-0.8+i*0.42)); }
+  P_(cyl(0.09,0.05,1.5,8),st,local(M,0.2,1.2,-1.5,0,1,1,1,0.9)); addCol({t:'b',x:o.x,z:o.z,hw:2.0,hd:3.4,rot:(o.rot||0)*DEG,top:y+6});
+  for(const s of [-1,1]){ const px=o.x+s*2.6, pz=o.z+7.6, gy=G(px,pz); P_(cyl(1.15,1.15,0.06,18),0x15171f,T(px,gy+0.04,pz)); for(const [dx,dz] of [[-0.8,-1.25],[-0.28,-1.55],[0.28,-1.55],[0.8,-1.25]]) P_(cyl(0.3,0.3,0.06,10),0x15171f,T(px+dx,gy+0.04,pz+dz));
+    for(let i=0;i<6;i++){ const t=i/6, x=px+s*(-0.2+Math.sin(t*3)*0.5)-s*t*1.6, z=pz-1.9-t*3.6; CUR.B.add(rbox(0.22,0.05,0.75,0.02,1),MAT.glow,T(x,gy+0.05,z,s*0.3),{col:s<0?0xc77b3a:0x4fb3d9,shadow:false}); } } };
