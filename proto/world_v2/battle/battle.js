@@ -1985,7 +1985,7 @@ function boardOut(x,z){ return Math.max(Math.abs(x)-NC/2, Math.abs(z)-NR/2); }  
 function makeSky(){ return new THREE.Color(0x9fd8ef); }
 function initThree(){
   const cv=$id('cv');
-  renderer=new THREE.WebGLRenderer({canvas:cv, antialias:!IS_MOBILE, alpha:false, powerPreference:'high-performance'});
+  renderer=new THREE.WebGLRenderer({canvas:cv, antialias:!IS_MOBILE&&!noGpu(), alpha:false, powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio||1, IS_MOBILE?1.5:2));
   renderer.toneMapping=THREE.NoToneMapping;
   renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -2033,6 +2033,7 @@ function fitView(){   // 3Dの場: カメラは VIEW.camTick が決める(回せ
   const tb=$id('topbar'); const topPx=(tb&&tb.offsetParent&&tb.innerHTML)?tb.offsetHeight:0; camBtnPlace(topPx);
   camera.clearViewOffset(); camera.fov=36; camera.aspect=cw/ch; camera.updateProjectionMatrix(); _camDist=VIEW.camTick(cw,ch);
   if(scene.fog){ const fk=VIEW.fogK||1; scene.fog.near=Math.max(16,_camDist*1.5)*fk; scene.fog.far=Math.max(70,_camDist*4.5)*fk; } }
+let _ngpu=null; function noGpu(){ if(_ngpu===null){ _ngpu=false; try{ const g=document.createElement('canvas').getContext('webgl'), e=g.getExtension('WEBGL_debug_renderer_info'); _ngpu=/Basic Render|SwiftShader|llvmpipe|Software/i.test(String(e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'')); const x=g.getExtension('WEBGL_lose_context'); if(x) x.loseContext(); }catch(err){} } return _ngpu; }   // 2026-12-27 絵の部品(GPU)が働いていないPCか
 function fit(){
   { const hud=$id('hud'), on=!!(state&&(state.phase==='battle'||state.phase==='end')); if(hud && hud._on!==on){ hud._on=on; hud.style.display=on?'':'none'; } }
   if(VIEW&&VIEW.camTick){ fitView(); return; }
