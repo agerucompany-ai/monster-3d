@@ -8,6 +8,7 @@ WHO={'ヤマト':'hero','エリー':'elly','アレク':'alek','リュウ':'hao',
 FACE='normal smile surprised serious sad angry'.split();TODS='morning noon evening night dawn'.split()
 BAN=re.compile('三国志|赤壁|軍師|テロアーノ|スチームバイト|ピーグル|コグリフ|トマ')
 SC={};TOD={};ART={};SRC={};n=0;V='20261227d'
+VX={'anime_cn41_18_2a':'20261228b','anime_cn41_18_2b':'20261228b'}   # 2026-12-28 場面を分けて、同じ名前で中身が変わった絵(キャッシュよけ)
 for f in sorted(glob.glob(H+'/cn41_src/ep*.txt')):
     ep=os.path.basename(f)[2:4];k=None
     for ln,x in enumerate(open(f,encoding='utf-8').read().split('\n'),1):
@@ -35,7 +36,7 @@ for f in sorted(glob.glob(H+'/cn41_src/ep*.txt')):
         if len(t)>64:print('長い',k,len(t),t)
         if art:
             a=f"anime_cn41_{k[4:]}{'abcdefghijkmnopqrstuvxyz'[nart]}";nart+=1;SRC[a]=art
-            ART[a]={'at':len(L),'has':','.join(sorted(set(WHO.values()))),'v':V}
+            ART[a]={'at':len(L),'has':','.join(sorted(set(WHO.values()))),'v':VX.get(a,V)}
             if not t:sys.exit(f'{f}:{ln} 絵の行には語りがいる')
         o=({'w':WHO[who]} if who in WHO else {'w':'x','n':who}) if who else {'w':None}
         o['t']=t
