@@ -1,0 +1,14 @@
+# 試し用ページ greece_town_cn41.html を作る(本番の greece_town.html・本番のセーブには触らない)。 python story/cn41_preview.py <何話まで>
+import os,re,sys
+P=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));N=int(sys.argv[1])
+h=open(P+'/greece_town.html',encoding='utf-8',newline='').read()
+for a in("w2_save_v1","w2_save_test_v1","w2_save_cn40_v1","'w2_slot'"):
+    assert a in h,a
+    h=h.replace(a,a.replace('w2_','w2cn41_'))
+h=h.replace('<head>','<head><meta name="robots" content="noindex">',1)
+btn=''.join(f'<button data-ep="{i}">第{i}話から</button>' for i in range(1,N+1))
+h=h.replace('</body>','''<div id="cn41St" style="position:fixed;inset:0;z-index:99999;background:#17263f;color:#fff;display:flex;flex-direction:column;align-items:center;gap:12px;overflow:auto;padding:28px 16px;font:700 18px/1.5 sans-serif"><div style="font-size:22px">中国編　試し遊び</div><div id="cn41B" style="display:none;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:min(92vw,560px)">'''+btn+'''</div><div id="cn41W">読みこみ中…</div></div>
+<style>#cn41B button{padding:16px 8px;border-radius:14px;border:0;background:#f2b13c;color:#17263f;font:inherit}</style>
+<script>(()=>{ const S=document.getElementById('cn41St'),B=document.getElementById('cn41B'),W=document.getElementById('cn41W'); const iv=setInterval(()=>{ if(window.CN_DBG&&CN_DBG.jump&&window.Progress&&Progress.state){ clearInterval(iv); setTimeout(()=>{ W.style.display='none'; B.style.display='grid'; },1500); } },300);
+B.onclick=async e=>{ const n=+e.target.dataset.ep; if(!n) return; B.style.display='none'; W.style.display=''; try{ const t=document.querySelector('#title,.title'); await CN_DBG.jump(n); }catch(err){ W.textContent='始められませんでした '+err.message; return; } S.remove(); }; })();</script></body>''',1)
+open(P+'/greece_town_cn41.html','w',encoding='utf-8',newline='').write(h);print(len(h))
