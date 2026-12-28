@@ -846,6 +846,8 @@ SPOT_RULE.cn_stele=f=>(()=>cnPz('cn_stele'));
 { const _t=cnTarget; cnTarget=function(){ const s=cnOn()?cnCur():null; if(s&&s.hide&&s.map===MAP) return null; return _t(); }; }   // 迷路の中は、行き先の印を出さない(答えになってしまう)
 // 前の版(暗号が選ぶ窓・迷路が会話だけ)の途中の記録を引きつぐ(一度だけ・旗 cn42Mig): 前の版で済んだ所にあたる新しい段は済みにする
 function cnWalkMig(sv){ const f=sv&&sv.flags; if(!f||f.cn42Mig) return; f.cn42Mig=1; if(!f.ep30) return;
+  for(const t of CN_STEPS) if(f['c40_'+pad2(t.ep)]&&!f[t.id]){ f[t.id]=1; if(t.kind==='battle') f[t.id+'_b']=2; }   // 終わった話は、あとから足した段も済みに(足りないと その段まで戻される)
+  if(f.c40_16_q1&&f.c40_16_3) f.c40_16_5=1; if(f.c40_16_4){ f.c40_16_5=1; f.c40_16_g2=1; }   // 16話: 前は 夜の場面3のあとに門の暗号・地下の場面4
   if(f.c40_17_2){ f.c40_17_5=1; f.c40_17_6=1; }   // 前の場面2=分かれ道と覆面を助ける所まで
   if(f.c40_18_3){ f.c40_18_q3=1; f.c40_18_7=1; }   // 前の場面3=二体がほえて鐘が鳴る所まで
   if(f.c40_18_4){ f.c40_18_6b=1; f.c40_18_6b_b=2; f.c40_18_8=1; }   // 前の場面4=融合する所まで(ビャクガの勝負は無かった)
