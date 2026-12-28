@@ -2027,11 +2027,15 @@ function camPlace(dist, tz, polar){ camera.position.set(0, Math.sin(polar)*dist,
 function camBounds(){ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; for(const p of camFitPoints()){ _cfV.set(p[0],p[1],p[2]).project(camera); x0=Math.min(x0,_cfV.x); x1=Math.max(x1,_cfV.x); y0=Math.min(y0,_cfV.y); y1=Math.max(y1,_cfV.y); } return {x0,x1,y0,y1}; }
 const _sideMQ=(typeof window!=='undefined'&&window.matchMedia)?window.matchMedia('(orientation:landscape) and (max-height:540px)'):null;
 function sideLayout(){ return !!(_sideMQ&&_sideMQ.matches); }   // 横向きのスマホ(CSS の @media と同じ条件)
-function fitView(){ if(ROOT&&!ROOT.classList.contains('v3')) ROOT.classList.add('v3');   // 3Dの場: カメラは VIEW.camTick が決める(回せる・寄る・横から映す)
+// 2026-12-28 オーナー「バトルマップ上がなくなって良くなった。待機とか戻るとかもマップの上に置いて下も画面ギリギリまで広げよ」: 3Dの場の勝負は 盤の絵を画面いっぱいにして、選んだ子・技・待機は その上に浮かべる(.flt)。
+//   ボタンにかくれないよう、盤は ボタンのぶん(FLT.b=下 / FLT.r=横向きのスマホの右)だけ寄せて映す(battle3d/arena.js の PAD)。盤が跳ねないように この幅は中身で変えない
+function fltOn(){ return !!(VIEW&&VIEW.camTick&&state&&(state.phase==='battle'||state.phase==='end')); }
+function fltPad(cw,ch){ if(!fltOn()||BT.lead) return {b:0,r:0}; if(sideLayout()) return {b:0,r:Math.round(Math.min(cw*0.34,300))}; if(cw>=900) return {b:64,r:0}; return {b:Math.round(Math.min(150,ch*0.19)),r:0}; }
+function fitView(){ if(ROOT&&!ROOT.classList.contains('v3')) ROOT.classList.add('v3'); { const on=fltOn(); if(ROOT&&ROOT._flt!==on){ ROOT._flt=on; ROOT.classList.toggle('flt',on); } }   // 3Dの場: カメラは VIEW.camTick が決める(回せる・寄る・横から映す)
   const cv=renderer.domElement; const cw=cv.clientWidth, ch=cv.clientHeight; darkSync(); if(cw===0||ch===0) return; if(cw!==_cw||ch!==_ch){ renderer.setSize(cw,ch,false); _cw=cw;_ch=ch; }
   const pb=(state&&state.phase==='place')?$id('placeBar'):null; const side=sideLayout(); if(ROOT){ const sp=!!(side&&pb); if(ROOT._sp!==sp){ ROOT._sp=sp; ROOT.classList.toggle('mb-sidePlace',sp); } }
   const tb=$id('topbar'); const topPx=(tb&&tb.offsetParent&&tb.innerHTML)?tb.offsetHeight:0; camBtnPlace(topPx);
-  camera.clearViewOffset(); camera.fov=36; camera.aspect=cw/ch; camera.updateProjectionMatrix(); _camDist=VIEW.camTick(cw,ch);
+  camera.clearViewOffset(); camera.fov=36; camera.aspect=cw/ch; camera.updateProjectionMatrix(); VIEW.pad=fltPad(cw,ch); _camDist=VIEW.camTick(cw,ch);
   if(scene.fog){ const fk=VIEW.fogK||1; scene.fog.near=Math.max(16,_camDist*1.5)*fk; scene.fog.far=Math.max(70,_camDist*4.5)*fk; } }
 let _ngpu=null; function noGpu(){ if(_ngpu===null){ _ngpu=false; try{ const g=document.createElement('canvas').getContext('webgl'), e=g.getExtension('WEBGL_debug_renderer_info'); _ngpu=/Basic Render|SwiftShader|llvmpipe|Software/i.test(String(e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'')); const x=g.getExtension('WEBGL_lose_context'); if(x) x.loseContext(); }catch(err){} } return _ngpu; }   // 2026-12-27 絵の部品(GPU)が働いていないPCか
 function fit(){
@@ -5366,6 +5370,7 @@ function updateUI(){ if(BT.headless) return;
       +(note?`<br><span style="color:#7be0a0;font-size:11px">${note}</span>`:'')+`</div>`;
     if(V2ON()) sd.innerHTML = `<img src="${IMG[sel.mid]}"><div><b style="color:#ffd86b">${sel.leader?LMK():''}${m.name}</b>${terrChip(sel)}${T3()?seriesBadges(sel.mid):''} <span class="muted">${typeBadges(m)}・${DAN[m.level]}・${rkStr(sel)}</span> ${gStr}<br>`
       +`<span class="muted">HP ${sel.hp}/${sel.maxhp}・攻撃 ${Math.round(m.atk*(sel.atkX||1))}・防御 ${Math.round((m.def||0)*rankX(sel.rank||1))}・素早さ ${Math.round(spdOf(sel))}・移動 ${effMove(sel)}</span>${statusChips(sel)}</div>`;
+    if(V2ON()&&fltOn()) sd.innerHTML = `<img src="${IMG[sel.mid]}"><div><b style="color:#ffd86b">${sel.leader?LMK():''}${m.name}</b> ${typeBadges(m)}${terrChip(sel)} <span class="muted">${rkStr(sel)}</span><br><span class="muted">HP <b style="color:#fff">${sel.hp}</b>/${sel.maxhp}・移動 ${effMove(sel)}</span> ${gStr}${statusChips(sel)}</div>`;
     if(selMode==='feed'){   // 2026-10-30 店の肉: 肉を選んで 野生の子をタップ
       const row=document.createElement('div'); row.className='mvgrid';
       for(const k of MEAT_KEYS){ const n=STORY.items[k]||0; if(n<=0) continue; const b=mkbt(`${IC(k)}${MEAT[k].n}×${n}`,'evo'+(BT.meatSel===k?' on':''),true,()=>{ BT.meatSel=k; updateUI(); }); row.appendChild(b); }
@@ -5441,13 +5446,14 @@ function updateUI(){ if(BT.headless) return;
         if(sel.acted){ ok=false; why='(行動済)'; }
         else if(evoThisTurn(sel)){ ok=false; why='(次の番から)'; }
         else if(!gaugeReady(sel)){ ok=false; why=`(闘気${gaugeOf(sel)}/${evoNeed(sel)}・${m.level===1?'まん中の3列':'相手の陣'}に入っても進化)`; }
+        if(!ok&&fltOn()&&!gaugeReady(sel)) why=` ${gaugeOf(sel)}/${evoNeed(sel)}`;
         ac.appendChild(mkbt(`${IC('evolve')}進化→${nm.name}${why}`,'evo'+(ok&&BT.guide&&BT.guide.evo?' guide':''), ok, ()=>setMode('evolve')));
       }
       appendFuseBtns();
       ac.appendChild(mkbt(IC('cancel')+'解除','',true,clearSel));
     }
   } else {
-    sd.innerHTML = (V2ON()&&BT.tileInfo) ? tileInfoHTML(BT.tileInfo.r, BT.tileInfo.c) : (BT.auto?'':rosterHTML());
+    sd.innerHTML = (V2ON()&&BT.tileInfo) ? tileInfoHTML(BT.tileInfo.r, BT.tileInfo.c) : (BT.auto||fltOn()?'':rosterHTML());
     sd.querySelectorAll('[data-ru]').forEach(b=>{ b.onclick=()=>{ if(state.cur!==0||BT.auto) return; const u=state.units[b.dataset.ru]; if(u) selectUnit(u); }; });   // 2026-11-08 未選択の時は自分の子の一覧(絵・名前・体力)。タップで選ぶ
   }
   // 下段：待った・降参・ターン終了
@@ -5470,12 +5476,17 @@ function updateUI(){ if(BT.headless) return;
 function hudHold(){ if(BT.headless||!state) return; const hud=$id('hud'); if(!hud) return;
   const key=innerWidth+'x'+innerHeight; if(hudHold._k!==key){ hudHold._k=key; hudHold._h=0; hud.style.minHeight=''; if(!hudHold._pm) hudHold._need=true; }
   if(state.phase!=='battle'){ return; }
+  if(fltOn()){ if(hud.style.minHeight) hud.style.minHeight=''; hudFloat(); return; }
   const vm=(VIEW&&VIEW.hudMin)?VIEW.hudMin():0;   // 2026-12-24 3Dの場: 下の欄は 技の小窓(battle3d/arena.js)が入る高さより低くしない。オートでも同じ高さ(盤の大きさが変わらない)
   if(BT.auto&&vm){ hud.style.minHeight=Math.max(vm,hudHold._h||0)+'px'; hudHold._need=true; return; }
   if(BT.auto){ if(hudHold._h||hud.style.minHeight){ hudHold._h=0; hud.style.minHeight=''; } hudHold._need=true; return; }   // オートの間は 帯を小さく(盤を大きく)。手動にもどした時に もう一度測る
   if(hudHold._need && !hudHold._pm){ hudHold._need=false; hudPremeasure(); return; }
   hud.style.minHeight=''; const h=hud.offsetHeight; if(Math.max(h,vm)>(hudHold._h||0)+1) hudHold._h=Math.min(Math.max(h,vm), Math.round(innerHeight*0.46));
   if(hudHold._h){ hud.style.minHeight=hudHold._h+'px'; const mr=hud.querySelector('.mainrow'); if(mr) mr.style.marginTop=Math.max(2, hudHold._h-h+2)+'px'; } }   // 待った・ターン終了の段は いつも帯のいちばん下(押す所が動かない)
+// 浮かせた時の並べ方: いちばん下の1段に [待った][もどる・解除][待機]。使えない合体・進化は短く。技を選んでいる間は 選んだ子の札を出さない
+function hudFloat(){ const hud=$id('hud'), ac=$id('actions'), sd=$id('sel'); const mr=ac.querySelector('.mainrow'); if(!mr) return;
+  const auto=!!BT.auto; hud.classList.toggle('au',auto); hud.classList.toggle('tk',selMode==='attack'); sd.style.display=(!sel||selMode==='attack'||selMode==='combo'||selMode==='feed')&&!(!sel&&BT.tileInfo)?'none':'';
+  const end=mr.lastElementChild; const back=[...ac.children].filter(b=>b.tagName==='BUTTON'&&/^(解除|移動にもどる|もどる)$/.test(b.textContent.trim())); if(back.length>1) back.pop().remove(); /* 「移動にもどる」と「解除」の両方がある時は もどる1つに */ for(const q of ac.querySelectorAll('.mvu')) if(q.textContent.trim()==='∞') q.style.display='none'; for(const b of back){ if(b.textContent.trim()==='移動にもどる') setIc(b,IC('undo')+'もどる'); mr.insertBefore(b,end); } }
 function rosterHTML(){ const L=alive(0).filter(u=>u.r>=0).sort((a,b)=>(b.leader?1:0)-(a.leader?1:0));
   return '<div class="rost">'+L.map(u=>{ const m=mon(u), r=Math.max(0,Math.min(1,u.hp/u.maxhp)); return `<button class="rc${u.acted?' done':''}" data-ru="${u.uid}"><img src="${IMG[u.mid]}" alt=""><span class="rn">${u.leader?LMK():''}${m.name}</span><span class="rb"><span class="rt"><i style="width:${Math.round(r*100)}%;background:${r>0.5?'#4fc46a':(r>0.25?'#e0b040':'#e05040')}"></i></span><b>${Math.ceil(Math.max(0,u.hp))}</b></span></button>`; }).join('')+'</div>'; }
 function hudReset(){ hudHold._h=0; hudHold._k=null; hudHold._need=true; const hud=$id('hud'); if(hud) hud.style.minHeight=''; }
@@ -6180,7 +6191,7 @@ function cmbBanner(c, q){ if(BT.headless||!ROOT) return; if(!_cmbCi||!_cmbCi.isC
   { const nm=_cmbCi.querySelector('.cb-nm'); nm.style.fontSize='min(clamp(22px,5.2vh,40px),calc((100vw - 2*min(84px,16vh) - 50px)/'+(c.name.length*1.06).toFixed(2)+'))'; if(!c.yomi) nm.style.paddingTop='0'; }   /* 長い名前でも 2体の絵が画面に入る */ _cmbCi.className=''; void _cmbCi.offsetWidth; _cmbCi.className='on'+(q.owner===1?' foe':'');
   // 2026-12-23 帯が 当たる所(演出)にかぶらないよう、ねらう相手から遠いほう(盤の上か下)に出す
   _cmbCi.style.top=''; try{ const cv=renderer.domElement.getBoundingClientRect(), rt=ROOT.getBoundingClientRect(), bd={top:rt.top+_cmbCi.offsetTop,height:_cmbCi.offsetHeight} /* 出はじめは縮んでいる(scaleY)ので 動きの前の大きさで測る */, y=(r,cc)=>{ const w=cell2world(r,cc); return cv.top+(1-new THREE.Vector3(w.x,cellH(r,cc)+0.9,w.z).project(camera).y)/2*cv.height; };
-    const f=q.t?y(q.t.r,q.t.c):(y(q.a.r,q.a.c)+y(q.b.r,q.b.c))/2, land=innerWidth>innerHeight, bot=cv.bottom-bd.height-6-(VIEW?Math.round(innerHeight*0.07):0); /* 2026-12-25 差しこみの小窓(battle3d/arena.js)に 技名の帯をかぶせない */ if(!(VIEW&&land)&&bd.height>0&&bot>bd.top&&Math.abs(bot+bd.height/2-f)>Math.abs(bd.top+bd.height/2-f)) _cmbCi.style.top=(bot-rt.top)+'px'; }catch(e){}
+    const f=q.t?y(q.t.r,q.t.c):(y(q.a.r,q.a.c)+y(q.b.r,q.b.c))/2, land=innerWidth>innerHeight, bot=cv.bottom-bd.height-6-(VIEW?Math.round(innerHeight*0.07)+((VIEW.pad&&VIEW.pad.b)||0):0); /* 2026-12-25 差しこみの小窓(battle3d/arena.js)に 技名の帯をかぶせない */ if(!(VIEW&&land)&&bd.height>0&&bot>bd.top&&Math.abs(bot+bd.height/2-f)>Math.abs(bd.top+bd.height/2-f)) _cmbCi.style.top=(bot-rt.top)+'px'; }catch(e){}
   clearTimeout(_cmbCiT); _cmbCiT=setTimeout(()=>{ if(_cmbCi) _cmbCi.className=''; }, 1700/SPD()); }
 const CMB_TCH_HEX={burn:0xff7a1a, ice:0x8adfff, water:0x3aa8ff, dry:0xffffff, grow:0x5fd05a, gloom:0xa050ff, lava:0xff5010, snow:0xeef5fa, pit:0xd09a50, raise:0xd09a50, clear:0xfff2a0, flat:0xd8ff8a, crack:0x8adfff};
 // 合体攻撃の間、数字・撃破・お知らせを溜めておき、当たる時(q.hitAt=FX.combo が決める)に出す
@@ -6912,6 +6923,26 @@ const CSS=`
 #mb-cutin .ci3Hole{position:absolute;display:none;pointer-events:none;box-shadow:0 0 0 300vmax rgba(2,4,10,.62)}
 #mb-cutin.m3 .ci3Hole{display:block}
 #mb-cutin.m3.k-sp .ci3Hole{box-shadow:0 0 0 300vmax rgba(2,4,10,.82)}
+#mbRoot.v3.flt #mb-hud{position:absolute;left:0;right:0;bottom:0;top:auto;width:auto;height:auto;max-height:62%;overflow:visible;flex:none;display:block;background:none;border:0;box-shadow:none;pointer-events:none;z-index:18;padding:0 calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
+#mbRoot.v3.flt #mb-sel{display:inline-flex;max-width:100%;min-height:0;gap:7px;padding:3px 10px 3px 4px;border-radius:12px;background:rgba(10,13,24,.62);font-size:12px;line-height:1.35;flex-wrap:nowrap}
+#mbRoot.v3.flt #mb-sel:empty{display:none}
+#mbRoot.v3.flt #mb-sel>img{width:34px;height:34px;border-width:1px;border-radius:8px;background:none}
+#mbRoot.v3.flt #mb-actions{margin-top:5px;gap:5px}
+#mbRoot.v3.flt #mb-actions .bt{pointer-events:auto;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+#mbRoot.v3.flt #mb-actions .bt:disabled{background:rgba(24,29,44,.72)}
+#mbRoot.v3.flt #mb-actions .bt.cbb.off .cbm{display:none}
+#mbRoot.v3.flt #mb-actions .mvgrid{margin-bottom:0;display:flex;flex-wrap:wrap}#mbRoot.v3.flt #mb-actions .mvgrid .bt.mvb{flex:1 1 150px;max-width:calc(50% - 2px);min-width:0}#mbRoot.v3.flt #mb-actions .mvgrid .mvn{letter-spacing:-.06em}
+#mbRoot.v3.flt #mb-actions .mvgrid .bt.mvb{grid-column:auto;padding:2px 4px 2px 5px;font-size:12px}
+#mbRoot.v3.flt #mb-actions .mvgrid .bt.mvb .mvs,#mbRoot.v3.flt #mb-actions .mvgrid .bt.mvb .mvk,#mbRoot.v3.flt #mb-actions .mvgrid .bt.mvb .mvu{font-size:11px}
+#mbRoot.v3.flt #mb-actions .mvgrid .mvdots{display:none}#mbRoot.v3.flt #mb-actions .mvgrid .bt.mvb.kM .mvt{padding-right:0}
+#mbRoot.v3.flt #mb-actions>.bt.fuse{font-size:12px;padding:6px 9px;min-height:38px}
+#mbRoot.v3.flt #mb-hud.tk #mb-actions>.bt.cbb.off{display:none}
+#mbRoot.v3.flt #mb-actions .mvgrid .bt{background:linear-gradient(180deg,rgba(50,61,92,.94),rgba(34,43,68,.94))}#mbRoot.v3.flt #mb-actions .mvgrid .bt.on{background:linear-gradient(180deg,#2f6fd0,#22468a)}#mbRoot.v3.flt #mb-actions .mvgrid .bt:disabled{background:rgba(24,29,44,.78)}
+#mbRoot.v3.flt #mb-actions .tinfo{padding:4px 10px;border-radius:12px;background:rgba(10,13,24,.62)}
+#mbRoot.v3.flt #mb-actions .mainrow{margin-top:0!important}
+#mbRoot.v3.flt #mb-hud.au #mb-actions{display:none}
+#mbRoot.v3 #mb-placeBar{background:linear-gradient(180deg,rgba(8,10,16,.45),rgba(8,10,16,.8));border-top:0}
+@media (min-width:900px) and (min-height:541px){#mbRoot.v3.flt #mb-hud{display:flex;align-items:flex-end;justify-content:center;gap:10px}#mbRoot.v3.flt #mb-sel{flex:0 0 auto}#mbRoot.v3.flt #mb-actions{flex:0 1 auto;margin-top:0;align-items:flex-end;justify-content:center}#mbRoot.v3.flt #mb-actions .mainrow{flex:0 0 auto;width:auto;min-width:300px}#mbRoot.v3.flt #mb-actions .mvgrid{flex:1 1 560px;width:560px}}
 /* 2026-12-12 オーナー「ゲームを横向きでプレイするとき…色々あるので修正して」: 横向きのスマホ(高さ540px まで)は、下の帯(選んだ子・技・待機／配置の札)を右の柱にして、盤を画面の高さいっぱいに出す。
    前は下の帯が画面の半分を取り、盤が上下120px(配置の時は65px)の帯になって、マスが指で押せない大きさだった。縦向き・PC の見え方は変えない */
 @media (orientation:landscape) and (max-height:540px){
@@ -6932,6 +6963,11 @@ const CSS=`
 #mb-placeRow{flex-wrap:wrap;overflow-x:visible}
 #mbRoot .rost{grid-template-columns:repeat(2,minmax(0,1fr))}
 #mb-menuBox{display:grid;grid-template-columns:1fr 1fr;align-items:center;width:min(540px,calc(100% - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)))}
+#mbRoot.v3.flt{--hw:0px}
+#mbRoot.v3.flt #mb-hud{left:auto;width:min(calc(34vw + 8px + env(safe-area-inset-right)),calc(308px + env(safe-area-inset-right)));max-height:78%;padding-left:0}
+#mbRoot.v3.flt #mb-cv{width:100%}
+#mbRoot.v3.flt #mb-actions .mvgrid .bt.mvb{flex-basis:130px}
+#mbRoot.v3.flt #mb-topbar{right:0}#mbRoot.v3.flt #mb-camAll{right:calc(8px + env(safe-area-inset-right,0px))}
 }
 `;
 const DOM=`<div id="mb-wrap"><canvas id="mb-cv"></canvas><div id="mb-hud"><div id="mb-sel"></div><div id="mb-actions"></div></div></div>
