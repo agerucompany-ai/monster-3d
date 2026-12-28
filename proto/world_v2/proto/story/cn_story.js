@@ -910,9 +910,29 @@ function cnAlekTick(snap){ const on=cnHeroWant()==='elly'&&CN_HERO.cur==='elly'&
 function cnStandInit(){ if(!MONS) return; for(const m of MONS){ const o=m.o; if(!o||!o.stand||m._st) continue; m._st=1; m.yaw=(o.rot||0)*DEG; m.r=Math.min(1.6,0.3+o.h*0.3); } cnStandTick(); }
 function cnStandTick(){ if(!MONS||!D) return; const st=storyOn(), f=GF();
   for(const m of MONS){ const o=m.o; if(!o||!o.stand) continue; if(!m._st){ m._st=1; m.yaw=(o.rot||0)*DEG; m.r=Math.min(1.6,0.3+o.h*0.3); }
+    if(o.side){ if(o.x0==null){ o.x0=o.x; o.z0=o.z; } const sd=st&&!!f[o.side[2]], wx=sd?o.side[0]:o.x0, wz=sd?o.side[1]:o.z0; if(o.x!==wx||o.z!==wz){ o.x=wx; o.z=wz; m.x=m.tx=wx; m.z=m.tz=wz; } }   /* 勝ったあとは 道の横へどく */
     if(!st) continue;   // 試しの遊び: ふつうの古代テリオンと同じ(さわると勝負)
     if(f[o.trial]){ if(!m.wild){ m.wild=true; m.st='idle'; m.t=1; } m.rematch=true; }
     else { m.wild=false; m.rematch=false; m.st='still'; if(m.inst&&typeof HERO.x==='number'){ const d=Math.hypot(HERO.x-m.x,HERO.z-m.z); if(d<60&&d>3.2) m.yaw+=angD(Math.atan2(HERO.x-m.x,HERO.z-m.z),m.yaw)*0.12; } } } }
+// ---- 雪の地図(地図の snowLook: 北の城・城あと・雪の山)の光と粉雪 ----
+//  地面の雪の色は本体の地面の影つけ(uSnowG)。ここは 時刻の光を青白く(朝・夕方の だいだい色で雪が砂に見えるのを直す。白とびしないよう明るさは少し下げる)。ほかの地図は変えない
+const cnMixHex=(a,b,k)=>'#'+col3(a).lerp(col3(b),k).getHexString();
+{ const _tv=todVals; todVals=function(p){ try{ if(typeof D!=='undefined'&&D&&D.snowLook&&p&&p.gain){ const dark=(p.sunI||1)<0.6;   /* 夜・夜明け */
+      p=Object.assign({},p,{sunC:cnMixHex(p.sunC,'#f6f8ff',dark?0.3:0.55),hS:cnMixHex(p.hS,dark?'#8ea4d6':'#eef3fb',0.6),hG:cnMixHex(p.hG,dark?'#5a6e9c':'#bccbe2',0.8),fog:cnMixHex(p.fog,dark?'#2a3a5c':'#e6eef7',0.6),hor:cnMixHex(p.hor,'#e8f0f8',dark?0.1:0.55),
+        hI:(p.hI||0.46)*(dark?1.25:1.06),expo:(p.expo||1)*(dark?1.12:(p.expo>1?0.72:((p.hazeK||0.3)<0.3?1.04:0.95))),win:(p.win||0)*0.12,gain:[Math.min(p.gain[0],1.0)*0.99,Math.min(p.gain[1],1.0),Math.max(p.gain[2],1.0)*1.01],sat:(p.sat||1)*0.9,bloom:(p.bloom||0.2)*0.6}); } }catch(e){} return _tv(p); }; }
+let CN_SNOW=null;
+function cnSnowFrame(){ requestAnimationFrame(cnSnowFrame); try{ const on=typeof D!=='undefined'&&D&&D.snowLook&&typeof HERO.x==='number';
+  if(!on){ if(CN_SNOW&&CN_SNOW.visible) CN_SNOW.visible=false; return; }
+  if(!CN_SNOW){ CN_SNOW=makePoints(IS_MOBILE?90:170,0,{box:[34,11,34],size:0.085,map:TEX.mote,alpha:0.9,c:['#ffffff','#eef4fb','#ffffff']}); CN_SNOW.material.uniforms.uWind.value.set(0.35,0,0.18); CN_SNOW.frustumCulled=false; CN_SNOW.renderOrder=6; scene.add(CN_SNOW); }
+  CN_SNOW.visible=true; if(PETALS){ CN_SNOW.material.uniforms.uScale.value=PETALS.material.uniforms.uScale.value; PETALS.visible=false; }
+  CN_SNOW.material.uniforms.uCen.value.set(CAM.tx,HERO.y+3.5,CAM.tz); }catch(e){} }
+requestAnimationFrame(cnSnowFrame);
+// ---- 立っている子に近づいたら、カメラを少し引く(縦の画面は横幅が約8mしか写らないので、大きな子が画面に入るように) ----
+const CN_WIDE={k:1};
+{ const _cd=camDist; camDist=function(){ return _cd()*CN_WIDE.k; }; }
+function cnWideTick(){ let want=1; try{ if(MONS&&D&&typeof HERO.x==='number'&&!ENC){ for(const m of MONS){ if(!m.o||!m.o.stand||!m.inst) continue; const d=Math.hypot(HERO.x-m.x,HERO.z-m.z); if(d<17) want=Math.max(want,1+(camera.aspect<1?0.6:0.22)*Math.min(1,(17-d)/6)); } } }catch(e){}
+  CN_WIDE.k+=(want-CN_WIDE.k)*0.12; if(Math.abs(CN_WIDE.k-1)<0.004&&want===1) CN_WIDE.k=1; }
+setInterval(cnWideTick,50);
 // ---- 門のとびら・通れない所・落ちた床 ----
 const CN_GB={D:null,grp:null,doors:[],hole:null,last:null,tt:0};
 function cnGbOpenAll(){ return !storyOn(); }
@@ -1024,5 +1044,5 @@ function cnGenbuMig(sv){ const f=sv&&sv.flags; if(!f||!f.ep30||f.c40_40) return;
   let cur=null; for(const s of CN_STEPS) if(!f[s.id]){ cur=s; break; }
   if(cur&&(cur.ep===20||cur.ep===21)&&cur.id!=='c40_20_g0'&&String(cur.map).startsWith('cn_genbu')&&sv.map!==cur.map){ const p=CN_GB_POS[cur.id]||[2,74]; sv.map=cur.map; sv.x=p[0]; sv.z=p[1]; sv.yaw=Math.PI; if(sv.viewQ) delete sv.viewQ[cur.map]; } }
 { const _mg=cnMigrate; cnMigrate=function(sv){ _mg(sv); try{ cnFill(sv.flags); cnGenbuMig(sv); }catch(e){ console.warn('cnGenbuMig',e&&e.message); } }; }
-window.CN_GBDBG={ tod:t=>setTime(t,true), flag:k=>{ flag(k); }, hero:()=>CN_HERO.cur, alek:()=>CN_ALEK&&[+CN_ALEK.x.toFixed(1),+CN_ALEK.z.toFixed(1),!!CN_ALEK.rig], doors:()=>CN_GB.doors.map(L=>[L.d.id,+L.k.toFixed(2)]), hole:()=>!!(CN_GB.hole&&CN_GB.hole.m.visible), blocked:(x,z)=>!!cnGbBlocked(x,z), travel:(k,o)=>cnTravel(CN_TRIP[k],o).then(h=>{ if(h&&!(o&&o.keep)) h.close(); return !!h; }), trips:CN_TRIP,
+window.CN_GBDBG={ tod:t=>setTime(t,true), wide:()=>CN_WIDE.k, snow:()=>!!(CN_SNOW&&CN_SNOW.visible), flag:k=>{ flag(k); }, hero:()=>CN_HERO.cur, alek:()=>CN_ALEK&&[+CN_ALEK.x.toFixed(1),+CN_ALEK.z.toFixed(1),!!CN_ALEK.rig], doors:()=>CN_GB.doors.map(L=>[L.d.id,+L.k.toFixed(2)]), hole:()=>!!(CN_GB.hole&&CN_GB.hole.m.visible), blocked:(x,z)=>!!cnGbBlocked(x,z), travel:(k,o)=>cnTravel(CN_TRIP[k],o).then(h=>{ if(h&&!(o&&o.keep)) h.close(); return !!h; }), trips:CN_TRIP,
   stand:()=>MONS.filter(m=>m.o&&m.o.stand).map(m=>({id:m.o.id,x:m.x,z:m.z,wild:m.wild,re:!!m.rematch,in:!!(m.inst&&m.inst.root.parent)})), fol:()=>FOL.map(f=>f.id) };

@@ -530,7 +530,7 @@ const TEX={ leaf:leafTex(), noise:tileNoise(IS_MOBILE?192:256), cobble:cobbleTex
   mote:radialTex([[0,'rgba(255,255,255,1)'],[0.25,'rgba(255,255,255,.7)'],[1,'rgba(255,255,255,0)']]), petal:petalTex() };
 
 // ---------------------------------------------------------------- 材質
-const U={ uT:{value:0}, uHero:{value:new THREE.Vector3(0,-99,0)}, uCam:{value:new THREE.Vector3(0,1e5,0)}, uCity:{value:0}, uCloud:{value:0.1}, uResY:{value:1000}, uWhite:{value:0} };   /* 2026-12-10 全話の通し点検: uCam=カメラの位置。主人公の手前の切り抜きは three の cameraPosition を使っていたが、three(r128)は Lambert の材質には cameraPosition を渡さない(いつも 0,0,0)。そのため「地図の原点→ヤマト」の線で切り抜かれ、木の下・建物のうしろに入るとヤマトが見えないまま、関係ない木に輪の形の切れ目が出ていた(オーナー「草や木で主人公が隠れる」) → カメラの位置を自前で渡す */   // uWhite=白い漆喰の村(地図の D.white・2026-11-21)
+const U={ uT:{value:0}, uHero:{value:new THREE.Vector3(0,-99,0)}, uCam:{value:new THREE.Vector3(0,1e5,0)}, uCity:{value:0}, uCloud:{value:0.1}, uResY:{value:1000}, uWhite:{value:0}, uSnowG:{value:0} };   /* 2026-12-10 全話の通し点検: uCam=カメラの位置。主人公の手前の切り抜きは three の cameraPosition を使っていたが、three(r128)は Lambert の材質には cameraPosition を渡さない(いつも 0,0,0)。そのため「地図の原点→ヤマト」の線で切り抜かれ、木の下・建物のうしろに入るとヤマトが見えないまま、関係ない木に輪の形の切れ目が出ていた(オーナー「草や木で主人公が隠れる」) → カメラの位置を自前で渡す */   // uWhite=白い漆喰の村(地図の D.white・2026-11-21)
 function patchLit(m,key,o){ o=o||{};
   m.onBeforeCompile=sh=>{
     sh.uniforms.uT=U.uT; sh.uniforms.uHero=U.uHero;
@@ -593,10 +593,10 @@ const GTEX={}; (function(){ const L=new THREE.TextureLoader(); for(const k of ['
 const WHITE1=(()=>{ const t=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1,THREE.RGBAFormat); t.needsUpdate=true; return t; })();
 const GTINT=new THREE.Vector3(1,1,1), GROCK=new THREE.Vector4(1,1,1,0);   // GROCK=岩の地面の色(北欧編 2026-10-27: terrain.rockTint=[r,g,b,強さ]。灰色の花崗岩など)   // 地面の色味(マップごと: terrain.tint。迷宮は暗い石の床)
 function groundMat(ao,rect){ const m=new THREE.MeshLambertMaterial({vertexColors:true}); const UA={value:ao||WHITE1}, UR={value:rect||new THREE.Vector4(0,0,1,1)}, UP={value:ao&&ao._pm?1:0};
-  m.onBeforeCompile=sh=>{ m.userData.sh=sh; Object.assign(sh.uniforms,{tCob:{value:GTEX.cobble},tGr:{value:GTEX.grass},tDi:{value:GTEX.dirt},tSa:{value:GTEX.sand},tRo:{value:GTEX.rock},uNoi:{value:TEX.noise},uAO:UA,uAOR:UR,uPM:UP,uT:U.uT,uCloud:U.uCloud,uTint:{value:GTINT},uRockT:{value:GROCK},uWhiteG:U.uWhite});
+  m.onBeforeCompile=sh=>{ m.userData.sh=sh; Object.assign(sh.uniforms,{tCob:{value:GTEX.cobble},tGr:{value:GTEX.grass},tDi:{value:GTEX.dirt},tSa:{value:GTEX.sand},tRo:{value:GTEX.rock},uNoi:{value:TEX.noise},uAO:UA,uAOR:UR,uPM:UP,uT:U.uT,uCloud:U.uCloud,uTint:{value:GTINT},uRockT:{value:GROCK},uWhiteG:U.uWhite,uSnowG:U.uSnowG});
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aMix; attribute vec2 aMix2; varying vec4 vMix; varying vec3 vWp;')
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvMix=vec4(aMix,aMix2); vWp=(modelMatrix*vec4(transformed,1.0)).xyz;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tCob,tGr,tDi,tSa,tRo,uNoi,uAO; uniform vec4 uAOR; uniform float uPM; uniform float uT,uCloud; uniform float uWhiteG; uniform vec3 uTint; uniform vec4 uRockT; varying vec4 vMix; varying vec3 vWp;')
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tCob,tGr,tDi,tSa,tRo,uNoi,uAO; uniform vec4 uAOR; uniform float uPM; uniform float uT,uCloud; uniform float uWhiteG; uniform float uSnowG; uniform vec3 uTint; uniform vec4 uRockT; varying vec4 vMix; varying vec3 vWp;')
       .replace('#include <color_fragment>',`{ vec2 p=vWp.xz; float n1=texture2D(uNoi,p*0.023).r, n2=texture2D(uNoi,p*0.13).g, n0=texture2D(uNoi,p*0.0071+0.3).b;
         // 繰り返しを崩す: 2つの縮尺を混ぜる
         vec3 gr=mix(texture2D(tGr,p*0.31).rgb,texture2D(tGr,p*0.113+0.37).rgb,0.35+0.3*n1); gr*=vColor/vec3(0.616,0.706,0.388); gr*=0.9+0.2*n0;
@@ -610,6 +610,9 @@ function groundMat(ao,rect){ const m=new THREE.MeshLambertMaterial({vertexColors
         vec3 sa=texture2D(tSa,p*0.22).rgb; sa=mix(sa,vec3(dot(sa,vec3(0.33))),0.45)*vec3(1.08,1.03,0.92); sa=mix(sa,vec3(dot(sa,vec3(0.33)))*vec3(1.02,1.02,1.03)*1.18+0.06,uWhiteG);   /* 2026-11-21 白い村は板石も白っぽく */
         vec3 ro=texture2D(tRo,p*0.19).rgb; ro=mix(ro,vec3(dot(ro,vec3(0.333)))*uRockT.rgb,uRockT.w);
         if(uWhiteG>0.0){ float lc=dot(co,vec3(0.333)); co=mix(co,vec3(0.86,0.87,0.88)*mix(0.82,1.08,smoothstep(0.25,0.65,lc)),0.78*uWhiteG); float ld=dot(di,vec3(0.333)); di=mix(di,vec3(0.84,0.84,0.83)*mix(0.85,1.05,ld),0.6*uWhiteG); }   // 2026-11-21 白い村: 石畳を白い板石に
+        if(uSnowG>0.0){ float sl=dot(sa,vec3(0.333)); float dr=texture2D(uNoi,p*0.021+0.37).g; float wsk=texture2D(uNoi,vec2(p.x*0.02+p.y*0.035,p.y*0.14-p.x*0.05)).r; float spk=texture2D(uNoi,p*0.83+0.11).r;   /* 2026-12-28 オーナー側の点検「雪が雪に見えない(黄色〜茶色の砂)」: 雪の地図(地図の snowLook)は 地面を白〜うす青の雪に。吹きだまりの明暗・風の筋・きらめき。道(土)は 踏みかためた うすい灰青の雪 */
+          vec3 sn=vec3(0.965,0.98,1.0)*(0.83+0.20*sl); sn*=mix(vec3(0.89,0.925,0.985),vec3(1.02,1.02,1.015),smoothstep(0.30,0.72,dr)); sn*=mix(vec3(0.945,0.96,0.99),vec3(1.0),smoothstep(0.36,0.62,wsk)); sn+=vec3(0.04)*smoothstep(0.80,0.92,spk);
+          float dl=dot(di,vec3(0.333)); vec3 pk=vec3(0.74,0.79,0.87)*(0.80+0.45*dl)*mix(0.9,1.05,wsk); sa=mix(sa,sn,uSnowG); gr=mix(gr,sn,uSnowG); di=mix(di,pk,uSnowG); }
         // 高さで混ぜる(境目は石の目地や草の房から入れ替わる)
         { float hc0=dot(co,vec3(0.333)); float moss=smoothstep(0.55,0.78,texture2D(uNoi,p*0.045+0.71).r)*(1.0-smoothstep(0.62,0.74,hc0)); co=mix(co,gr*0.82,moss*0.75); }   // 目地の苔
         float hG=dot(gr,vec3(0.4))+n2*0.25, hC=dot(co,vec3(0.45)), hD=dot(di,vec3(0.3))+n2*0.3, hS=0.45+n2*0.2, hR=dot(ro,vec3(0.4));
@@ -623,7 +626,7 @@ function groundMat(ao,rect){ const m=new THREE.MeshLambertMaterial({vertexColors
         float cs=smoothstep(0.52,0.74,texture2D(uNoi,p*0.0062+vec2(uT*0.0034,uT*0.0017)).g); g*=1.0-uCloud*cs; g*=uTint;
         diffuseColor.rgb=g; }`)
       .replace('* getShadowMask()','* (0.32+0.68*getShadowMask())'); };
-  m.customProgramCacheKey=()=>'ground2'; m.userData.chunk=!!ao; return m; }
+  m.customProgramCacheKey=()=>'ground3'; m.userData.chunk=!!ao; return m; }
 MAT.ground=groundMat(null,null);
 MAT.ground0=(()=>{ const m=new THREE.MeshLambertMaterial({vertexColors:true});
   m.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,{uCob:{value:TEX.cobble},uNoi:{value:TEX.noise},uDirt:{value:col3('#d4bd92')},uT:U.uT,uCloud:U.uCloud});
@@ -3173,7 +3176,7 @@ function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false
 addEventListener('resize',resize);
 
 // ---------------------------------------------------------------- マップ(街と自然を分けて、そのマップの分だけ読む。出入口で暗転して切り替え)
-const REG_VER='20261228h';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
+const REG_VER='20261228i';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fadeEl=document.getElementById('fade'), objEl=document.getElementById('obj');
 /* 2026-12-18 点検: 地図を出る時に外す町の人・野生の子・仲間の体の、骨の動きの絵(体ごとに1枚)を捨てる(前は残り、地図を出入りするたびに増えた)。形と材質は使い回すので残す */
@@ -3195,7 +3198,7 @@ async function loadMap(id,at,pos){ const t0=performance.now();
   const nd=MAPC[id]||(MAPC[id]=await fetch('regions/'+id+'.json?v='+REG_VER).then(r=>r.json()));
   if(window.cnMapName) cnMapName(id,nd);
   clearMap(); D=nd; MAP=id; if(id==='oliva_hill'&&Array.isArray(D.areas)&&!D.areas.some(a=>a.n==='ヤニスの畑')) D.areas.unshift({n:'ヤニスの畑',c:[-3,96,6]});   /* 2026-12-16 プレイ係「5話 行き先の名前が『研究所あと』でガラスの丸屋根の建物に着く」: 丘の上のオリーブの並び(大きなオリーブの木の前)を「ヤニスの畑」と呼ぶ(地図の json は変えない) */
-  CFG.loadR=D.loadR||52; CFG.unloadR=D.unloadR||76; U.uWhite.value=(D.white!=null?+D.white:(id==='oliva_town'?1:0)); if(typeof TODN!=='undefined'&&TOD[TODN]&&typeof setTime==='function') try{ setTime(TODN,true); }catch(e){}   // 2026-11-21 オーナー「オリーヴァ村がアニメの白い感じと全然違う」
+  CFG.loadR=D.loadR||52; CFG.unloadR=D.unloadR||76; U.uWhite.value=(D.white!=null?+D.white:(id==='oliva_town'?1:0)); U.uSnowG.value=D.snowLook?1:0; if(typeof TODN!=='undefined'&&TOD[TODN]&&typeof setTime==='function') try{ setTime(TODN,true); }catch(e){}   // 2026-11-21 オーナー「オリーヴァ村がアニメの白い感じと全然違う」
   if(TESTMODE&&window.Progress&&Progress.state()){ const a=id.startsWith('cn_')?'china':id.startsWith('eg_')?'egypt':id.startsWith('nr_')?'norse':'greece'; if(Progress.arc()!==a) Progress.setArc(a); }   // 全部ためす: 編はマップから(開始の段・野生のレベルの既定)
   if(D.lv&&window.Progress) Progress.config.areas[id]=Object.assign({},Progress.config.areas[id]||{},{lv:D.lv},D.startStage?{startStage:D.startStage}:{});   // 野生のレベル帯はマップの lv(progress.js の config.areas)   // 読み込み半径はマップごと(アテネは見晴らしで遠くの神殿まで組み立てる)
   PATHS={un:D.paths.unpaved,town:D.paths.townPaved,stone:D.paths.stone.map(p=>prepPoly(p.p,p.w)),dirt:D.paths.dirt.map(p=>prepPoly(p.p,p.w)),sc:D.paths.stoneCircles,sr:D.paths.stoneRects,sa:D.paths.sandRects||null,rockAll:D.terrain.rockAll||0};
@@ -6213,9 +6216,29 @@ function cnAlekTick(snap){ const on=cnHeroWant()==='elly'&&CN_HERO.cur==='elly'&
 function cnStandInit(){ if(!MONS) return; for(const m of MONS){ const o=m.o; if(!o||!o.stand||m._st) continue; m._st=1; m.yaw=(o.rot||0)*DEG; m.r=Math.min(1.6,0.3+o.h*0.3); } cnStandTick(); }
 function cnStandTick(){ if(!MONS||!D) return; const st=storyOn(), f=GF();
   for(const m of MONS){ const o=m.o; if(!o||!o.stand) continue; if(!m._st){ m._st=1; m.yaw=(o.rot||0)*DEG; m.r=Math.min(1.6,0.3+o.h*0.3); }
+    if(o.side){ if(o.x0==null){ o.x0=o.x; o.z0=o.z; } const sd=st&&!!f[o.side[2]], wx=sd?o.side[0]:o.x0, wz=sd?o.side[1]:o.z0; if(o.x!==wx||o.z!==wz){ o.x=wx; o.z=wz; m.x=m.tx=wx; m.z=m.tz=wz; } }   /* 勝ったあとは 道の横へどく */
     if(!st) continue;   // 試しの遊び: ふつうの古代テリオンと同じ(さわると勝負)
     if(f[o.trial]){ if(!m.wild){ m.wild=true; m.st='idle'; m.t=1; } m.rematch=true; }
     else { m.wild=false; m.rematch=false; m.st='still'; if(m.inst&&typeof HERO.x==='number'){ const d=Math.hypot(HERO.x-m.x,HERO.z-m.z); if(d<60&&d>3.2) m.yaw+=angD(Math.atan2(HERO.x-m.x,HERO.z-m.z),m.yaw)*0.12; } } } }
+// ---- 雪の地図(地図の snowLook: 北の城・城あと・雪の山)の光と粉雪 ----
+//  地面の雪の色は本体の地面の影つけ(uSnowG)。ここは 時刻の光を青白く(朝・夕方の だいだい色で雪が砂に見えるのを直す。白とびしないよう明るさは少し下げる)。ほかの地図は変えない
+const cnMixHex=(a,b,k)=>'#'+col3(a).lerp(col3(b),k).getHexString();
+{ const _tv=todVals; todVals=function(p){ try{ if(typeof D!=='undefined'&&D&&D.snowLook&&p&&p.gain){ const dark=(p.sunI||1)<0.6;   /* 夜・夜明け */
+      p=Object.assign({},p,{sunC:cnMixHex(p.sunC,'#f6f8ff',dark?0.3:0.55),hS:cnMixHex(p.hS,dark?'#8ea4d6':'#eef3fb',0.6),hG:cnMixHex(p.hG,dark?'#5a6e9c':'#bccbe2',0.8),fog:cnMixHex(p.fog,dark?'#2a3a5c':'#e6eef7',0.6),hor:cnMixHex(p.hor,'#e8f0f8',dark?0.1:0.55),
+        hI:(p.hI||0.46)*(dark?1.25:1.06),expo:(p.expo||1)*(dark?1.12:(p.expo>1?0.72:((p.hazeK||0.3)<0.3?1.04:0.95))),win:(p.win||0)*0.12,gain:[Math.min(p.gain[0],1.0)*0.99,Math.min(p.gain[1],1.0),Math.max(p.gain[2],1.0)*1.01],sat:(p.sat||1)*0.9,bloom:(p.bloom||0.2)*0.6}); } }catch(e){} return _tv(p); }; }
+let CN_SNOW=null;
+function cnSnowFrame(){ requestAnimationFrame(cnSnowFrame); try{ const on=typeof D!=='undefined'&&D&&D.snowLook&&typeof HERO.x==='number';
+  if(!on){ if(CN_SNOW&&CN_SNOW.visible) CN_SNOW.visible=false; return; }
+  if(!CN_SNOW){ CN_SNOW=makePoints(IS_MOBILE?90:170,0,{box:[34,11,34],size:0.085,map:TEX.mote,alpha:0.9,c:['#ffffff','#eef4fb','#ffffff']}); CN_SNOW.material.uniforms.uWind.value.set(0.35,0,0.18); CN_SNOW.frustumCulled=false; CN_SNOW.renderOrder=6; scene.add(CN_SNOW); }
+  CN_SNOW.visible=true; if(PETALS){ CN_SNOW.material.uniforms.uScale.value=PETALS.material.uniforms.uScale.value; PETALS.visible=false; }
+  CN_SNOW.material.uniforms.uCen.value.set(CAM.tx,HERO.y+3.5,CAM.tz); }catch(e){} }
+requestAnimationFrame(cnSnowFrame);
+// ---- 立っている子に近づいたら、カメラを少し引く(縦の画面は横幅が約8mしか写らないので、大きな子が画面に入るように) ----
+const CN_WIDE={k:1};
+{ const _cd=camDist; camDist=function(){ return _cd()*CN_WIDE.k; }; }
+function cnWideTick(){ let want=1; try{ if(MONS&&D&&typeof HERO.x==='number'&&!ENC){ for(const m of MONS){ if(!m.o||!m.o.stand||!m.inst) continue; const d=Math.hypot(HERO.x-m.x,HERO.z-m.z); if(d<17) want=Math.max(want,1+(camera.aspect<1?0.6:0.22)*Math.min(1,(17-d)/6)); } } }catch(e){}
+  CN_WIDE.k+=(want-CN_WIDE.k)*0.12; if(Math.abs(CN_WIDE.k-1)<0.004&&want===1) CN_WIDE.k=1; }
+setInterval(cnWideTick,50);
 // ---- 門のとびら・通れない所・落ちた床 ----
 const CN_GB={D:null,grp:null,doors:[],hole:null,last:null,tt:0};
 function cnGbOpenAll(){ return !storyOn(); }
@@ -6327,7 +6350,7 @@ function cnGenbuMig(sv){ const f=sv&&sv.flags; if(!f||!f.ep30||f.c40_40) return;
   let cur=null; for(const s of CN_STEPS) if(!f[s.id]){ cur=s; break; }
   if(cur&&(cur.ep===20||cur.ep===21)&&cur.id!=='c40_20_g0'&&String(cur.map).startsWith('cn_genbu')&&sv.map!==cur.map){ const p=CN_GB_POS[cur.id]||[2,74]; sv.map=cur.map; sv.x=p[0]; sv.z=p[1]; sv.yaw=Math.PI; if(sv.viewQ) delete sv.viewQ[cur.map]; } }
 { const _mg=cnMigrate; cnMigrate=function(sv){ _mg(sv); try{ cnFill(sv.flags); cnGenbuMig(sv); }catch(e){ console.warn('cnGenbuMig',e&&e.message); } }; }
-window.CN_GBDBG={ tod:t=>setTime(t,true), flag:k=>{ flag(k); }, hero:()=>CN_HERO.cur, alek:()=>CN_ALEK&&[+CN_ALEK.x.toFixed(1),+CN_ALEK.z.toFixed(1),!!CN_ALEK.rig], doors:()=>CN_GB.doors.map(L=>[L.d.id,+L.k.toFixed(2)]), hole:()=>!!(CN_GB.hole&&CN_GB.hole.m.visible), blocked:(x,z)=>!!cnGbBlocked(x,z), travel:(k,o)=>cnTravel(CN_TRIP[k],o).then(h=>{ if(h&&!(o&&o.keep)) h.close(); return !!h; }), trips:CN_TRIP,
+window.CN_GBDBG={ tod:t=>setTime(t,true), wide:()=>CN_WIDE.k, snow:()=>!!(CN_SNOW&&CN_SNOW.visible), flag:k=>{ flag(k); }, hero:()=>CN_HERO.cur, alek:()=>CN_ALEK&&[+CN_ALEK.x.toFixed(1),+CN_ALEK.z.toFixed(1),!!CN_ALEK.rig], doors:()=>CN_GB.doors.map(L=>[L.d.id,+L.k.toFixed(2)]), hole:()=>!!(CN_GB.hole&&CN_GB.hole.m.visible), blocked:(x,z)=>!!cnGbBlocked(x,z), travel:(k,o)=>cnTravel(CN_TRIP[k],o).then(h=>{ if(h&&!(o&&o.keep)) h.close(); return !!h; }), trips:CN_TRIP,
   stand:()=>MONS.filter(m=>m.o&&m.o.stand).map(m=>({id:m.o.id,x:m.x,z:m.z,wild:m.wild,re:!!m.rematch,in:!!(m.inst&&m.inst.root.parent)})), fol:()=>FOL.map(f=>f.id) };
 
 // ============================================================================
@@ -6842,6 +6865,15 @@ OB.starfloor=(o)=>{ const R=rng(o.seed||21), g=gbStarGeo(), n=o.n||200, w=o.x1-o
 OB.gbpit=(o)=>{ const R=rng(1371), r=o.r||43; P_(cyl(r-3,r-3,0.1,48),0x1b1e26,T(o.x,-8.6,o.z),{shadow:false}); P_(cyl(r*0.6,r*0.6,0.12,40),0x12141a,T(o.x,-8.55,o.z),{shadow:false});
   for(let i=0;i<46;i++){ const a=i/46*6.283+R()*0.1, d=r+0.6+R()*2.2, x=o.x+Math.cos(a)*d, z=o.z+Math.sin(a)*d, y=G(x,z), s=0.7+R()*1.5; if(Math.hypot(x-10,z+84)<8) continue; P_(blob(i,0.3,8,6),R()<0.5?GBP.snow:0x9aa3ad,T(x,y+s*0.3,z,R()*6,s*1.3,s*0.7,s),{vary:0.06}); if(s>1.3) addCol({t:'c',x,z,r:s*0.9}); }
   for(let i=0;i<30;i++){ const a=R()*6.283, d=(r-9)*Math.sqrt(R()), s=1.5+R()*3; P_(blob(i,0.3,8,6),0x3a3f4a,T(o.x+Math.cos(a)*d,-8.4,o.z+Math.sin(a)*d,R()*6,s,s*0.5,s),{vary:0.08,shadow:false}); } };
+// ---- 雪の地図(snowLook)では、家の屋根・岩・倉の上に雪をのせる(雪の山 cn_kunlun の家と岩は ほかの地図と同じ部品なので、ここで足す) ----
+{ const SN=0xf6f9fc, on=()=>typeof D!=='undefined'&&D&&D.snowLook;
+  const _wh=OB.whouse; OB.whouse=(o)=>{ _wh(o); if(!on()) return; const rot=(o.rot||0)*DEG, w=o.w||6, d=o.d||5, h=o.h||3, kind=o.kind||'glass', base=o.base!=null?o.base:0.5, y0=footY(o.x,o.z,w,d,rot), M=T(o.x,y0,o.z,rot);
+    if(kind==='round'){ const r=Math.min(w,d)/2; P_(cyl(r+0.3,r+0.42,0.2,22),SN,local(M,0,base+h+0.27,0),{shadow:false}); return; } if(kind==='barn') return;
+    if(kind==='two'){ const w2=w*0.62, d2=d*0.7, ox=w*0.14, oz=d*0.2; P_(rbox(w2+0.8,0.2,d2+0.8,0.09,1),SN,local(M,ox,base+h+0.2+2.5+0.27,oz),{shadow:false}); P_(rbox(w*0.3,0.16,d+0.6,0.07,1),SN,local(M,-w*0.36,base+h+0.25,0),{shadow:false}); return; }
+    P_(rbox(w+0.8,0.2,d+0.8,0.09,1),SN,local(M,0,base+h+0.27,0),{shadow:false}); for(let i=0;i<3;i++) P_(blob(i,0.25,8,5),0xe9f0f7,local(M,(i-1)*w*0.3,base+h+0.36,(i%2-0.5)*d*0.4,i,w*0.16,0.09,d*0.2),{shadow:false}); };
+  const _fb=OB.fbld; OB.fbld=(o)=>{ _fb(o); if(!on()||o.taper) return; const rot=(o.rot||0)*DEG, w=o.w||8, d=o.d||8, n=o.n||3, fh=o.fh||3.2, h=n*fh+0.35, y0=footY(o.x,o.z,w,d,rot), M=T(o.x,y0,o.z,rot); P_(rbox(w+0.3,0.22,d+0.3,0.1,1),SN,local(M,0,h+0.16,0),{shadow:false}); };
+  const _rk=OB.rock; OB.rock=(o)=>{ _rk(o); if(!on()) return; const R=rng(((o.x*23+o.z*19)|0)+5), y=G(o.x,o.z), s=(0.4+R()*0.9)*(o.s||1); if(s<0.5) return; P_(blob(((o.x*3)|0)+1,0.25,8,5),SN,T(o.x,y+s*0.18+s*0.4,o.z,R()*6,s*0.74,s*0.26,s*0.66),{vary:0.02,shadow:false}); };
+  const _bd=OB.boulder; OB.boulder=(o)=>{ _bd(o); if(!on()||o.flat) return; const r=o.r||1.6, hk=o.hk||0.7, y=G(o.x,o.z); P_(blob(((o.x*3+o.z)|0)+4,0.25,9,6),SN,T(o.x,y+r*hk*0.38+r*hk*0.66,o.z,0.4,r*0.72,r*hk*0.3,r*0.66),{vary:0.02,shadow:false}); }; }
 
 // 中国編の会話の場面(2026-12-27 の台本。story/cn41_build.py が cn41_src/epNN.txt から作る。ここは直接直さない)
 const CN_SC={}, CN_DIR={}, CN_TOD={"c40_01_1": "morning", "c40_01_3": "evening", "c40_01_4": "night", "c40_02_1": "night", "c40_02_2": "morning", "c40_02_3": "evening", "c40_03_1": "evening", "c40_03_3": "evening", "c40_04_1": "night", "c40_04_3": "morning", "c40_05_1": "morning", "c40_05_3": "evening", "c40_05_4": "evening", "c40_06_1": "evening", "c40_06_3": "morning", "c40_07_1": "noon", "c40_07_3": "morning", "c40_08_1": "noon", "c40_08_3": "evening", "c40_08_4": "dawn", "c40_09_1": "morning", "c40_09_3": "noon", "c40_09_4": "evening", "c40_09_5": "night", "c40_10_1": "night", "c40_10_2": "night", "c40_10_3": "night", "c40_10_4": "night", "c40_10_5": "dawn", "c40_11_1": "morning", "c40_11_2": "morning", "c40_11_3": "noon", "c40_11_4": "noon", "c40_11_5": "evening", "c40_11_6": "night", "c40_12_1": "morning", "c40_12_3": "noon", "c40_12_4": "evening", "c40_12_5": "night", "c40_12_6": "night", "c40_13_1": "morning", "c40_13_3": "night", "c40_14_1": "night", "c40_14_3": "night", "c40_15_1": "dawn", "c40_15_3": "morning", "c40_15_4": "morning", "c40_16_1": "morning", "c40_16_2": "noon", "c40_16_5": "evening", "c40_16_3": "night", "c40_16_4": "night", "c40_17_1": "night", "c40_17_2": "night", "c40_17_5": "night", "c40_17_6": "night", "c40_17_3": "night", "c40_18_1": "night", "c40_18_2": "night", "c40_18_3": "night", "c40_18_7": "night", "c40_18_4": "night", "c40_18_8": "night", "c40_18_5": "morning", "c40_19_1": "morning", "c40_19_2": "noon", "c40_19_3": "evening", "c40_19_4": "night", "c40_20_1": "morning", "c40_20_8": "morning", "c40_20_2": "noon", "c40_20_4": "noon", "c40_20_5": "night", "c40_20_6": "morning", "c40_20_10": "evening", "c40_20_7": "night", "c40_21_8": "evening", "c40_21_1": "night", "c40_21_2": "night", "c40_21_3": "night", "c40_21_4": "night", "c40_21_5": "night", "c40_22_1": "morning", "c40_22_3": "evening", "c40_23_1": "noon", "c40_23_3": "evening", "c40_23_4": "night", "c40_24_1": "morning", "c40_24_3": "evening", "c40_25_1": "evening", "c40_25_3": "night", "c40_25_4": "night", "c40_25_5": "evening", "c40_25_6": "evening", "c40_26_1": "night", "c40_26_3": "dawn", "c40_27_1": "noon", "c40_27_3": "evening", "c40_27_4": "morning", "c40_27_5": "noon", "c40_28_1": "evening", "c40_28_3": "evening", "c40_28_4": "night", "c40_28_5": "night", "c40_28_6": "night", "c40_29_1": "night", "c40_29_3": "night", "c40_29_4": "morning", "c40_29_5": "morning", "c40_30_1": "morning", "c40_30_3": "noon", "c40_30_4": "evening", "c40_30_5": "night", "c40_30_6": "night", "c40_31_1": "night", "c40_31_3": "night", "c40_31_4": "night", "c40_31_5": "night", "c40_32_1": "night", "c40_32_3": "night", "c40_32_4": "night", "c40_32_5": "night", "c40_33_1": "night", "c40_33_3": "dawn", "c40_33_4": "dawn", "c40_33_5": "morning", "c40_34_1": "noon", "c40_34_3": "evening", "c40_34_4": "night", "c40_35_1": "evening", "c40_35_3": "morning", "c40_36_1": "morning", "c40_36_3": "night", "c40_36_4": "noon", "c40_37_1": "noon", "c40_37_3": "noon", "c40_38_1": "night", "c40_38_2": "night", "c40_38_3": "night", "c40_38_4": "night", "c40_38_5": "night", "c40_39_1": "morning", "c40_39_3": "morning", "c40_39_5": "morning", "c40_40_1": "noon", "c40_40_2": "night", "c40_40_3": "morning", "c40_40_4": "night", "c40_40_5": "morning", "c40_40_6": "noon", "c40_40_7": "noon"};

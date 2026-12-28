@@ -4,7 +4,7 @@
 #  ・剣門関の谷から雪の山への出口は、谷の北の奥(守りの柵の丸太の門をぬけた先)。雪の山の南の入口に着く
 #  ・雪の山に、フロストディア(22話)とヒョウガイア(23話)を立たせる(stand=物語の間は立っているだけ・23話のあとは再戦)。成都の城・北の平原のフロストディアは外す
 #  ・北の要塞 cn_baiyun の古い線路の列車から、北の城のあと cn_genbu2 へ(物語が終わったあと)
-import json,os
+import json,os,math
 H=os.path.dirname(os.path.abspath(__file__))
 NEED='c40_40'; LOCK='今は、先にやることがある'; PI=3.14159; HPI=1.5708
 def load(i): return json.load(open(f'{H}/{i}.json',encoding='utf-8'))
@@ -74,11 +74,18 @@ d['paths']['dirt']=[p for p in d['paths']['dirt'] if p['p'][0]!=[-68,-6]]
 for w in d['wild']:
     if w['id']==1046 and [w['x'],w['z']] in([4,20],[24,40]): w['x'],w['z']=24,40   # 道のわきのフロストディアの所にいた野生を、家の東の雪の原へ
 d['wild']=[w for w in d['wild'] if not w.get('stand')]+[
- {'id':2039,'x':-4.6,'z':16.6,'r':0,'h':3.2,'ancient':1,'stand':1,'see':150,'rot':80,'scene':None,'after':None,'flag':'cn_kirin','trial':'c40_23','lv':46,'tier':5,'tune':{'hp':3.8,'atk':1.5}},
- {'id':2053,'x':-34.5,'z':-20,'r':0,'h':3.6,'ancient':1,'stand':1,'see':150,'rot':0,'scene':None,'after':None,'flag':'cn_hyoga','trial':'c40_23','lv':46,'tier':5,'tune':{'hp':3.9,'atk':1.5}}]
+ # 歩いて行く先の点の「向こう側」(進む向きの4〜5m先)に立つ=近づくと画面のまん中に見える。フロストディアは勝ったあと 広場の西へどく(side)
+ {'id':2039,'x':0,'z':2.8,'r':0,'h':3.2,'ancient':1,'stand':1,'see':150,'rot':0,'side':[-9,5.5,'c40_22_2b'],'scene':None,'after':None,'flag':'cn_kirin','trial':'c40_23','lv':46,'tier':5,'tune':{'hp':3.8,'atk':1.5}},
+ {'id':2053,'x':-37.9,'z':-10.1,'r':0,'h':3.6,'ancient':1,'stand':1,'see':150,'rot':135,'scene':None,'after':None,'flag':'cn_hyoga','trial':'c40_23','lv':46,'tier':5,'tune':{'hp':3.9,'atk':1.5}}]
+d['snowLook']=1; d['terrain']['rockTint']=[1.12,1.18,1.3,1]
+for a in d['areas']:
+    if a['n']=='北辰便の倉': a['c']=[6,3,11]; a['pt']=[0,7.5]   # 道(x=0)をまっすぐ上って入る。行き先の点は広場の南のはし・その4〜5m先にフロストディア
+d['objects']=[o for o in d['objects'] if not(o['t']=='pillar' and o.get('c24') and math.hypot(o['x']+37.9,o['z']+10.1)<3.2)]   # ヒョウガイアの足もとの旗の棒
 for s in d['scatter']:
-    s['avoid']=[a for a in s.get('avoid',[]) if a[:2] not in([9,-15],[-45,-28],[6.5,-9.5],[-39.5,-21.2],[-9.5,9],[-34.5,-22.5],[5.6,17],[4.2,17],[-4.6,16.6],[-34.5,-21.2],[-34.5,-20])]+[[-4.6,16.6,5],[-34.5,-20,5]]
-d['note']=d['note'].split(' ／2026-12-28')[0]+' ／2026-12-28 西の出口(成都の城)をなくした。入口は南(剣門関の谷の北の奥から)。フロストディア(-4.6,16.6)とヒョウガイア(-34.5,-20)が立っている(stand・23話のあと再戦)。regions/patch_cn_snowroute.py'
+    if s.get('t')=='cpine': s['t']='spruce'; s['s']=[0.8,1.2]   # 緑の丸い木 → 雪をかぶった針葉樹
+for s in d['scatter']:
+    s['avoid']=[a for a in s.get('avoid',[]) if a[:2] not in([9,-15],[-45,-28],[6.5,-9.5],[-39.5,-21.2],[-9.5,9],[-34.5,-22.5],[5.6,17],[4.2,17],[-4.6,16.6],[-34.5,-21.2],[-34.5,-20],[-9,5.5],[-37.9,-10.1])]+[[-9,5.5,5],[-37.9,-10.1,5]]
+d['note']=d['note'].split(' ／2026-12-28')[0]+' ／2026-12-28 西の出口(成都の城)をなくした。入口は南(剣門関の谷の北の奥から)。フロストディア(0,2.8・勝ったあと -9,5.5)とヒョウガイア(-37.9,-10.1)が立っている(stand・23話のあと再戦)。regions/patch_cn_snowroute.py'
 save(d)
 
 # ---- 北の平原: フロストディアを外す ----

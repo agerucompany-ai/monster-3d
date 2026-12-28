@@ -75,8 +75,8 @@ def build(hole):
      'helpers':helpers,'wild':wild,'drones':[],'islands':[],'lanes':lanes,
      'terrain':{'base':{'h':3.1,'amp':1.5,'freq':0.035},'coast':[],'hills':[[-64,-110,26,9],[66,-120,26,10],[-60,62,22,6],[62,58,22,7],[0,-216,60,10]] if not hole else [[-64,-110,26,9],[66,-120,26,10],[-60,62,22,6],[62,58,22,7]],
        'edges':[],'pads':pads,'streams':[],'bridges':[],'tint':[0.97,1.0,1.06],'rockTint':[1.12,1.18,1.3,1]},
-     'paths':{'stone':[],'dirt':[{'p':[[2,78],[6,62],[-2,46],[-10,31]],'w':1.1}],'stoneCircles':[],'stoneRects':([[-27.4,-179.4,43.4,-98.6]] if not hole else [])},
-     'areas':areas,'quiet':quiet,'snow':[0.5,1.6],'snowSand':0.12,
+     'paths':{'stone':[],'dirt':[{'p':[[2,78],[6,62],[-2,46],[-10,31]],'w':1.1},{'p':[[-14,-28],[-12,-40],[2,-52],[16,-62],[20,-74],[12,-86]]+([[10,-96]] if not hole else []),'w':1.2}],'stoneCircles':[],'stoneRects':([[-27.4,-179.4,43.4,-98.6]] if not hole else [])},
+     'areas':areas,'quiet':quiet,'snow':[0.5,1.6],'snowSand':0.12,'snowLook':1,
      'battle':{'default':{'terrainTheme':'snowfield','backdrop':'snow'}},
      'noGrass':True,'noSea':True,'objects':O,'scatter':scatter}
     if not hole:
