@@ -112,8 +112,11 @@ const CN_F={
   // 勝負なし,
   c40_18_6:{ep:18, foe:{n:'ビャクガ', party:[cnHd1(2083),...cnSub(1,1026,1048,1027,1051)]}, me:[BIRI,SNOP,FALC,KROK,PIRI], fuse:[], ban:[2083], board:'cnRuin', look:'agora', tod:'night', ai:{hpX:0.95,atkX:0.68}},   // 石の虎=ビャクガが、リュウたちを ためす(強さは仮)。取り巻き=雷と雪の子(トールキッド・ペンギー・トールジン・キバラシ)。勝つと二体が光って一つに→融合を覚える。こちらはビャクガになれない(ban)
   // 勝負なし,
-  // 勝負なし,
-  // 勝負なし,
+  // 12/28 オーナー「アレクとエリーに別れてから何回かバトルもしたい。最後はバトルに負けて捕らわれる設定に」。こちら=アレクとエリーの子＋一つ目の後からついて来る ペンギー1048・ポチャラシ16
+c40_20_11:{ep:20, foe:{n:'野生のフォケオン', party:[cnHd1(1052),...cnSub(1,1051,1049,178)]}, me:[KROK,PIRI,TIRA], own:[1013,1025,RAPT], fuse:[], ban:[2074], look:'snow', board:'cnSnow', tod:'morning', ai:{hpX:1.05,atkX:0.72}},   // 氷の湖。キバがささった時に雷
+c40_20_9:{ep:20, foe:{n:'門の番人オベリオン', party:[cnHd1(2012),...cnSub(1,1037,1049,1036,1051)]}, me:[KROK,PIRI,TIRA,1048,16], own:[1013,1025,RAPT], fuse:[], ban:[2074], look:'agora', board:'cnRuin', tod:'morning', ai:{hpX:1.25,atkX:0.8}},   // 門の番人。水を入れて凍らせる
+  c40_21_10:{ep:21, foe:{n:'ドミニクの隊長', party:[cnHd1(1038),...cnSub(1,1004,1036,1042,1039)]}, me:[KROK,PIRI,TIRA,1048,16], own:[1013,1025,RAPT], fuse:[], ban:[2074], look:'snow', board:'cnSnow', tod:'evening', ai:{hpX:3.4,atkX:1.45}},   // 門をこわしに来た隊長のアルマディオ
+c40_21_9:{ep:21, foe:{n:'ドミニク', party:[cnHd(2013),...cnSub(1,1004,1036,1042,1037)]}, me:[KROK,PIRI,TIRA,1048,16], own:[1013,1025,RAPT], fuse:[], ban:[2074], look:'snow', must:0, maxTurn:7, gim:{crush:{turn:6,msg:'大きなきばに おし切られた…'}}, board:'cnSnow', tod:'night', ai:{hpX:1.2,atkX:0.8}},   // 負けてつかまる(勝った時の場面 9w は無い=どちらでも 9l へ)
   c40_22_2:{ep:22, foe:{n:'フロストディア', party:[cnHd1(2039),...cnSub(1,16,1048,1051,178)]}, me:[FALC,1073,BIRI,SNOP,1040], own:[1074], fuse:[2085], board:'cnSnow', look:'snow', ai:{hpX:2.1,atkX:0.86}},   // ロアがロアノに育つ→フォルンと融合してセキエン
   c40_23_2:{ep:23, foe:{n:'ヒョウガイア', party:[cnHd1(2053),...cnSub(1,1048,1049,16,1036)]}, me:[FALC,1074,BIRI,SNOP,1063], fuse:[2085], board:'cnSnow', look:'snow', tod:'evening', ai:{hpX:2.15,atkX:0.87}},   // ロアノは22話で育ったまま
   c40_24_2:{ep:24, foe:{n:'ケイン', party:[cnHd1(2032),...cnSub(1,111,26,1036,1039)]}, me:[BIRI,1040,1063,FALC,SNOP], own:[1024,1041], fuse:[], board:'cnPort', look:'aegean', ai:{hpX:2.2,atkX:0.87}},   // ギラクワ→ギラファノ、ビリトラ→ボルケン。12/28 オーナー「ピリポンはエリーと一緒」で ボルトディアをやめた
@@ -436,15 +439,15 @@ go(19,'g',CA,BA,'in_front',{via:[KU,FR],obj:'次の守り神の相談に、四�
 // 第19話 ロア
 sc(19,1,BA,'村の広場',{nm:'四川の村',obj:'四川の村の広場へ'}); sc(19,2,BA,'草の原',{obj:'草の原へ'}); sc(19,3,BA); fn(19,'j',BA,async()=>{ cnJoin(1073); }); sc(19,4,BA);   // 第19話 ロア。ロアが仲間に(ピリポンもヤマトがあずかる)
 // 第20話 北の城
-sc(20,1,BA); sc(20,2,BA);   // 第20話 北の城(エリー・アレク・ノア)
+sc(20,1,BA); sc(20,8,BA); bt(20,11,BA); sc(20,2,BA);   // 第20話 北の城(エリー・アレク・ノア)
 pz(20,'q1',BA);   // 三×三の石を自分で置く(二と九だけ置いてある)。そろうと こうらが平らになって門が上がる
-sc(20,4,BA); sc(20,5,BA); sc(20,6,BA); sc(20,7,BA);
+sc(20,4,BA); sc(20,5,BA); sc(20,6,BA); bt(20,9,BA); sc(20,10,BA); sc(20,7,BA);
 // 第21話 六つの星
-sc(21,1,BA);   // 第21話 六つの星
+sc(21,8,BA); bt(21,10,BA); sc(21,1,BA);   // 第21話 六つの星
 pz(21,'q1',BA);   // 南の空の星をつないで ひしゃくを作る
 sc(21,2,BA);
 pz(21,'q2',BA);   // 星の石を空と同じ ならびでふむ。六つ目は二つの石を同時に
-sc(21,3,BA); sc(21,4,BA);
+sc(21,3,BA); sc(21,4,BA); bt(21,9,BA); sc(21,5,BA);
 go(22,'g',BA,KU,'in_front',{obj:'だれも通らない、雪の山をこえる'});
 // 第22話 追いつけない馬
 sc(22,1,KU,'北辰便の倉',{nm:'雪の山',obj:'雪の山をのぼる'}); bt(22,2,KU); sc(22,3,KU,'氷河',{nm:'雪のとうげ',obj:'雪のとうげへ'});
@@ -537,7 +540,7 @@ async function cnScene(k,s){ const L0=SC[k]; if(!L0||!L0.length) return; const A
   if(A.length){ const L=L0.slice(); let first=null; for(const a of A){ const i=a.at==null?(a===A[0]?0:-1):(typeof a.at==='number'?a.at:L.findIndex(x=>x&&typeof x.t==='string'&&x.t.startsWith(a.at))); if(i<0||i>=L.length) continue; const b=a.use||a.k; L[i]=Object.assign({},L[i],{bg:b,bgF:1}); if(i===0) first=b; }
     await runScene(L,{bg:first||A[0].use||A[0].k}); return; }
   if(s&&s.bg) await runScene(L0,{bg:s.bg}); else await storyField(k); }
-async function cnStep(s){ const f=GF(); if(!f.cn40Mig) f.cn40Mig=1; if(!f.cn41Mig) f.cn41Mig=1; if(f.cn41Give){ const n=+f.cn41Give; delete f.cn41Give; for(const [e,m] of [[3,2072],[6,2073],[7,1040],[7,2036],[8,2079],[15,1063],[15,2082],[18,2083],[19,1073],[22,2085],[29,2004],[29,2087],[33,2086],[39,2074]]) if(e<=n) cnJoin(m,true); }   /* 前の版から引きついだ人: とばした話で仲間になる子と融合を受け取る */   // 40話版で始めた印(古いセーブの移しかえ cnMigrate をかけない)
+async function cnStep(s){ const f=GF(); try{ if(s.key&&s.kind==='scene') cnPreArt(s.key); }catch(e){} if(!f.cn40Mig) f.cn40Mig=1; if(!f.cn41Mig) f.cn41Mig=1; if(f.cn41Give){ const n=+f.cn41Give; delete f.cn41Give; for(const [e,m] of [[3,2072],[6,2073],[7,1040],[7,2036],[8,2079],[15,1063],[15,2082],[18,2083],[19,1073],[22,2085],[29,2004],[29,2087],[33,2086],[39,2074]]) if(e<=n) cnJoin(m,true); }   /* 前の版から引きついだ人: とばした話で仲間になる子と融合を受け取る */   // 40話版で始めた印(古いセーブの移しかえ cnMigrate をかけない)
   if(s.todE&&s.kind!=='go'&&TODN!==s.todE&&TOD[s.todE]) setTime(s.todE,true);
   if(s.kind==='scene'){ await cnScene(s.key,s); }
   else if(s.kind==='go'){ if(MAP!==s.to){ if(!s.auto) return false; await goMap(s.to,s.toAt); if(MAP!==s.to) return false; } if(s.tod&&TOD[s.tod]) setTime(s.tod,true); }   // 2026-12-20 歩いて着いた時に済みにする(auto の段だけ前のようにすぐ移る)
@@ -555,7 +558,8 @@ async function cnTp(x,z,yaw){ TRANS=true; fadeEl.classList.add('on'); await slee
   HERO.x=x; HERO.z=z; if(yaw!=null) HERO.yaw=yaw; HERO.speed=0; HERO.dir=null; CAM.tx=x; CAM.tz=z; HERO.y=groundAt(x,z); CAM.ty=HERO.y; partnerPlace();
   await settleMap(2500); LAST=performance.now(); fadeEl.classList.remove('on'); await sleep(260); TRANS=false; AREA=zoneAt(HERO.x,HERO.z)||D.name; saveGame(); }
 // 勝負を始める(人=仮の相手を今の場所に・古代=仮の古代を今の場所に)。隊と相手は表(CN_F)どおり=ギリシャ編の grFightOpt が組む
-async function cnFight(s){ const F=cnFNow(s);
+function cnPreArt(key){ const i=CN_STEPS.findIndex(t=>t.key===key); const K=[key,key+'w',key+'l']; for(let j=i+1;j<i+3&&j<CN_STEPS.length;j++) if(CN_STEPS[j].key) K.push(CN_STEPS[j].key); for(const k of K) for(const a of cnArt(k).slice(0,3)) bgLoad(a.use||a.k,1); }   // 次の場面の絵を先に読む
+async function cnFight(s){ const F=cnFNow(s); cnPreArt(s.key);
   GR_TEAM=await grPickTeam({F});
   const stop=cnInb(s.key,F.m);
   try{
@@ -566,7 +570,7 @@ async function cnFight(s){ const F=cnFNow(s);
 //  はじめの区切り=1番目の番 / 間の区切り=3番目の番から(2つある時は 3・5番目) / 終わりの区切り=相手の体力が4割を切った時(か 7番目の番)
 const CN_INB_T={};
 //  勝負が終わった時に、まだ画面に出ていない m の行があれば、勝ち/負けの場面の前に順に流す(全部の勝負に効く)
-async function cnInbLeft(key){ const T=CN_INB_T[key]; delete CN_INB_T[key]; if(!T) return; const left=T.C.flat().filter(L=>L&&!T.shown.has(L)); if(left.length) await runScene(left,cnPrevArt(key)); }
+async function cnInbLeft(key){ delete CN_INB_T[key]; }   // 2026-12-28 オーナー「セリフが全然絵とあってない」: 勝負が早く終わって出なかった戦い中の台詞は、終わったあとに流さない
 // 2026-12-24 オーナー「アニメ画像実装されてなさすぎ」: 勝負の前後に流す台詞も、直前の場面の最後の絵の上で(前は絵なしで地図の上)
 function cnPrevArt(key){ const i=CN_STEPS.findIndex(s=>s.kind==='battle'&&s.key===key); for(let j=i-1;j>=0&&j>i-6;j--){ const t=CN_STEPS[j]; if(t.kind!=='scene'&&t.kind!=='battle') continue; const A=t.kind==='scene'?cnArt(t.key):cnArt(t.key+'w').concat(cnArt(t.key+'l')); if(A.length){ const a=A[A.length-1]; return {bg:a.use||a.k}; } } return {field:true}; }
 // 2026-12-20 勝負はフォルン(一段目)から始まる(オーナー「毎回フォルンスタート」)ので、勝負の中の台詞の「フォルコン、頼む！」などは、盤にいる今の姿の名前に置きかえて出す(進化したらその名前)。ノクトライガのような別の名の一部は変えない
@@ -845,6 +849,11 @@ async function cnGateFail(g){ CN_GT.busy=true; STORY=true; try{ const n=CN_GT.fa
 SPOT_RULE.cn_stele=f=>(()=>cnPz('cn_stele'));
 { const _t=cnTarget; cnTarget=function(){ const s=cnOn()?cnCur():null; if(s&&s.hide&&s.map===MAP) return null; return _t(); }; }   // 迷路の中は、行き先の印を出さない(答えになってしまう)
 // 前の版(暗号が選ぶ窓・迷路が会話だけ)の途中の記録を引きつぐ(一度だけ・旗 cn42Mig): 前の版で済んだ所にあたる新しい段は済みにする
+// 2026-12-28 20・21話に北の勝負を足した分の引きつぎ。何度動いてもよい(済んだ所より前に足した段だけを済みにする)
+function cnKitaMig(sv){ const f=sv&&sv.flags; if(!f||!f.ep30) return; const ok=(...k)=>k.forEach(x=>{ if(!f[x]){ f[x]=1; if(/b$/.test(x)) f[x+'_b']=2; } });
+  if(f.c40_20) ok('c40_20_8','c40_20_11b','c40_20_9b','c40_20_10'); if(f.c40_21) ok('c40_21_8','c40_21_10b','c40_21_9b','c40_21_5');
+  if(f.c40_20_2) ok('c40_20_8','c40_20_11b'); if(f.c40_20_7) ok('c40_20_9b','c40_20_10');
+  if(f.c40_21_1) ok('c40_21_8','c40_21_10b'); }
 function cnWalkMig(sv){ const f=sv&&sv.flags; if(!f||f.cn42Mig) return; f.cn42Mig=1; if(!f.ep30) return;
   for(const t of CN_STEPS) if(f['c40_'+pad2(t.ep)]&&!f[t.id]){ f[t.id]=1; if(t.kind==='battle') f[t.id+'_b']=2; }   // 終わった話は、あとから足した段も済みに(足りないと その段まで戻される)
   if(f.c40_16_q1&&f.c40_16_3) f.c40_16_5=1; if(f.c40_16_4){ f.c40_16_5=1; f.c40_16_g2=1; }   // 16話: 前は 夜の場面3のあとに門の暗号・地下の場面4
@@ -852,6 +861,6 @@ function cnWalkMig(sv){ const f=sv&&sv.flags; if(!f||f.cn42Mig) return; f.cn42Mi
   if(f.c40_18_3){ f.c40_18_q3=1; f.c40_18_7=1; }   // 前の場面3=二体がほえて鐘が鳴る所まで
   if(f.c40_18_4){ f.c40_18_6b=1; f.c40_18_6b_b=2; f.c40_18_8=1; }   // 前の場面4=融合する所まで(ビャクガの勝負は無かった)
   if(f.c40_18_5&&!f.c40_18) f.c40_18_g9=1; }
-{ const _mg=cnMigrate; cnMigrate=function(sv){ _mg(sv); try{ cnWalkMig(sv); }catch(e){} }; const _st=cnStep; cnStep=async function(s){ const f=GF(); if(!f.cn42Mig) f.cn42Mig=1; return _st(s); }; }
+{ const _mg=cnMigrate; cnMigrate=function(sv){ _mg(sv); try{ cnWalkMig(sv); }catch(e){} try{ cnKitaMig(sv); }catch(e){} }; const _st=cnStep; cnStep=async function(s){ const f=GF(); if(!f.cn42Mig) f.cn42Mig=1; return _st(s); }; }
 requestAnimationFrame(cnGatesFrame);
 window.CN_GT=CN_GT; window.CN_PZ=CN_PZ; CN_GT.save=()=>{ saveGame(); return localStorage.getItem(SKEY); }; CN_GT.load=sv=>{ SKEY=CN_JUMP_KEY; TESTMODE=false; NOSAVE=false; return contGame(JSON.parse(sv)); };   // 確かめ用

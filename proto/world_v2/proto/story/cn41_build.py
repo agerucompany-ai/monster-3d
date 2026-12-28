@@ -7,7 +7,7 @@ H=os.path.dirname(os.path.abspath(__file__));P=os.path.dirname(H)
 WHO={'ヤマト':'hero','エリー':'elly','アレク':'alek','リュウ':'hao','ルーカス':'lucas','ノア':'noa','ワン':'wang','ドミニク':'dominic','ジュリア':'julian','ゲイリー':'gary','ショーン':'shawn','レオン':'leon','ケイン':'kane','ジョナサン':'jonathan','アーサー':'arthur','トマ':'toma','ケイレブ':'caleb','メイ':'mei','タオ':'tao'}
 FACE='normal smile surprised serious sad angry'.split();TODS='morning noon evening night dawn'.split()
 BAN=re.compile('三国志|赤壁|軍師|テロアーノ|スチームバイト|ピーグル|コグリフ|トマ')
-SC={};TOD={};ART={};SRC={};n=0;V='20261228b';VX={e:'20261228f' for e in('16','17','18','20')}   # VX=絵の番号がずれた話だけ版を上げる
+SC={};TOD={};ART={};SRC={};n=0;V='20261228n';VX={}   # VX=絵の番号がずれた話だけ版を上げる
 for f in sorted(glob.glob(H+'/cn41_src/ep*.txt')):
     ep=os.path.basename(f)[2:4];k=None
     for ln,x in enumerate(open(f,encoding='utf-8').read().split('\n'),1):
@@ -36,7 +36,7 @@ for f in sorted(glob.glob(H+'/cn41_src/ep*.txt')):
         if art:
             a=f"anime_cn41_{k[4:]}{'abcdefghijkmnopqrstuvxyz'[nart]}";nart+=1;SRC[a]=art
             ART[a]={'at':len(L),'has':','.join(sorted(set(WHO.values()))),'v':VX.get(ep,V)}
-            if not t:sys.exit(f'{f}:{ln} 絵の行には語りがいる')
+            if not t:continue   # 語りなし=次の台詞からこの絵(負けた時の場面)
         o=({'w':WHO[who]} if who in WHO else {'w':'x','n':who}) if who else {'w':None}
         o['t']=t
         if face and face!='normal' and who in WHO:o['f']=face
