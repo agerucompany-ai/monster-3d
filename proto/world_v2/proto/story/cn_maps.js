@@ -425,3 +425,88 @@ OB.cntiger=(o)=>{ const y=G(o.x,o.z)+0.9, M=T(o.x,y,o.z,(o.rot||0)*DEG,2.4), st=
   P_(cyl(0.09,0.05,1.5,8),st,local(M,0.2,1.2,-1.5,0,1,1,1,0.9)); addCol({t:'b',x:o.x,z:o.z,hw:2.0,hd:3.4,rot:(o.rot||0)*DEG,top:y+6});
   for(const s of [-1,1]){ const px=o.x+s*2.6, pz=o.z+7.6, gy=G(px,pz); P_(cyl(1.15,1.15,0.06,18),0x15171f,T(px,gy+0.04,pz)); for(const [dx,dz] of [[-0.8,-1.25],[-0.28,-1.55],[0.28,-1.55],[0.8,-1.25]]) P_(cyl(0.3,0.3,0.06,10),0x15171f,T(px+dx,gy+0.04,pz+dz));
     for(let i=0;i<6;i++){ const t=i/6, x=px+s*(-0.2+Math.sin(t*3)*0.5)-s*t*1.6, z=pz-1.9-t*3.6; CUR.B.add(rbox(0.22,0.05,0.75,0.02,1),MAT.glow,T(x,gy+0.05,z,s*0.3),{col:s<0?0xc77b3a:0x4fb3d9,shadow:false}); } } };
+// ============================================================================
+// 北の城 cn_genbu・城のあと cn_genbu2 の置き物(2026-12-28 オーナー「普通に中国広いから飛行機か新幹線でゲンブのマップに行ったりしないと」)。地図は regions/make_cn_genbu.py が作る。
+//  城は白い石・雪・とう(城はゲンブの背中の上)。門のとびら・落ちた床は story/cn_story.js の「北の城」が別に作る(開く・落ちる)。読める字は書かない。
+// ============================================================================
+const GBP={ wall:['#eceff2','#e3e7eb','#f2f4f6','#d9dee4'], snow:0xf8fbfd, snow2:0xe6eef5, roof:0x5d7388, roof2:0x4d6276, blk:0x2c2e38, blk2:0x3a3d49, jade:0x7fe0c0, ice:0xbfe3f4, win:0x35455a };
+// 白い石の城のかべ(石積みの線・上に のこぎりの形のかべと雪・細いまど)。{t:'gbwall',pts,h,th,low}  low=部屋の仕切り(低い・のこぎりなし)
+OB.gbwall=(o)=>{ const R=rng(((o.pts[0][0]*5+o.pts[0][1]*11)|0)+1301), h=o.h||6, th=o.th||2.4, low=!!o.low;
+  for(let k=0;k<o.pts.length-1;k++){ const [ax,az]=o.pts[k],[bx,bz]=o.pts[k+1], L=Math.hypot(bx-ax,bz-az), n=Math.max(1,Math.round(L/2.4)), ry=Math.atan2(-(bz-az),bx-ax), sl=L/n, cs=Math.cos(ry), sn=Math.sin(ry);
+    for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=lerp(ax,bx,t), z=lerp(az,bz,t), y=G(x,z), c=c24(GBP.wall,R);
+      P_(rbox(sl+0.04,h+0.6,th,0.07,1),c,T(x,y+h/2-0.3,z,ry),{ao:y,aoH:low?1.2:2.2,vary:0.03});
+      for(let b=1;b<(low?2:4);b++) P_(U1(),0xc9d1da,T(x,y+h*b/(low?2:4),z,ry,sl+0.06,0.06,th+0.05),{shadow:false});   // 石積みの よこの線
+      P_(U1(),0xc9d1da,T(x+cs*sl*(R()*0.6-0.3),y+h*(low?0.25:0.375),z-sn*sl*(R()*0.6-0.3),ry,0.06,h*(low?0.5:0.25),th+0.05),{shadow:false}); P_(U1(),0xc9d1da,T(x+cs*sl*(R()*0.6-0.3),y+h*(low?0.75:0.625),z-sn*sl*(R()*0.6-0.3),ry,0.06,h*(low?0.5:0.25),th+0.05),{shadow:false});
+      P_(rbox(sl+0.1,0.26,th+0.2,0.05,1),0xf4f7f9,T(x,y+h+0.02,z,ry));
+      if(!low){ for(let m=0;m<2;m++){ const off=(m-0.5)*sl*0.5; P_(rbox(sl*0.3,0.6,th*0.36,0.05,1),c,T(x+cs*off,y+h+0.42,z-sn*off,ry)); P_(rbox(sl*0.34,0.14,th*0.42,0.05,1),GBP.snow,T(x+cs*off,y+h+0.76,z-sn*off,ry),{shadow:false}); }
+        if((i+k)%3===1){ P_(U1(),GBP.win,T(x,y+h*0.6,z,ry,0.36,1.2,th+0.08),{shadow:false}); } }
+      else if(R()<0.3) P_(blob(i+k,0.22,8,5),GBP.snow,T(x,y+h+0.2,z,ry,sl*0.4,0.14,th*0.5),{vary:0.02,shadow:false});
+      addCol({t:'b',x,z,hw:sl/2+0.02,hd:th/2,rot:ry,top:y+h}); } } };
+// 白い石の丸いとう(とんがり屋根に雪)。{t:'gbtower',x,z,r,h,keep}  keep=大きなとう(まどの段が多い・上に小さなとう)
+OB.gbtower=(o)=>{ const R=rng(((o.x*13+o.z*29)|0)+1311), y=G(o.x,o.z)-0.4, r=o.r||3, h=o.h||12, n=Math.max(3,Math.round(h/2.2)), M=T(o.x,y,o.z,R()*6.28);
+  for(let i=0;i<n;i++){ const k=1-i/n*0.1; P_(cyl(r*k*0.985,r*k,h/n+0.02,16),c24(GBP.wall,R),local(M,0,(i+0.5)*h/n,0,i*0.4),{vary:0.05,ao:i<2?y:undefined,aoH:2.5}); }
+  P_(cyl(r*0.9+0.45,r*0.9+0.3,0.5,16),0xe3e7eb,local(M,0,h+0.2,0)); for(let i=0;i<10;i++){ const a=i/10*6.283; P_(U1(),0xeceff2,local(M,Math.sin(a)*(r*0.9+0.3),h+0.75,Math.cos(a)*(r*0.9+0.3),a,0.55,0.6,0.4)); }
+  const rh=r*1.7+1.2; P_(cyl(0,r*0.9+0.25,rh,14),GBP.roof,local(M,0,h+0.45+rh/2,0),{vary:0.05}); P_(cyl(0,(r*0.9+0.25)*0.62,rh*0.62,14),GBP.snow,local(M,0,h+0.45+rh*0.7,0),{vary:0.02}); P_(cyl(0.05,0.08,1.4,6),0xc9d2da,local(M,0,h+0.45+rh+0.6,0));
+  const nw=o.keep?4:2; for(let j=0;j<nw;j++) for(let i=0;i<4;i++){ const a=i*1.571+0.4+j*0.5, yy=h*(0.34+0.5*j/nw); P_(U1(),GBP.win,local(M,Math.sin(a)*r*0.95,yy,Math.cos(a)*r*0.95,a,0.55,1.25,0.18),{shadow:false}); CUR.B.add(U1(),MAT.glow,local(M,Math.sin(a)*r*0.96,yy,Math.cos(a)*r*0.96,a,0.3,0.9,0.16),{col:0xffd9a0,shadow:false}); }
+  if(o.keep){ for(let i=0;i<3;i++){ const a=i*2.094+0.5; P_(cyl(0.7,0.8,4.6,10),c24(GBP.wall,R),local(M,Math.sin(a)*r*0.86,h-1.2,Math.cos(a)*r*0.86)); P_(cyl(0,1.0,2.4,10),GBP.roof2,local(M,Math.sin(a)*r*0.86,h+2.3,Math.cos(a)*r*0.86)); P_(cyl(0,0.62,1.4,10),GBP.snow,local(M,Math.sin(a)*r*0.86,h+2.9,Math.cos(a)*r*0.86)); } }
+  for(let i=0;i<5;i++){ const a=R()*6.28, s=0.5+R()*0.5; P_(blob(i,0.25,8,5),GBP.snow,local(M,Math.sin(a)*(r+0.3),0.55,Math.cos(a)*(r+0.3),a,s*1.5,s*0.55,s),{vary:0.02,shadow:false}); }
+  addCol({t:'c',x:o.x,z:o.z,r:r+0.1,top:y+h+rh}); };
+// 城の南の門(白い石の柱と、上のはり・小さな屋根)。{t:'gbgate',x,z,rot,w,h}  rot=0 で南北に通る
+OB.gbgate=(o)=>{ const y=G(o.x,o.z), rot=(o.rot||0)*DEG, M=T(o.x,y,o.z,rot), w=o.w||4.8, h=o.h||5.4, R=rng(((o.x*3+o.z*7)|0)+1321);
+  for(const s of [-1,1]){ P_(rbox(2.4,h+1.6,3.6,0.14,1),c24(GBP.wall,R),local(M,s*(w/2+1.2),(h+1.6)/2-0.3,0),{ao:y,aoH:2,vary:0.04}); for(let b=1;b<4;b++) P_(U1(),0xc9d1da,local(M,s*(w/2+1.2),(h+1.6)*b/4-0.3,0,0,2.46,0.06,3.66),{shadow:false}); _v.set(s*(w/2+1.2),0,0).applyMatrix4(M); addCol({t:'b',x:_v.x,z:_v.z,hw:1.25,hd:1.85,rot,top:y+h+9});
+    P_(cyl(0,1.5,2.6,8),GBP.roof,local(M,s*(w/2+1.2),h+2.6,0)); P_(cyl(0,0.95,1.6,8),GBP.snow,local(M,s*(w/2+1.2),h+3.2,0)); CUR.B.add(sph(0.2,8,6),MAT.glow,local(M,s*(w/2-0.15),2.6,1.95),{col:0xffd9a0,shadow:false}); FX.lamps.push([_v.x,y+2.6,_v.z]); }
+  P_(rbox(w+0.5,1.3,3.2,0.1,1),0xe3e7eb,local(M,0,h+0.65,0),{vary:0.04}); P_(rbox(w+1.2,0.4,3.6,0.08,1),0xf2f4f6,local(M,0,h+1.5,0)); P_(blob(3,0.2,8,5),GBP.snow,local(M,0,h+1.95,0,0,w*0.5,0.32,1.5),{shadow:false});
+  P_(lathe('gbemb',[[0,0],[0.9,0.02],[0.82,0.2],[0.5,0.34],[0,0.4]],6),0x5d7388,local(M,0,h+0.6,1.64,0,1,1,1,Math.PI/2)); };
+// 黒い石の亀の門(とびらは cn_story.js が別に作る=開く)。{t:'genbugate',x,z,rot,w,h,kind}  kind 1=亀のこうら(九つの部屋) / 2=亀と蛇
+OB.genbugate=(o)=>{ const y=G(o.x,o.z), rot=(o.rot||0)*DEG, M=T(o.x,y,o.z,rot), w=o.w||4.6, h=o.h||4.4;
+  for(const s of [-1,1]){ CUR.B.add(rbox(1.7,h+0.2,2.2,0.12,1),MAT.stone,local(M,s*(w/2+0.85),(h+0.2)/2-0.1,0),{col:GBP.blk2,ao:y,aoH:1.5,vary:0.06}); _v.set(s*(w/2+0.85),0,0).applyMatrix4(M); addCol({t:'b',x:_v.x,z:_v.z,hw:0.9,hd:1.15,rot,top:y+h+6});
+    CUR.B.add(U1(),MAT.glow,local(M,s*(w/2+0.02),h*0.5,1.12,0,0.07,h*0.7,0.07),{col:GBP.jade,shadow:false}); }
+  CUR.B.add(rbox(w+3.6,1.1,2.4,0.1,1),MAT.stone,local(M,0,h+0.55,0),{col:GBP.blk,vary:0.05}); P_(rbox(w+4.2,0.35,2.7,0.06,1),GBP.blk2,local(M,0,h+1.25,0)); P_(blob(5,0.2,8,5),GBP.snow,local(M,0,h+1.6,-0.2,0,w*0.62,0.26,1.0),{shadow:false});
+  // 上のかざり: 亀のこうら(六角のもよう)。kind 2 は蛇がまきつく
+  const cy=h+2.5; CUR.B.add(lathe('gbshell',[[0,0],[1.5,0.04],[1.42,0.3],[1.0,0.62],[0.4,0.8],[0,0.84]],6),MAT.stone,local(M,0,cy,0.4,0,1,1,1,Math.PI/2),{col:0x23252e,vary:0.04});
+  for(let i=0;i<7;i++){ const a=i===0?0:(i-1)/6*6.283, d=i===0?0:0.82; CUR.B.add(cyl(0.3,0.3,0.06,6),MAT.glow,local(M,Math.sin(a)*d,cy+Math.cos(a)*d,1.2-(i?0.34:0.0),0,1,1,1,Math.PI/2),{col:GBP.jade,shadow:false}); }
+  P_(sph(0.36,8,6),0x23252e,local(M,0,cy+1.7,0.55)); for(const s of [-1,1]){ CUR.B.add(sph(0.07,6,5),MAT.glow,local(M,s*0.16,cy+1.78,0.86),{col:GBP.jade,shadow:false}); P_(rbox(0.5,0.3,0.3,0.1,1),0x23252e,local(M,s*1.5,cy+0.9,0.4)); P_(rbox(0.5,0.3,0.3,0.1,1),0x23252e,local(M,s*1.5,cy-0.9,0.4)); }
+  if(o.kind===2){ CUR.B.add(cached('gbsnake',()=>new THREE.TorusGeometry(1.75,0.17,7,26,5.2)),MAT.stone,local(M,0,cy,0.75,0,1,1,1,0,0.6),{col:0x4a5a52}); P_(sph(0.26,8,6),0x4a5a52,local(M,1.52,cy+0.95,0.8)); CUR.B.add(sph(0.06,6,5),MAT.glow,local(M,1.6,cy+1.05,1.02),{col:0xffd36b,shadow:false}); } };
+// 氷の湖の氷(平らな氷の板・白いひび・雪のたまり)。{t:'icesheet',x,z,r,y}
+OB.icesheet=(o)=>{ const R=rng(1337), r=o.r||26, y=(o.y!=null?o.y:G(o.x,o.z))+0.005;
+  CUR.B.add(cyl(r,r,0.06,56),MAT.win,T(o.x,y,o.z),{col:GBP.ice,shadow:false}); CUR.B.add(cyl(r*0.72,r*0.72,0.07,40),MAT.win,T(o.x+r*0.06,y+0.004,o.z-r*0.04),{col:0xa9d6ee,shadow:false}); CUR.B.add(cyl(r*0.36,r*0.36,0.08,28),MAT.win,T(o.x-r*0.1,y+0.008,o.z+r*0.08),{col:0x9acbe8,shadow:false});
+  for(let i=0;i<26;i++){ let a=R()*6.283, d=R()*r*0.8, x=o.x+Math.cos(a)*d, z=o.z+Math.sin(a)*d, dir=R()*6.283; for(let k=0;k<5;k++){ const L=1.6+R()*3.2, nx=x+Math.cos(dir)*L, nz=z+Math.sin(dir)*L; if(Math.hypot(nx-o.x,nz-o.z)>r-1) break; P_(U1(),0xf4fbff,T((x+nx)/2,y+0.05,(z+nz)/2,Math.atan2(-(nz-z),nx-x),L,0.02,0.07+R()*0.05),{shadow:false}); x=nx; z=nz; dir+=(R()-0.5)*1.5; } }
+  for(let i=0;i<22;i++){ const a=R()*6.283, d=Math.sqrt(R())*(r-2), s=0.8+R()*1.8; P_(blob(i,0.25,8,5),GBP.snow,T(o.x+Math.cos(a)*d,y+0.04,o.z+Math.sin(a)*d,R()*6,s*1.5,0.08,s),{vary:0.02,shadow:false}); }
+  for(let i=0;i<34;i++){ const a=i/34*6.283+R()*0.1, s=1.2+R()*1.4; P_(blob(i,0.25,8,5),GBP.snow,T(o.x+Math.cos(a)*(r-0.3),y+0.1,o.z+Math.sin(a)*(r-0.3),a,s*1.6,0.3,s),{vary:0.02,shadow:false}); } };
+// 小さな駅(白い乗り場・細い柱の屋根・灯り・腰かけ・字のない札)。{t:'gbstation',x,z,w,d}  線路は北がわ(-Z)ではなく南がわ(+Z)
+OB.gbstation=(o)=>{ const w=o.w||22, d=o.d||3.4, y=G(o.x,o.z), M=T(o.x,y,o.z,0);
+  P_(rbox(w,0.5,d,0.08,1),0xe9edf1,local(M,0,0.2,0),{vary:0.03,ao:y}); CUR.B.add(U1(),MAT.glow,local(M,0,0.47,d/2-0.18,0,w-0.6,0.03,0.12),{col:0xffd36b,shadow:false});
+  const rw=w*0.46; for(const s of [-1,1]) for(const q of [-1,1]) P_(cyl(0.09,0.11,3.0,8),0xdfe4e9,local(M,-w*0.2+s*rw/2,1.9,q*(d/2-0.5)));
+  P_(rbox(rw+1.2,0.16,d+0.9,0.06,1),0x5d7388,local(M,-w*0.2,3.45,0,0,1,1,1,0.06)); P_(rbox(rw+0.7,0.2,d+0.3,0.09,1),GBP.snow,local(M,-w*0.2,3.6,0.05,0,1,1,1,0.06),{shadow:false});
+  CUR.B.add(U1(),MAT.glow,local(M,-w*0.2,3.3,0,0,rw*0.7,0.05,0.1),{col:0x8fe4ff,shadow:false}); FX.lamps.push([o.x-w*0.2,y+3.2,o.z]);
+  P_(rbox(2.2,0.12,0.6,0.05,1),0xf1f4f7,local(M,-w*0.2,0.95,-0.9)); for(const s of [-1,1]) P_(rbox(0.12,0.5,0.5,0.03,1),0xcfd6dd,local(M,-w*0.2+s*0.9,0.7,-0.9));
+  P_(cyl(0.06,0.07,2.4,8),0xdfe4e9,local(M,w*0.3,1.6,-d/2+0.4)); P_(rbox(2.4,0.9,0.1,0.04,1),0xf4f6f8,local(M,w*0.3,2.6,-d/2+0.4)); P_(rbox(2.4,0.14,0.12,0.03,1),0x26335f,local(M,w*0.3,2.24,-d/2+0.4));
+  for(let i=0;i<3;i++) P_(rbox(1.0,0.7+i*0.15,0.9,0.1,1),[0xc9cdd2,0x8fa3ad,0xd7d3c8][i],local(M,w*0.42-i*1.2,0.85+i*0.07,0.3,i*0.3),{vary:0.04});
+  addCol({t:'b',x:o.x-w*0.2,z:o.z-0.9,hw:1.2,hd:0.4,rot:0,top:y+1.2}); };
+// 石だたみのすき間から上がる白い湯気(あたたかい庭)。{t:'gbsteam',x,z,s}
+OB.gbsteam=(o)=>{ const R=rng(((o.x*17+o.z*7)|0)+1341), s=o.s||1, y=G(o.x,o.z);
+  P_(cyl(0.9*s,0.9*s,0.03,10),0x5a6470,T(o.x,y+0.03,o.z,R()*6),{shadow:false}); for(let i=0;i<3;i++) P_(U1(),0x39414c,T(o.x+(R()-0.5)*0.6*s,y+0.05,o.z+(R()-0.5)*0.6*s,R()*3,1.2*s,0.02,0.07),{shadow:false});
+  const B=new Builder(), save=CUR.B; CUR.B=B; for(let i=0;i<6;i++) B.add(sph(1,10,8),MAT.holo,T((R()-0.5)*0.5+i*0.14,0.3+i*0.62,(R()-0.5)*0.5,0,(0.34+i*0.15)*s,0.5*s,(0.34+i*0.15)*s),{col:0xb9c4cc,shadow:false});
+  CUR.B=save; const g=new THREE.Group(); B.build(g); g.position.set(o.x,y+0.2,o.z); CUR.extra.push(g); CUR.dyn.push({k:'steam',g,ph:(o.x*0.37+o.z*0.11)}); };
+// 雪のたまり。{t:'gbsnowpile',x,z,s}
+OB.gbsnowpile=(o)=>{ const R=rng(((o.x*7+o.z*3)|0)+1351), s=o.s||1, y=G(o.x,o.z); for(let i=0;i<4;i++){ const q=s*(0.6+R()*0.7); P_(blob(i,0.25,9,6),i%2?GBP.snow2:GBP.snow,T(o.x+(R()-0.5)*1.6*s,y+q*0.25,o.z+(R()-0.5)*1.2*s,R()*6,q*1.4,q*0.55,q*1.1),{vary:0.02}); } addCol({t:'c',x:o.x,z:o.z,r:0.9*s}); };
+// 雪だるま(亀の形=かめだるま)。{t:'gbsnowman',x,z,flat}  flat=ふまれてつぶれた
+OB.gbsnowman=(o)=>{ const y=G(o.x,o.z), M=T(o.x,y,o.z,0.5); if(o.flat){ P_(blob(2,0.3,9,6),GBP.snow,local(M,0,0.08,0,0,1.1,0.14,0.9),{shadow:false}); P_(blob(4,0.3,8,5),GBP.snow2,local(M,0.5,0.1,0.3,0,0.4,0.12,0.36),{shadow:false}); CUR.B.add(cyl(0.34,0.36,0.02,10),MAT.v,local(M,-0.1,0.2,0.05),{col:0xcfd9e2,shadow:false}); return; }
+  P_(blob(2,0.12,10,7),GBP.snow,local(M,0,0.36,0,0,0.9,0.5,0.75)); P_(sph(0.3,10,8),GBP.snow,local(M,0,0.45,0.82)); for(const s of [-1,1]){ P_(sph(0.045,6,5),0x23252e,local(M,s*0.12,0.54,1.08)); P_(blob(1,0.1,7,5),GBP.snow2,local(M,s*0.72,0.14,0.42,0,0.26,0.14,0.2)); P_(blob(1,0.1,7,5),GBP.snow2,local(M,s*0.72,0.14,-0.4,0,0.26,0.14,0.2)); }
+  addCol({t:'c',x:o.x,z:o.z,r:0.8}); };
+// すてられた布(雪の上)。{t:'gbcloth',x,z}
+OB.gbcloth=(o)=>{ const y=G(o.x,o.z); P_(rbox(0.9,0.04,0.22,0.02,1),0xf1ead8,T(o.x,y+0.05,o.z,0.7),{shadow:false}); P_(rbox(0.5,0.04,0.2,0.02,1),0xe6dcc4,T(o.x+0.4,y+0.06,o.z+0.3,-0.4),{shadow:false}); };
+// 火のまわりの ねどこ(毛布・低い台と湯のみ・石とりの板)。{t:'gbcamp',x,z}
+OB.gbcamp=(o)=>{ const y=G(o.x,o.z), R=rng(1361); const mats=[[-3.2,1.2,0.3,0x8a5a4a],[2.9,1.6,-0.3,0x4a6a8a],[0.4,3.4,1.5,0x6a7a56]];
+  for(const [dx,dz,ry,c] of mats){ const M=T(o.x+dx,y,o.z+dz,ry); P_(rbox(1.1,0.1,2.2,0.05,1),0xe9e4da,local(M,0,0.06,0),{shadow:false}); P_(rbox(1.1,0.16,1.5,0.07,1),c,local(M,0,0.15,0.3),{vary:0.05,shadow:false}); P_(rbox(0.8,0.16,0.4,0.07,1),0xf4f1ea,local(M,0,0.14,-0.85),{shadow:false}); }
+  { const M=T(o.x-2.2,y,o.z-2.6,0.3); P_(rbox(1.3,0.34,0.9,0.05,1),0x8a6a46,local(M,0,0.17,0)); for(let i=0;i<3;i++){ P_(cyl(0.09,0.07,0.14,10),0xf1ede6,local(M,-0.4+i*0.4,0.41,0.1*(i%2))); } addCol({t:'b',x:o.x-2.2,z:o.z-2.6,hw:0.7,hd:0.5,rot:0.3,top:y+0.5}); }
+  { const M=T(o.x+2.6,y,o.z-2.4,-0.4); P_(rbox(1.0,0.2,1.0,0.04,1),0xb99a66,local(M,0,0.1,0)); for(let i=0;i<14;i++){ const a=(R()-0.5)*0.8, b=(R()-0.5)*0.8; P_(cyl(0.055,0.055,0.03,8),i%2?0x1c1d22:0xf6f6f2,local(M,Math.round(a*8)/8,0.22,Math.round(b*8)/8),{shadow:false}); } addCol({t:'b',x:o.x+2.6,z:o.z-2.4,hw:0.5,hd:0.5,rot:-0.4,top:y+0.4}); } };
+// 星の形の石の床(何百もの星の石。いくつかは うすく光る)。{t:'starfloor',x0,z0,x1,z1,n,seed}
+function gbStarGeo(){ return cached('gbstar',()=>{ const s=new THREE.Shape(); for(let i=0;i<10;i++){ const a=i/10*6.283-1.5708, r=i%2?0.42:1; if(i) s.lineTo(Math.cos(a)*r,Math.sin(a)*r); else s.moveTo(Math.cos(a)*r,Math.sin(a)*r); } s.closePath(); const g=new THREE.ExtrudeGeometry(s,{depth:0.05,bevelEnabled:false}); g.rotateX(-Math.PI/2); return g; }); }
+OB.starfloor=(o)=>{ const R=rng(o.seed||21), g=gbStarGeo(), n=o.n||200, w=o.x1-o.x0, d=o.z1-o.z0, nx=Math.round(Math.sqrt(n*w/d)), nz=Math.round(n/nx);
+  for(let i=0;i<nx;i++) for(let j=0;j<nz;j++){ const x=o.x0+(i+0.5+(j%2)*0.5-0.25)*w/nx+(R()-0.5)*0.25, z=o.z0+(j+0.5)*d/nz+(R()-0.5)*0.25, y=G(x,z), s=0.42+R()*0.14, lit=R()<0.12;
+    if(lit) CUR.B.add(g,MAT.glow,T(x,y+0.03,z,R()*6.28,s,1,s),{col:0xcfe9ff,shadow:false}); else P_(g,[0x8f98a6,0xa3abb8,0x7d8795,0xb4bcc8][(R()*4)|0],T(x,y+0.02,z,R()*6.28,s,1,s),{vary:0.05,shadow:false}); } };
+// 大きなあな(ゲンブが立ち上がったあと)の底と、ふちの岩。{t:'gbpit',x,z,r}
+OB.gbpit=(o)=>{ const R=rng(1371), r=o.r||43; P_(cyl(r-3,r-3,0.1,48),0x1b1e26,T(o.x,-8.6,o.z),{shadow:false}); P_(cyl(r*0.6,r*0.6,0.12,40),0x12141a,T(o.x,-8.55,o.z),{shadow:false});
+  for(let i=0;i<46;i++){ const a=i/46*6.283+R()*0.1, d=r+0.6+R()*2.2, x=o.x+Math.cos(a)*d, z=o.z+Math.sin(a)*d, y=G(x,z), s=0.7+R()*1.5; if(Math.hypot(x-10,z+84)<8) continue; P_(blob(i,0.3,8,6),R()<0.5?GBP.snow:0x9aa3ad,T(x,y+s*0.3,z,R()*6,s*1.3,s*0.7,s),{vary:0.06}); if(s>1.3) addCol({t:'c',x,z,r:s*0.9}); }
+  for(let i=0;i<30;i++){ const a=R()*6.283, d=(r-9)*Math.sqrt(R()), s=1.5+R()*3; P_(blob(i,0.3,8,6),0x3a3f4a,T(o.x+Math.cos(a)*d,-8.4,o.z+Math.sin(a)*d,R()*6,s,s*0.5,s),{vary:0.08,shadow:false}); } };

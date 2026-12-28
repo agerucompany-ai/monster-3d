@@ -899,3 +899,5 @@ for id_,d in OUT.items():
             except Exception: t=None
         if not t or e['at'] not in t['arrive']: bad+=1; print('×',id_,'→',e['to'],e['at'],'が無い')
 print('地図',len(OUT),'枚','つなぎの問題',bad,'件')
+# 2026-12-28 雪の山の位置の直し(成都の城の西門↔剣門関の谷の東・剣門関の谷の北の奥→雪の山・雪の山に立つフロストディアとヒョウガイア・北の要塞の列車)は、書き出したあとに regions/patch_cn_snowroute.py がかける(上の「つなぎの問題」は かける前の数)
+import sys; subprocess.run([sys.executable,os.path.join(HERE,'patch_cn_snowroute.py')],check=True)

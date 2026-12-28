@@ -435,19 +435,23 @@ sc(18,7,'cn_gates','石の虎の広間'); sc(18,4,'cn_gates','石の虎の広間
 bt(18,6,'cn_gates',{at:'石の虎の広間'});   // 石の虎=ビャクガが目をあけて、ためす。勝つと融合を覚える
 sc(18,8,'cn_gates','石の虎の広間'); fn(18,'j','cn_gates',async()=>{ cnJoin(2083); },{at:'石の虎の広間'}); sc(18,5,'cn_gates','石の虎の広間');
 go(18,'g9','cn_gates','cn_capital','from_gates',{auto:1});   // 滝から外へ(成都の城の庭にもどる)
-go(19,'g',CA,BA,'in_front',{via:[KU,FR],obj:'次の守り神の相談に、四川の村へ'});
+go(19,'g',CA,BA,'in_front',{via:[FR],obj:'次の守り神の相談に、四川の村へ'});
 // 第19話 ロア
 sc(19,1,BA,'村の広場',{nm:'四川の村',obj:'四川の村の広場へ'}); sc(19,2,BA,'草の原',{obj:'草の原へ'}); sc(19,3,BA); fn(19,'j',BA,async()=>{ cnJoin(1073); }); sc(19,4,BA);   // 第19話 ロア。ロアが仲間に(ピリポンもヤマトがあずかる)
+go(20,'g0',BA,'cn_genbu','station',{auto:1});
 // 第20話 北の城
-sc(20,1,BA); sc(20,8,BA); bt(20,11,BA); sc(20,2,BA);   // 第20話 北の城(エリー・アレク・ノア)
-pz(20,'q1',BA);   // 三×三の石を自分で置く(二と九だけ置いてある)。そろうと こうらが平らになって門が上がる
-sc(20,4,BA); sc(20,5,BA); sc(20,6,BA); bt(20,9,BA); sc(20,10,BA); sc(20,7,BA);
+sc(20,1,'cn_genbu'); sc(20,8,'cn_genbu','氷の湖のほとり',{nm:'氷の湖',obj:'白い城へ。雪の原を、北へ歩く'}); bt(20,11,'cn_genbu'); sc(20,2,'cn_genbu','城の庭',{nm:'城の庭',obj:'氷の湖をわたって、白い城の庭へ'});   // 第20話 北の城(エリー・アレク・ノア)。地図は北の城 cn_genbu(駅→雪の原→氷の湖→雪の坂→城)
+pz(20,'q1','cn_genbu',{at:'一つ目の門',nm:'黒い石の門',obj:'しまった黒い石の門を、しらべる'});   // 三×三の石を自分で置く(二と九だけ置いてある)。そろうと こうらが平らになって門が上がる(門の とびらが開く=cn_story.js「北の城」)
+sc(20,4,'cn_genbu'); sc(20,5,'cn_genbu','火のある部屋',{obj:'開いた門の おくへ'}); sc(20,6,'cn_genbu','星の床',{nm:'二つ目の門',obj:'通路をぬけて、おくの門へ'}); bt(20,9,'cn_genbu',{nocast:1}); sc(20,10,'cn_genbu'); sc(20,7,'cn_genbu','火のある部屋',{obj:'火のある部屋で、休む'});
 // 第21話 六つの星
-sc(21,8,BA); bt(21,10,BA); sc(21,1,BA);   // 第21話 六つの星
-pz(21,'q1',BA);   // 南の空の星をつないで ひしゃくを作る
-sc(21,2,BA);
-pz(21,'q2',BA);   // 星の石を空と同じ ならびでふむ。六つ目は二つの石を同時に
-sc(21,3,BA); sc(21,4,BA); bt(21,9,BA); sc(21,5,BA);
+sc(21,8,'cn_genbu','星の床',{nm:'二つ目の門',obj:'ほる機械が来る前に、二つ目の門へ'}); bt(21,10,'cn_genbu'); sc(21,1,'cn_genbu');   // 第21話 六つの星
+pz(21,'q1','cn_genbu');   // 南の空の星をつないで ひしゃくを作る
+sc(21,2,'cn_genbu');
+pz(21,'q2','cn_genbu');   // 星の石を空と同じ ならびでふむ。六つ目は二つの石を同時に(とけると 亀と蛇の門が開く)
+sc(21,3,'cn_genbu');
+go(21,'g1','cn_genbu','cn_genbu2','outside',{auto:1});   // ゲンブが立ち上がる=城のあった所は大きなあな(同じ土地の別の形 cn_genbu2)。門の外の雪の坂の上から
+sc(21,4,'cn_genbu2'); bt(21,9,'cn_genbu2'); sc(21,5,'cn_genbu2');
+go(22,'g0','cn_genbu2',BA,'in_front',{auto:1,tod:'morning'});
 go(22,'g',BA,KU,'in_front',{obj:'だれも通らない、雪の山をこえる'});
 // 第22話 追いつけない馬
 sc(22,1,KU,'北辰便の倉',{nm:'雪の山',obj:'雪の山をのぼる'}); bt(22,2,KU); sc(22,3,KU,'氷河',{nm:'雪のとうげ',obj:'雪のとうげへ'});
@@ -601,10 +605,10 @@ function cnTrials(){ if(!cnOn()||!MONS) return; const f=GF(); for(const m of MON
 //   足した出口: 火山↔四川のダム・四川のダム↔成都の城 cn_capital・成都の城↔雪の山。場面の at='場所の名前'=そこまで歩いた時に始まる(nm=行き先の札に出す呼び名)。歩いて行く先の小さな場所は regions/make_china40.py の AREAS41
 const CN_LINKS={cn_bamboo:['cn_border','cn_front'], cn_border:['cn_bamboo','cn_oasis'], cn_oasis:['cn_border','cn_plateau'], cn_plateau:['cn_oasis','cn_deepwood'], cn_deepwood:['cn_plateau','cn_thunder'], cn_thunder:['cn_deepwood','cn_lake','cn_volcano'], cn_volcano:['cn_thunder','cn_north','cn_gorges'],   /* 2026-12-21 ダーインシャン火山(雷の岩場の東と 北の荒野の東)。2026-12-28 物語の13〜15話の地図。南の出口から四川のダムへ(16話) */
   cn_lake:['cn_thunder','cn_fossil'], cn_fossil:['cn_lake','cn_front'],
-  cn_front:['cn_fossil','cn_bamboo','cn_kunlun'], cn_kunlun:['cn_front','cn_pillars','cn_capital'], cn_pillars:['cn_kunlun','cn_pass'], cn_pass:['cn_pillars','cn_gorges'], cn_gorges:['cn_pass','cn_outer','cn_north','cn_volcano','cn_capital'], cn_capital:['cn_gorges','cn_kunlun'], cn_outer:['cn_gorges','cn_sea','cn_factory','cn_wall'], cn_sea:['cn_outer'],
+  cn_front:['cn_fossil','cn_bamboo','cn_kunlun','cn_capital'], cn_kunlun:['cn_front','cn_pillars'], cn_pillars:['cn_kunlun','cn_pass'], cn_pass:['cn_pillars','cn_gorges'], cn_gorges:['cn_pass','cn_outer','cn_north','cn_volcano','cn_capital'], cn_capital:['cn_gorges','cn_front'],   /* 2026-12-28 雪の山は成都のとなりではない(剣門関の谷の北の奥)。成都の西門 ↔ 剣門関の谷の東の切り通し */ cn_outer:['cn_gorges','cn_sea','cn_factory','cn_wall'], cn_sea:['cn_outer'],
   cn_factory:['cn_outer','cn_karst'], cn_karst:['cn_factory','cn_fleet'], cn_north:['cn_gorges','cn_baiyun','cn_volcano'], cn_baiyun:['cn_north','cn_fleet'], cn_fleet:['cn_baiyun','cn_karst'], cn_wall:['cn_outer']};
 const CN_SIDEMAP=['cn_volcano'];   // 寄り道でも入れる地図(出口に旗なし・物語がよそで進んでいる時に入っても物語の地図へ戻されない)。2026-12-28 から 13〜15話の地図でもある
-const CN_NOTHRU=['cn_volcano','cn_capital'];   // 道すじさがし(cnRoute)が通りぬけない地図(雷の岩場→火山→北の荒野・雪の山→成都→ダム の近道を道すじにしない)。通る話は go の via で道すじを決める
+const CN_NOTHRU=['cn_volcano','cn_capital'];   // 道すじさがし(cnRoute)が通りぬけない地図(雷の岩場→火山→北の荒野・剣門関の谷→成都→ダム の近道を道すじにしない)。通る話は go の via で道すじを決める
 // 寄り道の地図の出口(地図の exits[].side): 出た先が「物語で今いるはずの地図」でない時は通さない(出ると すぐ物語の地図へ戻されてしまうので)。物語が終わったあと・試しの遊びは どちらへも出られる。どの出口も通れない時(古いセーブ)は全部通す
 function cnSideExitOk(e){ try{ if(TESTMODE||!cnOn()||!SAVE||SAVE.flags.c40_40) return true; const s=cnCur(); if(!s||s===CN_STEPS[0]) return true;
   const walk=s.kind==='go'&&!s.auto&&!s.ride; if(!walk&&s.map===MAP) return false;   // 2026-12-28 物語がこの地図で進んでいる間(13〜15話)は、どこへも出ない(前は全部通れて、出るとすぐ戻されていた)
@@ -649,7 +653,7 @@ function cnRobo(){ const B=new Builder(); CUR={B,cols:[],dyn:[],extra:[]}; const
     P_(rbox(0.38,0.42,0.42,0.15,3),W,T(s*0.29,0.84,0)); P_(rbox(0.2,0.24,0.06,0.05,1),N,T(s*0.31,0.86,0.21)); P_(sph(0.15,10,8),K,T(s*0.3,0.6,0.04)); P_(rbox(0.38,0.42,0.42,0.13,3),W,T(s*0.31,0.36,0)); P_(rbox(0.16,0.1,0.05,0.03,1),N,T(s*0.31,0.4,0.21)); P_(rbox(0.42,0.18,0.56,0.07,2),N,T(s*0.31,0.09,0.06)); P_(rbox(0.36,0.05,0.44,0.02,1),G,T(s*0.31,0.19,0.03)); }
   CUR=null; const g=new THREE.Group(); B.build(g); return g; }
 function cnCastWant(){ const s=cnOn()?cnCur():null; if(!s||!MAP||!MAP.startsWith('cn_')) return null; const i0=CN_STEPS.indexOf(s); if(s.kind==='go'&&s.to!==MAP&&s.map===MAP){ for(let j=i0-1;j>=0&&CN_STEPS[j].ep===s.ep-1||(j>=0&&CN_STEPS[j].ep===s.ep);j--){ const t=CN_STEPS[j]; if(t.map!==MAP) break; if(t.kind==='battle') return {key:'after_'+t.id,s:t,calm:1}; } return null; }
-  let at=null; for(let j=i0;j<CN_STEPS.length;j++){ const t=CN_STEPS[j]; if(t.ep!==s.ep) break; if(t.kind==='go'){ if(t.to===MAP&&j===i0) continue; break; } if(t.map!==MAP) break; if(!at&&t.at&&t.at!=='*') at=Array.isArray(t.at)?t.at[0]:t.at; if(!at&&t.near) at=t.near; if(t.kind==='battle') return {key:t.id,s:t,at}; }
+  let at=null; for(let j=i0;j<CN_STEPS.length;j++){ const t=CN_STEPS[j]; if(t.ep!==s.ep) break; if(t.kind==='go'){ if(t.to===MAP&&j===i0) continue; break; } if(t.map!==MAP) break; if(t.at&&t.at!=='*'){ const a1=Array.isArray(t.at)?t.at[0]:t.at; if(!at) at=a1; else if(a1!==at&&cnGbMap()) return null; }   /* 2026-12-28 北の城: 勝負の場所が 今の行き先より先(べつの場所)の時は、まだ立たせない(庭に門の番人が立っていた) */ if(!at&&t.near) at=t.near; if(t.kind==='battle') return (t.nocast&&j>i0&&!GF()[CN_STEPS[j-1].id])?null:{key:t.id,s:t,at}; }   /* nocast=前の場面が終わるまで立たせない(床の下から出てくる門の番人) */
   for(let j=i0-1;j>=0;j--){ const t=CN_STEPS[j]; if(t.ep!==s.ep||t.map!==MAP) break; if(t.kind==='battle') return {key:'after_'+t.id,s:t,calm:1}; }
   return null; }
 function cnCastClear(){ for(const a of CN_CAST.L){ cnCastKill(a); } CN_CAST={key:null,map:MAP,L:[]}; }
@@ -659,6 +663,8 @@ function cnCastKill(a){ if(a.m){ a.m.dead=true; if(a.m.inst){ if(a.m.inst.root.p
 // 勝負の隊 → 立たせる物 [横,奥](前の列から)
 function cnCastList(w){ const F=cnFNow(w.s)||w.s.F, L=[]; if(!F) return L; const ids=F.anc?[F.anc.mid].concat((F.anc.minions||[]).slice(0,2)):F.foe.party.map(x=>+(x.mid||x)); const man=!F.anc&&CN_MAN[F.foe.n], wild=!F.anc&&w.s.ep<=8;   // 勝負のあとも残るのは 野生の恐竜だけ(四神などは去る)
   if(w.calm&&!wild) return L; const h0=cnHgt(ids[0]);
+  const sm=!F.anc&&!man&&MONS.find(m=>m.o&&m.o.stand&&+m.o.id===ids[0]);   /* 2026-12-28 地図に立っている子(雪の山のフロストディア・ヒョウガイア)が頭の勝負: 頭はもう一体出さず、取り巻きをその子の前に */
+  if(sm){ const a0=(sm.o.rot||0)*DEG+Math.PI; ids.slice(1,5).forEach((id,i)=>{ const h=cnHgt(id), a=a0+(i-1.5)*0.62, d=sm.o.h*0.9+2.2+(i%2)*1.2;   /* 取り巻きは、立っている子のうしろ(道の反対がわ=rot の逆)に */ L.push({id,h,fx:sm.x+Math.sin(a)*d,fz:sm.z+Math.cos(a)*d}); }); return L; }
   L.push({id:ids[0],h:h0,u:man?-1.2-h0*0.5:0,v:h0*0.4}); if(man) L.push({man:F.foe.n,u:1.1,v:0});
   if(!w.calm){ const nr=CN_ROBO[w.s.key]||0; for(let i=0;i<nr;i++) L.push({robo:1,u:(i-(nr-1)/2)*1.7+0.6,v:3.2+h0*0.3}); let side=1, off=h0*0.5+1.4; ids.slice(1,nr?3:5).forEach((id,i)=>{ const h=cnHgt(id); L.push({id,h,u:side*(off+h*0.3),v:0.8+(i>>1)*1.6}); if(side<0) off+=h*0.6+1; side=-side; }); }
   return L; }
@@ -864,3 +870,159 @@ function cnWalkMig(sv){ const f=sv&&sv.flags; if(!f||f.cn42Mig) return; f.cn42Mi
 { const _mg=cnMigrate; cnMigrate=function(sv){ _mg(sv); try{ cnWalkMig(sv); }catch(e){} try{ cnKitaMig(sv); }catch(e){} }; const _st=cnStep; cnStep=async function(s){ const f=GF(); if(!f.cn42Mig) f.cn42Mig=1; return _st(s); }; }
 requestAnimationFrame(cnGatesFrame);
 window.CN_GT=CN_GT; window.CN_PZ=CN_PZ; CN_GT.save=()=>{ saveGame(); return localStorage.getItem(SKEY); }; CN_GT.load=sv=>{ SKEY=CN_JUMP_KEY; TESTMODE=false; NOSAVE=false; return contGame(JSON.parse(sv)); };   // 確かめ用
+// ============================================================================
+// 北の城 cn_genbu(20〜21話)・列車の旅・雪の山の子(2026-12-28 オーナー「ヒョウガイアとかトナカイのやつがマップにいない。あと普通に中国広いから飛行機か新幹線でゲンブのマップに行ったりしないと、南西というか左下に雪山があるの変」)
+//  地図: regions/make_cn_genbu.py(北の城 cn_genbu・城のあと cn_genbu2)。置き物: story/cn_maps.js の「北の城の置き物」。雪の山の出口の直し: regions/patch_cn_snowroute.py。
+//  ・20〜21話の間、北の城では動かす人がエリー(chars/elly.glb)。アレクが後ろを歩く。連れの子=ティラチ・クロッコ(湖の勝負のあとは ペンギー・ポチャラシも)。22話でヤマトに戻る
+//  ・門(D.doors)と通れない所(D.blocks): 暗号をとくと とびらが上がって通れる。まちがえた星の床は落ちて あな(D.floorhole)
+//  ・旅の場面 cnTravel: 国の形の地図の上を、線がのびて乗り物の印が走る(3〜4秒・押せば早送り)。CN_TRIP に「行き先・乗り物・通る点」を足せば、ほかの旅にも使える
+//  ・地図に立っている子(wild の stand): 物語の間は立っているだけ(さわっても勝負にならない)・旗 trial のあとは「再戦」
+// ============================================================================
+CN_MAPJ.cn_genbu='北の城'; CN_MAPJ.cn_genbu2='北の城あと'; BGM_MAP.cn_genbu=BGM_MAP.cn_genbu2=['map_cloud_road']; CN_LINKS.cn_genbu=[]; CN_LINKS.cn_genbu2=[];
+const cnGbMap=()=>typeof MAP==='string'&&MAP.startsWith('cn_genbu');
+// ---- 動かす人をエリーに(ヤマトのモデルの代わり。持ち物・記録・勝負はそのまま) ----
+const CN_HERO={cur:'hero',busy:false,h0:1.2};
+function cnHeroWant(){ try{ if(!cnOn()||TESTMODE||!cnGbMap()) return 'hero'; const s=cnCur(); return (s&&(s.ep===20||s.ep===21))?'elly':'hero'; }catch(e){ return 'hero'; } }
+async function cnHeroSync(){ if(CN_HERO.busy||!READY.hero) return; const w=cnHeroWant(); if(w===CN_HERO.cur) return; CN_HERO.busy=true;
+  try{ if(w==='elly'){ CN_HERO.h0=CFG.hero.height; CFG.hero.height=1.24; HERO.hv=null; HERO.mixer=null; HERO.rig=null; HERO.cur=''; await loadHero(['../chars/elly.glb']); HERO.elly=1; }
+    else { CFG.hero.height=CN_HERO.h0||1.2; HERO.hv=null; HERO.mixer=null; HERO.rig=null; HERO.cur=''; HERO.elly=0; await loadHero(CFG.hero.urls); }
+    CN_HERO.cur=w; followersSet(); }
+  catch(e){ console.warn('cnHero',e&&e.message); } finally{ CN_HERO.busy=false; } }
+{ const _hg=heroGo; heroGo=function(g){ CN_HERO.cur='hero'; HERO.elly=0; CFG.hero.height=CN_HERO.h0||1.2; return _hg(g); };   // 記録を読みこんだ時はヤマトから(北の城にいれば、すぐあとでエリーに)
+  const _lm=loadMap; loadMap=async function(id,at,pos){ const r=await _lm(id,at,pos); try{ cnStandInit(); await cnHeroSync(); cnAlekTick(true); }catch(e){} return r; };
+  const _pu=partnerUpdate; partnerUpdate=function(dt){ _pu(dt); if(HERO.elly&&HERO.mixer&&HERO.model){ const s=HERO.realSpeed||0, a=HERO.act||{}; if(a.walk&&HERO.cur==='walk') a.walk.timeScale=clamp(s/1.2,0.7,2.4); if(a.run&&HERO.cur==='run') a.run.timeScale=clamp(s/2.6,0.9,2.0);
+      if(HERO.ellyHead===undefined||HERO.ellyHeadM!==HERO.model){ HERO.ellyHeadM=HERO.model; HERO.ellyHead=null; HERO.model.traverse(o=>{ if(o.isBone&&/Head$/.test(o.name)&&!HERO.ellyHead) HERO.ellyHead=o; }); }
+      const hd=HERO.ellyHead; if(hd){ hd.scale.setScalar(1.12); const q=GR_GUIDE_ART.elly.pose; if(q){ hd.rotateX(q[0]); hd.rotateZ(q[1]); } } } };
+  const _ps=partnerSet; partnerSet=function(ids){ if(cnHeroWant()==='elly') ids=[TIRA].concat(GF().c40_20_11b?[1048,16]:[]); return _ps(ids); }; }   // 連れの子=エリーのティラチ＋アレクのクロッコ(CN_PALS)。湖のあとは ペンギー・ポチャラシも
+// 北の城の野生との勝負: 出るのは ここにいる二人の子(ティラチ・ピリポン・クロッコ。湖のあとは ペンギー・ポチャラシも)。ヤマトの隊は四川にいるので出ない
+{ const _bo=grBattleOpt; grBattleOpt=function(e,opt){ _bo(e,opt); try{ if(storyOn()&&e&&!e.gr&&e.type==='wild'&&cnHeroWant()==='elly'&&opt&&opt.player){ const lv=cnLv(20), mids=[TIRA,PIRI,KROK].concat(GF().c40_20_11b?[1048,16]:[]); opt.player.party=mids.map(m=>({mid:m,lv,guest:1})); opt.player.owned=mids.concat([1013,1025,RAPT]); } }catch(err){ console.warn('cnEllyWild',err&&err.message); } }; }
+// ---- うしろを歩くアレク(北の城の間だけ) ----
+let CN_ALEK=null;
+function cnAlekTick(snap){ const on=cnHeroWant()==='elly'&&CN_HERO.cur==='elly'&&D&&typeof HERO.x==='number';
+  if(!on||(CN_ALEK&&CN_ALEK.map!==MAP)){ if(CN_ALEK){ grSpriteDrop(CN_ALEK); CN_ALEK=null; } if(!on) return; }
+  const a=HERO.yaw||0, tx=HERO.x-Math.sin(a)*1.7-Math.cos(a)*1.0, tz=HERO.z-Math.cos(a)*1.7+Math.sin(a)*1.0;
+  if(!CN_ALEK){ CN_ALEK=grSprite('alek'); CN_ALEK.map=MAP; grPlace(CN_ALEK,tx,tz); CN_ALEK.lbl.style.display='none'; }
+  const e=CN_ALEK, d=Math.hypot(tx-e.x,tz-e.z);
+  if(snap||d>13){ grPlace(e,tx,tz); e.vx=e.x; e.vz=e.z; }
+  else if(d>0.4&&!STORY&&!ENC){ const st=Math.min(d,Math.max(0.05,d*0.22)); let nx=e.x+(tx-e.x)/d*st, nz=e.z+(tz-e.z)/d*st; const q=pushOut(nx,nz,0.25); nx=q[0]; nz=q[1]; if(walkOK(nx,nz)){ e.x=nx; e.z=nz; } }
+  e.lbl.style.display='none'; e.grp.visible=!ENC; }
+// ---- 地図に立っている子(雪の山のフロストディア・ヒョウガイア) ----
+function cnStandInit(){ if(!MONS) return; for(const m of MONS){ const o=m.o; if(!o||!o.stand||m._st) continue; m._st=1; m.yaw=(o.rot||0)*DEG; m.r=Math.min(1.6,0.3+o.h*0.3); } cnStandTick(); }
+function cnStandTick(){ if(!MONS||!D) return; const st=storyOn(), f=GF();
+  for(const m of MONS){ const o=m.o; if(!o||!o.stand) continue; if(!m._st){ m._st=1; m.yaw=(o.rot||0)*DEG; m.r=Math.min(1.6,0.3+o.h*0.3); }
+    if(!st) continue;   // 試しの遊び: ふつうの古代テリオンと同じ(さわると勝負)
+    if(f[o.trial]){ if(!m.wild){ m.wild=true; m.st='idle'; m.t=1; } m.rematch=true; }
+    else { m.wild=false; m.rematch=false; m.st='still'; if(m.inst&&typeof HERO.x==='number'){ const d=Math.hypot(HERO.x-m.x,HERO.z-m.z); if(d<60&&d>3.2) m.yaw+=angD(Math.atan2(HERO.x-m.x,HERO.z-m.z),m.yaw)*0.12; } } } }
+// ---- 門のとびら・通れない所・落ちた床 ----
+const CN_GB={D:null,grp:null,doors:[],hole:null,last:null,tt:0};
+function cnGbOpenAll(){ return !storyOn(); }
+function cnGbBuild(){ cnGbClear(); CN_GB.D=D; const grp=CN_GB.grp=new THREE.Group(); scene.add(grp); CN_GB.doors=[]; CN_GB.hole=null; CN_GB.last=null;
+  const mk=(fn)=>{ const B=new Builder(), sv=CUR; CUR={B,cols:[],dyn:[],extra:[]}; try{ fn(); } finally{ CUR=sv; } const m=new THREE.Group(); B.build(m); m.traverse(o=>{ if(o.isMesh) o.frustumCulled=false; }); return m; };
+  for(const d of (D.doors||[])){ const w=d.w, h=d.h;
+    const m=mk(()=>{ CUR.B.add(rbox(w,h,0.5,0.06,1),MAT.stone,T(0,h/2,0),{col:0x2c2e38,vary:0.05}); CUR.B.add(rbox(w-0.5,h-0.5,0.56,0.04,1),MAT.stone,T(0,h/2,0),{col:0x3a3d49,vary:0.04});
+      if(d.id==='g1'){ for(const s of [-1,1]){ CUR.B.add(U1(),MAT.glow,T(s*(w-1.2)/6,h/2,0.3,0,0.05,h-1.3,0.05),{col:0x7fe0c0,shadow:false}); CUR.B.add(U1(),MAT.glow,T(0,h/2+s*(h-1.3)/6,0.3,0,w-1.2,0.05,0.05),{col:0x7fe0c0,shadow:false}); } }
+      else { for(let i=0;i<3;i++) CUR.B.add(cached('gbhex'+i,()=>new THREE.TorusGeometry(0.6+i*0.55,0.035,5,6)),MAT.glow,T(0,h/2,0.3),{col:0x7fe0c0,shadow:false}); } });
+    const y=groundAt(d.x,d.z); m.position.set(d.x,y,d.z); grp.add(m); const open=cnGbOpenAll()||!!GF()[d.open]; CN_GB.doors.push({d,m,y,k:open?1:0}); m.position.y=y+(open?h+0.15:0); }
+  const fh=D.floorhole; if(fh){ const R=rng(77), m=mk(()=>{ CUR.B.add(cyl(fh.r,fh.r,0.05,22),MAT.glow,T(0,0.13,0),{col:0x08090c,shadow:false}); CUR.B.add(cyl(fh.r*0.6,fh.r*0.6,0.06,18),MAT.glow,T(0.2,0.135,-0.1),{col:0x020203,shadow:false});
+      for(let i=0;i<18;i++){ const a=i/18*6.283+R()*0.2, s=0.3+R()*0.45; P_(blob(i,0.3,7,5),[0x8f98a6,0xa3abb8,0x7d8795][i%3],T(Math.cos(a)*(fh.r+0.1),0.1,Math.sin(a)*(fh.r+0.1),R()*6,s*1.4,s*0.5,s),{vary:0.06}); } });
+    m.position.set(fh.x,groundAt(fh.x,fh.z),fh.z); m.visible=false; grp.add(m); CN_GB.hole={fh,m}; } }
+function cnGbClear(){ if(CN_GB.grp){ scene.remove(CN_GB.grp); CN_GB.grp.traverse(o=>{ if(o.geometry&&!o.geometry._cached&&o.geometry.dispose&&!GEO_HAS(o.geometry)) o.geometry.dispose(); }); } CN_GB.grp=null; CN_GB.D=null; CN_GB.doors=[]; CN_GB.hole=null; CN_GB.last=null; }
+function GEO_HAS(g){ try{ for(const v of GEO.values()) if(v===g) return true; }catch(e){} return false; }
+function cnGbBlocked(x,z){ const f=GF(); for(const b of (D.blocks||[])){ const on=b.until?!f[b.until]:!!f[b.from]; if(!on) continue; if(b.r?(x>b.r[0]&&x<b.r[2]&&z>b.r[1]&&z<b.r[3]):Math.hypot(x-b.c[0],z-b.c[1])<b.c[2]) return b; } return null; }
+function cnGbFrame(now){ requestAnimationFrame(cnGbFrame); try{
+  if(!cnGbMap()||!D||typeof HERO.x!=='number'){ if(CN_GB.grp) cnGbClear(); return; }
+  if(!CN_GB.grp||CN_GB.D!==D) cnGbBuild();
+  const f=GF(), all=cnGbOpenAll();
+  for(const L of CN_GB.doors){ const want=(all||f[L.d.open])?1:0; if(L.k!==want){ L.k+=Math.sign(want-L.k)*Math.min(Math.abs(want-L.k),0.012); L.m.position.y=L.y+L.k*(L.d.h+0.15); if(L.k>0&&L.k<1) L.m.position.x=L.d.x+Math.sin(now*0.05)*0.015; } }
+  if(CN_GB.hole) CN_GB.hole.m.visible=!all&&!!f[CN_GB.hole.fh.from];
+  if(all||TRANS) return;
+  const b=cnGbBlocked(HERO.x,HERO.z);
+  if(!b){ CN_GB.last=[HERO.x,HERO.z]; }
+  else { if(CN_GB.last){ HERO.x=CN_GB.last[0]; HERO.z=CN_GB.last[1]; } else { const c=b.r?[(b.r[0]+b.r[2])/2,b.r[3]+0.4]:[b.c[0]+b.c[2]+0.4,b.c[1]]; HERO.x=c[0]; HERO.z=c[1]; } HERO.speed=0; if(b.lock&&now-CN_GB.tt>2600&&!STORY){ CN_GB.tt=now; toast(b.lock); } }
+  }catch(e){ if(!cnGbFrame.w){ cnGbFrame.w=1; console.warn('cnGb',e&&e.message); } } }
+requestAnimationFrame(cnGbFrame);
+setInterval(()=>{ try{ cnAlekTick(); }catch(e){} },50);
+setInterval(()=>{ try{ cnStandTick(); if(!TRANS) cnHeroSync(); }catch(e){} },300);
+// ---- 旅の場面(国の形の地図・線・乗り物の印) ----
+//  地図の絵は自作(海岸線と国の形が分かる程度・上が北)。点は [東経,北緯]。画面の字は地名だけ。
+const CN_GEO={
+  sea:[   // 海(陸の色の上に ぬる)
+   [[43.3,12.6],[45,12.8],[48.7,14],[52.2,16],[55.2,17.6],[57.8,19],[59.8,22.5],[58.6,23.6],[56.4,24.9],[57,25.7],[58.5,25.5],[61.5,25.2],[66.5,25.4],[68.2,23.6],[70.3,20.9],[72.7,21.1],[72.8,19],[73.5,16],[74.8,12.8],[76.3,9.9],[77.5,8.1],[78.2,8.9],[79.9,10.3],[80.3,13.2],[80.2,15.8],[82.3,16.7],[85,19.6],[87,21.5],[89,21.9],[91.8,22.4],[92.4,20.6],[94.3,18.5],[94.4,16],[95.4,15.8],[97.6,16.5],[98.6,12],[98.4,8],[100.4,7],[99.3,9.3],[100,13.4],[100.9,13.3],[102.6,12.1],[103.5,10.5],[105,8.7],[106.8,10.5],[109.2,12],[109.3,13.9],[108.2,16],[106.6,18],[105.7,19.9],[106.7,20.7],[108,21.6],[109.7,21.2],[110.4,20.4],[110.7,21.4],[113.6,22.2],[116.7,23.3],[118.2,24.5],[119.6,25.8],[120.4,27.3],[121.6,29],[121.9,30.9],[120.9,32.5],[119.3,34.9],[120.3,36.1],[122.5,37],[121,37.6],[119,37.3],[117.8,38.8],[119.5,39.9],[121.2,40.9],[122.2,40.4],[121.4,39],[124.2,39.9],[125.3,39.4],[125,37.8],[126.3,36.9],[126.5,34.4],[129.3,35.3],[129.4,37],[127.6,39.6],[129.6,40.9],[130.7,42.3],[132.5,43],[135,43.3],[138.5,47],[140.5,51.5],[141.3,53.3],[139,54.2],[137,54],[140,58.5],[150,59.5],[170,59.5],[170,-5],[41,-5],[42,-1.5],[46,2.2],[48,4.5],[49.8,8],[50.9,10.4],[51.2,11.8],[48.9,11.3],[45,10.5],[43.5,11.3]],
+   [[15,40.2],[18.5,40.3],[19.5,41],[22.8,40.6],[24.4,40.9],[26,40.6],[26.2,39.3],[27,38.4],[27.3,37],[28.2,36.7],[29.6,36.2],[30.6,36.8],[32.6,36.1],[34.6,36.7],[36,36.6],[35.9,35.4],[35.5,33.5],[34.8,32],[34.2,31.3],[32.3,31.2],[30,31.5],[27.3,31.3],[25.2,31.6],[23.1,32.6],[21.5,32.8],[20,31.6],[19,30.4],[17,31],[15,32.4],[5,33],[5,40.2]],
+   [[28,41.3],[29.2,41.2],[31.4,41.2],[33.5,42],[35.2,42],[36.6,41.3],[38.5,40.9],[41.5,41.5],[41.6,42.6],[39.5,43.7],[37.6,44.7],[36.6,45.3],[35.2,44.7],[33.6,44.5],[33.6,46],[31.6,46.5],[30.2,45.8],[29.6,45],[28.7,44],[28,43]],
+   [[47.5,45.5],[49.5,46.5],[51.5,46.8],[53,45.3],[51.2,44.5],[50.3,42.7],[52.5,41.5],[53.8,40],[53.5,37.3],[51.5,36.7],[50,37.4],[49,38.4],[49.6,40.3],[48.6,41.8],[47.5,43]],
+   [[58.5,46.5],[61,46.5],[61.5,44.5],[59,43.6],[58.3,45]],
+   [[32.6,29.9],[33.6,27.8],[35.4,24.2],[37.2,21],[38.6,18],[40,15.2],[42.6,12.9],[43.3,12.6],[42.8,14.9],[41,18.5],[39,21.5],[37.2,25],[35,28],[34.8,29.5],[34.4,28],[33.6,28.6]],
+   [[48,30.2],[49.6,30.1],[50.8,29],[51.5,27.8],[54.2,26.6],[56.2,27],[56.4,26.2],[54.5,25.2],[54.3,24.2],[51.6,24.2],[51.3,26],[50.2,26.6],[50.1,25.6],[48.9,27.7],[48,29.5]],
+   [[15,54.3],[18.5,54.8],[21,55.3],[21,57.5],[24.4,57.2],[24,59.3],[28.5,59.9],[30,60],[26,60.5],[22.5,59.9],[21.5,61],[21.5,64],[17,64],[18.8,60],[16.6,57],[15,56],[9,56],[9,54.3]]],
+  land:[   // 海の上の陸(島・半島)
+   [[19.6,41.2],[19.4,40.3],[20.2,39.4],[21.1,38.4],[21.3,37.6],[21.7,36.8],[22.5,36.5],[23,36.6],[23.1,37.4],[24,37.7],[24.1,38.2],[23.3,38.9],[22.9,39.5],[23.4,40.2],[22.8,41]],
+   [[23.6,35.5],[24.6,35.1],[26.3,35.1],[26.2,35.3],[24.8,35.5]],
+   [[14,40.6],[15.7,40],[16.2,39],[15.7,38],[16.1,37.9],[17.1,39],[16.6,39.7],[18.4,39.9],[18.4,40.4],[17,41],[14,41.8]],
+   [[32.3,35],[33,34.6],[34.5,35.6],[33.4,35.3]],
+   [[108.7,19.2],[109.6,18.3],[110.5,18.8],[111,19.8],[110.3,20.1],[109,19.9]],
+   [[121,25.2],[122,25],[120.9,22],[120.1,23]],
+   [[130,33.2],[130.9,31.3],[131.7,31.6],[132,33.4],[134.7,33.9],[135.8,33.5],[136.9,34.5],[138.8,34.7],[140.9,35.7],[141.6,38.3],[141.5,40.6],[140,41.3],[139.8,39.3],[138.6,37.4],[137,37],[136,35.7],[133,35.5],[131,34.4]],
+   [[140,41.6],[141.2,43.2],[141.7,45.4],[145.3,43.6],[143.3,42]],
+   [[142,46],[142.2,49],[143.2,52.5],[142.6,54.2],[143.4,49.5],[143.4,46.8]],
+   [[79.8,9.6],[81.2,8.5],[81.8,7],[80.6,6],[79.8,7.2]]],
+  china:[[123,53.5],[120.5,52.5],[119.5,50],[117.5,49.5],[116,48],[119.5,46.7],[115.5,45.4],[111.8,43.7],[108,42.4],[104,41.8],[100,42.6],[96.4,42.7],[95,44.2],[91,45.2],[90.5,47.5],[87.8,49.1],[85.5,47.2],[83,47],[82.3,45.2],[80.2,44.8],[80.3,42.2],[76.9,41],[73.7,39.6],[74.9,37.2],[78,35.5],[79,32.5],[81.5,30.3],[85.5,28.2],[88.8,27.5],[92,27],[95.5,28.8],[97.5,28.3],[98.5,25],[97.7,24],[99.2,22.1],[101.5,21.2],[102.2,22.6],[105.5,23.1],[106.7,22],[108,21.6],[109.7,21.2],[110.4,20.4],[110.7,21.4],[113.6,22.2],[116.7,23.3],[118.2,24.5],[119.6,25.8],[120.4,27.3],[121.6,29],[121.9,30.9],[120.9,32.5],[119.3,34.9],[120.3,36.1],[122.5,37],[121,37.6],[119,37.3],[117.8,38.8],[119.5,39.9],[121.2,40.9],[122.2,40.4],[121.4,39],[124.2,39.9],[126,41.7],[128.2,41.5],[130.6,42.6],[131.2,44.8],[133.1,45.1],[134.8,48.3],[131,47.7],[130.5,48.9],[127.5,49.8],[126,52.5]],
+  hainan:[[108.7,19.2],[109.6,18.3],[110.5,18.8],[111,19.8],[110.3,20.1],[109,19.9]] };
+// 旅の表: view=[西,南,東,北](横長の画面)・viewP=たて長の画面・ride='train'|'ship'・pts=通る点・from/to=地名
+const CN_TRIP={
+  north:{view:[72,16,137,56],viewP:[77,9,137,62],ride:'train',from:'四川',to:'北の城',pts:[[104.1,30.7],[106.5,32.4],[108.9,34.3],[110.8,35.4],[112.5,37.9],[114.5,38.1],[116.4,39.9],[119.6,40.2],[123.4,41.8],[125.3,43.9],[126.6,45.8],[125,47.4],[124.5,50.2],[122.5,52.9]]},
+  north2:{view:[72,16,137,56],viewP:[77,9,137,62],ride:'train',from:'北の要塞',to:'北の城',pts:[[110.5,41.2],[113.6,41],[116.4,39.9],[119.6,40.2],[123.4,41.8],[125.3,43.9],[126.6,45.8],[125,47.4],[124.5,50.2],[122.5,52.9]]},
+  greece:{view:[12,8,128,60],viewP:[12,2,128,64],ride:'ship',from:'ギリシャ',to:'四川',china:1,pts:[[23.7,38],[30,39.6],[38,40.2],[46,40.6],[54,41],[62,41.2],[70,40.8],[78,39.6],[86,37.8],[93,35.6],[99,33],[104.1,30.7]]} };
+CN_TRIP.north2r=Object.assign({},CN_TRIP.north2,{from:'北の城',to:'北の要塞',pts:CN_TRIP.north2.pts.slice().reverse()});
+let CN_TRAVEL_ON=false;
+function cnTravel(tr,o){ o=o||{}; return new Promise(res=>{ if(!tr||CN_TRAVEL_ON){ res(null); return; } CN_TRAVEL_ON=true;
+  const port=innerHeight>innerWidth, V=(port&&tr.viewP)||tr.view, lat0=(V[1]+V[3])/2, kx=Math.cos(lat0*DEG), W=(V[2]-V[0])*kx, H=V[3]-V[1];
+  const px=p=>[(p[0]-V[0])*kx,(V[3]-p[1])], path=a=>a.map((p,i)=>{ const q=px(p); return (i?'L':'M')+q[0].toFixed(2)+' '+q[1].toFixed(2); }).join('')+'Z';
+  const el=document.createElement('div'); el.id='cnTravel'; el.style.cssText='position:fixed;inset:0;z-index:60;background:#0d1424;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s;touch-action:none;';
+  const pad=port?6:10, cw=Math.min(innerWidth-pad*2,(innerHeight-pad*2)*W/H), ch=cw*H/W;
+  const sv=cnSvg('svg',{viewBox:`0 0 ${W.toFixed(2)} ${H.toFixed(2)}`,width:cw.toFixed(0),height:ch.toFixed(0),preserveAspectRatio:'xMidYMid meet'},el); sv.style.cssText='display:block;border-radius:10px;background:#1b2a4a;overflow:hidden;box-shadow:0 0 0 2px #33456f';
+  const u=H/100;   // 線の太さの もと(地図の高さの 1/100)
+  for(const a of CN_GEO.sea) cnSvg('path',{d:path(a),fill:'#0f1a33',stroke:'#3d5286','stroke-width':(u*0.35).toFixed(3),'stroke-linejoin':'round'},sv);
+  for(const a of CN_GEO.land) cnSvg('path',{d:path(a),fill:'#1b2a4a',stroke:'#3d5286','stroke-width':(u*0.35).toFixed(3),'stroke-linejoin':'round'},sv);
+  cnSvg('path',{d:path(CN_GEO.china),fill:'#2f4576',stroke:'#c9d6f2','stroke-width':(u*0.55).toFixed(3),'stroke-linejoin':'round'},sv); cnSvg('path',{d:path(CN_GEO.hainan),fill:'#2f4576',stroke:'#c9d6f2','stroke-width':(u*0.4).toFixed(3)},sv);
+  for(let g=Math.ceil(V[0]/10)*10;g<V[2];g+=10){ const q=px([g,0]); cnSvg('line',{x1:q[0],y1:0,x2:q[0],y2:H,stroke:'#ffffff','stroke-opacity':0.05,'stroke-width':(u*0.2).toFixed(3)},sv); }
+  for(let g=Math.ceil(V[1]/10)*10;g<V[3];g+=10){ const q=px([0,g]); cnSvg('line',{x1:0,y1:q[1],x2:W,y2:q[1],stroke:'#ffffff','stroke-opacity':0.05,'stroke-width':(u*0.2).toFixed(3)},sv); }
+  // 道すじ(なめらかに: 点の間を細かく)
+  const P0=tr.pts.map(px), P=[]; for(let i=0;i<P0.length-1;i++){ const a=P0[Math.max(0,i-1)], b=P0[i], c=P0[i+1], d=P0[Math.min(P0.length-1,i+2)]; for(let k=0;k<10;k++){ const t=k/10, t2=t*t, t3=t2*t; P.push([0.5*((2*b[0])+(-a[0]+c[0])*t+(2*a[0]-5*b[0]+4*c[0]-d[0])*t2+(-a[0]+3*b[0]-3*c[0]+d[0])*t3),0.5*((2*b[1])+(-a[1]+c[1])*t+(2*a[1]-5*b[1]+4*c[1]-d[1])*t2+(-a[1]+3*b[1]-3*c[1]+d[1])*t3)]); } } P.push(P0[P0.length-1]);
+  const cum=[0]; for(let i=1;i<P.length;i++) cum.push(cum[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])); const LEN=cum[cum.length-1];
+  const dstr=P.map((q,i)=>(i?'L':'M')+q[0].toFixed(2)+' '+q[1].toFixed(2)).join('');
+  const train=tr.ride==='train';
+  cnSvg('path',{d:dstr,fill:'none',stroke:'#8fa3cf','stroke-opacity':0.35,'stroke-width':(u*0.5).toFixed(3),'stroke-dasharray':train?`${(u*0.5).toFixed(2)} ${(u*1.1).toFixed(2)}`:`${(u*0.2).toFixed(2)} ${(u*1.4).toFixed(2)}`,'stroke-linecap':'round'},sv);
+  const done=cnSvg('path',{d:dstr,fill:'none',stroke:train?'#ffffff':'#bfe6ff','stroke-width':(u*(train?0.9:0.6)).toFixed(3),'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':`${LEN.toFixed(2)} ${LEN.toFixed(2)}`,'stroke-dashoffset':LEN.toFixed(2)},sv);
+  const tie=train?cnSvg('path',{d:dstr,fill:'none',stroke:'#1b2a4a','stroke-width':(u*0.9).toFixed(3),'stroke-dasharray':`${(u*0.28).toFixed(2)} ${(u*1.0).toFixed(2)}`,'stroke-dashoffset':0},sv):null; if(tie) tie.style.opacity=0.55;
+  const place=(q,name,end)=>{ cnSvg('circle',{cx:q[0],cy:q[1],r:(u*1.5).toFixed(2),fill:end?'#ffd23a':'#ffffff',stroke:'#0d1424','stroke-width':(u*0.4).toFixed(3)},sv); const left=q[0]>W*0.72, t=cnSvg('text',{x:(q[0]+(left?-u*2.4:u*2.4)).toFixed(2),y:(q[1]+u*1.5).toFixed(2),fill:'#ffffff','font-size':(u*(port?5.2:4.6)).toFixed(2),'font-weight':'bold','text-anchor':left?'end':'start',stroke:'#0d1424','stroke-width':(u*0.9).toFixed(3),'paint-order':'stroke','font-family':'sans-serif'},sv); t.textContent=name; return t; };
+  place(P[0],tr.from,false); const endT=place(P[P.length-1],tr.to,true); endT.style.opacity=0.45;
+  // 乗り物の印
+  const g=cnSvg('g',{},sv), s=u*(port?1.25:1.0);
+  if(train){ for(let i=0;i<3;i++) cnSvg('rect',{x:(-5.2+i*3.6)*s,y:-1.3*s,width:3.2*s,height:2.6*s,rx:0.6*s,fill:i===2?'#ffd23a':'#f1f4f7',stroke:'#0d1424','stroke-width':(0.35*s).toFixed(3)},g); }
+  else { cnSvg('ellipse',{cx:0,cy:0,rx:4.6*s,ry:1.9*s,fill:'#f1f4f7',stroke:'#0d1424','stroke-width':(0.35*s).toFixed(3)},g); cnSvg('path',{d:`M${-4.2*s} 0 L${-6.4*s} ${-2.2*s} L${-5.6*s} 0 L${-6.4*s} ${2.2*s}Z`,fill:'#ffd23a',stroke:'#0d1424','stroke-width':(0.3*s).toFixed(3)},g); cnSvg('rect',{x:-1.4*s,y:-0.6*s,width:3.4*s,height:1.2*s,rx:0.5*s,fill:'#7fd8ff'},g); }
+  document.body.appendChild(el); requestAnimationFrame(()=>{ el.style.opacity=1; });
+  const T0=o.ms||3600; let t0=performance.now()+260, fast=false, tSkip=0, kSkip=0, end=false;
+  const sk=()=>{ if(!fast){ fast=true; tSkip=performance.now(); kSkip=Math.max(0,Math.min(1,(tSkip-t0)/T0)); } }; el.addEventListener('pointerdown',sk); const kd=()=>sk(); addEventListener('keydown',kd,true);
+  window.CN_TRAVEL_SKIP=sk;
+  const at=d=>{ let i=1; while(i<cum.length-1&&cum[i]<d) i++; const a=P[i-1], b=P[i], t=(d-cum[i-1])/Math.max(1e-6,cum[i]-cum[i-1]); return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[1]-a[1],b[0]-a[0])]; };
+  const finish=()=>{ if(end) return; end=true; removeEventListener('keydown',kd,true); window.CN_TRAVEL_SKIP=null; res({el,close:()=>{ el.style.opacity=0; setTimeout(()=>{ el.remove(); CN_TRAVEL_ON=false; },260); }}); };
+  const tick=()=>{ if(end) return; const now=performance.now(); let k=fast?Math.min(1,kSkip+(now-tSkip)/350*(1-kSkip)):Math.max(0,Math.min(1,(now-t0)/T0)); const e=fast?k:(k<0.5?2*k*k:1-Math.pow(-2*k+2,2)/2), d=LEN*e, q=at(d);
+    done.setAttribute('stroke-dashoffset',(LEN-d).toFixed(2)); const deg=q[2]/DEG, flip=Math.abs(deg)>90; g.setAttribute('transform',`translate(${q[0].toFixed(2)} ${q[1].toFixed(2)}) rotate(${(flip?deg+180:deg).toFixed(1)}) scale(${flip?-1:1} 1)`); endT.style.opacity=k>0.9?1:0.45;
+    if(k>=1){ setTimeout(finish,fast?120:520); return; } requestAnimationFrame(tick); };
+  requestAnimationFrame(tick); setTimeout(finish,T0+2500); }); }
+function cnTripFor(to,at){ if(!cnOn()&&!(to==='cn_bamboo'&&at==='from_greece')) return null; if(to==='cn_genbu'&&at==='station') return CN_TRIP.north; if(to==='cn_bamboo'&&at==='from_greece'&&MAP&&!MAP.startsWith('cn_')) return CN_TRIP.greece; if(to==='cn_genbu2'&&at==='station') return CN_TRIP.north2; if(to==='cn_baiyun'&&at==='from_genbu') return CN_TRIP.north2r; return null; }
+{ const _gm=goMap; goMap=async function(to,at){ let tr=null; try{ tr=cnTripFor(to,at); }catch(e){} if(!tr||TRANS) return _gm(to,at);
+    TRANS=true; AUTO=null; let h=null; try{ h=await cnTravel(tr); }catch(e){} TRANS=false; const p=_gm(to,at); if(h) setTimeout(h.close,330); return p; }; }
+// ---- 話選び: 21話は火のある部屋から(20話の終わりの場所) ----
+{ const _cj=cnJump; cnJump=function(ep,o){ if(+ep===21&&!(o&&(o.step||o.pos))) o=Object.assign({},o,{pos:[-10,-137,Math.PI]}); return _cj(ep,o); }; }
+// ---- 前の版の記録の引きつぎ(何度動いてもよい): 20・21話が四川の村の地図のまま流れていた版・19話が雪の山を通っていた版 ----
+const CN_GB_POS={c40_20_1:[2,74],c40_20_8:[2,74],c40_20_11b:[-10,27],c40_20_2:[-10,22],c40_20_q1:[8,-106],c40_20_4:[-10,-121.5],c40_20_5:[-10,-121.5],c40_20_6:[-10,-137],c40_20_9b:[20,-158],c40_20_10:[20,-158],c40_20_7:[20,-158],
+  c40_21_8:[-10,-137],c40_21_10b:[20,-158],c40_21_1:[20,-158],c40_21_q1:[20,-158],c40_21_2:[20,-158],c40_21_q2:[20,-158],c40_21_3:[20,-158],c40_21_g1:[20,-158],c40_21_4:[10,-82],c40_21_9b:[10,-82],c40_21_5:[10,-82]};
+function cnGenbuMig(sv){ const f=sv&&sv.flags; if(!f||!f.ep30||f.c40_40) return;
+  for(const id of ['c40_21_g1','c40_22_g0']){ const i=CN_STEPS.findIndex(s=>s.id===id); if(i<1) continue; const g=CN_STEPS[i], p=CN_STEPS[i-1]; if(f[p.id]&&!f[g.id]&&sv.map!==g.map) f[g.id]=1; }   // 前の版で その先まで進んでいた記録(四川の村にいる)
+  let cur=null; for(const s of CN_STEPS) if(!f[s.id]){ cur=s; break; }
+  if(cur&&(cur.ep===20||cur.ep===21)&&cur.id!=='c40_20_g0'&&String(cur.map).startsWith('cn_genbu')&&sv.map!==cur.map){ const p=CN_GB_POS[cur.id]||[2,74]; sv.map=cur.map; sv.x=p[0]; sv.z=p[1]; sv.yaw=Math.PI; if(sv.viewQ) delete sv.viewQ[cur.map]; } }
+{ const _mg=cnMigrate; cnMigrate=function(sv){ _mg(sv); try{ cnFill(sv.flags); cnGenbuMig(sv); }catch(e){ console.warn('cnGenbuMig',e&&e.message); } }; }
+window.CN_GBDBG={ tod:t=>setTime(t,true), flag:k=>{ flag(k); }, hero:()=>CN_HERO.cur, alek:()=>CN_ALEK&&[+CN_ALEK.x.toFixed(1),+CN_ALEK.z.toFixed(1),!!CN_ALEK.rig], doors:()=>CN_GB.doors.map(L=>[L.d.id,+L.k.toFixed(2)]), hole:()=>!!(CN_GB.hole&&CN_GB.hole.m.visible), blocked:(x,z)=>!!cnGbBlocked(x,z), travel:(k,o)=>cnTravel(CN_TRIP[k],o).then(h=>{ if(h&&!(o&&o.keep)) h.close(); return !!h; }), trips:CN_TRIP,
+  stand:()=>MONS.filter(m=>m.o&&m.o.stand).map(m=>({id:m.o.id,x:m.x,z:m.z,wild:m.wild,re:!!m.rematch,in:!!(m.inst&&m.inst.root.parent)})), fol:()=>FOL.map(f=>f.id) };
