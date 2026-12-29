@@ -8,7 +8,7 @@ H=os.path.dirname(os.path.abspath(__file__));N=40
 GO={1:"go(1,'g',BA,BD,'in_bamboo',{auto:1,objAway:'丘の空の船乗り場から、中国の四川へ'});",4:"go(4,'g',OA,PL,'in_oasis',{obj:'一晩で着く、骨の道へ'});",6:"go(6,'g',PL,DW,'in_plateau',{obj:'王さまの山をさがして、深い森へ'});",7:"go(7,'g',DW,TH,'in_deepwood',{obj:'ティラチについて、王さまの山へ'});",8:"go(8,'g',TH,FO,'in_lake',{obj:'恐竜の王に会いに、谷へ'});",9:"go(9,'g',FO,FR,'in_fossil',{obj:'門がもたない。急いで四川へ'});",
 11:"go(11,'g',FR,BA,'in_front',{obj:'動く山の、止め方をさがす'});",12:"go(12,'g',BA,FR,'in_bamboo',{obj:'せまい谷で、待ちぶせする'});",13:"go(13,'g',FR,VO,'in_thunder',{via:[FO,LK,TH],obj:'森の火を止めに、火山へ'});",16:"go(16,'g',VO,CA,'in_gorges',{via:[GO],obj:'上海から来た船を見に、成都へ'});",
 19:"go(19,'g',CA,BA,'in_front',{via:[FR],obj:'次の守り神の相談に、四川の村へ'});",20:"go(20,'g0',BA,'cn_genbu','station',{auto:1});",22:"go(22,'g0','cn_genbu2',BA,'in_front',{auto:1,tod:'morning'});\ngo(22,'g',BA,KU,'in_front',{obj:'だれも通らない、雪の山をこえる'});",24:"go(24,'g',KU,SE,'in_outer',{via:[PIL,PS,GO,OU],obj:'南へ行く船をかりに、海の町へ'});",27:"go(27,'g',SE,KA,'in_factory',{via:[OU,FA],obj:'海は通れない。砂の道で、南の城へ'});",
-30:"go(30,'g',KA,BY,'in_fleet',{via:[FL],obj:'エリーとアレクをむかえに、北の要塞へ'});",34:"go(34,'g',BY,NO,'in_baiyun',{obj:'龍を起こすのを止めに、都へ'});",35:"go(35,'g',NO,FL,'in_baiyun',{via:[BY],obj:'からっぽの町を守りに、川口へもどる'});"}
+34:"go(34,'g',BY,NO,'in_baiyun',{obj:'龍を起こすのを止めに、都へ'});",35:"go(35,'g',NO,FL,'in_baiyun',{via:[BY],obj:'からっぽの町を守りに、川口へもどる'});"}
 POST={(7,'last'):'cnJoin(1040)',(29,'last'):'cnJoin(2004)'}
 S='';F='';n=0
 for e in range(1,N+1):

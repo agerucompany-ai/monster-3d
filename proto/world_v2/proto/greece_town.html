@@ -3176,7 +3176,7 @@ function resize(){ const w=innerWidth, h=innerHeight; renderer.setSize(w,h,false
 addEventListener('resize',resize);
 
 // ---------------------------------------------------------------- マップ(街と自然を分けて、そのマップの分だけ読む。出入口で暗転して切り替え)
-const REG_VER='20261228i';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
+const REG_VER='20261229b';   /* 2026-11-30 森と街道の作り直しを古い覚えで出さない */ const MAPC={}; let LOADP=null, MAP=null, TRANS=false, STORY=false, SPRAYP=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fadeEl=document.getElementById('fade'), objEl=document.getElementById('obj');
 /* 2026-12-18 点検: 地図を出る時に外す町の人・野生の子・仲間の体の、骨の動きの絵(体ごとに1枚)を捨てる(前は残り、地図を出入りするたびに増えた)。形と材質は使い回すので残す */
@@ -5781,9 +5781,8 @@ sc(28,5,KA); bt(28,2,KA); sc(28,6,KA);
 // 第29話 なべの中
 sc(29,1,KA); pz(29,'q1',KA);
 sc(29,3,KA); bt(29,2,KA); sc(29,4,KA); sc(29,5,KA,'*',{post:()=>cnJoin(2004)});
-go(30,'g',KA,BY,'in_fleet',{via:[FL],obj:'エリーとアレクをむかえに、北の要塞へ'});
 // 第30話 見すてない
-sc(30,1,BY); sc(30,3,BY); sc(30,4,BY); sc(30,5,BY,'巨大な穴',{nm:'要塞の地下道',obj:'要塞の地下道へ'}); bt(30,2,BY); sc(30,6,BY);
+sc(30,1,KA); sc(30,3,KA); go(30,'g',KA,BY,'in_fleet',{ride:{at:'古い桟橋',n:'船に乗る'},obj:'いちばん速い船で、北の要塞へ'}); sc(30,4,BY); sc(30,5,BY,'巨大な穴',{nm:'要塞の地下道',obj:'要塞の地下道へ'}); bt(30,2,BY); sc(30,6,BY);
 // 第31話 大きすぎるいす
 sc(31,1,BY); sc(31,3,BY); sc(31,4,BY,'せき止め',{nm:'ダムの上',obj:'ダムの上へ'}); bt(31,2,BY); sc(31,5,BY);
 // 第32話 四人と一人
@@ -6299,6 +6298,8 @@ const CN_TRIP={
   north:{view:[72,16,137,56],viewP:[77,9,137,62],ride:'train',from:'四川',to:'北の城',pts:[[104.1,30.7],[106.5,32.4],[108.9,34.3],[110.8,35.4],[112.5,37.9],[114.5,38.1],[116.4,39.9],[119.6,40.2],[123.4,41.8],[125.3,43.9],[126.6,45.8],[125,47.4],[124.5,50.2],[122.5,52.9]]},
   north2:{view:[72,16,137,56],viewP:[77,9,137,62],ride:'train',from:'北の要塞',to:'北の城',pts:[[110.5,41.2],[113.6,41],[116.4,39.9],[119.6,40.2],[123.4,41.8],[125.3,43.9],[126.6,45.8],[125,47.4],[124.5,50.2],[122.5,52.9]]},
   greece:{view:[12,8,128,60],viewP:[12,2,128,64],ride:'ship',from:'ギリシャ',to:'四川',china:1,pts:[[23.7,38],[30,39.6],[38,40.2],[46,40.6],[54,41],[62,41.2],[70,40.8],[78,39.6],[86,37.8],[93,35.6],[99,33],[104.1,30.7]]} };
+// 30話 南の町→北の要塞(オーナー12/29「了解」): 海ぞいを北へ、大きな川をのぼってダムの下へ
+CN_TRIP.south=({view:[72,14,137,54],viewP:[84,11,134,56],ride:'ship',from:'南の町',to:'北の要塞',pts:[[112.6,21.2],[116.8,22.3],[120,25.2],[122.6,28.6],[122.8,32],[123.2,36.4],[121.2,38.2],[118.9,37.8],[116.2,36.3],[113.4,34.9],[110.5,35],[110.8,38],[110.5,41.2]]});
 CN_TRIP.north2r=Object.assign({},CN_TRIP.north2,{from:'北の城',to:'北の要塞',pts:CN_TRIP.north2.pts.slice().reverse()});
 let CN_TRAVEL_ON=false;
 function cnTravel(tr,o){ o=o||{}; return new Promise(res=>{ if(!tr||CN_TRAVEL_ON){ res(null); return; } CN_TRAVEL_ON=true;
@@ -6337,7 +6338,7 @@ function cnTravel(tr,o){ o=o||{}; return new Promise(res=>{ if(!tr||CN_TRAVEL_ON
     done.setAttribute('stroke-dashoffset',(LEN-d).toFixed(2)); const deg=q[2]/DEG, flip=Math.abs(deg)>90; g.setAttribute('transform',`translate(${q[0].toFixed(2)} ${q[1].toFixed(2)}) rotate(${(flip?deg+180:deg).toFixed(1)}) scale(${flip?-1:1} 1)`); endT.style.opacity=k>0.9?1:0.45;
     if(k>=1){ setTimeout(finish,fast?120:520); return; } requestAnimationFrame(tick); };
   requestAnimationFrame(tick); setTimeout(finish,T0+2500); }); }
-function cnTripFor(to,at){ if(!cnOn()&&!(to==='cn_bamboo'&&at==='from_greece')) return null; if(to==='cn_genbu'&&at==='station') return CN_TRIP.north; if(to==='cn_bamboo'&&at==='from_greece'&&MAP&&!MAP.startsWith('cn_')) return CN_TRIP.greece; if(to==='cn_genbu2'&&at==='station') return CN_TRIP.north2; if(to==='cn_baiyun'&&at==='from_genbu') return CN_TRIP.north2r; return null; }
+function cnTripFor(to,at){ if(!cnOn()&&!(to==='cn_bamboo'&&at==='from_greece')) return null; if(to==='cn_genbu'&&at==='station') return CN_TRIP.north; if(to==='cn_bamboo'&&at==='from_greece'&&MAP&&!MAP.startsWith('cn_')) return CN_TRIP.greece; if(to==='cn_baiyun'&&at==='in_fleet'&&MAP==='cn_karst') return CN_TRIP.south; if(to==='cn_genbu2'&&at==='station') return CN_TRIP.north2; if(to==='cn_baiyun'&&at==='from_genbu') return CN_TRIP.north2r; return null; }
 { const _gm=goMap; goMap=async function(to,at){ let tr=null; try{ tr=cnTripFor(to,at); }catch(e){} if(!tr||TRANS) return _gm(to,at);
     TRANS=true; AUTO=null; let h=null; try{ h=await cnTravel(tr); }catch(e){} TRANS=false; const p=_gm(to,at); if(h) setTimeout(h.close,330); return p; }; }
 // ---- 話選び: 21話は火のある部屋から(20話の終わりの場所) ----
@@ -6347,6 +6348,7 @@ const CN_GB_POS={c40_20_1:[2,74],c40_20_8:[2,74],c40_20_11b:[-10,27],c40_20_2:[-
   c40_21_8:[-10,-137],c40_21_10b:[20,-158],c40_21_1:[20,-158],c40_21_q1:[20,-158],c40_21_2:[20,-158],c40_21_q2:[20,-158],c40_21_3:[20,-158],c40_21_g1:[20,-158],c40_21_4:[10,-82],c40_21_9b:[10,-82],c40_21_5:[10,-82]};
 function cnGenbuMig(sv){ const f=sv&&sv.flags; if(!f||!f.ep30||f.c40_40) return;
   for(const id of ['c40_21_g1','c40_22_g0']){ const i=CN_STEPS.findIndex(s=>s.id===id); if(i<1) continue; const g=CN_STEPS[i], p=CN_STEPS[i-1]; if(f[p.id]&&!f[g.id]&&sv.map!==g.map) f[g.id]=1; }   // 前の版で その先まで進んでいた記録(四川の村にいる)
+  if(f.c40_29&&!f.c40_30_3&&sv.map!=='cn_karst'){ delete f.c40_30_g; sv.map='cn_karst'; sv.x=0; sv.z=-74; sv.yaw=0; if(sv.viewQ) delete sv.viewQ.cn_karst; }   // 30話の頭は南の町(前の版は 先に北の要塞へ移っていた)
   let cur=null; for(const s of CN_STEPS) if(!f[s.id]){ cur=s; break; }
   if(cur&&(cur.ep===20||cur.ep===21)&&cur.id!=='c40_20_g0'&&String(cur.map).startsWith('cn_genbu')&&sv.map!==cur.map){ const p=CN_GB_POS[cur.id]||[2,74]; sv.map=cur.map; sv.x=p[0]; sv.z=p[1]; sv.yaw=Math.PI; if(sv.viewQ) delete sv.viewQ[cur.map]; } }
 { const _mg=cnMigrate; cnMigrate=function(sv){ _mg(sv); try{ cnFill(sv.flags); cnGenbuMig(sv); }catch(e){ console.warn('cnGenbuMig',e&&e.message); } }; }
