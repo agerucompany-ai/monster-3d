@@ -7,6 +7,8 @@ H=os.path.dirname(os.path.abspath(__file__));P=os.path.dirname(H)
 WHO={'ヤマト':'hero','エリー':'elly','アレク':'alek','リュウ':'hao','ルーカス':'lucas','ノア':'noa','ワン':'wang','ドミニク':'dominic','ジュリア':'julian','ゲイリー':'gary','ショーン':'shawn','レオン':'leon','ケイン':'kane','ジョナサン':'jonathan','アーサー':'arthur','トマ':'toma','ケイレブ':'caleb','メイ':'mei','タオ':'tao'}
 FACE='normal smile surprised serious sad angry'.split();TODS='morning noon evening night dawn'.split()
 BAN=re.compile('三国志|赤壁|軍師|テロアーノ|スチームバイト|ピーグル|コグリフ|トマ')
+# 横の絵だけを直して名前が変わった物: 新しい横の名前 → 縦の絵のもとの名前
+TS=H+'/cn41_tate.json';TSRC=json.load(open(TS,encoding='utf-8')) if os.path.exists(TS) else {}
 SC={};TOD={};ART={};SRC={};n=0;V='20261229b';VX={}   # VX=絵の番号がずれた話だけ版を上げる
 for f in sorted(glob.glob(H+'/cn41_src/ep*.txt')):
     ep=os.path.basename(f)[2:4];k=None
@@ -45,6 +47,14 @@ J=lambda v:re.sub(r'"(w|n|t|f)":',r'\1:',json.dumps(v,ensure_ascii=False))
 key=lambda k:(lambda m:(int(m[1]),int(m[2]),m[3]))(re.match(r'c40_(\d\d)_(\d+)(.*)$',k))
 out=['// 中国編の会話の場面(2026-12-27 の台本。story/cn41_build.py が cn41_src/epNN.txt から作る。ここは直接直さない)','const CN_SC={}, CN_DIR={}, CN_TOD='+json.dumps(TOD)+';']+[f'CN_SC.{k}={J(SC[k])};' for k in sorted(SC,key=key)]
 open(H+'/cn_scenes.js','w',encoding='utf-8',newline='').write('\r\n'.join(out)+'\r\n')
+# 2026-12-29 縦の画面用の縦長の絵: C:/work/cn_new_art/img/t_<もとの絵の名前>.png があれば intro/anime_cn41p_*.webp に書き出し、一覧に p(版)を付ける
+VP='20261229p1'
+for a,s in SRC.items():
+    q=f'C:/work/cn_new_art/img/t_{TSRC.get(s,s)}.png';d=f"{P}/intro/{a.replace('anime_cn41_','anime_cn41p_')}.webp"
+    if '--art' in sys.argv and os.path.exists(q):
+        from PIL import Image
+        im=Image.open(q).convert('RGB').resize((864,1296),Image.LANCZOS);im.save(d,quality=78,method=6)
+    if os.path.exists(d): ART[a]['p']=VP
 json.dump(ART,open(P+'/intro/cn41_art.json','w',encoding='utf-8'),ensure_ascii=False,indent=0)
 if '--art' in sys.argv:
     from PIL import Image

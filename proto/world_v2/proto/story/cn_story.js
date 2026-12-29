@@ -754,7 +754,7 @@ async function cnJump(ep,o){ o=o||{}; ep=Math.max(1,Math.min(40,+ep||1)); const 
 
 // ---- 本体とギリシャのしかけにつなぐ(ここで包む。本体の html は直さない) ----
 function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==null) L.keep=1;   // 語りは全部出す(名前の入る語りを消す仕組み narDrop は、まとめた文にはかけない)
-  fetch('intro/cn41_art.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ for(const k in j){ const v=j[k]; if(!v) continue; CN_ART[k]=v; if(v.use) continue; if(v.v) BG_VER[k]=v.v; if(v.has!=null) IMG_HAS[k]=String(v.has); } }).catch(()=>{});
+  fetch('intro/cn41_art.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ for(const k in j){ const v=j[k]; if(!v) continue; CN_ART[k]=v; if(v.use) continue; if(v.v) BG_VER[k]=v.v; if(v.p) BG_TATE[k]=v.p; if(v.has!=null) IMG_HAS[k]=String(v.has); } }).catch(()=>{});
   Object.assign(SC,CN_SC); cnSteps(); toastEl.style.zIndex=40; Object.assign(WHO,{hao:'リュウ'});
   GR_BOARD_T.i='ice'; for(const k in CN_BOARDS) GR_BOARDS[k]=CN_BOARDS[k];
   for(const k in CN_F){ const F=CN_F[k]; GR_SCRIPT[F._ep]={head:1, nohead:((F.gim&&F.gim.ally)||[]).concat([1040,1063,1074,RAPT].filter(m=>F.me.includes(m)))}; }   // 2026-12-20 オーナー「フォルコンスタートじゃなくて毎回フォルンスタートにして」: ギリシャ編と同じ決まり(grFightOpt の head:1)=表の隊は一段目(フォルン・ティラチ・ビリトラ・スノピ…)で出て、勝負の中でふつうに進化する(表の姿までは進化できる・頭の「進化！」の演出はなし)。自分で動く助っ人(gim.ally のホエリオス)は表の姿のまま。融合の子(ビャクガ・恐竜)は一段目が無いのでそのまま。ファイアレクスは フォルン→フォルコン・ティラチ→ラプント に進化してから融合
