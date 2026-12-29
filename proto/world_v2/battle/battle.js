@@ -2030,7 +2030,7 @@ function sideLayout(){ return !!(_sideMQ&&_sideMQ.matches); }   // 横向きの�
 // 2026-12-28 オーナー「バトルマップ上がなくなって良くなった。待機とか戻るとかもマップの上に置いて下も画面ギリギリまで広げよ」: 3Dの場の勝負は 盤の絵を画面いっぱいにして、選んだ子・技・待機は その上に浮かべる(.flt)。
 //   ボタンにかくれないよう、盤は ボタンのぶん(FLT.b=下 / FLT.r=横向きのスマホの右)だけ寄せて映す(battle3d/arena.js の PAD)。盤が跳ねないように この幅は中身で変えない
 function fltOn(){ return !!(VIEW&&VIEW.camTick&&state&&(state.phase==='battle'||state.phase==='end')); }
-function fltPad(cw,ch){ if(!fltOn()||BT.lead) return {b:0,r:0}; if(sideLayout()) return {b:0,r:Math.round(Math.min(cw*0.34,300))}; if(cw>=900) return {b:64,r:0}; return {b:Math.round(Math.min(150,ch*0.19)),r:0}; }
+function fltPad(cw,ch){ if(cw<ch*0.9&&!sideLayout()&&state&&state.phase==='place'){ const pb=$id('placeBar'); return {b:pb?pb.offsetHeight:0,r:0}; } if(!fltOn()||BT.lead) return {b:0,r:0}; if(cw<ch*0.9&&cw<700) return {b:104+(fltPad.sb==null?(fltPad.sb=(()=>{ try{ return Math.max(0,(parseFloat(getComputedStyle($id('hud')).paddingBottom)||8)-8); }catch(e){ return 0; } })()):fltPad.sb),r:0}; if(sideLayout()) return {b:0,r:Math.round(Math.min(cw*0.34,300))}; if(cw>=900) return {b:64,r:0}; return {b:Math.round(Math.min(150,ch*0.19)),r:0}; }
 function fitView(){ if(ROOT&&!ROOT.classList.contains('v3')) ROOT.classList.add('v3'); { const on=fltOn(); if(ROOT&&ROOT._flt!==on){ ROOT._flt=on; ROOT.classList.toggle('flt',on); } }   // 3Dの場: カメラは VIEW.camTick が決める(回せる・寄る・横から映す)
   const cv=renderer.domElement; const cw=cv.clientWidth, ch=cv.clientHeight; darkSync(); if(cw===0||ch===0) return; if(cw!==_cw||ch!==_ch){ renderer.setSize(cw,ch,false); _cw=cw;_ch=ch; }
   const pb=(state&&state.phase==='place')?$id('placeBar'):null; const side=sideLayout(); if(ROOT){ const sp=!!(side&&pb); if(ROOT._sp!==sp){ ROOT._sp=sp; ROOT.classList.toggle('mb-sidePlace',sp); } }
@@ -4520,7 +4520,7 @@ function fx2Frozen(){ if(!_fz.until) return false; const now=performance.now(); 
 function fx2ShiftTime(ms){ for(const e of effects){ e.t0+=ms; if(e.shift) e.shift(ms); } for(const uid in sprites){ const s=sprites[uid]; if(s.anim){ s.anim.t0+=ms; if(s.m3dAnimT0!=null) s.m3dAnimT0+=ms; } if(s.move) s.move.t0+=ms; if(s.detailUntil) s.detailUntil+=ms; } _m3dLast=performance.now(); }
 function camPunch(r,c,amt,dur){ if(VIEW) return;   /* 2026-12-19 オーナー「バトル中勝手にアップにするのやめて」: 3Dの場では当たりの時の寄りをしない */ if(!FX2.motion||BT.headless||!camera) return; const w=cell2world(r,c); _punch={t0:performance.now(),dur:(dur||220)/SPD(),amt:amt||0.4,x:w.x,z:w.z}; }
 function applyCamPunch(){ if(!_punch||!camera) return; const k=(performance.now()-_punch.t0)/_punch.dur; if(k>=1){ _punch=null; return; } const a=_punch.amt*Math.sin(Math.min(1,k)*Math.PI);
-  camera.position.x+=(_punch.x-camera.position.x)*a*0.07; camera.position.z+=(_punch.z-camera.position.z)*a*0.07; camera.position.y-=a*0.45; camera.fov=36*(1-a*0.045); camera.updateProjectionMatrix(); }
+  camera.position.x+=(_punch.x-camera.position.x)*a*0.07; camera.position.z+=(_punch.z-camera.position.z)*a*0.07; camera.position.y-=a*0.45; camera.fov=((VIEW&&VIEW.fov)||36)*(1-a*0.045); camera.updateProjectionMatrix(); }
 // ---- 当たりの閃光(タイプ色の星型)と斬り筋 ----
 function fxHitStar(r,c,color,k,top){ const w=WP(r,c,0.6); w.z+=0.28; fxOne(w.x,w.y,w.z,{kind:'burst',color:0xffffff,from:0.3,to:1.6*k,dur:200,spin:0.4,top}); fxOne(w.x,w.y,w.z,{kind:'burst',color,from:0.2,to:2.6*k,dur:300,rot:0.6,spin:-0.5,alpha:0.9,top,delay:20}); }
 // ---- 当たり(FX2版): タイプ別の当たり → 白い閃光・星型・地形の飛沫・ヒットストップ・寄り・揺れ・画面の光。弱点は強く、いまひとつは弱く ----
@@ -6945,6 +6945,7 @@ const CSS=`
 #mbRoot.v3.flt #mb-actions .mvgrid .bt{background:linear-gradient(180deg,rgba(50,61,92,.94),rgba(34,43,68,.94))}#mbRoot.v3.flt #mb-actions .mvgrid .bt.on{background:linear-gradient(180deg,#2f6fd0,#22468a)}#mbRoot.v3.flt #mb-actions .mvgrid .bt:disabled{background:rgba(24,29,44,.78)}
 #mbRoot.v3.flt #mb-actions .tinfo{padding:4px 10px;border-radius:12px;background:rgba(10,13,24,.62)}
 #mbRoot.v3.flt #mb-actions .mainrow{margin-top:0!important}
+@media (orientation:portrait) and (max-width:699px){#mbRoot.v3 #mb-placeBar{background:none!important;text-shadow:0 1px 3px #000,0 0 6px #000}#mbRoot.v3.flt #mb-sel{position:fixed;left:calc(8px + env(safe-area-inset-left));top:calc(54px + env(safe-area-inset-top));max-width:calc(100vw - 76px);width:max-content}#mbRoot.v3.flt #mb-actions>.bt.cbb.off{display:none}}
 #mbRoot.v3.flt #mb-hud.au #mb-actions{display:none}
 #mbRoot.v3 #mb-placeBar{background:linear-gradient(180deg,rgba(8,10,16,.45),rgba(8,10,16,.8));border-top:0}
 @media (min-width:900px) and (min-height:541px){#mbRoot.v3.flt #mb-hud{display:flex;align-items:flex-end;justify-content:center;gap:10px}#mbRoot.v3.flt #mb-sel{flex:0 0 auto}#mbRoot.v3.flt #mb-actions{flex:0 1 auto;margin-top:0;align-items:flex-end;justify-content:center}#mbRoot.v3.flt #mb-actions .mainrow{flex:0 0 auto;width:auto;min-width:300px}#mbRoot.v3.flt #mb-actions .mvgrid{flex:1 1 560px;width:560px}}
