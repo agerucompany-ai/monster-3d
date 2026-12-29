@@ -9,16 +9,20 @@ for a in("w2_save_v1","w2_save_test_v1","w2_save_cn40_v1","'w2_slot'"):
 import json,shutil,subprocess,hashlib,glob
 def prod(rel): r=subprocess.run(['git','show','origin/master:proto/world_v2/proto/'+rel],cwd=P,capture_output=True); return r.stdout if r.returncode==0 else None
 shutil.rmtree(P+'/regions_t',ignore_errors=True); shutil.copytree(P+'/regions',P+'/regions_t',ignore=shutil.ignore_patterns('*.py','*.js','*.txt','china40_*'))
-for f in glob.glob(P+'/intro/anime_cn41t_*.webp'): os.remove(f)
+for f in glob.glob(P+'/intro/anime_cn41t_*.webp')+glob.glob(P+'/intro/anime_cn41tp_*.webp'): os.remove(f)
 A=json.load(open(P+'/intro/cn41_art.json',encoding='utf-8')); add={}; nt=0
 for k,v in A.items():
     if v.get('use'): continue
     b=open(f'{P}/intro/{k}.webp','rb').read()
     if prod(f'intro/{k}.webp')==b: continue
-    t=k.replace('anime_cn41_','anime_cn41t_'); open(f'{P}/intro/{t}.webp','wb').write(b); add[t]=dict(v); v['use']=t; nt+=1
+    t=k.replace('anime_cn41_','anime_cn41t_'); q=f"{P}/intro/{k.replace('anime_cn41_','anime_cn41p_')}.webp"; shutil.copy(q,q.replace('cn41p_','cn41tp_')); open(f'{P}/intro/{t}.webp','wb').write(b); add[t]=dict(v); v['use']=t; nt+=1
 A.update(add); json.dump(A,open(P+'/intro/cn41t_art.json','w',encoding='utf-8'),ensure_ascii=False,indent=0); print('試し用の絵',nt)
 assert 'intro/cn41_art.json' in h and "'regions/'" in h
 h=h.replace('intro/cn41_art.json','intro/cn41t_art.json').replace("'regions/'","'regions_t/'"); assert 'regions/\'+' not in h
+# 2026-12-30 縦の絵も、試し用だけの物は anime_cn41tp_* から読む(本番の anime_cn41p_* を変えない)
+for a,b in ((".replace(/^anime_cn41t?_/,'anime_cn41p_')",".replace(/^anime_cn41t_/,'anime_cn41tp_').replace(/^anime_cn41_/,'anime_cn41p_')"),("/^anime_cn41[pt]?_(.+)$/","/^anime_cn41(?:tp|p|t)?_(.+)$/"),("/^anime_(cn41p|tp|th)_/","/^anime_(cn41p|cn41tp|tp|th)_/"),(':is([style*="anime_cn41p_"],',':is([style*="anime_cn41p_"],[style*="anime_cn41tp_"],')):
+    assert h.count(a)==1,a
+    h=h.replace(a,b)
 h=h.replace('<head>','<head><meta name="robots" content="noindex">',1)
 btn=''.join(f'<button data-ep="{i}">第{i}話から</button>' for i in range(1,N+1))
 gbtn=''.join(f'<button data-gr="{i}">第{i}話から</button>' for i in range(1,24))
