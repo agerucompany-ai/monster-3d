@@ -5337,6 +5337,8 @@ function updateUI(){ if(BT.headless) return;
       const act=(k)=>{ if(k==='help'){ helpOpen(); return; } if(k==='menu'){ menuOpen()?closeMenu():openMenu(); } else if(k==='cycleAuto'){ cycleAuto(); if(menuOpen()) renderMenu(); } else if(k==='cycleTac'){ cycleTac(); if(menuOpen()) renderMenu(); } };
       // 2026-11-18: 指が触れた瞬間に効かせる(体力の数字などで帯が作り直されても押しそこねない)。そのあとの click は二度押しにしない
       tb.addEventListener('pointerdown',(e)=>{ const b=e.target.closest('[data-m]'); if(!b) return; e.stopPropagation(); e.preventDefault(); downAt=Date.now(); act(b.dataset.m); });
+      // 2026-12-29 オーナー「オートから手動に変えても切り替わらなかった」: 技の演出(カットイン・技名の帯・小窓)が画面をおおっている間は 押しても演出の方に当たって効かなかった → 押した所がオートのボタンの上なら いつでも効かせる
+      if(ROOT) ROOT.addEventListener('pointerdown',(e)=>{ if(tb.contains(e.target)||!state||state.phase!=='battle'||menuOpen()) return; const b=tb.querySelector('.tbb.auto'); if(!b) return; const od=$id('ovDetail'); if(od&&od.style.display==='flex') return; const r=b.getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) return; e.stopPropagation(); e.preventDefault(); downAt=Date.now(); act('cycleAuto'); },true);
       tb.addEventListener('click',(e)=>{ const b=e.target.closest('[data-m]'); if(!b) return; e.stopPropagation(); if(Date.now()-downAt<800) return; act(b.dataset.m); }); }
   } else tb.innerHTML='';
   if(menuOpen()) renderMenu();
@@ -7097,7 +7099,11 @@ function autoTurn(){
 }
 // オートの切り替え: 手動 → オート → オート×2(演出を短く) → 手動
 function setAutoMode(mode){ BT.auto=mode>0; BT.fast=mode>1; try{ localStorage.setItem('mb_auto_fast', BT.fast?'1':'0'); }catch(e){}
-  updateUI(); if(BT.auto && state && state.phase==='battle' && state.cur===0) autoTurn(); }
+  updateUI(); if(BT.auto && state && state.phase==='battle' && state.cur===0) autoTurn();  else if(!BT.auto) manualBack(); }
+// 2026-12-29 オーナー「オートから手動に変えても切り替わらなかった」: 手動にもどした時、番の子が選ばれないまま(動けるマスもボタンも出ない)だった → 演出が終わったら 番の子を選ぶ。オートがもう動かし終えていたら 次の子へ
+let _mbT=0; function manualBack(){ clearTimeout(_mbT); const st=state; let n=0; (function tick(){ if(state!==st||!st||st.phase!=='battle'||BT.auto||BT.headless||ONLINE||leadOn()) return;
+    if(st.cur!==0) return;   /* 相手の番: 自分の番が来たら ふつうに選ばれる */ if((animBusy()||BT._autoRun)&&n++<80){ _mbT=setTimeout(tick,100); return; }
+    BT._autoRun=false; pickEnabled=true; const u=st.spd&&st.units[st.spd.cur]; if(!st.spd){ updateUI(); return; } if(u&&u.owner===0&&spdHasMore(u)){ if(sel!==u) selectUnit(u); } else { spdAutoCheck._k=null; updateUI(); } })(); }
 function autoMode(){ return BT.auto?(BT.fast?2:1):0; }
 function toggleAuto(){ setAutoMode(BT.auto?0:(BT.fastPref?2:1)); }
 // 2026-11-20 オーナー「バトルの仕方とかを実際にバトルマップでチュートリアルを聞くみたいなボタンを押したら、説明してくれる」: 上の帯の「？」で、1枚ずつめくる遊び方
