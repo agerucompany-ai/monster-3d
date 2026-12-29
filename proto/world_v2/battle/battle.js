@@ -1986,7 +1986,7 @@ function makeSky(){ return new THREE.Color(0x9fd8ef); }
 function initThree(){
   const cv=$id('cv');
   renderer=new THREE.WebGLRenderer({canvas:cv, antialias:!IS_MOBILE&&!noGpu(), alpha:false, powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1, IS_MOBILE?1.5:2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1, IS_MOBILE?1.2:2));   // 2026-12-29 スマホ 1.5→1.2: 3Dの盤を画面いっぱいに広げた分(約1.7倍)重くならないように、描く点の数を前と同じに
   renderer.toneMapping=THREE.NoToneMapping;
   renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   scene=new THREE.Scene(); scene.background=makeSky();
@@ -2151,10 +2151,12 @@ let _frameNo=0;
 // 2026-12-25 オーナー「また動かんエラーになった」: どこか1か所の失敗で 勝負ごと止まらないようにする
 const _stk={}; function stuckNote(k,e){ const t=k+':'+((e&&e.message)||e); _stk[t]=(_stk[t]||0)+1; if(_stk[t]===1) console.error('battle '+k,e); }
 //  見はり: 相手の番・おまかせの番なのに 12秒なにも進まない時は 待ちを外す。それでも5秒進まない時は 次の子の番へ。自分の番で演出の待ちだけ残った時も外す。進化などの場面・画面を離れている間は数えない
-let _wdT=0; const _wd={k:'',n:0};
+let _wdT=0; const _wd={k:'',n:0,m:0};
 function watchTick(){ if(!BT.loop||!state||state.phase!=='battle'||ONLINE||BT.headless||window._SIM||document.hidden){ _wd.n=0; return; }
   if(document.getElementById('formFx')||document.getElementById('mb-flash')){ _wd.n=0; return; }
   if(leadOn()&&state.cur===0&&!BT.auto&&!BT._ally&&state.spd&&!animBusy()){ const q=state.units[state.spd.cur]; if(q&&!q.leader&&!q.acted) leadAlly(q); }   // 念のため: 仲間の番なのに動いていなければ 動かす
+  // 2026-12-29 オーナー「なんかまたバグがあってバトル中動かんわ」: 自分の番なのに 押しても動かない形(操作を止めたまま・番の子がいない・やる事が残っていない)が4秒つづいたら 元にもどす
+  if(state.cur===0&&!BT.auto&&!BT._ally&&!leadOn()&&!animBusy()&&state.spd){ const u=state.units[state.spd.cur], bad=!pickEnabled?'pick':(!u||u.owner!==0?'none':(!spdHasMore(u)&&!spdAwayOnly(u)?'done':'')); if(!bad) _wd.m=0; else if(++_wd.m>=4){ _wd.m=0; stuckNote('own-'+bad,new Error('turn '+state.turn)); pickEnabled=true; try{ if(bad==='pick'){ if(u&&u.owner===0&&spdHasMore(u)) selectUnit(u); else endTurn(); } else if(!checkWin()) endTurn(); }catch(e){ stuckNote('own',e); } } } else _wd.m=0;
   const S=state.spd, k=[state.turn,state.cur,S&&S.n].concat(Object.values(state.units).map(u=>[u.uid,Math.ceil(u.hp),u.r,u.c,u.moved?1:0,u.acted?1:0].join('.'))).join('|'); if(k!==_wd.k||(state.cur===0&&!BT.auto&&!BT._ally&&!animBusy())){ _wd.k=k; _wd.n=0; return; }
   _wd.n++; if(_wd.n===12){ stuckNote('stuck',new Error('turn '+state.turn+' cur '+state.cur)); BT.fxUntil=0; _ff.n=0; _ci.on=false; for(const u in _hold) delete _hold[u]; try{ syncUnits(); updateUI(); }catch(e){ stuckNote('ui',e); } if(state.cur===0&&BT.auto){ BT._autoRun=false; autoTurn(); } }
   else if(_wd.n===17&&(state.cur===1||BT.auto||BT._ally)){ _wd.n=0; BT._autoRun=false; BT._ally=false; pickEnabled=true; try{ if(!checkWin()) endTurn(); }catch(e){ stuckNote('next',e); } } }
@@ -5486,6 +5488,7 @@ function hudHold(){ if(BT.headless||!state) return; const hud=$id('hud'); if(!hu
 // 浮かせた時の並べ方: いちばん下の1段に [待った][もどる・解除][待機]。使えない合体・進化は短く。技を選んでいる間は 選んだ子の札を出さない
 function hudFloat(){ const hud=$id('hud'), ac=$id('actions'), sd=$id('sel'); const mr=ac.querySelector('.mainrow'); if(!mr) return;
   const auto=!!BT.auto; hud.classList.toggle('au',auto); hud.classList.toggle('tk',selMode==='attack'); sd.style.display=(!sel||selMode==='attack'||selMode==='combo'||selMode==='feed')&&!(!sel&&BT.tileInfo)?'none':'';
+  if(!sel&&!auto&&state.phase==='battle'&&state.cur===0&&state.spd&&pickEnabled){ const u=state.units[state.spd.cur]; if(u&&u.owner===0){ const b=mkbt(`<img src="${IMG[u.mid]}" style="width:26px;height:26px;object-fit:contain;vertical-align:middle;margin-right:4px">${mon(u).name}`,'',true,()=>{ const x=state.units[state.spd.cur]; if(x) selectUnit(x); }); b.innerHTML=`<img src="${IMG[u.mid]}" alt="" style="width:26px;height:26px;object-fit:contain;vertical-align:middle;margin-right:4px">${mon(u).name}`; b.dataset.cur=1; mr.insertBefore(b,mr.lastElementChild); } }   /* 2026-12-29 「解除」のあと だれの番か分からず、どこを押しても動かないように見えた → 番の子のボタンを出す */
   const end=mr.lastElementChild; const back=[...ac.children].filter(b=>b.tagName==='BUTTON'&&/^(解除|移動にもどる|もどる)$/.test(b.textContent.trim())); if(back.length>1) back.pop().remove(); /* 「移動にもどる」と「解除」の両方がある時は もどる1つに */ for(const q of ac.querySelectorAll('.mvu')) if(q.textContent.trim()==='∞') q.style.display='none'; for(const b of back){ if(b.textContent.trim()==='移動にもどる') setIc(b,IC('undo')+'もどる'); mr.insertBefore(b,end); } }
 function rosterHTML(){ const L=alive(0).filter(u=>u.r>=0).sort((a,b)=>(b.leader?1:0)-(a.leader?1:0));
   return '<div class="rost">'+L.map(u=>{ const m=mon(u), r=Math.max(0,Math.min(1,u.hp/u.maxhp)); return `<button class="rc${u.acted?' done':''}" data-ru="${u.uid}"><img src="${IMG[u.mid]}" alt=""><span class="rn">${u.leader?LMK():''}${m.name}</span><span class="rb"><span class="rt"><i style="width:${Math.round(r*100)}%;background:${r>0.5?'#4fc46a':(r>0.25?'#e0b040':'#e05040')}"></i></span><b>${Math.ceil(Math.max(0,u.hp))}</b></span></button>`; }).join('')+'</div>'; }
