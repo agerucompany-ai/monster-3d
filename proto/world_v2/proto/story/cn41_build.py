@@ -54,7 +54,7 @@ for a,s in SRC.items():
     if '--art' in sys.argv and os.path.exists(q):
         from PIL import Image
         im=Image.open(q).convert('RGB').resize((864,1296),Image.LANCZOS);im.save(d,quality=78,method=6)
-    if os.path.exists(d): ART[a]['p']='20261230p3' if re.sub('^h_','',s) in VPX else VP
+    if os.path.exists(d): ART[a]['p']='20261230p4' if re.sub('^h_','',s) in VPX else VP
 json.dump(ART,open(P+'/intro/cn41_art.json','w',encoding='utf-8'),ensure_ascii=False,indent=0)
 if '--art' in sys.argv:
     from PIL import Image
