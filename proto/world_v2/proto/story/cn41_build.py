@@ -37,7 +37,7 @@ for f in sorted(glob.glob(H+'/cn41_src/ep*.txt')):
         if len(t)>64:print('長い',k,len(t),t)
         if art:
             a=f"anime_cn41_{k[4:]}{'abcdefghijkmnopqrstuvxyz'[nart]}";nart+=1;SRC[a]=art
-            ART[a]={'at':len(L),'has':','.join(sorted({WHO[n] for n in WIN.get(art) or WIN.get(re.sub('^h_','',art),[])})),'v':'20261230d' if art.startswith('h_') else VX.get(ep,V)}
+            ART[a]={'at':len(L),'has':','.join(sorted({WHO[n] for n in WIN.get(art) or WIN.get(re.sub('^h_','',art),[])})),'v':'20261230e' if art.startswith('h_') else VX.get(ep,V)}
             if not t:continue   # 語りなし=次の台詞からこの絵(負けた時の場面)
         o=({'w':WHO[who]} if who in WHO else {'w':'x','n':who}) if who else {'w':None}
         o['t']=t
@@ -54,7 +54,7 @@ for a,s in SRC.items():
     if '--art' in sys.argv and os.path.exists(q):
         from PIL import Image
         im=Image.open(q).convert('RGB').resize((864,1296),Image.LANCZOS);im.save(d,quality=78,method=6)
-    if os.path.exists(d): ART[a]['p']='20261230p4' if re.sub('^h_','',s) in VPX else VP
+    if os.path.exists(d): ART[a]['p']='20261230p5' if re.sub('^h_','',s) in VPX else VP
 json.dump(ART,open(P+'/intro/cn41_art.json','w',encoding='utf-8'),ensure_ascii=False,indent=0)
 if '--art' in sys.argv:
     from PIL import Image
