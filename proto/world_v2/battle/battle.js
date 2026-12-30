@@ -4636,7 +4636,7 @@ function fusionFx(r,c,ca,cb,fid){ let ent=0; const W=(typeof window!=='undefined
   if(FV&&(FV===VIEW||ent)){ const land=ent?()=>{ const f=_fuseLand; _fuseLand=null; if(f) f(); }:null; try{ FV.fusion(r,c,ca,cb,{mid:fid, flat:FV!==VIEW, info:ent?fuseCineInfo(r,c,fid):null, land}); }catch(e){ console.error('view3d fx',e); if(land) land(); } } }
 function fusionFxB(r,c,ca,cb,ent){ if(BT.headless) return; if(ent) BT.fxUntil=Math.max(BT.fxUntil||0, performance.now()+ent+900); camShow([{r,c}],{pad:1.8, hold:2600/SPD()}); const w=cell2world(r,c), h=cellH(r,c); const sp=SPD();
   const src=Object.keys(sprites).filter(uid=>!state.units[uid] && !_hold[uid]);   // いま消えた素材の子(tryFusion が units から外した直後)
-  const n3=src.length>=3; try{ if(window.W2BGM){ const fu=unitAt(r,c); W2BGM.cue(n3?'fuse3':'fuse2', {owner:fu?fu.owner:-1}); } }catch(e){}   // 2026-11-05 曲: 融合の短い曲。11-06: だれの融合か(劣勢→逆転の曲)
+  const n3=src.length>=3; try{ if(window.W2BGM){ const fu=unitAt(r,c); W2BGM.cue(n3?'fuse3':'fuse2', {owner:fu?fu.owner:-1, mid:fu?fu.mid:0}); } }catch(e){}   // 2026-11-05 曲: 融合の短い曲。11-06: だれの融合か(劣勢→逆転の曲)
   const T=(n3?820:640)/sp; const cols=[ca||0xffffff, cb||0xc080ff, 0xff80c0];
   const nu=unitAt(r,c); const nuid=nu?nu.uid:null;
   // 素材: 渦を巻きながら中央へ・縮む・白く飛ぶ

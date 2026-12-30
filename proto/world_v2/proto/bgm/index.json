@@ -280,6 +280,174 @@
    "kind": "once",
    "dur": 30.96,
    "kb": 484
+  },
+  {
+   "id": "battle_cn_dino",
+   "name": "中国編 恐竜戦",
+   "kind": "loop",
+   "dur": 29.77,
+   "kb": 466
+  },
+  {
+   "id": "battle_cn_wild",
+   "name": "中国編 野生テリオン戦",
+   "kind": "loop",
+   "dur": 29.92,
+   "kb": 468
+  },
+  {
+   "id": "battle_cn_soldier",
+   "name": "中国編 北辰の兵・ドローン戦",
+   "kind": "loop",
+   "dur": 27.12,
+   "kb": 424
+  },
+  {
+   "id": "battle_cn_seiryu",
+   "name": "中国編 青龍セイリュウ戦",
+   "kind": "loop",
+   "dur": 29.61,
+   "kb": 463
+  },
+  {
+   "id": "battle_cn_fenik",
+   "name": "中国編 朱雀フェニク戦",
+   "kind": "loop",
+   "dur": 30.0,
+   "kb": 469
+  },
+  {
+   "id": "battle_cn_byakga",
+   "name": "中国編 白虎ビャクガ戦",
+   "kind": "loop",
+   "dur": 30.29,
+   "kb": 474
+  },
+  {
+   "id": "battle_cn_genbu",
+   "name": "中国編 玄武ゲンブ戦",
+   "kind": "loop",
+   "dur": 26.06,
+   "kb": 408
+  },
+  {
+   "id": "battle_cn_leon",
+   "name": "中国編 レオンと雷虎戦",
+   "kind": "loop",
+   "dur": 30.56,
+   "kb": 478
+  },
+  {
+   "id": "battle_cn_tenryu",
+   "name": "中国編 ワンとテンリュウ戦",
+   "kind": "loop",
+   "dur": 29.86,
+   "kb": 467
+  },
+  {
+   "id": "battle_cn_comeback",
+   "name": "中国編 逆転",
+   "kind": "loop",
+   "dur": 29.76,
+   "kb": 466
+  },
+  {
+   "id": "cue_cn_combo",
+   "name": "中国編 連携攻撃",
+   "kind": "cue",
+   "dur": 29.96,
+   "kb": 469
+  },
+  {
+   "id": "cue_cn_firerex",
+   "name": "中国編 ファイアレクス誕生",
+   "kind": "cue",
+   "dur": 29.36,
+   "kb": 459
+  },
+  {
+   "id": "map_cn_fossil",
+   "name": "中国編 禁区・恐竜の谷",
+   "kind": "loop",
+   "dur": 177.29,
+   "kb": 2771
+  },
+  {
+   "id": "map_cn_oasis",
+   "name": "中国編 禁区・霧の湿地",
+   "kind": "loop",
+   "dur": 166.45,
+   "kb": 2601
+  },
+  {
+   "id": "map_cn_thunder",
+   "name": "中国編 禁区・雷の岩場",
+   "kind": "loop",
+   "dur": 146.69,
+   "kb": 2293
+  },
+  {
+   "id": "map_cn_kunlun",
+   "name": "中国編 凍った山道",
+   "kind": "loop",
+   "dur": 163.65,
+   "kb": 2558
+  },
+  {
+   "id": "map_cn_lake",
+   "name": "中国編 研究所の跡",
+   "kind": "loop",
+   "dur": 136.15,
+   "kb": 2128
+  },
+  {
+   "id": "map_cn_bamboo",
+   "name": "中国編 四川の村",
+   "kind": "loop",
+   "dur": 162.06,
+   "kb": 2533
+  },
+  {
+   "id": "map_cn_pass",
+   "name": "中国編 レアアース鉱山",
+   "kind": "loop",
+   "dur": 135.88,
+   "kb": 2124
+  },
+  {
+   "id": "map_cn_bund",
+   "name": "中国編 上海・壁の中",
+   "kind": "loop",
+   "dur": 159.73,
+   "kb": 2496
+  },
+  {
+   "id": "map_cn_outer",
+   "name": "中国編 上海・壁の外",
+   "kind": "loop",
+   "dur": 124.02,
+   "kb": 1938
+  },
+  {
+   "id": "map_cn_sea",
+   "name": "中国編 東の海・青龍の海",
+   "kind": "loop",
+   "dur": 162.9,
+   "kb": 2546
+  },
+  {
+   "id": "map_cn_factory",
+   "name": "中国編 広東・無人工場の森",
+   "kind": "loop",
+   "dur": 149.51,
+   "kb": 2337
+  },
+  {
+   "id": "map_cn_north",
+   "name": "中国編 北の荒野",
+   "kind": "loop",
+   "dur": 176.53,
+   "kb": 2759
   }
  ]
 }
