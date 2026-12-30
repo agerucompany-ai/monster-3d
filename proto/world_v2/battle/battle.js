@@ -5977,6 +5977,7 @@ function cmbCond(c, u, p){ const K=c.cond||{}, o=u.owner, me=alive(o), foe=alive
   switch(K.k){
     case 'bothHit': return pr.every(x=>cmbHitN(x)>0);
     case 'stage2': return pr.some(x=>(mon(x).level||1)>=2);
+    case 'stage3': return pr.some(x=>(mon(x).level||1)>=3);
     case 'pairHit': return pr.some(x=>cmbHitN(x)>=(K.n||1));
     case 'pairHitSum': return cmbHitN(u)+cmbHitN(p)>=(K.n||1);
     case 'pairNear': return pr.some(x=>K.terr.some(t=>nearTerrain(x,t)));
@@ -6042,13 +6043,14 @@ function cmbDmg(ctx, e, x){ const c=ctx.c, cap=(KO_CAP && !e.anc && !e.isBoss)?M
 function cmbCtx(u, c, p, t, aim){ const cells=cmbCells(c,u,p,t); return {c, u, p, team:[u,p], t, o:u.owner, cells, hits:cmbHits(c,u,p,t,cells), aim:aim||null, dir:cmbDir(u,t), dealt:0, tch:[], t0:{r:t.r,c:t.c}, was:{}, mv:[]}; }
 // ---- 地形を変える・高さを変える・燃やす・森を育てる(state.cmbFire / cmbGrove / cmbH。待ったで戻る) ----
 function cmbKey(r,c){ return r+','+c; }
-function cmbSetT(ctx, r, c, t, kind){ if(!cmbInB(r,c)||state.terrain[r][c]===t) return false; state.cmbT=1; const k=cmbKey(r,c); if(state.cmbFire) delete state.cmbFire[k]; if(state.cmbLava) delete state.cmbLava[k]; if(state.cmbGrove&&t!=='forest') delete state.cmbGrove[k]; gimSetTerr(r,c,t); if(ctx) ctx.tch.push({r,c,k:kind||t}); return true; }
-function cmbBurn(ctx, cells, turns){ const F=state.cmbFire||(state.cmbFire={}); for(const [r,c] of cells){ const t=state.terrain[r][c]; if(t!=='forest'&&t!=='plain') continue; F[cmbKey(r,c)]=Math.max(F[cmbKey(r,c)]||0, turns||2); state.cmbT=1; if(ctx) ctx.tch.push({r,c,k:'burn'}); } }
-function cmbGrow(ctx, cells){ const G=state.cmbGrove||(state.cmbGrove={}); for(const [r,c] of cells){ if(!cmbInB(r,c)) continue; const t=state.terrain[r][c]; if(t!=='forest'&&!CMB_LAND.includes(t)) continue; if(t!=='forest') cmbSetT(null,r,c,'forest'); G[cmbKey(r,c)]=ctx.o; state.cmbT=1; ctx.tch.push({r,c,k:'grow'}); } }
+let _cmbStill=false;   // 2026-12-31 オーナー「合体攻撃か、確かに三段目とかじゃないと違和感あるな」: 組に3段目がいない合体では 地形を変えない(燃やす・凍らせる・森・穴・溶岩)。ダメージ・状態異常・はじきは同じ
+function cmbSetT(ctx, r, c, t, kind){ if(_cmbStill) return false; if(!cmbInB(r,c)||state.terrain[r][c]===t) return false; state.cmbT=1; const k=cmbKey(r,c); if(state.cmbFire) delete state.cmbFire[k]; if(state.cmbLava) delete state.cmbLava[k]; if(state.cmbGrove&&t!=='forest') delete state.cmbGrove[k]; gimSetTerr(r,c,t); if(ctx) ctx.tch.push({r,c,k:kind||t}); return true; }
+function cmbBurn(ctx, cells, turns){ if(_cmbStill) return; const F=state.cmbFire||(state.cmbFire={}); for(const [r,c] of cells){ const t=state.terrain[r][c]; if(t!=='forest'&&t!=='plain') continue; F[cmbKey(r,c)]=Math.max(F[cmbKey(r,c)]||0, turns||2); state.cmbT=1; if(ctx) ctx.tch.push({r,c,k:'burn'}); } }
+function cmbGrow(ctx, cells){ if(_cmbStill) return; const G=state.cmbGrove||(state.cmbGrove={}); for(const [r,c] of cells){ if(!cmbInB(r,c)) continue; const t=state.terrain[r][c]; if(t!=='forest'&&!CMB_LAND.includes(t)) continue; if(t!=='forest') cmbSetT(null,r,c,'forest'); G[cmbKey(r,c)]=ctx.o; state.cmbT=1; ctx.tch.push({r,c,k:'grow'}); } }
 function cmbAround(us, R){ const out=[], seen={}; for(const x of us) for(let r=x.r-R;r<=x.r+R;r++) for(let c=x.c-R;c<=x.c+R;c++){ if(!cmbInB(r,c)||seen[r+','+c]) continue; seen[r+','+c]=1; out.push([r,c]); } return out; }
 const CMB_STEP=0.3;   // 1段(HR.STEP=0.25 より少し大きい)
 function cmbDH(r,c){ const H=state&&state.cmbH; return (H&&H[r+','+c])||0; }
-function cmbPit(ctx, r, c, n){ if(!cmbInB(r,c)||CMB_WET.includes(state.terrain[r][c])||state.terrain[r][c]==='lava') return; const H=state.cmbH||(state.cmbH={}); const k=cmbKey(r,c); H[k]=Math.max(-2*CMB_STEP, Math.min(2*CMB_STEP, (H[k]||0)+(n||-1)*CMB_STEP)); state.cmbT=1; if(state.terrain[r][c]==='forest'||state.terrain[r][c]==='plain') cmbSetT(null,r,c,'wasteland'); ctx.tch.push({r,c,k:(n||-1)<0?'pit':'raise'}); gimRedraw(); }
+function cmbPit(ctx, r, c, n){ if(_cmbStill) return; if(!cmbInB(r,c)||CMB_WET.includes(state.terrain[r][c])||state.terrain[r][c]==='lava') return; const H=state.cmbH||(state.cmbH={}); const k=cmbKey(r,c); H[k]=Math.max(-2*CMB_STEP, Math.min(2*CMB_STEP, (H[k]||0)+(n||-1)*CMB_STEP)); state.cmbT=1; if(state.terrain[r][c]==='forest'||state.terrain[r][c]==='plain') cmbSetT(null,r,c,'wasteland'); ctx.tch.push({r,c,k:(n||-1)<0?'pit':'raise'}); gimRedraw(); }
 // 手番の始め: 燃えているマスに立つ子は やけどのダメージ(炎の子は平気・これで倒れはしない)。燃えつきた森は荒地に
 function cmbFireTick(us, burnDown){ const F=state.cmbFire; if(!F) return; for(const u of us){ if(!state.units[u.uid]||u.dug>0||!F[cmbKey(u.r,u.c)]||uHasType(u,'炎')) continue; const d=Math.min(u.hp-1, Math.max(1,Math.round(u.maxhp*BURN_FRAC))); if(d>0){ u.hp-=d; floatText(u.r,u.c,`火-${d}`,'#ff8a40'); } }
   if(burnDown){ let ch=false; for(const k in F){ if(--F[k]<=0){ delete F[k]; const [r,c]=k.split(',').map(Number); if(state.terrain[r][c]==='forest'){ state.terrain[r][c]='wasteland'; if(state.cmbGrove) delete state.cmbGrove[k]; ch=true; } else if(state.terrain[r][c]==='lava'&&state.cmbLava&&state.cmbLava[k]){ state.terrain[r][c]=state.cmbLava[k]; delete state.cmbLava[k]; ch=true; }   /* 地割噴火の溶岩は 冷えて元の地面(森・水は荒地)に */ } } if(ch) gimRedraw(); cmbMarks(); } }
@@ -6077,7 +6079,6 @@ function cmbCure(x){ if(!state.units[x.uid]||!hasAnyStatus(x)) return; x.poison=
 function cmbThrowOpts(ctx, e){ const out=[]; for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){ if(!dr&&!dc) continue; let r=e.r, c=e.c, n=0, edge=false, hit=null; for(let i=0;i<(ctx.c.throw||2);i++){ const rr=r+dr, cc=c+dc; if(!cmbInB(rr,cc)||spBlk(rr,cc)){ edge=true; break; } const x=unitAt(rr,cc); if(x){ hit=x; break; } r=rr; c=cc; n++; }
     const fell=n>0&&(cellH(e.r,e.c)-cellH(r,c))>=HR.STEP; const away=(dr===Math.sign(e.r-ctx.u.r)&&dc===Math.sign(e.c-ctx.u.c))?0.3:0; out.push({d:[dr,dc], r, c, n, edge, hit, fell, sc:(edge?3:0)+((hit&&hit.owner!==ctx.o)?2:0)+(fell?1.5:0)+away+n*0.01}); } return out; }
 // ---- 技ごとの地形の働き(id = series.json の pairs の id)。mul=ダメージのおまけ(地形を変える前に数える) / more=当たるマスを足す / extra=範囲の外への連鎖 / each=当たった相手ごと(生きている時) / knocked=おしだしたあと / post=さいご(地形を変える) ----
-const cmbSmi1=x=>x.team.some(m=>m.mid===1007);   // 2026-12-31 オーナー「スミヤモが地形を変える技を持ってるバグ」: 1段目のスミヤモとの合体(マグマファング・マグマクラック)では 地形を変えない(オキヤモ・マグヤモラなら変わる)。ダメージ・やけど・はじきは同じ
 const CMB_X={
   lionbolt:{ each(x,e){ if(CMB_WET.includes(x.was[e.uid].t)) cmbAil(x,e,'para'); }, post(x){ cmbBurn(x,x.cells,2); } },
   steambite:{ mul(x){ return 1+0.1*Math.min(3, x.cells.filter(q=>CMB_WET.includes(state.terrain[q[0]][q[1]])).length); }, post(x){ for(const [r,c] of x.cells){ const t=state.terrain[r][c]; if(t==='water') cmbSetT(x,r,c,'wasteland','dry'); else if(t==='sea') cmbSetT(x,r,c,'water','dry'); } } },
@@ -6096,7 +6097,7 @@ const CMB_X={
       const free=x.cells.filter(q=>!unitAt(q[0],q[1])&&!spBlk(q[0],q[1])); const end=free[free.length-1]; if(end&&state.units[x.u.uid]){ const f0={r:x.u.r,c:x.u.c}; if(cmbPlace(x.u,end[0],end[1])) x.mv.push({uid:x.u.uid,from:f0,to:{r:end[0],c:end[1]}}); }
       const nx=free[free.length-2]; if(nx&&state.units[x.p.uid]){ const f0={r:x.p.r,c:x.p.c}; if(cmbPlace(x.p,nx[0],nx[1])) x.mv.push({uid:x.p.uid,from:f0,to:{r:nx[0],c:nx[1]}}); } } },
   icesplash:{ mul(x,e){ return cmbOn(e,['water','sea','ice','snow'])?1.2:1; }, each(x,e){ if(['water','sea','ice','snow'].includes(x.was[e.uid].t)) cmbAil(x,e,'freeze'); }, post(x){ for(const [r,c] of x.cells) if(['plain','wasteland','water','sea','snow'].includes(state.terrain[r][c])) cmbSetT(x,r,c,'ice','ice'); } },
-  magmafang:{ mul(x){ return cmbOn(x.u,['wasteland','lava'])?1.2:1; }, post(x){ if(!cmbSmi1(x)) cmbBurn(x,x.cells,3); } },
+  magmafang:{ mul(x){ return cmbOn(x.u,['wasteland','lava'])?1.2:1; }, post(x){ cmbBurn(x,x.cells,3); } },
   goldendive:{ mul(x,e){ return CMB_LAND.includes(cmbT(e))?1.2:1; } },
   irisbridge:{ post(x){ const hx=cmbOn(x.u,['ruins','snow'])?2:1; for(const [r,c] of x.cells){ if(state.terrain[r][c]==='gloom') cmbSetT(x,r,c,'plain','clear'); const a=unitAt(r,c); if(a&&a.owner===x.o){ cmbCure(a); cmbHeal(a,a.maxhp*0.2*hx*sustainX()); } } for(const m of x.team){ cmbCure(m); cmbHeal(m,m.maxhp*0.1*hx*sustainX()); } } },
   desertsting:{ more(c,u,p,t,d){ return (d[0]||d[1])?[[t.r+d[0]*2,t.c+d[1]*2],[t.r+d[0]*3,t.c+d[1]*3]]:[]; }, mul(x,e){ return e.burn>0?1.3:1; }, each(x,e){ if(x.was[e.uid].t==='wasteland') cmbAil(x,e,'poison',0.6); }, post(x){ cmbBurn(x,x.cells,3); } },
@@ -6115,7 +6116,7 @@ const CMB_X={
     extra(x){ const on={}; for(const q of x.cells) on[q[0]+','+q[1]]=1; return alive(1-x.o).filter(e=>!x.hits.includes(e)&&!(e.dug>0)&&!e.gwatch&&!on[e.r+','+e.c]&&x.cells.some(q=>Math.abs(q[0]-e.r)+Math.abs(q[1]-e.c)===1)).map(e=>({e, x:0.5})); },
     each(x,e,got){ if(!x.cells.some(q=>q[0]===e.r&&q[1]===e.c)) return; const d=x.dir, sides=(d[0]&&d[1])?[[d[0],0],[0,d[1]]]:[[d[1],d[0]],[-d[1],-d[0]]]; let best=null; for(const sd of sides){ const r=e.r+sd[0], c=e.c+sd[1]; if(!cmbInB(r,c)||unitAt(r,c)||spBlk(r,c)) continue; const drop=cellH(e.r,e.c)-cellH(r,c); if(!best||drop>best.drop) best={sd,drop}; }
       if(best){ const f0={r:e.r,c:e.c}; const res=cmbPush(e,best.sd[0],best.sd[1],1); if(res.n){ x.mv.push({uid:e.uid,from:f0,to:{r:e.r,c:e.c}}); floatText(e.r,e.c,'はじかれた','#ffb060','tag'); if(res.fell){ floatText(e.r,e.c,'落下 +20%','#ffe680','tag'); cmbHurt(x,e,got*0.2); } } } },
-    post(x){ if(cmbSmi1(x)) return; const F=state.cmbFire||(state.cmbFire={}), LV=state.cmbLava||(state.cmbLava={}); for(const [r,c] of x.cells){ const t=state.terrain[r][c]; if(t==='sea'){ cmbSetT(x,r,c,'water','dry'); continue; } if(t==='lava') continue; const k=cmbKey(r,c); cmbSetT(x,r,c,'lava','lava'); LV[k]=(t==='water'||t==='ice')?'wasteland':(t==='forest'?'wasteland':t); F[k]=3; } } },
+    post(x){ if(_cmbStill) return; const F=state.cmbFire||(state.cmbFire={}), LV=state.cmbLava||(state.cmbLava={}); for(const [r,c] of x.cells){ const t=state.terrain[r][c]; if(t==='sea'){ cmbSetT(x,r,c,'water','dry'); continue; } if(t==='lava') continue; const k=cmbKey(r,c); cmbSetT(x,r,c,'lava','lava'); LV[k]=(t==='water'||t==='ice')?'wasteland':(t==='forest'?'wasteland':t); F[k]=3; } } },
   icecrack:{ mul(x,e){ return cmbOn(e,['ice','snow','water','sea'])?1.3:1; }, each(x,e){ cmbRoot(e); }, post(x){ const t=state.terrain[x.t0.r][x.t0.c]; if(['ice','snow','water'].includes(t)) cmbSetT(x,x.t0.r,x.t0.c,'sea','crack'); else if(t!=='sea') cmbPit(x,x.t0.r,x.t0.c,-1); } },
   morningbloom:{ post(x){ for(const [r,c] of x.cells) if(state.terrain[r][c]==='gloom') cmbSetT(x,r,c,'plain','clear'); cmbGrow(x,x.cells);
       const fl=(state.fallen&&state.fallen[x.o])||[]; let cl=null; if(fl.length) for(const [r,c] of cmbAround(x.team.filter(m=>state.units[m.uid]),1)){ if(!unitAt(r,c)&&!spBlk(r,c)){ cl=[r,c]; break; } }
@@ -6132,7 +6133,7 @@ function cmbWhy(u, c){ const p0=cmbPresent(u,c); if(!p0) return ''; if(lvOf(u)<C
   if(!p){ if(cheby(p0,u)>TACT.combo.gather) return TACT.combo.gather+'マス以内に'; if(firstNoAtk(u)) return '次の番から'; return '行動済み'; }
   if(!cmbCond(c,u,p)) return c.condTx||'条件'; if(c.field) return null; if(!cmbTargets(c,u,p).length) return '相手が射程の外'; return null; }
 // ---- 地形を変える合体(2026-12-21 オーナー「上位のペアは水と森で地形を森に変えたり…氷と風で全部氷マップに…地面系のやつが平地に戻したり。相手へのダメージもほぼない感じ」) ----
-//   盤ぜんぶの地形を変える(1戦1回・組のどちらかが2段目以上)。ダメージは 相手みんなに最大体力の token(5%)だけ(これで倒れはしない)。
+//   盤ぜんぶの地形を変える(1戦1回・組のどちらかが3段目(2026-12-31 前は2段目以上))。ダメージは 相手みんなに最大体力の token(5%)だけ(これで倒れはしない)。
 //   forest=陸を森に / ice=水辺・海を氷原に・陸を雪原に / flat=森・雪・氷・瘴気・溶岩・荒地・水辺を平原に＋高さも平らに(合体でへこんだマス・3Dの盤のでこぼこ)。海・遺跡は盤のつくりなので残す。
 //   どの地形も立てるマスなので 動かす子はいない。水・森・闇にかくれていた子は かくれる所がなくなれば出てくる(hideOut)。
 const FIELD_MAP={ forest:{plain:'forest', wasteland:'forest', snow:'forest', gloom:'forest'}, ice:{water:'ice', sea:'ice', plain:'snow', wasteland:'snow', forest:'snow', gloom:'snow'}, flat:{forest:'plain', snow:'plain', ice:'plain', gloom:'plain', lava:'plain', wasteland:'plain', water:'plain'} };
@@ -6152,7 +6153,8 @@ function doFieldCombo(u, c){ const p=cmbPartner(u,c); const M=FIELD_MAP[c.field]
   state.lastCombo={id:c.id, o, dealt, hits:0, tch:n, kills:0, turn:state.turn, mv:0, field:c.field};
   toast(`${IC('combo')}${cmbNameR(c)}！ ${mon(u).name}＋${mon(p).name}`);
   afterAction(); return true; }
-function doPairCombo(u, c, t, aim){ if(c.field) return doFieldCombo(u,c);
+function doPairCombo(u, c, t, aim){ if(c.field) return doFieldCombo(u,c); const p0=cmbPartner(u,c); _cmbStill=![u,p0].some(x=>x&&(mon(x).level||1)>=3); try{ return doPairComboB(u,c,t,aim); }finally{ _cmbStill=false; } }
+function doPairComboB(u, c, t, aim){
   const p=cmbPartner(u,c);
   if(!p || !t || !state.units[t.uid] || comboUsed(u.owner,c) || !cmbCond(c,u,p) || !cmbTargets(c,u,p).includes(t)){ if(u.owner===0) toast('合体できない'); return false; }
   const o=u.owner, fx=c.fx, X=CMB_X[c.id]||{}; const ctx=cmbCtx(u,c,p,t,aim), team=ctx.team;
@@ -7576,8 +7578,8 @@ function gimDryKilled(u){ const G=state&&state.gim, D=G&&G.dry; if(!D||G.done.dr
 function gimLowStart(){ const G=state&&state.gim, L=G&&G.low; if(!L||!L.start) return; const rows=L.start, U=alive(0).filter(u=>u.r>=L.r0).sort((a,b)=>(b.leader?1:0)-(a.leader?1:0)); let ri=0, c=Math.floor(NC/2), side=0;
   for(const u of U){ let put=false; for(let t=0;t<NC*rows.length&&!put;t++){ const r=rows[ri%rows.length], cc=Math.floor(NC/2)+(side%2?1:-1)*Math.ceil(side/2); side++; if(side>NC){ side=0; ri++; } if(cc<0||cc>=NC||spBlk(r,cc)||unitAt(r,cc)) continue; state.board[u.r][u.c]=null; u.r=r; u.c=cc; state.board[r][cc]=u.uid; put=true; } }
   if(!BT.headless) syncUnits(); }
-function gimLowRound(){ const G=state&&state.gim, L=G&&G.low; if(!L||G.done.low||state.phase!=='battle'||state.turn<(L.turn||1)) return; const A=alive(0); if(!A.length||A.some(u=>u.r<L.r0)) return;
-  const e=alive(1).find(x=>+x.mid===+L.mid); if(!e) return; const row=L.r0-1, ac=A.reduce((a,u)=>a+u.c,0)/A.length; let to=null, bd=1e9;
+function gimLowRound(){ const G=state&&state.gim, L=G&&G.low; if(!L||G.done.low||state.phase!=='battle'||state.turn<(L.turn||1)) return; const A=alive(0); if(!A.length) return; if(A.some(u=>u.r<L.r0)){ G.done.lowOut=1; return; }
+  const e=alive(1).find(x=>+x.mid===+L.mid); if(!e||(!G.done.lowOut&&e.r<L.r0-2)) return;   /* 2026-12-31 待つだけでは ささらない: 一度広い所へ出てから さがったか、相手がそばまで来た時 */ const row=L.r0-1, ac=A.reduce((a,u)=>a+u.c,0)/A.length; let to=null, bd=1e9;
   for(let c=0;c<NC;c++){ if((unitAt(row,c)&&unitAt(row,c).uid!==e.uid)||spBlk(row,c)) continue; const d=Math.abs(c-ac)+Math.abs(c-e.c)*0.01; if(d<bd){ bd=d; to=c; } } if(to==null) return;
   G.done.low=state.turn; if(state.stats) state.stats.low=state.turn; state.board[e.r][e.c]=null; e.r=row; e.c=to; state.board[row][to]=e.uid; hideOut(e); e.glow=1; if(L.pin) e.gpin=1; e.grest=state.turn; if(L.atkX) e.atkX=(e.atkX||1)*L.atkX;
   if(!BT.headless){ floatText(e.r,e.c,L.tag||'ひっかかった','#ffd24a','tag'); addShake(0.5); showBanner(L.msg||'梁に ひっかかった！'); undoStack=[]; } syncUnits(); }
