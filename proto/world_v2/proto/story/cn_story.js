@@ -457,14 +457,14 @@ go(22,'g',BA,KU,'in_front',{obj:'だれも通らない、雪の山をこえる'}
 sc(22,1,KU,'北辰便の倉',{nm:'雪の山',obj:'雪の山をのぼる'}); bt(22,2,KU); sc(22,3,KU,'氷河',{nm:'雪のとうげ',obj:'雪のとうげへ'});
 // 第23話 風のうら
 sc(23,1,KU,'ふぶきの谷',{obj:'ふぶきの谷へ'}); bt(23,2,KU); sc(23,3,KU,'谷の出口',{obj:'谷の出口へ'}); sc(23,4,KU);
-go(24,'g',KU,SE,'in_outer',{via:[PIL,PS,GO,OU],obj:'南へ行く船をかりに、海の町へ'});
+go(24,'g',KU,SE,'in_outer',{via:[PIL,PS,GO,OU],obj:'南へ行く船をかりに、江南の町、上海へ'});
 // 第24話 口の大きな川
 sc(24,1,SE,'港の防波堤',{obj:'港の防波堤へ'}); bt(24,2,SE,{tod:'noon'}); sc(24,3,SE,'こわれたさんばし',{obj:'こわれたさんばしへ'});
 // 第25話 空の歌
 sc(25,1,SE); sc(25,3,SE); pz(25,'q1',SE); sc(25,4,SE); sc(25,5,SE); bt(25,2,SE); sc(25,6,SE);
 // 第26話 船のいない海
 sc(26,1,SE,'沖の船',{obj:'沖の船へ'}); bt(26,2,SE); sc(26,3,SE);
-go(27,'g',SE,KA,'in_factory',{via:[OU,FA],obj:'海は通れない。砂の道で、南の城へ'});
+go(27,'g',SE,KA,'in_factory',{via:[FA],obj:'海は通れない。砂の道で、南の城へ'});
 // 第27話 二回動く耳
 sc(27,1,KA,'砂の道',{obj:'南へ、砂の道を行く'}); sc(27,3,KA,'がけのかげ',{obj:'がけのかげへ'}); sc(27,4,KA,'砂の道',{obj:'もう一度、砂の道へ'}); bt(27,2,KA); sc(27,5,KA);
 // 第28話 まっ暗な部屋
@@ -476,7 +476,7 @@ sc(28,5,KA); bt(28,2,KA); sc(28,6,KA);
 sc(29,1,KA); pz(29,'q1',KA);
 sc(29,3,KA); bt(29,2,KA); sc(29,4,KA); sc(29,5,KA,'*',{post:()=>cnJoin(2004)});
 // 第30話 見すてない
-sc(30,1,KA); sc(30,3,KA); go(30,'g',KA,BY,'in_fleet',{ride:{at:'古い桟橋',n:'船に乗る'},obj:'いちばん速い船で、北の要塞へ'}); sc(30,4,BY); sc(30,5,BY,'巨大な穴',{nm:'要塞の地下道',obj:'要塞の地下道へ'}); bt(30,2,BY); sc(30,6,BY);
+sc(30,1,KA); sc(30,3,KA); go(30,'g',KA,BY,'in_fleet',{ride:{at:'古い桟橋',n:'船に乗る'},obj:'いちばん速い船で、北華の要塞へ'}); sc(30,4,BY); sc(30,5,BY,'巨大な穴',{nm:'要塞の地下道',obj:'要塞の地下道へ'}); bt(30,2,BY); sc(30,6,BY);
 // 第31話 大きすぎるいす
 sc(31,1,BY); sc(31,3,BY); sc(31,4,BY,'せき止め',{nm:'ダムの上',obj:'ダムの上へ'}); bt(31,2,BY); sc(31,5,BY);
 // 第32話 四人と一人
@@ -604,8 +604,14 @@ function cnTrials(){ if(!cnOn()||!MONS) return; const f=GF(); for(const m of MON
 //   足した出口: 火山↔四川のダム・四川のダム↔成都の城 cn_capital・成都の城↔雪の山。場面の at='場所の名前'=そこまで歩いた時に始まる(nm=行き先の札に出す呼び名)。歩いて行く先の小さな場所は regions/make_china40.py の AREAS41
 const CN_LINKS={cn_bamboo:['cn_border','cn_front'], cn_border:['cn_bamboo','cn_oasis'], cn_oasis:['cn_border','cn_plateau'], cn_plateau:['cn_oasis','cn_deepwood'], cn_deepwood:['cn_plateau','cn_thunder'], cn_thunder:['cn_deepwood','cn_lake','cn_volcano'], cn_volcano:['cn_thunder','cn_north','cn_gorges'],   /* 2026-12-21 ダーインシャン火山(雷の岩場の東と 北の荒野の東)。2026-12-28 物語の13〜15話の地図。南の出口から四川のダムへ(16話) */
   cn_lake:['cn_thunder','cn_fossil'], cn_fossil:['cn_lake','cn_front'],
-  cn_front:['cn_fossil','cn_bamboo','cn_kunlun','cn_capital'], cn_kunlun:['cn_front','cn_pillars'], cn_pillars:['cn_kunlun','cn_pass'], cn_pass:['cn_pillars','cn_gorges'], cn_gorges:['cn_pass','cn_outer','cn_north','cn_volcano','cn_capital'], cn_capital:['cn_gorges','cn_front'],   /* 2026-12-28 雪の山は成都のとなりではない(剣門関の谷の北の奥)。成都の西門 ↔ 剣門関の谷の東の切り通し */ cn_outer:['cn_gorges','cn_sea','cn_factory','cn_wall'], cn_sea:['cn_outer'],
+  cn_front:['cn_fossil','cn_bamboo','cn_kunlun','cn_capital'], cn_kunlun:['cn_front','cn_pillars'], cn_pillars:['cn_kunlun','cn_pass'], cn_pass:['cn_pillars','cn_gorges'], cn_gorges:['cn_pass','cn_outer','cn_north','cn_volcano','cn_capital'], cn_capital:['cn_gorges','cn_front'],   /* 2026-12-28 雪の山は成都のとなりではない(剣門関の谷の北の奥)。成都の西門 ↔ 剣門関の谷の東の切り通し */ cn_outer:['cn_gorges','cn_sea','cn_factory','cn_wall'], cn_sea:['cn_outer','cn_factory'],
   cn_factory:['cn_outer','cn_karst'], cn_karst:['cn_factory','cn_fleet'], cn_north:['cn_gorges','cn_baiyun','cn_volcano'], cn_baiyun:['cn_north','cn_fleet'], cn_fleet:['cn_baiyun','cn_karst'], cn_wall:['cn_outer']};
+// ---- 画面の向き(2026-12-30 オーナー「南へとか行ってるのに左に行くのは違和感ある」): 話ごとに、その地図へ入った時の画面の向きを決める(0=北が上 1=東が下 2=南が上 3=西が下。CN_VIEW[話][地図])。
+//  雲南・南の城・平原=下 / 剣門関・雪の山=上 / 上海=右。12/24 の「出た向きのまま次の地図へ入る」も守る組み合わせを計算で選んだ。表に無い時は前の決まり(出た向き)
+const CN_VIEW={1:{cn_bamboo:1,cn_border:2,cn_oasis:2},4:{cn_plateau:3},6:{cn_deepwood:3},7:{cn_thunder:0},8:{cn_lake:0,cn_fossil:0},9:{cn_front:0},11:{cn_bamboo:1},12:{cn_front:0},13:{cn_fossil:0,cn_lake:0,cn_thunder:0,cn_volcano:0},16:{cn_gorges:2,cn_capital:0},19:{cn_front:0,cn_bamboo:1},22:{cn_front:0,cn_kunlun:0},24:{cn_pillars:1,cn_pass:1,cn_gorges:0,cn_outer:2,cn_sea:0},27:{cn_factory:0,cn_karst:1},30:{cn_baiyun:0},34:{cn_north:0},35:{cn_baiyun:0,cn_fleet:3}};
+function cnViewOf(m){ const s=cnOn()?cnCur():null; if(!s||(SAVE&&SAVE.flags&&SAVE.flags.c40_40)) return null; let q=null; for(const e in CN_VIEW) if(+e<=s.ep&&CN_VIEW[e][m]!=null) q=CN_VIEW[e][m]; return q; }
+{ const _vq=viewQSet; viewQSet=function(to,at){ _vq(to,at); try{ const q=cnViewOf(to); if(q!=null&&SAVE&&SAVE.viewQ) SAVE.viewQ[to]=q; }catch(e){} };
+  const _cq=camQ; camQ=function(){ const q=_cq(); if(q!=null) return q; try{ return (typeof D!=='undefined'&&D&&String(MAP).startsWith('cn_')&&!(SAVE&&SAVE.viewFlip&&SAVE.viewFlip[MAP]))?cnViewOf(MAP):null; }catch(e){ return null; } }; }
 const CN_SIDEMAP=['cn_volcano'];   // 寄り道でも入れる地図(出口に旗なし・物語がよそで進んでいる時に入っても物語の地図へ戻されない)。2026-12-28 から 13〜15話の地図でもある
 const CN_NOTHRU=['cn_volcano','cn_capital'];   // 道すじさがし(cnRoute)が通りぬけない地図(雷の岩場→火山→北の荒野・剣門関の谷→成都→ダム の近道を道すじにしない)。通る話は go の via で道すじを決める
 // 寄り道の地図の出口(地図の exits[].side): 出た先が「物語で今いるはずの地図」でない時は通さない(出ると すぐ物語の地図へ戻されてしまうので)。物語が終わったあと・試しの遊びは どちらへも出られる。どの出口も通れない時(古いセーブ)は全部通す
@@ -643,14 +649,14 @@ const CN_HERD=[{map:'cn_front',from:'c40_09_1',until:'c40_13_g',L:[[2076,22,-44]
 let CN_CAST={key:null,map:null,L:[]};
 const cnHgt=id=>{ if(CN_BIGH[id]) return CN_BIGH[id]; const st=(MSTAGE_OF(id)); return st===3?2:(st===2?1.3:0.8); };
 function MSTAGE_OF(id){ let n=1; try{ const back={}; for(const k in MEVO) if(MEVO[k]) back[MEVO[k]]=+k; let b=+id; while(back[b]&&n<3){ b=back[b]; n++; } if(+id>=2000) n=3; }catch(e){} return n; }
-function cnRobo(){ const B=new Builder(); CUR={B,cols:[],dyn:[],extra:[]}; const W=0xf1efea, N=0x26335f, K=0x1b1d24, G=0x8d93a0;   // 2026-12-27 オーナー「ロボットの絵も昔の絵になってる」: 公安仕様 H-80(白いまるい大きな体・紺の板・黒い顔・頭の横に青と赤の灯り・市松の帯)。前の黒い体と金のふちはやめた
+function cnRobo(){ const c0=CUR, B=new Builder(); CUR={B,cols:[],dyn:[],extra:[]}; const W=0xf1efea, N=0x26335f, K=0x1b1d24, G=0x8d93a0;   // 2026-12-27 オーナー「ロボットの絵も昔の絵になってる」: 公安仕様 H-80(白いまるい大きな体・紺の板・黒い顔・頭の横に青と赤の灯り・市松の帯)。前の黒い体と金のふちはやめた
   const chk=(x,y,z,w,n)=>{ for(let i=0;i<n;i++) for(let k=0;k<2;k++) P_(rbox(w/n*0.96,0.045,0.02,0.004,1),(i+k)&1?N:W,T(x-w/2+w/n*(i+0.5),y+k*0.046,z)); };
   P_(rbox(1.06,0.74,0.72,0.26,3),W,T(0,1.66,0)); P_(rbox(0.7,0.2,0.1,0.05,2),N,T(0,1.93,0.33)); P_(rbox(0.4,0.12,0.06,0.03,1),W,T(0,1.76,0.36)); chk(0,1.5,0.365,0.62,10); P_(rbox(0.74,0.36,0.1,0.06,2),N,T(0,1.72,-0.35)); P_(rbox(0.62,0.3,0.5,0.12,2),K,T(0,1.24,0)); P_(rbox(0.7,0.24,0.56,0.1,2),W,T(0,1.08,0)); P_(rbox(0.22,0.16,0.08,0.03,1),N,T(0,1.08,0.28));
   P_(rbox(0.3,0.14,0.3,0.05,1),K,T(0,2.06,0.02)); P_(sph(0.23,16,12),W,T(0,2.26,0)); P_(rbox(0.38,0.24,0.2,0.09,3),K,T(0,2.25,0.13));
   for(const s of [-1,1]){ B.add(sph(0.06,8,6),MAT.glow,T(s*0.235,2.28,0.02),{col:s<0?0xff4a30:0x2f8cff});
     P_(sph(0.31,14,10),W,T(s*0.7,1.82,0)); P_(sph(0.16,10,8),N,T(s*0.9,1.84,0.02)); P_(cyl(0.12,0.12,0.26,10),K,T(s*0.78,1.5,0)); P_(rbox(0.36,0.5,0.4,0.15,3),W,T(s*0.82,1.18,0.05)); chk(s*0.82,1.24,0.26,0.24,4); P_(rbox(0.2,0.2,0.06,0.04,1),N,T(s*0.82,1.06,0.25)); P_(rbox(0.26,0.24,0.28,0.09,2),K,T(s*0.82,0.82,0.08));
     P_(rbox(0.38,0.42,0.42,0.15,3),W,T(s*0.29,0.84,0)); P_(rbox(0.2,0.24,0.06,0.05,1),N,T(s*0.31,0.86,0.21)); P_(sph(0.15,10,8),K,T(s*0.3,0.6,0.04)); P_(rbox(0.38,0.42,0.42,0.13,3),W,T(s*0.31,0.36,0)); P_(rbox(0.16,0.1,0.05,0.03,1),N,T(s*0.31,0.4,0.21)); P_(rbox(0.42,0.18,0.56,0.07,2),N,T(s*0.31,0.09,0.06)); P_(rbox(0.36,0.05,0.44,0.02,1),G,T(s*0.31,0.19,0.03)); }
-  CUR=null; const g=new THREE.Group(); B.build(g); return g; }
+  CUR=c0; const g=new THREE.Group(); B.build(g); return g; }
 function cnCastWant(){ const s=cnOn()?cnCur():null; if(!s||!MAP||!MAP.startsWith('cn_')) return null; const i0=CN_STEPS.indexOf(s); if(s.kind==='go'&&s.to!==MAP&&s.map===MAP){ for(let j=i0-1;j>=0&&CN_STEPS[j].ep===s.ep-1||(j>=0&&CN_STEPS[j].ep===s.ep);j--){ const t=CN_STEPS[j]; if(t.map!==MAP) break; if(t.kind==='battle') return {key:'after_'+t.id,s:t,calm:1}; } return null; }
   let at=null; for(let j=i0;j<CN_STEPS.length;j++){ const t=CN_STEPS[j]; if(t.ep!==s.ep) break; if(t.kind==='go'){ if(t.to===MAP&&j===i0) continue; break; } if(t.map!==MAP) break; if(t.at&&t.at!=='*'){ const a1=Array.isArray(t.at)?t.at[0]:t.at; if(!at) at=a1; else if(a1!==at&&cnGbMap()) return null; }   /* 2026-12-28 北の城: 勝負の場所が 今の行き先より先(べつの場所)の時は、まだ立たせない(庭に門の番人が立っていた) */ if(!at&&t.near) at=t.near; if(t.kind==='battle') return (t.nocast&&j>i0&&!GF()[CN_STEPS[j-1].id])?null:{key:t.id,s:t,at}; }   /* nocast=前の場面が終わるまで立たせない(床の下から出てくる門の番人) */
   for(let j=i0-1;j>=0;j--){ const t=CN_STEPS[j]; if(t.ep!==s.ep||t.map!==MAP) break; if(t.kind==='battle') return {key:'after_'+t.id,s:t,calm:1}; }
@@ -700,11 +706,49 @@ function cnWalkTick(){ try{ cnCastTick(); }catch(e){ if(!cnWalkTick.w){ cnWalkTi
 
 // ---- 目的の表示 ----
 const CN_MAPJ={cn_bamboo:'四川の村',cn_border:'四川の村はずれ',cn_oasis:'霧の湿地',cn_plateau:'空の群れの谷',cn_deepwood:'角の森',cn_thunder:'雷の岩場',cn_volcano:'ダーインシャン火山',cn_lake:'霧の湖',cn_fossil:'王の谷',cn_front:'剣門関の谷',cn_kunlun:'雪の山',cn_pillars:'吊り橋の谷',cn_pass:'山の道',cn_gorges:'四川のダム',
-  cn_outer:'海の町のはずれ',cn_bund:'上海の町',cn_sea:'海の町の港',cn_factory:'工場の森',cn_karst:'南の岩山',cn_north:'北の平原',cn_baiyun:'北の要塞',cn_fleet:'赤いがけの川',cn_wall:'海のかべの上',cn_capital:'成都の城'};
+  cn_outer:'上海の町はずれ',cn_bund:'上海の町',cn_sea:'上海の港',cn_factory:'工場の森',cn_karst:'江南の岩山',cn_north:'北華の平原',cn_baiyun:'北華の要塞',cn_fleet:'赤いがけの川',cn_wall:'海のかべの上',cn_capital:'成都の城'};
 // 2026-12-27 新しい話に合わせて、地図を開いた時に名前と人を直す(regions の json は変えない)
-const CN_AREAJ={'禁区への切り通し':'森への切り通し','毒の泥の池':'泥の池','研究所の跡':'霧の湖','崩れた研究所':'くずれた建物','ジュリアの屋敷の中庭':'岩山の中庭','ワンの本陣':'かべの西','かまきり拳の道場':'道場','白雲の鉱山':'北の要塞','鉱山の事務所':'要塞の小屋','巨大な穴':'大きな穴','グリザウルスの谷':'王の谷','前線の谷':'剣門関の谷','都の通り':'城の通り','宮殿':'城の奥','海門の港':'海の町の港','南嶺':'南の岩山','北の荒野':'北の平原','艦隊の海':'赤いがけの川','凍った山道':'雪の山'};
+const CN_AREAJ={'禁区への切り通し':'森への切り通し','毒の泥の池':'泥の池','研究所の跡':'霧の湖','崩れた研究所':'くずれた建物','ジュリアの屋敷の中庭':'岩山の中庭','ワンの本陣':'かべの西','かまきり拳の道場':'道場','白雲の鉱山':'北華の要塞','鉱山の事務所':'要塞の小屋','巨大な穴':'大きな穴','グリザウルスの谷':'王の谷','前線の谷':'剣門関の谷','都の通り':'城の通り','宮殿':'城の奥','海門の港':'上海の港','南嶺':'江南の岩山','北の荒野':'北華の平原','北辰便の倉':'北華の倉','海門・壁の内の町':'上海の町','海門・壁の外の町':'上海の町はずれ','海門・防潮堤の上':'海のかべの上','南嶺・無人の工場の森':'工場の森','南嶺・冷たい水の池':'江南の岩山','艦隊の海':'赤いがけの川','凍った山道':'雪の山'};
+// ---- 町を歩く人型ロボット(2026-12-30 オーナー「街に人が全くいない。街には人型ロボットが歩いてるでも良いが」「3Dで作らなあかんな」) ----
+//  兵士の H-80(cnRobo)とは別の、丸くて小さい町用。国ごとに色(江南=青・成漢=緑・北華=紺と赤)、役目ごとに持ち物(荷物・ほうき・店番のおぼん・麦わら帽とかご)。手足を動かして道を歩く。npcs と同じ仕組みに乗せる(m:'robo:国:役目')
+const CN_TR_COL={kou:[0xf4f6f8,0x2f6fd0,0x9fc4f2],sei:[0xf6efdd,0x2f8f4e,0xbfe08a],hoku:[0xe9ebf0,0x26335f,0xc8342c]};
+const CN_TR_G={};
+function cnTownRobo(nat,job){ const [W,A,L]=CN_TR_COL[nat]||CN_TR_COL.kou, K=0x1b1d24, G=0x9aa3b2, key=nat+job; let S=CN_TR_G[key];
+  if(!S){ const part=f=>{ const c0=CUR, B=new Builder(); CUR={B,cols:[],dyn:[],extra:[]}; try{ f(B); }finally{ CUR=c0; }   /* 地図の区画を作っている途中でもよばれるので、作りかけの CUR を必ずもどす */ const g=new THREE.Group(); B.build(g); return g; }; S=CN_TR_G[key]={
+    body:part(B=>{ P_(rbox(0.46,0.46,0.34,0.15,4),W,T(0,0.2,0)); P_(rbox(0.3,0.1,0.05,0.025,2),A,T(0,0.3,0.165)); P_(sph(0.045,10,8),L,T(0,0.17,0.172)); P_(rbox(0.36,0.16,0.28,0.07,3),K,T(0,-0.03,0)); P_(rbox(0.4,0.13,0.31,0.06,3),A,T(0,-0.1,0)); P_(cyl(0.07,0.08,0.09,12),G,T(0,0.46,0)); P_(rbox(0.3,0.28,0.12,0.05,2),A,T(0,0.22,-0.19));
+      if(job==='shop'){ P_(rbox(0.36,0.46,0.03,0.015,1),0xfff6e2,T(0,-0.02,0.185)); P_(rbox(0.2,0.12,0.02,0.01,1),A,T(0,-0.06,0.205)); }
+      if(job==='farm'){ P_(cyl(0.2,0.15,0.3,14),0xc89a58,T(0,0.22,-0.31)); P_(cyl(0.21,0.21,0.04,14),0xa87a3e,T(0,0.36,-0.31)); for(let i=0;i<5;i++) P_(sph(0.075,8,6),i%2?0x7fb84a:0xe08a3a,T(Math.cos(i*1.26)*0.1,0.41,-0.31+Math.sin(i*1.26)*0.1)); } }),
+    head:part(B=>{ P_(rbox(0.44,0.38,0.38,0.17,5),W,T(0,0.2,0)); P_(rbox(0.36,0.23,0.08,0.09,4),K,T(0,0.19,0.165)); for(const s of [-1,1]){ B.add(sph(0.042,10,8),MAT.glow,T(s*0.085,0.2,0.2,0,1,1.35,0.5),{col:0x8fe9ff}); P_(cyl(0.075,0.075,0.05,14),A,T(s*0.225,0.2,0,0,1,1,1,0,Math.PI/2)); }
+      if(job==='farm'){ P_(cyl(0.4,0.4,0.03,20),0xe6cc8a,T(0,0.36,0)); P_(sph(0.2,14,8,0,Math.PI*2,0,Math.PI/2),0xe6cc8a,T(0,0.36,0)); P_(cyl(0.205,0.205,0.045,16),A,T(0,0.39,0)); }
+      else if(job==='shop'){ P_(sph(0.2,14,8,0,Math.PI*2,0,Math.PI/2),0xfff6e2,T(0,0.32,-0.01,0,1.05,0.7,1.05)); P_(cyl(0.228,0.232,0.05,20),A,T(0,0.345,-0.01)); }
+      else { P_(cyl(0.012,0.012,0.13,6),G,T(0,0.44,0)); B.add(sph(0.032,8,6),MAT.glow,T(0,0.52,0),{col:nat==='hoku'?0xff6a4a:0xffe28a}); } }),
+    arm:part(B=>{ P_(sph(0.085,12,8),A,T(0,0,0)); P_(cyl(0.05,0.055,0.2,10),K,T(0,-0.12,0)); P_(rbox(0.13,0.22,0.14,0.055,3),W,T(0,-0.27,0.005)); P_(sph(0.07,10,8),K,T(0,-0.41,0.01)); }),
+    leg:part(B=>{ P_(sph(0.08,10,8),K,T(0,0,0)); P_(rbox(0.16,0.2,0.17,0.06,3),W,T(0,-0.12,0)); P_(rbox(0.17,0.2,0.18,0.06,3),W,T(0,-0.33,0)); P_(sph(0.06,8,6),K,T(0,-0.225,0.03)); P_(rbox(0.2,0.11,0.3,0.05,3),A,T(0,-0.455,0.04)); }),
+    prop:part(B=>{ if(job==='carry'){ P_(rbox(0.46,0.34,0.36,0.03,2),0xd2a568,T(0,0.14,0.42)); P_(rbox(0.47,0.05,0.37,0.01,1),0xf2e3c0,T(0,0.16,0.42)); P_(rbox(0.3,0.2,0.26,0.02,1),0xe8c48a,T(0.03,0.41,0.42)); }
+      if(job==='shop'){ P_(cyl(0.2,0.2,0.025,18),0x8a5a34,T(0,0.12,0.44)); for(const [x,z] of [[-0.08,0.4],[0.08,0.4],[0,0.52]]) P_(sph(0.065,10,8),0xfffaf0,T(x,0.17,z,0,1,0.8,1)); }
+      if(job==='sweep'){ P_(cyl(0.018,0.018,1.0,8),0xb98a52,T(0.2,0.02,0.4,0,1,1,1,-0.22,0)); P_(cyl(0.04,0.14,0.22,10),0xe0c070,T(0.2,-0.54,0.52,0,1,1,1,-0.22,0)); } }) }; }
+  const root=new THREE.Group(), up=new THREE.Group(), q=(g,x,y,z,p)=>{ const c=g.clone(); c.position.set(x,y,z); (p||up).add(c); return c; }; root.add(up); up.position.y=0.66;
+  const o={root,up,body:q(S.body,0,0,0),head:q(S.head,0,0.44,0),aL:q(S.arm,-0.3,0.33,0),aR:q(S.arm,0.3,0.33,0),lL:q(S.leg,-0.115,0.51,0,root),lR:q(S.leg,0.115,0.51,0,root),prop:q(S.prop,0,0,0)}; const hold=job==='carry'||job==='shop', sw=job==='sweep';
+  if(hold){ o.aL.rotation.set(-1.25,0,0.1); o.aR.rotation.set(-1.25,0,-0.1); } else if(sw){ o.aL.rotation.set(-1.15,0.55,0.35); o.aR.rotation.set(-1.0,0.1,0.05); }
+  let ph=Math.random()*6, k=0, look=null; const hd=o.head;
+  return {wrap:root,v3:true,acts:{},hv:{ play(){}, cur:()=>'Idle', speed:{}, lookAt(p){ look=p?p.clone():null; }, update(dt,spd){ k+=((spd?1:0)-k)*Math.min(1,dt*8); ph+=dt*(2.2+k*5.4); const s=Math.sin(ph)*k;
+    o.lL.rotation.x=s*0.62; o.lR.rotation.x=-s*0.62; up.position.y=0.66+Math.abs(Math.cos(ph))*0.03*k+Math.sin(ph*0.9)*0.006*(1-k); up.rotation.z=s*0.035; if(!hold&&!sw){ o.aL.rotation.x=-s*0.6; o.aR.rotation.x=s*0.6; o.aL.rotation.z=-0.1; o.aR.rotation.z=0.1; if(k<0.2&&look){ o.aR.rotation.x=-2.5; o.aR.rotation.z=0.35+Math.sin(ph*3)*0.3; } } if(sw&&k<0.5){ o.prop.rotation.y=Math.sin(ph*1.2)*0.35; o.aL.rotation.y=0.55+Math.sin(ph*1.2)*0.2; o.aR.rotation.y=0.1+Math.sin(ph*1.2)*0.2; }
+    hd.rotation.z=Math.sin(ph*0.5)*0.05*(1-k); hd.rotation.y+=((look?0:Math.sin(ph*0.31)*0.4*(1-k))-hd.rotation.y)*Math.min(1,dt*4); hd.rotation.x=look?0.1:0; } }}; }
+//  [役目, 道([x,z,止まる秒]…), ことば]
+const CN_TOWN={
+  cn_bamboo:['sei',[['farm',[[-38,0],[-8,0],[-8,2],[-38,2,4]],'お茶、いいかおりに、そだっています。'],['carry',[[-1,-32],[-1,-10],[1,-10],[1,-32,3]],'お米を、道場へ、はこびます。'],['sweep',[[-7,7,5],[9,7,5]],'落ち葉は、もうすこしで、おわりです。'],['walk',[[-12,9],[2,9],[2,11],[-12,11,3]],'おかえりなさい。']]],
+  cn_capital:['sei',[['walk',[[-50,0],[-16,0],[-16,2],[-50,2,3]],'成漢の都へ、ようこそ。'],['carry',[[18,0],[50,0],[50,2],[18,2,3]],'お城へ、とどける荷物です。'],['shop',[[-50,21,4],[-34,21,4]],'まんじゅう、ふかしたてです。'],['sweep',[[31,-28,4],[31,32,4]],'石だたみを、ぴかぴかにします。'],['farm',[[0,16],[0,34],[2,34],[2,16,3]],'畑のやさいを、市場へ、はこびます。'],['walk',[[26,21,3],[44,21,3]],'お城は、北のほうです。']]],
+  cn_bund:['kou',[['shop',[[-24,5,5],[-10,5,5]],'小籠包、あつあつです。おひとつ、どうぞ。'],['carry',[[-66,4],[11,4],[11,6],[-66,6,2]],'船の荷物を、店の通りへ、はこびます。'],['walk',[[36,-8],[36,31],[38,31],[38,-8,3]],'川の風が、きもちいいですね。'],['sweep',[[-17,-15,4],[11,-15,4]],'きょうも、町は、ぴかぴかです。'],['walk',[[-5,8],[-5,26],[-3,26],[-3,8,3]],'江南へ、ようこそ。'],['carry',[[-52,26],[-52,52],[-50,52],[-50,26,3]],'重いものは、おまかせください。'],['shop',[[0,34,5],[11,34,5]],'お茶は、いかがですか。']]],
+  cn_outer:['kou',[['carry',[[20,-24],[20,18],[22,18],[22,-24,3]],'貨物の駅へ、はこびます。'],['walk',[[-30,-20],[8,-20],[8,-18],[-30,-18,3]],'上海の町は、門のむこうです。'],['sweep',[[28,-5,4],[48,-5,4]],'海の砂は、すぐ、たまります。'],['shop',[[-20,-5,5],[-6,-5,5]],'焼きたての、もちです。'],['walk',[[30,-21,3],[54,-21,3]],'船は、港から、出ています。']]],
+  cn_sea:['kou',[['carry',[[-28,52],[-8,52],[-8,54],[-28,54,3]],'船につむ、荷物です。'],['walk',[[2,46,3],[2,58,3]],'足もとに、気をつけてください。'],['sweep',[[10,54,4],[24,54,4]],'港を、そうじしています。'],['shop',[[-20,54,6],[-14,54,6]],'海の町の、焼きイカです。']]],
+  cn_factory:['kou',[['carry',[[0,-70],[0,-8],[2,-8],[2,-70,2]],'部品を、はこびます。'],['carry',[[-54,0],[-26,0],[-26,2],[-54,2,2]],'この森の工場は、夜も、動いています。'],['walk',[[0,10],[0,50],[2,50],[2,10,3]],'南の出口は、この先です。'],['sweep',[[20,2,4],[48,2,4]],'油を、ふいています。'],['walk',[[-48,-44,3],[-20,-44,3]],'みまわり中です。']]],
+  cn_karst:['kou',[['walk',[[-52,30],[-24,30],[-24,32],[-52,32,3]],'江南の、いちばん南の町です。'],['shop',[[-43,20,5],[-43,26,5]],'冷たい水は、いかがですか。'],['farm',[[-43,22,4],[-43,38,4]],'くだものを、とってきました。']]],
+  cn_gorges:['sei',[['walk',[[-50,0],[-10,0],[-10,2],[-50,2,3]],'川の水は、きょうも、きれいです。'],['carry',[[10,0],[44,0],[44,2],[10,2,3]],'駅へ、はこびます。']]],
+  cn_baiyun:['hoku',[['carry',[[40,52],[72,52],[72,54],[40,54,3]],'要塞へ、荷物を、はこびます。'],['sweep',[[4,55,4],[14,55,4]],'雪を、かいています。']]] };
+function cnTownNpcs(id){ const T=CN_TOWN[id]; if(!T) return []; return T[1].map(([job,path,line],i)=>({n:({carry:'荷物ロボ',shop:'店番ロボ',sweep:'そうじロボ',farm:'畑ロボ',walk:'案内ロボ'})[job],m:'robo:'+T[0]+':'+job,h:1.5,x:path[0][0],z:path[0][1],rot:0,line:line,robo:line,night:1,path})); }
+{ const _nl=npcLoad; npcLoad=function(n){ if(!String(n.o.m).startsWith('robo:')) return _nl(n); n.want=true; const p=n.o.m.split(':'); n.rig=cnTownRobo(p[1],p[2]); n.g.add(n.rig.wrap); }; const _nt=npcTip; npcTip=function(n){ return n&&n.o&&n.o.robo?n.o.robo:_nt(n); }; }
 window.cnMapName=function(id,d){ if(!CN_MAPJ[id]||d._cn41) return; d._cn41=1; d.name=CN_MAPJ[id]; if(d.intro&&d.intro.n) d.intro.n=d.name;
-  d.npcs=(d.npcs||[]).filter(n=>!/^(トマ|リュウの祖母|母親|鉱山の年寄り)$/.test(n.n)); for(const n of d.npcs) if(n.c40) n.need=(n.n==='ルーカス'||n.n==='アーサー')?'c40_18':'c40_40'; };
+  d.npcs=(d.npcs||[]).filter(n=>!/^(トマ|リュウの祖母|母親|鉱山の年寄り)$/.test(n.n)); for(const n of d.npcs) if(n.n==='西街の人') n.n='江南の人'; for(const n of d.npcs) if(n.c40) n.need=(n.n==='ルーカス'||n.n==='アーサー')?'c40_18':'c40_40';  d.npcs=d.npcs.concat(cnTownNpcs(id)); };
 const cnAreaJ=n=>(MAP&&MAP.startsWith('cn_')&&CN_AREAJ[n])||n;
 
 function cnObjText(f){ const s=cnCur(); if(!s) return null; if(CN_RETRY&&s.kind==='battle') return 'もう一度、勝負する';
@@ -755,7 +799,7 @@ async function cnJump(ep,o){ o=o||{}; ep=Math.max(1,Math.min(40,+ep||1)); const 
 // ---- 勢力図(2026-12-30 オーナー「勢力図というか地図が新しい都市に行くたびに出ないと 誰が誰でどこのやつかわからない」「味方なのか敵なのか」) ----
 //  新しい土地の話(CN_PW_EP)の頭で一度だけ出す(旗 pw_NN)。地図の窓の「勢力図」からいつでも見られる。先の事は出さない: 人は from の話から to の前の話まで
 const CN_PW_EP=[1,10,13,20,24,28,30,34,38,40];
-//  2026-12-30 オーナー: 敵・味方・中立とは書かない(ヤマトはどの国の人でもない)。海門と南嶺は同じ国。攻められてから同盟を結ぶ。国名は 北華・成漢・江南(今ある国や地域の争いにつながる名前と説明は入れない)。 → 国は3つ・色は国の色・攻めている矢印と「同盟」の線
+//  2026-12-30 オーナー: 敵・味方・中立とは書かない(ヤマトはどの国の人でもない)。攻められてから同盟を結ぶ。国名は 北華・成漢・江南(今ある国や地域の争いにつながる名前と説明は入れない)。 → 国は3つ・色は国の色・攻めている矢印と「同盟」の線
 const CN_PW_C=[
   {id:'hoku',n:'北華',y0:'ほくか',s:'北の都',k:'#c8342c',x:38,y:5.5,p:['0,0 100,0 100,27 78,31 66,24 55,30 38,29 22,18 0,16']},
   {id:'sei',n:'成漢',y0:'せいかん',s:'四川',k:'#2f8f4e',mw:60,x:25,y:33.5,p:['0,17 21,19 38,30 52,40 46,54 36,60 18,58 0,56']},
@@ -852,7 +896,7 @@ function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==nul
   const _wo=warpOpen; warpOpen=async function(){ await _wo(); const el=$('wpList'); if(!el||!$('warp').classList.contains('on')) return;
     const h=document.createElement('h3'); h.textContent='中国編40話(物語)'; el.appendChild(h); const g=document.createElement('div'); g.className='wg'; el.appendChild(g);
     for(let ep=1;ep<=40;ep++){ const b=document.createElement('button'); b.textContent='第'+ep+'話'; b.onclick=()=>{ cnJump(ep).catch(e=>console.error(e)); }; g.appendChild(b); } };
-  window.CN_DBG={ jumpGr:grJump, power:cnPower, goMap:(m,a)=>goMap(m,a||(cnCur()&&cnCur().toAt)), cast:()=>({key:CN_CAST.key,L:CN_CAST.L.map(a=>({id:a.id||a.man||'robo',x:a.x,z:a.z,no:a.no||0,in:!!(a.g||(a.m&&a.m.inst)||(a.n&&a.n.rig))}))}), simOpt:(k,ri)=>{ const F0=CN_F[k], s=CN_STEPS.find(x=>x.F===F0), F=(F0.rounds||[F0])[ri||0]; let e, enemy; if(F.anc){ const o={id:F.anc.mid, ancient:1, tier:F.anc.tier, lv:F.lv, h:1.6, size:9}; e={type:'wild', m:{o,stub:1}, gr:{s,F}, cn:s}; enemy={party:[{mid:o.id,lv:F.lv,fixed:true}], ancient:{tier:o.tier,minions:[]}}; } else { e={type:'trainer', n:{o:{n:F.foe.n}}, gr:{s,F}, cn:s}; enemy={name:F.foe.n, party:F.foe.party.map(x=>Object.assign({lv:F.lv},x))}; } const opt={kind:F.anc?'ancient':'trainer', size:9, terrainTheme:'plain', backdrop:'olive', player:{items:{}}, enemy}; Progress.prepare(opt,{area:MAP}); opt.fusionUnlocked=true; grBattleOpt(e,opt); return opt; }, loadBt:()=>window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261229e'),   /* 確かめ用(shots/_tool/sim5.py): 表の勝負の opt を組むだけ(AI同士のシム用) */ cur:()=>{ const s=cnCur(); return s&&{id:s.id,ep:s.ep,map:s.map,at:s.at,kind:s.kind,must:s.F?s.F.must:null,to:s.to,near:s.near,ride:s.ride,auto:s.auto}; }, goal:()=>{ const t=cnTarget(), s=cnCur(); return t&&Object.assign({hop:s&&s.kind==='go'?cnNextHop(MAP,s.to):null},t); }, route:cnRoute, rideHere:()=>{ const s=cnRideStep(); return !!(s&&cnRideHere(s)); }, steps:CN_STEPS, run:()=>cnRun(), here:()=>cnHere(cnCur()), obj:()=>cnObjText(GF()), retry:()=>CN_RETRY, fights:CN_F, art:CN_ART, join:cnJoin, jump:cnJump, talk:cnTalkLine, epNow:cnEpNow, npcs:()=>NPCS.map(n=>({n:n.o.n,m:n.o.m,x:n.x,z:n.z,c40:n.o.c40,vis:npcShown(n),rig:!!n.rig,line:cnTalkLine(n.o)})),
+  window.CN_DBG={ viewq:()=>camQ(), townRobo:cnTownRobo, town:()=>CN_TOWN, jumpGr:grJump, power:cnPower, goMap:(m,a)=>goMap(m,a||(cnCur()&&cnCur().toAt)), cast:()=>({key:CN_CAST.key,L:CN_CAST.L.map(a=>({id:a.id||a.man||'robo',x:a.x,z:a.z,no:a.no||0,in:!!(a.g||(a.m&&a.m.inst)||(a.n&&a.n.rig))}))}), simOpt:(k,ri)=>{ const F0=CN_F[k], s=CN_STEPS.find(x=>x.F===F0), F=(F0.rounds||[F0])[ri||0]; let e, enemy; if(F.anc){ const o={id:F.anc.mid, ancient:1, tier:F.anc.tier, lv:F.lv, h:1.6, size:9}; e={type:'wild', m:{o,stub:1}, gr:{s,F}, cn:s}; enemy={party:[{mid:o.id,lv:F.lv,fixed:true}], ancient:{tier:o.tier,minions:[]}}; } else { e={type:'trainer', n:{o:{n:F.foe.n}}, gr:{s,F}, cn:s}; enemy={name:F.foe.n, party:F.foe.party.map(x=>Object.assign({lv:F.lv},x))}; } const opt={kind:F.anc?'ancient':'trainer', size:9, terrainTheme:'plain', backdrop:'olive', player:{items:{}}, enemy}; Progress.prepare(opt,{area:MAP}); opt.fusionUnlocked=true; grBattleOpt(e,opt); return opt; }, loadBt:()=>window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261229e'),   /* 確かめ用(shots/_tool/sim5.py): 表の勝負の opt を組むだけ(AI同士のシム用) */ cur:()=>{ const s=cnCur(); return s&&{id:s.id,ep:s.ep,map:s.map,at:s.at,kind:s.kind,must:s.F?s.F.must:null,to:s.to,near:s.near,ride:s.ride,auto:s.auto}; }, goal:()=>{ const t=cnTarget(), s=cnCur(); return t&&Object.assign({hop:s&&s.kind==='go'?cnNextHop(MAP,s.to):null},t); }, route:cnRoute, rideHere:()=>{ const s=cnRideStep(); return !!(s&&cnRideHere(s)); }, steps:CN_STEPS, run:()=>cnRun(), here:()=>cnHere(cnCur()), obj:()=>cnObjText(GF()), retry:()=>CN_RETRY, fights:CN_F, art:CN_ART, join:cnJoin, jump:cnJump, talk:cnTalkLine, epNow:cnEpNow, npcs:()=>NPCS.map(n=>({n:n.o.n,m:n.o.m,x:n.x,z:n.z,c40:n.o.c40,vis:npcShown(n),rig:!!n.rig,line:cnTalkLine(n.o)})),
     st:()=>({TRANS:!!TRANS,STORY:!!STORY,ENC:!!ENC,PAUSED:!!PAUSED,RUN:CN_RUN,RETRY:CN_RETRY,map:MAP,area:AREA,tod:TODN,hero:[+HERO.x.toFixed(1),+HERO.z.toFixed(1)]}), areas:()=>(D.areas||[]), zone:(x,z)=>zoneAt(x,z) };
   Object.assign(window.CN_DBG,{ reach:(x,z)=>[reachLost(x,z)?1:0,reachNear(x,z)?1:0], encCool:()=>encCool, exitOk:i=>{ const e=D.exits[i]; return !(e.todo||(e.need&&!TESTMODE&&!(SAVE&&SAVE.flags[e.need])&&!grExitOk(e))||(e.side&&!cnSideExitOk(e))); }, viewQ:()=>camQ(), flags:()=>GF() }); }   // 確かめ用(歩いて進む・2026-12-28)
 function cnStepOf(e){ if(!e) return null; if(e.cn) return e.cn; return null; }
@@ -1030,11 +1074,11 @@ const CN_GEO={
 // 旅の表: view=[西,南,東,北](横長の画面)・viewP=たて長の画面・ride='train'|'ship'・pts=通る点・from/to=地名
 const CN_TRIP={
   north:{view:[72,16,137,56],viewP:[77,9,137,62],ride:'train',from:'四川',to:'北の城',pts:[[104.1,30.7],[106.5,32.4],[108.9,34.3],[110.8,35.4],[112.5,37.9],[114.5,38.1],[116.4,39.9],[119.6,40.2],[123.4,41.8],[125.3,43.9],[126.6,45.8],[125,47.4],[124.5,50.2],[122.5,52.9]]},
-  north2:{view:[72,16,137,56],viewP:[77,9,137,62],ride:'train',from:'北の要塞',to:'北の城',pts:[[110.5,41.2],[113.6,41],[116.4,39.9],[119.6,40.2],[123.4,41.8],[125.3,43.9],[126.6,45.8],[125,47.4],[124.5,50.2],[122.5,52.9]]},
+  north2:{view:[72,16,137,56],viewP:[77,9,137,62],ride:'train',from:'北華の要塞',to:'北の城',pts:[[110.5,41.2],[113.6,41],[116.4,39.9],[119.6,40.2],[123.4,41.8],[125.3,43.9],[126.6,45.8],[125,47.4],[124.5,50.2],[122.5,52.9]]},
   greece:{view:[12,8,128,60],viewP:[12,2,128,64],ride:'ship',from:'ギリシャ',to:'四川',china:1,pts:[[23.7,38],[30,39.6],[38,40.2],[46,40.6],[54,41],[62,41.2],[70,40.8],[78,39.6],[86,37.8],[93,35.6],[99,33],[104.1,30.7]]} };
 // 30話 南の町→北の要塞(オーナー12/29「了解」): 海ぞいを北へ、大きな川をのぼってダムの下へ
-CN_TRIP.south=({view:[72,14,137,54],viewP:[84,11,134,56],ride:'ship',from:'南の町',to:'北の要塞',pts:[[112.6,21.2],[116.8,22.3],[120,25.2],[122.6,28.6],[122.8,32],[123.2,36.4],[121.2,38.2],[118.9,37.8],[116.2,36.3],[113.4,34.9],[110.5,35],[110.8,38],[110.5,41.2]]});
-CN_TRIP.north2r=Object.assign({},CN_TRIP.north2,{from:'北の城',to:'北の要塞',pts:CN_TRIP.north2.pts.slice().reverse()});
+CN_TRIP.south=({view:[72,14,137,54],viewP:[84,11,134,56],ride:'ship',from:'江南の町',to:'北華の要塞',pts:[[112.6,21.2],[116.8,22.3],[120,25.2],[122.6,28.6],[122.8,32],[123.2,36.4],[121.2,38.2],[118.9,37.8],[116.2,36.3],[113.4,34.9],[110.5,35],[110.8,38],[110.5,41.2]]});
+CN_TRIP.north2r=Object.assign({},CN_TRIP.north2,{from:'北の城',to:'北華の要塞',pts:CN_TRIP.north2.pts.slice().reverse()});
 let CN_TRAVEL_ON=false;
 function cnTravel(tr,o){ o=o||{}; return new Promise(res=>{ if(!tr||CN_TRAVEL_ON){ res(null); return; } CN_TRAVEL_ON=true;
   const port=innerHeight>innerWidth, V=(port&&tr.viewP)||tr.view, lat0=(V[1]+V[3])/2, kx=Math.cos(lat0*DEG), W=(V[2]-V[0])*kx, H=V[3]-V[1];
