@@ -231,7 +231,8 @@
     "surprised": "left",
     "serious": "left",
     "sad": "left",
-    "angry": "left"
+    "angry": "left",
+    "worry": "left"
    }
   },
   "tarik": {
@@ -624,6 +625,78 @@
     "serious": "right",
     "sad": "right",
     "angry": "right"
+   }
+  },
+  "hao_cnwin": {
+   "facing": {
+    "normal": "left",
+    "smile": "left",
+    "surprised": "left",
+    "serious": "left",
+    "sad": "left",
+    "angry": "left",
+    "worry": "left"
+   }
+  },
+  "elly_dxvest": {
+   "facing": {
+    "normal": "left",
+    "smile": "left",
+    "surprised": "left",
+    "serious": "left",
+    "sad": "left",
+    "angry": "left"
+   }
+  },
+  "elly_dxmint": {
+   "facing": {
+    "normal": "left",
+    "smile": "left",
+    "surprised": "left",
+    "serious": "left",
+    "sad": "left",
+    "angry": "left"
+   }
+  },
+  "elly_dxcream": {
+   "facing": {
+    "normal": "left",
+    "smile": "left",
+    "surprised": "left",
+    "serious": "left",
+    "sad": "left",
+    "angry": "left"
+   }
+  },
+  "elly_dxmarine": {
+   "facing": {
+    "normal": "left",
+    "smile": "left",
+    "surprised": "left",
+    "serious": "left",
+    "sad": "left",
+    "angry": "left"
+   }
+  },
+  "elly_dxcoat": {
+   "facing": {
+    "normal": "left",
+    "smile": "left",
+    "surprised": "left",
+    "serious": "left",
+    "sad": "left",
+    "angry": "left"
+   }
+  },
+  "hao_dx": {
+   "facing": {
+    "normal": "left",
+    "smile": "left",
+    "surprised": "left",
+    "serious": "left",
+    "sad": "left",
+    "angry": "left",
+    "worry": "left"
    }
   }
  }
