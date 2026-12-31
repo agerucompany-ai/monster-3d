@@ -4,12 +4,12 @@
 import re,json,os,sys,glob
 sys.stdout.reconfigure(encoding='utf-8')
 H=os.path.dirname(os.path.abspath(__file__));P=os.path.dirname(H)
-WHO={'ヤマト':'hero','エリー':'elly','アレク':'alek','リュウ':'hao','ルーカス':'lucas','ノア':'noa','ワン':'wang','ドミニク':'dominic','ジュリア':'julian','ゲイリー':'gary','ショーン':'shawn','レオン':'leon','ケイン':'kane','ジョナサン':'jonathan','アーサー':'arthur','トマ':'toma','ケイレブ':'caleb','メイ':'mei','タオ':'tao'}
+WHO={'ヤマト':'hero','エリー':'elly','アレク':'alek','リュウ':'hao','ルーカス':'lucas','ノア':'noa','ワン':'wang','ドミニク':'dominic','ジュリア':'julian','ゲイリー':'gary','ショーン':'shawn','レオン':'leon','ケイン':'kane','エドガー':'jonathan','アーサー':'arthur','トマ':'toma','ケイレブ':'caleb','メイ':'mei','タオ':'tao','ハリソン':'harrison','マーカス':'marcus','マックス':'max'}
 FACE='normal smile surprised serious sad angry'.split();TODS='morning noon evening night dawn'.split()
 BAN=re.compile('三国志|赤壁|軍師|テロアーノ|スチームバイト|ピーグル|コグリフ|トマ')
 # 絵の中に描かれている人(2026-12-30)。いない人が話す時は立ち絵を出す(オーナー「会話に人が出てこなくなった」)
 WIN=json.load(open(H+'/cn41_who.json',encoding='utf-8'))
-SC={};TOD={};ART={};SRC={};n=0;V='20261229b';VX={}   # VX=絵の番号がずれた話だけ版を上げる
+SC={};TOD={};ART={};SRC={};n=0;V='20261229b';EPN='22 23 27 29 30 31 34 39'.split();VX={}   # VX=絵の番号がずれた話だけ版を上げる
 for f in sorted(glob.glob(H+'/cn41_src/ep*.txt')):
     ep=os.path.basename(f)[2:4];k=None
     for ln,x in enumerate(open(f,encoding='utf-8').read().split('\n'),1):
@@ -37,7 +37,7 @@ for f in sorted(glob.glob(H+'/cn41_src/ep*.txt')):
         if len(t)>64:print('長い',k,len(t),t)
         if art:
             a=f"anime_cn41_{k[4:]}{'abcdefghijkmnopqrstuvxyz'[nart]}";nart+=1;SRC[a]=art
-            ART[a]={'at':len(L),'has':','.join(sorted({WHO[n] for n in WIN.get(art) or WIN.get(re.sub('^h_','',art),[])})),'v':'20261231a' if art.startswith('y10_02') else '20261230e' if art.startswith('h_') else VX.get(ep,V)}
+            ART[a]={'at':len(L),'has':','.join(sorted({WHO[n] for n in WIN.get(art) or WIN.get(re.sub('^h_','',art),[])})),'v':'20261231a' if art.startswith('y10_02') else '20261230e' if art.startswith('h_') else '20261231c' if ep in EPN else VX.get(ep,V)}
             if not t:continue   # 語りなし=次の台詞からこの絵(負けた時の場面)
         o=({'w':WHO[who]} if who in WHO else {'w':'x','n':who}) if who else {'w':None}
         o['t']=t
@@ -54,7 +54,7 @@ for a,s in SRC.items():
     if '--art' in sys.argv and os.path.exists(q):
         from PIL import Image
         im=Image.open(q).convert('RGB').resize((864,1296),Image.LANCZOS);im.save(d,quality=78,method=6)
-    if os.path.exists(d): ART[a]['p']='20261230p5' if re.sub('^h_','',s) in VPX else VP
+    if os.path.exists(d): ART[a]['p']='20261231p7' if a[11:13] in EPN else '20261230p5' if re.sub('^h_','',s) in VPX else VP
 json.dump(ART,open(P+'/intro/cn41_art.json','w',encoding='utf-8'),ensure_ascii=False,indent=0)
 if '--art' in sys.argv:
     from PIL import Image
