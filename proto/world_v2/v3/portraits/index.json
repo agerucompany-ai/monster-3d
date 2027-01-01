@@ -698,6 +698,48 @@
     "angry": "left",
     "worry": "left"
    }
+  },
+  "elly_dyvest": {
+   "facing": {
+    "normal": "left",
+    "smile": "left",
+    "surprised": "left",
+    "serious": "left",
+    "sad": "left",
+    "angry": "left"
+   }
+  },
+  "elly_dycoat": {
+   "facing": {
+    "normal": "left",
+    "smile": "left",
+    "surprised": "left",
+    "serious": "left",
+    "sad": "left",
+    "angry": "left"
+   }
+  },
+  "hao_dywin": {
+   "facing": {
+    "normal": "left",
+    "smile": "left",
+    "surprised": "left",
+    "serious": "left",
+    "sad": "left",
+    "angry": "left",
+    "worry": "left"
+   }
+  },
+  "hao_dy": {
+   "facing": {
+    "normal": "left",
+    "smile": "left",
+    "surprised": "left",
+    "serious": "left",
+    "sad": "left",
+    "angry": "left",
+    "worry": "left"
+   }
   }
  }
 }
