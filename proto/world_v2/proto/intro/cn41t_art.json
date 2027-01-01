@@ -2,6079 +2,7736 @@
 "anime_cn41_01_1a": {
 "at": 0,
 "has": "alek,elly",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_01_1a"
 },
 "anime_cn41_01_1b": {
 "at": 9,
 "has": "arthur,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_01_1b"
 },
 "anime_cn41_01_1c": {
 "at": 25,
 "has": "alek,elly,hao,noa",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_01_1c"
 },
 "anime_cn41_01_1d": {
 "at": 31,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_01_1d"
 },
 "anime_cn41_01_1e": {
 "at": 41,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_01_1e"
 },
 "anime_cn41_01_2wa": {
 "at": 0,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_01_2wa"
 },
 "anime_cn41_01_2wb": {
 "at": 6,
 "has": "alek,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_01_2wb"
 },
 "anime_cn41_01_2wc": {
 "at": 10,
 "has": "elly,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_01_2wc"
 },
 "anime_cn41_01_2la": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_01_2la"
 },
 "anime_cn41_01_3a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_01_3a"
 },
 "anime_cn41_01_3b": {
-"at": 5,
+"at": 4,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_01_3b"
 },
 "anime_cn41_01_3c": {
-"at": 7,
+"at": 6,
 "has": "alek,elly",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_01_3c"
 },
 "anime_cn41_01_4a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_01_4a"
 },
 "anime_cn41_01_4b": {
 "at": 5,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_01_4b"
 },
 "anime_cn41_01_4c": {
 "at": 7,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_01_4c"
 },
 "anime_cn41_02_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_02_1a"
 },
 "anime_cn41_02_1b": {
 "at": 12,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_02_1b"
 },
 "anime_cn41_02_1c": {
 "at": 18,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_02_1c"
 },
 "anime_cn41_02_1d": {
 "at": 29,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_02_1d"
 },
 "anime_cn41_02_1e": {
 "at": 40,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_02_1e"
 },
 "anime_cn41_02_2a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_02_2a"
 },
 "anime_cn41_02_2b": {
 "at": 4,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_02_2b"
 },
 "anime_cn41_02_2c": {
 "at": 12,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_02_2c"
 },
 "anime_cn41_02_2d": {
 "at": 18,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_02_2d"
 },
 "anime_cn41_02_2e": {
 "at": 20,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_02_2e"
 },
 "anime_cn41_02_3a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_02_3a"
 },
 "anime_cn41_02_3b": {
 "at": 4,
 "has": "",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_02_3b"
 },
 "anime_cn41_02_3c": {
 "at": 6,
 "has": "",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_02_3c"
 },
 "anime_cn41_02_3d": {
 "at": 9,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_02_3d"
 },
 "anime_cn41_03_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_03_1a"
 },
 "anime_cn41_03_1b": {
-"at": 7,
+"at": 6,
 "has": "alek,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_03_1b"
 },
 "anime_cn41_03_1c": {
-"at": 13,
+"at": 12,
 "has": "alek,elly",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_03_1c"
 },
 "anime_cn41_03_1d": {
-"at": 17,
+"at": 16,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_03_1d"
 },
 "anime_cn41_03_1e": {
-"at": 22,
+"at": 21,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_03_1e"
 },
 "anime_cn41_03_1f": {
-"at": 27,
+"at": 26,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_03_1f"
 },
 "anime_cn41_03_1g": {
-"at": 34,
+"at": 33,
 "has": "elly,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_03_1g"
 },
 "anime_cn41_03_1h": {
-"at": 41,
+"at": 40,
 "has": "elly,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_03_1h"
 },
 "anime_cn41_03_2wa": {
 "at": 0,
 "has": "elly,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_03_2wa"
 },
 "anime_cn41_03_2wb": {
 "at": 6,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_03_2wb"
 },
 "anime_cn41_03_2la": {
 "at": 0,
 "has": "elly,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_03_2la"
 },
 "anime_cn41_03_3a": {
 "at": 0,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_03_3a"
 },
 "anime_cn41_03_3b": {
 "at": 5,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_03_3b"
 },
 "anime_cn41_03_3c": {
 "at": 9,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_03_3c"
 },
 "anime_cn41_03_3d": {
 "at": 14,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_03_3d"
 },
 "anime_cn41_04_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_04_1a"
 },
 "anime_cn41_04_1b": {
 "at": 9,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_04_1b"
 },
 "anime_cn41_04_1c": {
 "at": 13,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_04_1c"
 },
 "anime_cn41_04_1d": {
 "at": 18,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_04_1d"
 },
 "anime_cn41_04_1e": {
 "at": 29,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_04_1e"
 },
 "anime_cn41_04_2wa": {
 "at": 0,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_04_2wa"
 },
 "anime_cn41_04_2wb": {
 "at": 6,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_04_2wb"
 },
 "anime_cn41_04_2wc": {
 "at": 10,
 "has": "",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_04_2wc"
 },
 "anime_cn41_04_2wd": {
 "at": 15,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_04_2wd"
 },
 "anime_cn41_04_2la": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_04_2la"
 },
 "anime_cn41_04_3a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_04_3a"
 },
 "anime_cn41_04_3b": {
 "at": 6,
 "has": "alek,elly",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_04_3b"
 },
 "anime_cn41_04_3c": {
 "at": 9,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_04_3c"
 },
 "anime_cn41_04_3d": {
 "at": 12,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_04_3d"
 },
 "anime_cn41_05_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_05_1a"
 },
 "anime_cn41_05_1b": {
 "at": 6,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_05_1b"
 },
 "anime_cn41_05_1c": {
 "at": 12,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_05_1c"
 },
 "anime_cn41_05_1d": {
 "at": 17,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_05_1d"
 },
 "anime_cn41_05_1e": {
 "at": 22,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_05_1e"
 },
 "anime_cn41_05_2wa": {
 "at": 0,
 "has": "",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_05_2wa"
 },
 "anime_cn41_05_2wb": {
 "at": 3,
 "has": "hao",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_05_2wb"
 },
 "anime_cn41_05_2wc": {
 "at": 7,
 "has": "hao",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_05_2wc"
 },
 "anime_cn41_05_2la": {
 "at": 0,
 "has": "alek,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_05_2la"
 },
 "anime_cn41_05_3a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_05_3a"
 },
 "anime_cn41_05_3b": {
 "at": 5,
 "has": "elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_05_3b"
 },
 "anime_cn41_05_3c": {
 "at": 9,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_05_3c"
 },
 "anime_cn41_05_4a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_05_4a"
 },
 "anime_cn41_05_4b": {
 "at": 5,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_05_4b"
 },
 "anime_cn41_06_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_06_1a"
 },
 "anime_cn41_06_1b": {
 "at": 7,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_06_1b"
 },
 "anime_cn41_06_1c": {
 "at": 14,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_06_1c"
 },
 "anime_cn41_06_1d": {
 "at": 32,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_06_1d"
 },
 "anime_cn41_06_1e": {
 "at": 40,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_06_1e"
 },
 "anime_cn41_06_2wa": {
 "at": 0,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_06_2wa"
 },
 "anime_cn41_06_2wb": {
 "at": 3,
 "has": "",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_06_2wb"
 },
 "anime_cn41_06_2wc": {
 "at": 6,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_06_2wc"
 },
 "anime_cn41_06_2wd": {
 "at": 8,
 "has": "elly",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_06_2wd"
 },
 "anime_cn41_06_2we": {
 "at": 13,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_06_2we"
 },
 "anime_cn41_06_2la": {
 "at": 0,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_06_2la"
 },
 "anime_cn41_06_3a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_06_3a"
 },
 "anime_cn41_06_3b": {
 "at": 3,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_06_3b"
 },
 "anime_cn41_06_3c": {
 "at": 7,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_06_3c"
 },
 "anime_cn41_06_3d": {
 "at": 10,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_06_3d"
 },
 "anime_cn41_07_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_07_1a"
 },
 "anime_cn41_07_1b": {
 "at": 9,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_07_1b"
 },
 "anime_cn41_07_1c": {
 "at": 10,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_07_1c"
 },
 "anime_cn41_07_1d": {
 "at": 16,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_07_1d"
 },
 "anime_cn41_07_1e": {
 "at": 20,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_07_1e"
 },
 "anime_cn41_07_1f": {
 "at": 24,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_07_1f"
 },
 "anime_cn41_07_1g": {
 "at": 29,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_07_1g"
 },
 "anime_cn41_07_1h": {
 "at": 38,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_07_1h"
 },
 "anime_cn41_07_1i": {
 "at": 49,
 "has": "alek,elly,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_07_1i"
 },
 "anime_cn41_07_2wa": {
 "at": 0,
 "has": "",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_07_2wa"
 },
 "anime_cn41_07_2wb": {
 "at": 4,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_07_2wb"
 },
 "anime_cn41_07_2la": {
 "at": 0,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_07_2la"
 },
 "anime_cn41_07_3a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_07_3a"
 },
 "anime_cn41_07_3b": {
 "at": 4,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_07_3b"
 },
 "anime_cn41_08_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_08_1a"
 },
 "anime_cn41_08_1b": {
 "at": 4,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_08_1b"
 },
 "anime_cn41_08_1c": {
 "at": 15,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_08_1c"
 },
 "anime_cn41_08_1d": {
 "at": 19,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_08_1d"
 },
 "anime_cn41_08_1e": {
 "at": 31,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_08_1e"
 },
 "anime_cn41_08_2wa": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_08_2wa"
 },
 "anime_cn41_08_2wb": {
 "at": 3,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_08_2wb"
 },
 "anime_cn41_08_2la": {
 "at": 0,
 "has": "elly,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_08_2la"
 },
 "anime_cn41_08_3a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_08_3a"
 },
 "anime_cn41_08_3b": {
 "at": 4,
 "has": "alek,elly,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_08_3b"
 },
 "anime_cn41_08_3c": {
 "at": 9,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_08_3c"
 },
 "anime_cn41_08_3d": {
 "at": 17,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_08_3d"
 },
 "anime_cn41_08_4a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_08_4a"
 },
 "anime_cn41_08_4b": {
 "at": 4,
 "has": "arthur,dominic",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_08_4b"
 },
 "anime_cn41_09_1a": {
 "at": 0,
 "has": "alek,arthur,dominic,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_09_1a"
 },
 "anime_cn41_09_1b": {
 "at": 5,
 "has": "",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_09_1b"
 },
 "anime_cn41_09_1c": {
 "at": 7,
 "has": "dominic",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_09_1c"
 },
 "anime_cn41_09_1d": {
 "at": 11,
 "has": "alek,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_09_1d"
 },
 "anime_cn41_09_2la": {
 "at": 0,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_09_2la"
 },
 "anime_cn41_09_3a": {
 "at": 0,
 "has": "alek,dominic",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_09_3a"
 },
 "anime_cn41_09_3b": {
 "at": 6,
 "has": "alek,elly,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_09_3b"
 },
 "anime_cn41_09_3c": {
 "at": 15,
 "has": "arthur,hao,lucas",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_09_3c"
 },
 "anime_cn41_09_3d": {
 "at": 21,
 "has": "hao,hero,lucas",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_09_3d"
 },
 "anime_cn41_09_4a": {
 "at": 0,
 "has": "alek,arthur,dominic,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_09_4a"
 },
 "anime_cn41_09_4b": {
 "at": 5,
 "has": "dominic",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_09_4b"
 },
 "anime_cn41_09_4c": {
 "at": 10,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_09_4c"
 },
 "anime_cn41_09_5a": {
 "at": 0,
 "has": "alek,arthur,elly,hao,hero,noa",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_09_5a"
 },
 "anime_cn41_09_5b": {
 "at": 9,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_09_5b"
 },
 "anime_cn41_09_5c": {
 "at": 18,
-"has": "dominic,hero",
-"v": "20270101a",
-"p": "20270101a",
+"has": "hero",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_09_5c"
 },
 "anime_cn41_10_1a": {
 "at": 0,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_10_1a"
 },
 "anime_cn41_10_1b": {
-"at": 9,
+"at": 7,
 "has": "dominic,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_10_1b"
 },
 "anime_cn41_10_2a": {
 "at": 0,
 "has": "hero,leon",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_10_2a"
 },
 "anime_cn41_10_2b": {
 "at": 3,
 "has": "leon",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_10_2b"
 },
 "anime_cn41_10_2c": {
 "at": 9,
 "has": "hero,leon",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_10_2c"
 },
 "anime_cn41_10_2d": {
 "at": 15,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_10_2d"
 },
 "anime_cn41_10_2e": {
 "at": 22,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_10_2e"
 },
 "anime_cn41_10_2f": {
 "at": 25,
 "has": "hero,leon",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_10_2f"
 },
 "anime_cn41_10_3a": {
 "at": 0,
 "has": "alek,elly,hao",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_10_3a"
 },
 "anime_cn41_10_3b": {
 "at": 5,
 "has": "alek,elly,hao",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_10_3b"
 },
 "anime_cn41_10_4a": {
 "at": 0,
 "has": "alek,elly,hao,hero,leon",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_10_4a"
 },
 "anime_cn41_10_4b": {
 "at": 8,
 "has": "elly",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_10_4b"
 },
 "anime_cn41_10_4c": {
 "at": 11,
 "has": "elly,leon",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_10_4c"
 },
 "anime_cn41_10_5a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_10_5a"
 },
 "anime_cn41_10_5b": {
 "at": 10,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_10_5b"
 },
 "anime_cn41_11_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_11_1a"
 },
 "anime_cn41_11_1b": {
-"at": 6,
+"at": 7,
 "has": "elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_11_1b"
 },
 "anime_cn41_11_1c": {
-"at": 12,
+"at": 13,
 "has": "alek,elly,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_11_1c"
 },
 "anime_cn41_11_2a": {
 "at": 0,
 "has": "alek,arthur,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_11_2a"
 },
 "anime_cn41_11_2b": {
 "at": 6,
 "has": "arthur,hao",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_11_2b"
 },
 "anime_cn41_11_3a": {
 "at": 0,
 "has": "alek,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_11_3a"
 },
 "anime_cn41_11_3b": {
 "at": 5,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_11_3b"
 },
 "anime_cn41_11_3c": {
 "at": 9,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_11_3c"
 },
 "anime_cn41_11_4a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_11_4a"
 },
 "anime_cn41_11_4b": {
 "at": 11,
 "has": "hao,hero,lucas,noa",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_11_4b"
 },
 "anime_cn41_11_5a": {
 "at": 0,
 "has": "hao,hero,lucas",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_11_5a"
 },
 "anime_cn41_11_5b": {
 "at": 10,
 "has": "alek,lucas,noa",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_11_5b"
 },
 "anime_cn41_11_5c": {
 "at": 17,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_11_5c"
 },
 "anime_cn41_11_6a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_11_6a"
 },
 "anime_cn41_11_6b": {
 "at": 6,
 "has": "alek,arthur,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_11_6b"
 },
 "anime_cn41_12_1a": {
 "at": 0,
 "has": "alek,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_12_1a"
 },
 "anime_cn41_12_1b": {
 "at": 6,
 "has": "elly",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_12_1b"
 },
 "anime_cn41_12_1c": {
 "at": 8,
 "has": "dominic",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_12_1c"
 },
 "anime_cn41_12_1d": {
-"at": 15,
+"at": 17,
 "has": "dominic",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_12_1d"
 },
 "anime_cn41_12_2wa": {
 "at": 0,
 "has": "",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_12_2wa"
 },
 "anime_cn41_12_2wb": {
 "at": 6,
 "has": "arthur,dominic,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_12_2wb"
 },
 "anime_cn41_12_2wc": {
 "at": 11,
 "has": "dominic,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_12_2wc"
 },
 "anime_cn41_12_2la": {
 "at": 0,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_12_2la"
 },
 "anime_cn41_12_3a": {
 "at": 0,
 "has": "dominic",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_12_3a"
 },
 "anime_cn41_12_3b": {
 "at": 4,
 "has": "elly",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_12_3b"
 },
 "anime_cn41_12_3c": {
 "at": 9,
 "has": "hao,lucas",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_12_3c"
 },
 "anime_cn41_12_4a": {
 "at": 0,
 "has": "hao,hero,noa",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_12_4a"
 },
 "anime_cn41_12_4b": {
 "at": 4,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_12_4b"
 },
 "anime_cn41_12_5a": {
 "at": 0,
 "has": "arthur,hao,hero,lucas",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_12_5a"
 },
 "anime_cn41_12_6a": {
 "at": 0,
 "has": "jonathan,kane",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_12_6a"
 },
 "anime_cn41_13_1a": {
 "at": 0,
 "has": "arthur,hao,hero,lucas",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_13_1a"
 },
 "anime_cn41_13_1b": {
 "at": 8,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_13_1b"
 },
 "anime_cn41_13_1c": {
 "at": 14,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_13_1c"
 },
 "anime_cn41_13_1d": {
 "at": 22,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_13_1d"
 },
 "anime_cn41_13_1e": {
 "at": 24,
 "has": "hao",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_13_1e"
 },
 "anime_cn41_13_1f": {
 "at": 28,
 "has": "",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_13_1f"
 },
 "anime_cn41_13_1g": {
 "at": 30,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_13_1g"
 },
 "anime_cn41_13_2wa": {
 "at": 0,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_13_2wa"
 },
 "anime_cn41_13_2wb": {
 "at": 3,
 "has": "elly,hao",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_13_2wb"
 },
 "anime_cn41_13_2la": {
 "at": 0,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_13_2la"
 },
 "anime_cn41_13_3a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_13_3a"
 },
 "anime_cn41_13_3b": {
 "at": 6,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_13_3b"
 },
 "anime_cn41_13_3c": {
 "at": 11,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_13_3c"
 },
 "anime_cn41_13_3d": {
 "at": 16,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_13_3d"
 },
 "anime_cn41_14_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_14_1a"
 },
 "anime_cn41_14_1b": {
 "at": 6,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_14_1b"
 },
 "anime_cn41_14_1c": {
 "at": 12,
 "has": "alek,elly,hao",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_14_1c"
 },
 "anime_cn41_14_1d": {
 "at": 16,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_14_1d"
 },
 "anime_cn41_14_1e": {
 "at": 21,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_14_1e"
 },
 "anime_cn41_14_1f": {
 "at": 27,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_14_1f"
 },
 "anime_cn41_14_1g": {
 "at": 33,
 "has": "alek,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_14_1g"
 },
 "anime_cn41_14_2la": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_14_2la"
 },
 "anime_cn41_14_3a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_14_3a"
 },
 "anime_cn41_14_3b": {
 "at": 5,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_14_3b"
 },
 "anime_cn41_14_3c": {
 "at": 12,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_14_3c"
 },
 "anime_cn41_14_3d": {
 "at": 16,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_14_3d"
 },
 "anime_cn41_14_3e": {
 "at": 20,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_14_3e"
 },
 "anime_cn41_14_3f": {
 "at": 27,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_14_3f"
 },
 "anime_cn41_15_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_15_1a"
 },
 "anime_cn41_15_1b": {
 "at": 8,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_15_1b"
 },
 "anime_cn41_15_1c": {
 "at": 12,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_15_1c"
 },
 "anime_cn41_15_1d": {
 "at": 16,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_15_1d"
 },
 "anime_cn41_15_1e": {
-"at": 28,
+"at": 27,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_15_1e"
 },
 "anime_cn41_15_2wa": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_15_2wa"
 },
 "anime_cn41_15_2wb": {
 "at": 7,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_15_2wb"
 },
 "anime_cn41_15_2la": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_15_2la"
 },
 "anime_cn41_15_3a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_15_3a"
 },
 "anime_cn41_15_3b": {
 "at": 7,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_15_3b"
 },
 "anime_cn41_15_3c": {
 "at": 9,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_15_3c"
 },
 "anime_cn41_15_4a": {
 "at": 0,
 "has": "arthur,hao,hero,lucas",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_15_4a"
 },
 "anime_cn41_15_4b": {
 "at": 7,
 "has": "alek,hao,hero,lucas",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_15_4b"
 },
 "anime_cn41_15_4c": {
 "at": 11,
 "has": "mei,shawn",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_15_4c"
 },
 "anime_cn41_16_1a": {
 "at": 0,
 "has": "lucas,mei,shawn",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_16_1a"
 },
 "anime_cn41_16_1b": {
 "at": 9,
 "has": "arthur,hao,lucas",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_16_1b"
 },
 "anime_cn41_16_1c": {
 "at": 12,
 "has": "hao,mei,shawn",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_16_1c"
 },
 "anime_cn41_16_1d": {
 "at": 24,
 "has": "alek,hero,noa,shawn",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_16_1d"
 },
 "anime_cn41_16_2a": {
 "at": 0,
 "has": "alek,hao,hero,noa",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_16_2a"
 },
 "anime_cn41_16_2b": {
 "at": 6,
 "has": "hero,noa",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_16_2b"
 },
 "anime_cn41_16_2c": {
 "at": 11,
 "has": "alek,elly,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_16_2c"
 },
 "anime_cn41_16_2d": {
 "at": 15,
 "has": "alek,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_16_2d"
 },
 "anime_cn41_16_5a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_16_5a"
 },
 "anime_cn41_16_5b": {
 "at": 5,
 "has": "alek,hao,hero,noa",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_16_5b"
 },
 "anime_cn41_16_3a": {
 "at": 0,
-"has": "hero",
-"v": "20270101a",
-"p": "20270101a",
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_16_3a"
 },
 "anime_cn41_16_3b": {
 "at": 7,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_16_3b"
 },
 "anime_cn41_16_3c": {
 "at": 15,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_16_3c"
 },
 "anime_cn41_16_4a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_16_4a"
 },
 "anime_cn41_16_4b": {
 "at": 3,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_16_4b"
 },
 "anime_cn41_17_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_17_1a"
 },
 "anime_cn41_17_1b": {
 "at": 5,
 "has": "alek,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_17_1b"
 },
 "anime_cn41_17_1c": {
 "at": 10,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_17_1c"
 },
 "anime_cn41_17_1d": {
 "at": 16,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_17_1d"
 },
 "anime_cn41_17_2a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_17_2a"
 },
 "anime_cn41_17_2b": {
 "at": 7,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_17_2b"
 },
 "anime_cn41_17_2c": {
 "at": 9,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_17_2c"
 },
 "anime_cn41_17_5a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_17_5a"
 },
 "anime_cn41_17_5b": {
 "at": 5,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_17_5b"
 },
 "anime_cn41_17_5c": {
 "at": 9,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_17_5c"
 },
 "anime_cn41_17_6a": {
 "at": 0,
 "has": "alek,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_17_6a"
 },
 "anime_cn41_17_6b": {
 "at": 10,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_17_6b"
 },
 "anime_cn41_17_6c": {
 "at": 13,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_17_6c"
 },
 "anime_cn41_17_6d": {
 "at": 17,
 "has": "alek,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_17_6d"
 },
 "anime_cn41_17_3a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_17_3a"
 },
 "anime_cn41_17_3b": {
 "at": 6,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_17_3b"
 },
 "anime_cn41_18_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_18_1a"
 },
 "anime_cn41_18_1b": {
 "at": 10,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_18_1b"
 },
 "anime_cn41_18_1c": {
 "at": 17,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_18_1c"
 },
 "anime_cn41_18_2a": {
 "at": 0,
 "has": "alek,elly,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_18_2a"
 },
 "anime_cn41_18_2b": {
 "at": 5,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_18_2b"
 },
 "anime_cn41_18_3a": {
 "at": 0,
 "has": "hao",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_18_3a"
 },
 "anime_cn41_18_7a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_18_7a"
 },
 "anime_cn41_18_4a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_18_4a"
 },
 "anime_cn41_18_4b": {
 "at": 4,
 "has": "hao",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_18_4b"
 },
 "anime_cn41_18_6wa": {
 "at": 0,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_18_6wa"
 },
 "anime_cn41_18_6la": {
 "at": 0,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_18_6la"
 },
 "anime_cn41_18_8a": {
 "at": 0,
 "has": "hao",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_18_8a"
 },
 "anime_cn41_18_8b": {
 "at": 5,
 "has": "alek,elly",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_18_8b"
 },
 "anime_cn41_18_5a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_18_5a"
 },
 "anime_cn41_18_5b": {
 "at": 3,
 "has": "alek,hao,lucas,noa",
-"v": "20270101a",
-"p": "20270101a",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_18_5b"
 },
 "anime_cn41_18_5c": {
 "at": 10,
-"has": "alek,elly,hao,hero,lucas",
-"v": "20270101a",
-"p": "20270101a",
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_18_5c"
 },
 "anime_cn41_19_1a": {
 "at": 0,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_19_1a"
 },
 "anime_cn41_19_1b": {
-"at": 4,
-"has": "alek,elly,hao,hero,lucas,noa",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 7,
+"has": "alek,lucas,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_19_1b"
 },
 "anime_cn41_19_1c": {
-"at": 18,
-"has": "lucas",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 11,
+"has": "hao,hero,lucas",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_19_1c"
 },
 "anime_cn41_19_1d": {
-"at": 32,
-"has": "alek,noa",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 17,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_19_1d"
 },
 "anime_cn41_19_2a": {
 "at": 0,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,arthur,lucas,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_19_2a"
 },
 "anime_cn41_19_2b": {
-"at": 8,
-"has": "hero",
-"v": "20261230e",
-"p": "20261229p1"
+"at": 5,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_19_2b"
 },
 "anime_cn41_19_2c": {
-"at": 11,
-"has": "hao,hero",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 10,
+"has": "alek,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_19_2c"
+},
+"anime_cn41_19_2d": {
+"at": 21,
+"has": "alek,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_19_2d"
 },
 "anime_cn41_19_3a": {
 "at": 0,
-"has": "hero,lucas",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_19_3a"
 },
 "anime_cn41_19_3b": {
-"at": 9,
-"has": "alek,hero",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 5,
+"has": "elly,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_19_3b"
 },
 "anime_cn41_19_3c": {
-"at": 13,
-"has": "elly,hero",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 15,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_19_3c"
 },
 "anime_cn41_19_3d": {
-"at": 23,
-"has": "alek,elly",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 21,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_19_3d"
 },
 "anime_cn41_19_4a": {
 "at": 0,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_19_4a"
+},
+"anime_cn41_19_4b": {
+"at": 3,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_19_4b"
+},
+"anime_cn41_19_4c": {
+"at": 7,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_19_4c"
 },
 "anime_cn41_20_1a": {
 "at": 0,
 "has": "alek,elly,noa",
-"v": "20261229b",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_20_1a"
 },
 "anime_cn41_20_1b": {
-"at": 6,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_20_1c": {
-"at": 10,
-"has": "alek,elly",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 1,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_20_1b"
 },
 "anime_cn41_20_8a": {
 "at": 0,
-"has": "alek,elly",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_20_8a"
 },
 "anime_cn41_20_8b": {
-"at": 12,
-"has": "alek,elly",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 3,
+"has": "",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_20_8b"
 },
 "anime_cn41_20_11wa": {
 "at": 0,
 "has": "elly",
-"v": "20261229b",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_20_11wa"
 },
 "anime_cn41_20_11la": {
 "at": 0,
-"has": "alek,elly",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_20_11la"
 },
 "anime_cn41_20_2a": {
 "at": 0,
-"has": "elly",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_20_2b": {
-"at": 11,
-"has": "alek",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_20_2a"
 },
 "anime_cn41_20_4a": {
 "at": 0,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_20_4b": {
-"at": 1,
 "has": "alek,elly,noa",
-"v": "20261229b",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_20_4a"
 },
 "anime_cn41_20_5a": {
 "at": 0,
-"has": "alek,noa",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "elly",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_20_5a"
 },
 "anime_cn41_20_5b": {
-"at": 10,
-"has": "noa",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 3,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_20_5b"
 },
 "anime_cn41_20_6a": {
 "at": 0,
-"has": "alek,elly",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_20_6a"
 },
 "anime_cn41_20_6b": {
-"at": 8,
-"has": "alek",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_20_6c": {
-"at": 10,
-"has": "alek,noa",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_20_6d": {
-"at": 14,
-"has": "alek,elly",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_20_6e": {
-"at": 25,
-"has": "alek",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 5,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_20_6b"
 },
 "anime_cn41_20_9wa": {
 "at": 0,
-"has": "alek,elly",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_20_9wa"
 },
 "anime_cn41_20_9la": {
 "at": 0,
-"has": "alek",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_20_9la"
 },
 "anime_cn41_20_10a": {
 "at": 0,
-"has": "alek,noa",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_20_10a"
 },
 "anime_cn41_20_7a": {
 "at": 0,
-"has": "elly",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_20_7b": {
-"at": 1,
-"has": "alek",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_20_7a"
 },
 "anime_cn41_21_8a": {
 "at": 0,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_21_8a"
 },
 "anime_cn41_21_8b": {
-"at": 13,
-"has": "alek,elly",
-"v": "20261230e",
-"p": "20261229p1"
+"at": 8,
+"has": "noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_21_8b"
 },
 "anime_cn41_21_10wa": {
 "at": 0,
 "has": "alek,elly",
-"v": "20261229b",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_21_10wa"
+},
+"anime_cn41_21_10wb": {
+"at": 5,
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_21_10wb"
+},
+"anime_cn41_21_10wc": {
+"at": 8,
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_21_10wc"
 },
 "anime_cn41_21_10la": {
 "at": 0,
 "has": "alek,elly",
-"v": "20261230e",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_21_10la"
 },
 "anime_cn41_21_1a": {
 "at": 0,
-"has": "alek",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_21_1a"
 },
 "anime_cn41_21_1b": {
-"at": 6,
-"has": "elly",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_21_1c": {
-"at": 16,
-"has": "alek,elly",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 3,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_21_1b"
 },
 "anime_cn41_21_2a": {
 "at": 0,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_21_2b": {
-"at": 7,
-"has": "alek,noa",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_21_2c": {
-"at": 8,
-"has": "alek",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_21_2a"
 },
 "anime_cn41_21_3a": {
 "at": 0,
 "has": "alek,elly",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_21_3b": {
-"at": 2,
-"has": "alek,elly",
-"v": "20261229b",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_21_3a"
 },
 "anime_cn41_21_4a": {
 "at": 0,
 "has": "alek,elly",
-"v": "20261229b",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_21_4a"
 },
 "anime_cn41_21_4b": {
-"at": 1,
-"has": "alek,elly",
-"v": "20261230e",
-"p": "20261229p1"
+"at": 3,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_21_4b"
 },
 "anime_cn41_21_4c": {
-"at": 5,
-"has": "elly",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_21_4d": {
-"at": 8,
-"has": "noa",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_21_4e": {
-"at": 14,
-"has": "elly,noa",
-"v": "20261230e",
-"p": "20261229p1"
-},
-"anime_cn41_21_4f": {
-"at": 17,
-"has": "dominic",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_21_4g": {
-"at": 19,
-"has": "noa",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_21_4h": {
-"at": 26,
-"has": "alek",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_21_4i": {
-"at": 29,
-"has": "noa",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 11,
+"has": "dominic,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_21_4c"
 },
 "anime_cn41_21_9la": {
 "at": 0,
-"has": "alek",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_21_9lb": {
-"at": 2,
-"has": "elly",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_21_9lc": {
-"at": 8,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_21_9la"
 },
 "anime_cn41_21_5a": {
 "at": 0,
-"has": "noa",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,dominic,elly",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_21_5a"
 },
 "anime_cn41_21_5b": {
-"at": 6,
-"has": "noa",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 9,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_21_5b"
 },
 "anime_cn41_21_5c": {
-"at": 7,
-"has": "elly,noa",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_21_5d": {
 "at": 12,
-"has": "noa",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_21_5e": {
-"at": 13,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_21_5c"
 },
 "anime_cn41_22_1a": {
 "at": 0,
-"has": "hero",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_22_1a"
 },
 "anime_cn41_22_1b": {
-"at": 6,
-"has": "hero",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 9,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_22_1b"
 },
 "anime_cn41_22_1c": {
-"at": 11,
-"has": "noa",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 15,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_22_1c"
 },
 "anime_cn41_22_1d": {
-"at": 17,
-"has": "hero",
-"v": "20261230e",
-"p": "20261231p7"
+"at": 20,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_22_1d"
 },
 "anime_cn41_22_1e": {
-"at": 23,
+"at": 35,
 "has": "hero",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_22_1f": {
-"at": 26,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_22_1g": {
-"at": 27,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_22_1h": {
-"at": 29,
-"has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_22_1i": {
-"at": 32,
-"has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_22_1j": {
-"at": 36,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_22_1k": {
-"at": 38,
-"has": "hero",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_22_1m": {
-"at": 46,
-"has": "hero",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_22_1e"
 },
 "anime_cn41_22_2wa": {
 "at": 0,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7",
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_22_2wa"
 },
 "anime_cn41_22_2wb": {
-"at": 1,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 5,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_22_2wb"
+},
+"anime_cn41_22_2wc": {
+"at": 9,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_22_2wc"
+},
+"anime_cn41_22_2wd": {
+"at": 14,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_22_2wd"
 },
 "anime_cn41_22_2la": {
 "at": 0,
 "has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_22_2la"
 },
 "anime_cn41_22_3a": {
 "at": 0,
 "has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_22_3a"
 },
 "anime_cn41_22_3b": {
-"at": 13,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 5,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_22_3b"
+},
+"anime_cn41_22_3c": {
+"at": 9,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_22_3c"
+},
+"anime_cn41_22_3d": {
+"at": 12,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_22_3d"
 },
 "anime_cn41_23_1a": {
 "at": 0,
-"has": "hao",
-"v": "20261230e",
-"p": "20261231p7"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_23_1a"
 },
 "anime_cn41_23_1b": {
-"at": 4,
+"at": 5,
 "has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_23_1b"
 },
 "anime_cn41_23_1c": {
-"at": 13,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7",
+"at": 10,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_23_1c"
 },
 "anime_cn41_23_1d": {
-"at": 15,
+"at": 16,
 "has": "",
-"v": "20261231c",
-"p": "20261231p7",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_23_1d"
 },
 "anime_cn41_23_1e": {
-"at": 18,
+"at": 27,
 "has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_23_1f": {
-"at": 33,
-"has": "hero",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_23_1g": {
-"at": 37,
-"has": "hero",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_23_1h": {
-"at": 39,
-"has": "hero",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_23_1i": {
-"at": 44,
-"has": "hero",
-"v": "20261230e",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_23_1e"
 },
 "anime_cn41_23_2wa": {
 "at": 0,
-"has": "hero",
-"v": "20261231c",
-"p": "20261231p7",
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_23_2wa"
 },
 "anime_cn41_23_2wb": {
-"at": 1,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_23_2wc": {
 "at": 4,
 "has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_23_2wb"
 },
 "anime_cn41_23_2la": {
 "at": 0,
 "has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_23_2la"
 },
 "anime_cn41_23_3a": {
 "at": 0,
-"has": "hero",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_23_3a"
 },
 "anime_cn41_23_3b": {
-"at": 4,
-"has": "hero",
-"v": "20261230e",
-"p": "20261231p7"
+"at": 3,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_23_3b"
+},
+"anime_cn41_23_3c": {
+"at": 7,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_23_3c"
+},
+"anime_cn41_23_3d": {
+"at": 10,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_23_3d"
 },
 "anime_cn41_23_4a": {
 "at": 0,
-"has": "alek,dominic,elly",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_23_4a"
 },
 "anime_cn41_23_4b": {
-"at": 1,
+"at": 6,
 "has": "alek,elly",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_23_4b"
 },
 "anime_cn41_23_4c": {
-"at": 15,
-"has": "elly,noa",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 11,
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_23_4c"
 },
 "anime_cn41_24_1a": {
 "at": 0,
-"has": "gary,hero",
-"v": "20261230e",
-"p": "20261229p1"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_24_1a"
 },
 "anime_cn41_24_1b": {
-"at": 5,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 7,
+"has": "caleb,mei",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_24_1b"
 },
 "anime_cn41_24_1c": {
 "at": 18,
-"has": "gary,tao",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_24_1c"
 },
 "anime_cn41_24_1d": {
-"at": 21,
-"has": "julian",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 25,
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_24_1d"
 },
 "anime_cn41_24_1e": {
-"at": 25,
-"has": "kane",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_24_1f": {
-"at": 32,
-"has": "shawn",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_24_1g": {
-"at": 37,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_24_1h": {
-"at": 38,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_24_1i": {
-"at": 40,
-"has": "hao,hero",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_24_1j": {
-"at": 48,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 36,
+"has": "hao,hero,mei",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_24_1e"
 },
 "anime_cn41_24_2wa": {
 "at": 0,
 "has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_24_2wa"
 },
 "anime_cn41_24_2wb": {
-"at": 1,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 6,
+"has": "caleb,hao,hero,mei",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_24_2wb"
 },
 "anime_cn41_24_2la": {
 "at": 0,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_24_2la"
 },
 "anime_cn41_24_3a": {
 "at": 0,
-"has": "hero,shawn",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hao,hero,mei",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_24_3a"
+},
+"anime_cn41_24_3b": {
+"at": 5,
+"has": "hao,hero,kane,mei",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_24_3b"
+},
+"anime_cn41_24_3c": {
+"at": 11,
+"has": "hero,kane",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_24_3c"
+},
+"anime_cn41_24_3d": {
+"at": 13,
+"has": "",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_24_3d"
+},
+"anime_cn41_24_3e": {
+"at": 19,
+"has": "hao,hero,mei",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_24_3e"
 },
 "anime_cn41_25_1a": {
 "at": 0,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hao,hero,mei",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_25_1a"
 },
 "anime_cn41_25_1b": {
-"at": 3,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 4,
+"has": "hao,hero,mei",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_25_1b"
 },
 "anime_cn41_25_1c": {
-"at": 11,
-"has": "kane",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_25_1d": {
-"at": 17,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_25_1e": {
-"at": 18,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_25_1f": {
-"at": 23,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 8,
+"has": "hao,hero,kane,mei",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_25_1c"
 },
 "anime_cn41_25_3a": {
 "at": 0,
-"has": "alek,elly",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_25_3a"
 },
 "anime_cn41_25_3b": {
-"at": 12,
-"has": "alek",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 5,
+"has": "alek,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_25_3b"
 },
 "anime_cn41_25_4a": {
 "at": 0,
-"has": "alek",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,dominic",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_25_4a"
 },
 "anime_cn41_25_4b": {
-"at": 5,
-"has": "alek",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 3,
+"has": "alek,dominic",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_25_4b"
 },
 "anime_cn41_25_4c": {
-"at": 6,
-"has": "noa",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 8,
+"has": "alek,dominic",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_25_4c"
 },
 "anime_cn41_25_5a": {
 "at": 0,
 "has": "hao,hero",
-"v": "20261229b",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_25_5a"
+},
+"anime_cn41_25_5b": {
+"at": 4,
+"has": "hao,hero,mei",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_25_5b"
+},
+"anime_cn41_25_5c": {
+"at": 8,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_25_5c"
 },
 "anime_cn41_25_2wa": {
 "at": 0,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_25_2wa"
 },
 "anime_cn41_25_2wb": {
-"at": 1,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 4,
+"has": "hao,hero,mei,shawn",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_25_2wb"
 },
 "anime_cn41_25_2la": {
 "at": 0,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_25_2la"
 },
 "anime_cn41_25_6a": {
 "at": 0,
+"has": "hao,hero,mei",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_25_6a"
+},
+"anime_cn41_25_6b": {
+"at": 5,
 "has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_25_6b"
 },
 "anime_cn41_26_1a": {
 "at": 0,
 "has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_26_1a"
 },
 "anime_cn41_26_1b": {
 "at": 2,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "caleb,mei,shawn",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_26_1b"
 },
 "anime_cn41_26_1c": {
-"at": 3,
-"has": "caleb,mei,shawn",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 8,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_26_1c"
 },
 "anime_cn41_26_1d": {
-"at": 15,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 14,
+"has": "caleb,mei,shawn",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_26_1d"
 },
 "anime_cn41_26_1e": {
-"at": 17,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_26_1f": {
-"at": 20,
-"has": "hao",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_26_1g": {
-"at": 23,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_26_1h": {
-"at": 29,
-"has": "shawn",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_26_1i": {
-"at": 35,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_26_1j": {
-"at": 39,
-"has": "hao",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_26_1k": {
-"at": 46,
-"has": "hao",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 27,
+"has": "hao,hero,mei",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_26_1e"
 },
 "anime_cn41_26_2wa": {
 "at": 0,
 "has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_26_2wa"
 },
 "anime_cn41_26_2wb": {
-"at": 1,
+"at": 7,
 "has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_26_2wb"
+},
+"anime_cn41_26_2wc": {
+"at": 9,
+"has": "hao,hero,mei",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_26_2wc"
+},
+"anime_cn41_26_2wd": {
+"at": 13,
+"has": "kane",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_26_2wd"
 },
 "anime_cn41_26_2la": {
 "at": 0,
-"has": "hao",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_26_2la"
 },
 "anime_cn41_26_3a": {
 "at": 0,
-"has": "shawn",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hao,hero,mei,shawn",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_26_3a"
 },
 "anime_cn41_26_3b": {
-"at": 2,
-"has": "hao,hero,mei",
-"v": "20261230e",
-"p": "20261229p1"
+"at": 5,
+"has": "caleb,mei,shawn",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_26_3b"
 },
 "anime_cn41_26_3c": {
-"at": 9,
-"has": "hao,hero",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 12,
+"has": "hao,hero,mei,shawn",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_26_3c"
 },
 "anime_cn41_26_3d": {
 "at": 17,
-"has": "caleb",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_26_3d"
 },
 "anime_cn41_27_1a": {
 "at": 0,
-"has": "hero,leon",
-"v": "20261230e",
-"p": "20261231p7"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_27_1a"
 },
 "anime_cn41_27_1b": {
-"at": 11,
+"at": 4,
 "has": "",
-"v": "20261230e",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_27_1b"
 },
 "anime_cn41_27_1c": {
-"at": 17,
-"has": "",
-"v": "20261230e",
-"p": "20261231p7"
+"at": 8,
+"has": "hero,leon",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_27_1c"
 },
 "anime_cn41_27_1d": {
-"at": 18,
-"has": "hero",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 14,
+"has": "leon",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_27_1d"
 },
 "anime_cn41_27_3a": {
 "at": 0,
-"has": "hero",
-"v": "20261230e",
-"p": "20261231p7"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_27_3a"
 },
 "anime_cn41_27_3b": {
-"at": 15,
-"has": "leon",
-"v": "20261230e",
-"p": "20261231p7"
+"at": 9,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_27_3b"
 },
 "anime_cn41_27_4a": {
 "at": 0,
-"has": "leon",
-"v": "20261231c",
-"p": "20261231p7",
+"has": "hao,hero,leon",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_27_4a"
+},
+"anime_cn41_27_4b": {
+"at": 3,
+"has": "leon",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_27_4b"
 },
 "anime_cn41_27_2wa": {
 "at": 0,
 "has": "hero",
-"v": "20261230e",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_27_2wa"
 },
 "anime_cn41_27_2wb": {
-"at": 1,
-"has": "",
-"v": "20261230e",
-"p": "20261231p7"
+"at": 3,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_27_2wb"
+},
+"anime_cn41_27_2wc": {
+"at": 7,
+"has": "leon",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_27_2wc"
 },
 "anime_cn41_27_2la": {
 "at": 0,
-"has": "",
-"v": "20261230e",
-"p": "20261231p7"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_27_2la"
 },
 "anime_cn41_27_5a": {
 "at": 0,
-"has": "hero",
-"v": "20261230e",
-"p": "20261231p7"
+"has": "hao,hero,leon",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_27_5a"
 },
 "anime_cn41_27_5b": {
-"at": 5,
-"has": "hero",
-"v": "20261230e",
-"p": "20261231p7"
+"at": 8,
+"has": "hao,hero,leon",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_27_5b"
 },
 "anime_cn41_27_5c": {
-"at": 13,
-"has": "hero,leon",
-"v": "20261231c",
-"p": "20261231p7",
+"at": 10,
+"has": "kane",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_27_5c"
-},
-"anime_cn41_27_5d": {
-"at": 17,
-"has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7",
-"use": "anime_cn41t_27_5d"
 },
 "anime_cn41_28_1a": {
 "at": 0,
-"has": "hao,hero",
-"v": "20261230e",
-"p": "20261230p5"
+"has": "hao,hero,kane",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_28_1a"
 },
 "anime_cn41_28_1b": {
-"at": 4,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 10,
+"has": "hao,hero,kane",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_28_1b"
 },
 "anime_cn41_28_1c": {
-"at": 6,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 19,
+"has": "hero,kane",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_28_1c"
+},
+"anime_cn41_28_1d": {
+"at": 27,
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_28_1d"
 },
 "anime_cn41_28_3a": {
 "at": 0,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_28_3a"
 },
 "anime_cn41_28_3b": {
 "at": 4,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_28_3c": {
-"at": 7,
-"has": "hao,hero",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_28_3d": {
-"at": 10,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_28_3b"
 },
 "anime_cn41_28_4a": {
 "at": 0,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_28_4a"
 },
 "anime_cn41_28_4b": {
 "at": 3,
-"has": "hao,hero",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_28_4b"
 },
 "anime_cn41_28_4c": {
-"at": 6,
+"at": 8,
 "has": "hao",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_28_4d": {
-"at": 9,
-"has": "kane",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_28_4e": {
-"at": 18,
-"has": "hero,kane",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_28_4f": {
-"at": 31,
-"has": "hao",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_28_4g": {
-"at": 33,
-"has": "hao",
-"v": "20261229b",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_28_4c"
 },
 "anime_cn41_28_5a": {
 "at": 0,
 "has": "hao",
-"v": "20261229b",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_28_5a"
 },
 "anime_cn41_28_5b": {
-"at": 7,
+"at": 4,
 "has": "hao",
-"v": "20261229b",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_28_5b"
 },
 "anime_cn41_28_5c": {
 "at": 8,
 "has": "hao",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_28_5d": {
-"at": 10,
-"has": "hao",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_28_5e": {
-"at": 12,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_28_5c"
 },
 "anime_cn41_28_2la": {
 "at": 0,
 "has": "hao",
-"v": "20261229b",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_28_2la"
 },
 "anime_cn41_28_6a": {
 "at": 0,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "kane",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_28_6a"
+},
+"anime_cn41_28_6b": {
+"at": 7,
+"has": "hero,kane",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_28_6b"
 },
 "anime_cn41_29_1a": {
 "at": 0,
+"has": "hero,kane",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_29_1a"
+},
+"anime_cn41_29_1b": {
+"at": 4,
 "has": "hero",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_29_1b"
 },
 "anime_cn41_29_3a": {
 "at": 0,
-"has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_29_3a"
 },
 "anime_cn41_29_3b": {
-"at": 3,
+"at": 7,
 "has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_29_3b"
 },
 "anime_cn41_29_3c": {
-"at": 6,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 17,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_29_3c"
 },
 "anime_cn41_29_3d": {
-"at": 11,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 20,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_29_3d"
 },
 "anime_cn41_29_2wa": {
 "at": 0,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_29_2wa"
 },
 "anime_cn41_29_2wb": {
-"at": 3,
-"has": "hao",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 7,
+"has": "hao,hero,kane",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_29_2wb"
+},
+"anime_cn41_29_2wc": {
+"at": 12,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_29_2wc"
+},
+"anime_cn41_29_2wd": {
+"at": 17,
+"has": "kane",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_29_2wd"
 },
 "anime_cn41_29_2la": {
 "at": 0,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_29_2la"
 },
 "anime_cn41_29_4a": {
 "at": 0,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "hao,hero,lucas",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_29_4a"
 },
 "anime_cn41_29_4b": {
-"at": 4,
-"has": "hao",
-"v": "20261231c",
-"p": "20261231p7",
-"use": "anime_cn41t_29_4b"
-},
-"anime_cn41_29_4c": {
-"at": 9,
-"has": "hao,hero,kane",
-"v": "20261231c",
-"p": "20261231p7",
-"use": "anime_cn41t_29_4c"
-},
-"anime_cn41_29_4d": {
-"at": 15,
+"at": 8,
 "has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7",
-"use": "anime_cn41t_29_4d"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_29_4b"
 },
 "anime_cn41_29_5a": {
 "at": 0,
 "has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_29_5a"
+},
+"anime_cn41_29_5b": {
+"at": 7,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_29_5b"
 },
 "anime_cn41_30_1a": {
 "at": 0,
-"has": "alek,dominic,elly,noa",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "hao,hero,shawn",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_30_1a"
 },
 "anime_cn41_30_1b": {
-"at": 4,
-"has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_30_1c": {
-"at": 15,
-"has": "shawn",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 6,
+"has": "hao,hero,shawn",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_30_1b"
 },
 "anime_cn41_30_3a": {
 "at": 0,
-"has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "hao,hero,shawn",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_30_3a"
 },
 "anime_cn41_30_3b": {
-"at": 6,
-"has": "shawn",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_30_3c": {
-"at": 9,
-"has": "hao,hero,julian,shawn",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 8,
+"has": "hao,hero,shawn",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_30_3b"
 },
 "anime_cn41_30_4a": {
 "at": 0,
-"has": "leon",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "alek,elly,leon",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_30_4a"
 },
 "anime_cn41_30_4b": {
-"at": 7,
-"has": "dominic",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 8,
+"has": "dominic,leon",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_30_4b"
 },
 "anime_cn41_30_4c": {
-"at": 12,
-"has": "dominic",
-"v": "20261231c",
-"p": "20261231p7",
+"at": 14,
+"has": "dominic,leon",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_30_4c"
 },
 "anime_cn41_30_5a": {
 "at": 0,
 "has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_30_5a"
 },
 "anime_cn41_30_5b": {
-"at": 3,
-"has": "hero",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 4,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_30_5b"
 },
 "anime_cn41_30_5c": {
-"at": 6,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 8,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_30_5c"
 },
 "anime_cn41_30_5d": {
-"at": 11,
-"has": "hero",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 15,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_30_5d"
 },
 "anime_cn41_30_2wa": {
 "at": 0,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_30_2wb": {
-"at": 1,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_30_2wa"
 },
 "anime_cn41_30_2la": {
 "at": 0,
-"has": "hero",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_30_2la"
 },
 "anime_cn41_30_6a": {
 "at": 0,
 "has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_30_6a"
 },
 "anime_cn41_30_6b": {
 "at": 3,
-"has": "alek,elly,noa",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_30_6b"
 },
 "anime_cn41_31_1a": {
 "at": 0,
-"has": "alek,elly,noa",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "leon,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_31_1a"
 },
 "anime_cn41_31_1b": {
-"at": 7,
-"has": "noa",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 6,
+"has": "leon,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_31_1b"
 },
 "anime_cn41_31_1c": {
-"at": 10,
-"has": "dominic",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_31_1d": {
-"at": 27,
+"at": 12,
 "has": "leon",
-"v": "20261230e",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_31_1c"
 },
 "anime_cn41_31_3a": {
 "at": 0,
-"has": "dominic,elly",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "alek,dominic,elly",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_31_3a"
 },
 "anime_cn41_31_3b": {
 "at": 4,
-"has": "alek",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_31_3b"
 },
 "anime_cn41_31_4a": {
 "at": 0,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7",
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_31_4a"
 },
 "anime_cn41_31_4b": {
-"at": 8,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 4,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_31_4b"
 },
 "anime_cn41_31_4c": {
-"at": 13,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 18,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_31_4c"
 },
 "anime_cn41_31_4d": {
-"at": 15,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 23,
+"has": "hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_31_4d"
 },
 "anime_cn41_31_4e": {
-"at": 25,
-"has": "hao",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_31_4f": {
-"at": 28,
-"has": "hero",
-"v": "20261231c",
-"p": "20261231p7",
-"use": "anime_cn41t_31_4f"
-},
-"anime_cn41_31_4g": {
-"at": 32,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 36,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_31_4e"
 },
 "anime_cn41_31_2wa": {
 "at": 0,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7",
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_31_2wa"
 },
 "anime_cn41_31_2wb": {
-"at": 1,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 4,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_31_2wb"
 },
 "anime_cn41_31_2la": {
 "at": 0,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7",
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_31_2la"
 },
 "anime_cn41_31_5a": {
 "at": 0,
-"has": "hero",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_31_5a"
 },
 "anime_cn41_31_5b": {
-"at": 2,
-"has": "noa",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_31_5c": {
-"at": 5,
+"at": 6,
 "has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7",
-"use": "anime_cn41t_31_5c"
-},
-"anime_cn41_31_5d": {
-"at": 9,
-"has": "hero",
-"v": "20261231c",
-"p": "20261231p7",
-"use": "anime_cn41t_31_5d"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_31_5b"
 },
 "anime_cn41_32_1a": {
 "at": 0,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_32_1a"
 },
 "anime_cn41_32_1b": {
-"at": 2,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 6,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_32_1b"
 },
 "anime_cn41_32_1c": {
-"at": 4,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 10,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_32_1c"
 },
 "anime_cn41_32_1d": {
-"at": 11,
-"has": "hao,hero",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_32_1e": {
-"at": 20,
-"has": "hao,hero",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 13,
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_32_1d"
 },
 "anime_cn41_32_2wa": {
 "at": 0,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_32_2wa"
 },
 "anime_cn41_32_2wb": {
 "at": 3,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_32_2wc": {
-"at": 5,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_32_2wb"
 },
 "anime_cn41_32_2la": {
 "at": 0,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_32_2la"
 },
 "anime_cn41_32_3a": {
 "at": 0,
-"has": "elly,hao,hero",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_32_3a"
 },
 "anime_cn41_32_3b": {
-"at": 4,
-"has": "elly,hero",
-"v": "20261230e",
-"p": "20261229p1"
+"at": 5,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_32_3b"
 },
 "anime_cn41_32_3c": {
-"at": 8,
-"has": "alek",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 12,
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_32_3c"
 },
 "anime_cn41_32_3d": {
 "at": 15,
-"has": "elly",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_32_3e": {
-"at": 17,
-"has": "dominic,hao",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,dominic",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_32_3d"
 },
 "anime_cn41_32_4a": {
 "at": 0,
-"has": "alek,dominic,elly,hao,hero",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "dominic,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_32_4a"
+},
+"anime_cn41_32_4b": {
+"at": 5,
+"has": "alek,dominic",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_32_4b"
 },
 "anime_cn41_32_5a": {
 "at": 0,
-"has": "leon",
-"v": "20261230e",
-"p": "20261230p5"
+"has": "leon,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_32_5a"
+},
+"anime_cn41_32_5b": {
+"at": 6,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_32_5b"
 },
 "anime_cn41_33_1a": {
 "at": 0,
-"has": "hero",
-"v": "20261230e",
-"p": "20261229p1"
+"has": "leon,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_33_1a"
 },
 "anime_cn41_33_1b": {
-"at": 5,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 11,
+"has": "alek,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_33_1b"
 },
 "anime_cn41_33_1c": {
-"at": 14,
-"has": "alek,dominic,elly,hao,hero",
-"v": "20261230e",
-"p": "20261229p1"
-},
-"anime_cn41_33_1d": {
-"at": 17,
+"at": 18,
 "has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_33_1e": {
-"at": 20,
-"has": "hero",
-"v": "20261230e",
-"p": "20261230p5"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_33_1c"
 },
 "anime_cn41_33_2wa": {
 "at": 0,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hero,leon",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_33_2wa"
 },
 "anime_cn41_33_2wb": {
-"at": 1,
-"has": "leon",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_33_2wc": {
 "at": 4,
-"has": "hero,leon",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,elly,hao,hero,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_33_2wb"
 },
 "anime_cn41_33_2la": {
 "at": 0,
 "has": "hero",
-"v": "20261230e",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_33_2la"
 },
 "anime_cn41_33_3a": {
 "at": 0,
-"has": "noa",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_33_3b": {
-"at": 7,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_33_3c": {
-"at": 14,
-"has": "elly,hao",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_33_3a"
 },
 "anime_cn41_33_4a": {
 "at": 0,
-"has": "alek,elly",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,hao,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_33_4a"
 },
 "anime_cn41_33_4b": {
-"at": 4,
-"has": "alek",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 5,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_33_4b"
 },
 "anime_cn41_33_4c": {
-"at": 10,
+"at": 12,
 "has": "elly",
-"v": "20261229b",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_33_4c"
 },
 "anime_cn41_33_4d": {
-"at": 15,
-"has": "elly",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 16,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_33_4d"
 },
 "anime_cn41_33_4e": {
-"at": 17,
-"has": "elly",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 19,
+"has": "alek,noa",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_33_4e"
 },
 "anime_cn41_33_4f": {
-"at": 18,
-"has": "noa",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_33_4g": {
-"at": 19,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_33_4h": {
-"at": 20,
-"has": "elly",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 25,
+"has": "alek,dominic",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_33_4f"
 },
 "anime_cn41_33_5a": {
 "at": 0,
-"has": "alek,noa",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "dominic,hao,hero,leon",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_33_5a"
 },
 "anime_cn41_33_5b": {
-"at": 8,
-"has": "alek,noa",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_33_5c": {
-"at": 11,
-"has": "noa",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 6,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_33_5b"
 },
 "anime_cn41_34_1a": {
 "at": 0,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7",
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_34_1a"
 },
 "anime_cn41_34_1b": {
-"at": 11,
-"has": "dominic,hero",
-"v": "20261231c",
-"p": "20261231p7",
+"at": 10,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_34_1b"
 },
 "anime_cn41_34_1c": {
-"at": 31,
-"has": "hero",
-"v": "20261231c",
-"p": "20261231p7",
+"at": 14,
+"has": "hero,marcus",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_34_1c"
 },
 "anime_cn41_34_1d": {
-"at": 34,
+"at": 20,
 "has": "alek,elly,hao,hero",
-"v": "20261231c",
-"p": "20261231p7",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_34_1d"
 },
 "anime_cn41_34_1e": {
-"at": 35,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7",
+"at": 34,
+"has": "alek,hero",
+"v": "20270101b",
+"p": "20270101b",
 "use": "anime_cn41t_34_1e"
-},
-"anime_cn41_34_1f": {
-"at": 37,
-"has": "marcus",
-"v": "20261231c",
-"p": "20261231p7",
-"use": "anime_cn41t_34_1f"
-},
-"anime_cn41_34_1g": {
-"at": 46,
-"has": "alek,elly,hao",
-"v": "20261231c",
-"p": "20261231p7",
-"use": "anime_cn41t_34_1g"
-},
-"anime_cn41_34_1h": {
-"at": 49,
-"has": "hero",
-"v": "20261231c",
-"p": "20261231p7",
-"use": "anime_cn41t_34_1h"
-},
-"anime_cn41_34_1i": {
-"at": 55,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7",
-"use": "anime_cn41t_34_1i"
-},
-"anime_cn41_34_1j": {
-"at": 60,
-"has": "alek,elly",
-"v": "20261231c",
-"p": "20261231p7",
-"use": "anime_cn41t_34_1j"
-},
-"anime_cn41_34_1k": {
-"at": 66,
-"has": "alek,elly,hao,hero",
-"v": "20261231c",
-"p": "20261231p7",
-"use": "anime_cn41t_34_1k"
 },
 "anime_cn41_34_2wa": {
 "at": 0,
 "has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_34_2wa"
 },
 "anime_cn41_34_2wb": {
-"at": 1,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_34_2wc": {
-"at": 2,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 4,
+"has": "elly,hao,hero,marcus",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_34_2wb"
 },
 "anime_cn41_34_2la": {
 "at": 0,
-"has": "alek,elly,hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "alek,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_34_2la"
 },
 "anime_cn41_34_3a": {
 "at": 0,
-"has": "alek,elly,hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "alek,hao,hero,marcus",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_34_3a"
 },
 "anime_cn41_34_3b": {
-"at": 7,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 5,
+"has": "elly,hao,hero,marcus",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_34_3b"
 },
 "anime_cn41_34_3c": {
-"at": 11,
-"has": "elly,hao",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 9,
+"has": "alek,elly,hao,hero,julian,shawn",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_34_3c"
+},
+"anime_cn41_34_3d": {
+"at": 17,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_34_3d"
 },
 "anime_cn41_34_4a": {
 "at": 0,
-"has": "alek,elly,hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "gary,hero,julian,tao",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_34_4a"
 },
 "anime_cn41_34_4b": {
-"at": 4,
+"at": 6,
 "has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_34_4b"
 },
 "anime_cn41_34_4c": {
-"at": 6,
-"has": "kane",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 10,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_34_4c"
 },
 "anime_cn41_35_1a": {
 "at": 0,
-"has": "hao,hero",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "gary,hao,hero,julian",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_35_1a"
 },
 "anime_cn41_35_1b": {
-"at": 15,
-"has": "alek",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 9,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_35_1b"
 },
 "anime_cn41_35_1c": {
-"at": 16,
+"at": 13,
 "has": "hao,hero",
-"v": "20261230e",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_35_1c"
 },
 "anime_cn41_35_1d": {
-"at": 21,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 22,
+"has": "gary,tao",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_35_1d"
 },
 "anime_cn41_35_1e": {
-"at": 25,
-"has": "hao,hero",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_35_1f": {
-"at": 27,
-"has": "kane",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_35_1g": {
-"at": 34,
-"has": "hao,mei,shawn",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_35_1h": {
-"at": 39,
-"has": "caleb",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_35_1i": {
-"at": 42,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_35_1j": {
-"at": 46,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_35_1k": {
-"at": 51,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_35_1m": {
-"at": 53,
-"has": "hao",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_35_1n": {
-"at": 55,
-"has": "hero",
-"v": "20261230e",
-"p": "20261229p1"
+"at": 26,
+"has": "alek,gary,julian",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_35_1e"
 },
 "anime_cn41_35_2wa": {
 "at": 0,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_35_2wa"
 },
 "anime_cn41_35_2wb": {
 "at": 2,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_35_2wb"
+},
+"anime_cn41_35_2wc": {
+"at": 5,
+"has": "caleb,hao,hero,julian",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_35_2wc"
+},
+"anime_cn41_35_2wd": {
+"at": 9,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_35_2wd"
+},
+"anime_cn41_35_2we": {
+"at": 12,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_35_2we"
 },
 "anime_cn41_35_2la": {
 "at": 0,
-"has": "caleb",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hao,hero,julian,tao",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_35_2la"
 },
 "anime_cn41_35_3a": {
 "at": 0,
-"has": "hao",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_35_3a"
 },
 "anime_cn41_35_3b": {
-"at": 3,
-"has": "hao",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 7,
+"has": "gary,hao,julian,tao",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_35_3b"
 },
 "anime_cn41_35_3c": {
-"at": 9,
-"has": "alek,elly,hao,hero",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 11,
+"has": "hao,hero,julian,lucas,shawn",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_35_3c"
 },
 "anime_cn41_35_3d": {
-"at": 11,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 16,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_35_3d"
 },
 "anime_cn41_36_1a": {
 "at": 0,
-"has": "kane,noa",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_36_1a"
 },
 "anime_cn41_36_1b": {
-"at": 9,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 10,
+"has": "arthur,lucas,mei",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_36_1b"
 },
 "anime_cn41_36_1c": {
-"at": 14,
-"has": "alek",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 13,
+"has": "",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_36_1c"
 },
 "anime_cn41_36_1d": {
-"at": 28,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 16,
+"has": "alek,elly,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_36_1d"
 },
 "anime_cn41_36_3a": {
 "at": 0,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_36_3a"
 },
 "anime_cn41_36_3b": {
-"at": 2,
-"has": "noa",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 4,
+"has": "kane",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_36_3b"
 },
 "anime_cn41_36_3c": {
-"at": 5,
-"has": "noa",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 7,
+"has": "hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_36_3c"
 },
 "anime_cn41_36_3d": {
-"at": 8,
-"has": "noa",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_36_3e": {
-"at": 11,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_36_3f": {
-"at": 16,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_36_3g": {
-"at": 23,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_36_3h": {
-"at": 32,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 20,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_36_3d"
 },
 "anime_cn41_36_2wa": {
 "at": 0,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hero,kane",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_36_2wa"
 },
 "anime_cn41_36_2wb": {
-"at": 1,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_36_2wc": {
-"at": 3,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 5,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_36_2wb"
 },
 "anime_cn41_36_2la": {
 "at": 0,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_36_2la"
 },
 "anime_cn41_36_4a": {
 "at": 0,
-"has": "alek,hero",
-"v": "20261230e",
-"p": "20261229p1"
+"has": "alek,mei",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_36_4a"
 },
 "anime_cn41_36_4b": {
-"at": 2,
-"has": "hao",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 4,
+"has": "elly,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_36_4b"
 },
 "anime_cn41_36_4c": {
-"at": 5,
-"has": "kane",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 7,
+"has": "lucas,wang",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_36_4c"
 },
 "anime_cn41_37_1a": {
 "at": 0,
-"has": "wang",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "arthur,hao,hero,lucas,wang",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_37_1a"
 },
 "anime_cn41_37_1b": {
-"at": 3,
-"has": "wang",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 9,
+"has": "alek,elly,mei",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_37_1b"
 },
 "anime_cn41_37_1c": {
 "at": 13,
-"has": "kane,wang",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,hao,hero,wang",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_37_1c"
 },
 "anime_cn41_37_1d": {
-"at": 16,
-"has": "kane,wang",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 24,
+"has": "arthur,lucas,wang",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_37_1d"
 },
 "anime_cn41_37_1e": {
-"at": 19,
-"has": "lucas,wang",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 35,
+"has": "elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_37_1e"
 },
 "anime_cn41_37_1f": {
-"at": 23,
-"has": "lucas,wang",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 40,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_37_1f"
 },
 "anime_cn41_37_1g": {
-"at": 26,
-"has": "lucas,wang",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_37_1h": {
-"at": 32,
-"has": "wang",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_37_1i": {
-"at": 39,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_37_1j": {
-"at": 40,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 44,
+"has": "arthur,hao",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_37_1g"
 },
 "anime_cn41_37_2la": {
 "at": 0,
-"has": "elly,hero",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_37_2lb": {
-"at": 2,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_37_2la"
 },
 "anime_cn41_37_3a": {
 "at": 0,
-"has": "dominic,hero",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_37_3a"
 },
 "anime_cn41_37_3b": {
-"at": 3,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 8,
+"has": "hao,hero,lucas,wang",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_37_3b"
 },
 "anime_cn41_37_3c": {
-"at": 4,
-"has": "wang",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 11,
+"has": "arthur,mei,wang",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_37_3c"
 },
 "anime_cn41_37_3d": {
-"at": 7,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 17,
+"has": "lucas,wang",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_37_3d"
 },
 "anime_cn41_37_3e": {
-"at": 15,
-"has": "wang",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 19,
+"has": "arthur,lucas,mei",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_37_3e"
 },
 "anime_cn41_37_3f": {
-"at": 18,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 23,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_37_3f"
 },
 "anime_cn41_38_1a": {
 "at": 0,
-"has": "arthur",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "arthur,lucas",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_38_1a"
 },
 "anime_cn41_38_1b": {
-"at": 4,
-"has": "alek,julian",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 3,
+"has": "alek",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_38_1b"
+},
+"anime_cn41_38_1c": {
+"at": 9,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_38_1c"
 },
 "anime_cn41_38_2a": {
 "at": 0,
-"has": "hero,lucas",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "arthur,lucas",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_38_2a"
+},
+"anime_cn41_38_2b": {
+"at": 5,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_38_2b"
 },
 "anime_cn41_38_3a": {
 "at": 0,
-"has": "dominic,hao",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_38_3a"
+},
+"anime_cn41_38_3b": {
+"at": 9,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_38_3b"
+},
+"anime_cn41_38_3c": {
+"at": 14,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_38_3c"
+},
+"anime_cn41_38_3d": {
+"at": 21,
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_38_3d"
+},
+"anime_cn41_38_3e": {
+"at": 35,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_38_3e"
 },
 "anime_cn41_38_4a": {
 "at": 0,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_38_4a"
 },
 "anime_cn41_38_4b": {
 "at": 7,
 "has": "alek,elly,hao,hero",
-"v": "20261229b",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_38_4b"
 },
 "anime_cn41_38_4c": {
-"at": 12,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_38_4d": {
-"at": 25,
-"has": "alek,elly,hao,hero",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_38_4e": {
-"at": 30,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_38_4f": {
-"at": 32,
-"has": "alek",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_38_4g": {
-"at": 38,
+"at": 19,
 "has": "hao,hero",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_38_4h": {
-"at": 53,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_38_4c"
 },
 "anime_cn41_38_5a": {
 "at": 0,
-"has": "hero",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "arthur,hero,lucas,mei",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_38_5a"
+},
+"anime_cn41_38_5b": {
+"at": 4,
+"has": "arthur,lucas,mei",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_38_5b"
+},
+"anime_cn41_38_5c": {
+"at": 10,
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_38_5c"
 },
 "anime_cn41_39_1a": {
 "at": 0,
-"has": "wang",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "alek,hao,hero,lucas",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_39_1a"
 },
 "anime_cn41_39_1b": {
-"at": 9,
-"has": "alek,elly,hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 10,
+"has": "harrison",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_39_1b"
 },
 "anime_cn41_39_1c": {
-"at": 16,
-"has": "hao,lucas",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_39_1d": {
 "at": 18,
-"has": "hero",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_39_1e": {
-"at": 23,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_39_1f": {
-"at": 27,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_39_1g": {
-"at": 33,
-"has": "harrison",
-"v": "20261231c",
-"p": "20261231p7",
-"use": "anime_cn41t_39_1g"
-},
-"anime_cn41_39_1h": {
-"at": 38,
-"has": "alek,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_39_1c"
 },
 "anime_cn41_39_2wa": {
 "at": 0,
-"has": "alek",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "harrison",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_39_2wa"
 },
 "anime_cn41_39_2la": {
 "at": 0,
-"has": "dominic",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_39_2la"
 },
 "anime_cn41_39_3a": {
 "at": 0,
-"has": "elly,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_39_3a"
 },
 "anime_cn41_39_3b": {
-"at": 2,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 4,
+"has": "elly,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_39_3b"
 },
 "anime_cn41_39_3c": {
-"at": 13,
-"has": "hao",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 9,
+"has": "julian,shawn",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_39_3c"
 },
 "anime_cn41_39_3d": {
-"at": 16,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 19,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_39_3d"
 },
 "anime_cn41_39_3e": {
-"at": 19,
-"has": "mei,shawn",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_39_3f": {
 "at": 22,
-"has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41_39_3g": {
-"at": 24,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "hao,wang",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_39_3e"
 },
 "anime_cn41_39_4wa": {
 "at": 0,
-"has": "hao",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_39_4wa"
 },
 "anime_cn41_39_4la": {
 "at": 0,
-"has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_39_4la"
 },
 "anime_cn41_39_5a": {
 "at": 0,
-"has": "wang",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "alek,mei,tao",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_39_5a"
 },
 "anime_cn41_39_5b": {
-"at": 2,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 5,
+"has": "elly,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_39_5b"
+},
+"anime_cn41_39_5c": {
+"at": 7,
+"has": "hao,max,wang",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_39_5c"
+},
+"anime_cn41_39_5d": {
+"at": 10,
+"has": "hero,lucas,max,wang",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_39_5d"
 },
 "anime_cn41_40_1a": {
 "at": 0,
-"has": "lucas,wang",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "hao,hero,lucas,max,wang",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_40_1a"
+},
+"anime_cn41_40_1b": {
+"at": 3,
+"has": "hao,hero,jonathan",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_40_1b"
 },
 "anime_cn41_40_2a": {
 "at": 0,
-"has": "lucas,shawn,wang",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "jonathan,julian,lucas,wang",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_40_2a"
 },
 "anime_cn41_40_2b": {
-"at": 20,
-"has": "lucas,shawn,wang",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 8,
+"has": "alek,hao,julian",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_40_2b"
 },
 "anime_cn41_40_2c": {
-"at": 29,
-"has": "hao",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_40_2d": {
-"at": 39,
-"has": "lucas,shawn,wang",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_40_2e": {
-"at": 43,
-"has": "hao",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_40_2f": {
-"at": 45,
-"has": "hao",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 17,
+"has": "jonathan,max,wang",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_40_2c"
 },
 "anime_cn41_40_3a": {
 "at": 0,
-"has": "hao",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_40_3a"
 },
 "anime_cn41_40_3b": {
-"at": 3,
-"has": "dominic",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_40_3c": {
-"at": 5,
-"has": "hao,kane",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_40_3d": {
-"at": 8,
-"has": "leon",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_40_3e": {
-"at": 10,
-"has": "hero,leon",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 6,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_40_3b"
 },
 "anime_cn41_40_4a": {
 "at": 0,
 "has": "hao,lucas",
-"v": "20261229b",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_40_4a"
 },
 "anime_cn41_40_4b": {
-"at": 11,
+"at": 7,
 "has": "hao,lucas",
-"v": "20261229b",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_40_4b"
 },
 "anime_cn41_40_5a": {
 "at": 0,
-"has": "hao",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "elly,hao,hero,lucas",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_40_5a"
 },
 "anime_cn41_40_5b": {
-"at": 6,
-"has": "hao,hero",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 5,
+"has": "hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_40_5b"
+},
+"anime_cn41_40_5c": {
+"at": 11,
+"has": "alek,elly,hao",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_40_5c"
 },
 "anime_cn41_40_6a": {
 "at": 0,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,elly,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_40_6a"
 },
 "anime_cn41_40_6b": {
-"at": 2,
-"has": "alek",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_40_6c": {
 "at": 4,
 "has": "alek",
-"v": "20261229b",
-"p": "20261229p1"
-},
-"anime_cn41_40_6d": {
-"at": 5,
-"has": "",
-"v": "20261229b",
-"p": "20261229p1"
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_40_6b"
 },
 "anime_cn41_40_7a": {
 "at": 0,
-"has": "alek",
-"v": "20261229b",
-"p": "20261229p1"
+"has": "alek,elly,hero",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_40_7a"
 },
 "anime_cn41_40_7b": {
-"at": 3,
-"has": "elly,hero",
-"v": "20261229b",
-"p": "20261229p1"
+"at": 8,
+"has": "",
+"v": "20270101b",
+"p": "20270101b",
+"use": "anime_cn41t_40_7b"
 },
 "anime_cn41t_01_1a": {
 "at": 0,
 "has": "alek,elly",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_01_1b": {
 "at": 9,
 "has": "arthur,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_01_1c": {
 "at": 25,
 "has": "alek,elly,hao,noa",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_01_1d": {
 "at": 31,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_01_1e": {
 "at": 41,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_01_2wa": {
 "at": 0,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_01_2wb": {
 "at": 6,
 "has": "alek,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_01_2wc": {
 "at": 10,
 "has": "elly,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_01_2la": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_01_3a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_01_3b": {
-"at": 5,
+"at": 4,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_01_3c": {
-"at": 7,
+"at": 6,
 "has": "alek,elly",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_01_4a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_01_4b": {
 "at": 5,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_01_4c": {
 "at": 7,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_02_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_02_1b": {
 "at": 12,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_02_1c": {
 "at": 18,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_02_1d": {
 "at": 29,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_02_1e": {
 "at": 40,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_02_2a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_02_2b": {
 "at": 4,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_02_2c": {
 "at": 12,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_02_2d": {
 "at": 18,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_02_2e": {
 "at": 20,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_02_3a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_02_3b": {
 "at": 4,
 "has": "",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_02_3c": {
 "at": 6,
 "has": "",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_02_3d": {
 "at": 9,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_03_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_03_1b": {
-"at": 7,
+"at": 6,
 "has": "alek,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_03_1c": {
-"at": 13,
+"at": 12,
 "has": "alek,elly",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_03_1d": {
-"at": 17,
+"at": 16,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_03_1e": {
-"at": 22,
+"at": 21,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_03_1f": {
-"at": 27,
+"at": 26,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_03_1g": {
-"at": 34,
+"at": 33,
 "has": "elly,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_03_1h": {
-"at": 41,
+"at": 40,
 "has": "elly,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_03_2wa": {
 "at": 0,
 "has": "elly,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_03_2wb": {
 "at": 6,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_03_2la": {
 "at": 0,
 "has": "elly,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_03_3a": {
 "at": 0,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_03_3b": {
 "at": 5,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_03_3c": {
 "at": 9,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_03_3d": {
 "at": 14,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_04_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_04_1b": {
 "at": 9,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_04_1c": {
 "at": 13,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_04_1d": {
 "at": 18,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_04_1e": {
 "at": 29,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_04_2wa": {
 "at": 0,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_04_2wb": {
 "at": 6,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_04_2wc": {
 "at": 10,
 "has": "",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_04_2wd": {
 "at": 15,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_04_2la": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_04_3a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_04_3b": {
 "at": 6,
 "has": "alek,elly",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_04_3c": {
 "at": 9,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_04_3d": {
 "at": 12,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_05_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_05_1b": {
 "at": 6,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_05_1c": {
 "at": 12,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_05_1d": {
 "at": 17,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_05_1e": {
 "at": 22,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_05_2wa": {
 "at": 0,
 "has": "",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_05_2wb": {
 "at": 3,
 "has": "hao",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_05_2wc": {
 "at": 7,
 "has": "hao",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_05_2la": {
 "at": 0,
 "has": "alek,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_05_3a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_05_3b": {
 "at": 5,
 "has": "elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_05_3c": {
 "at": 9,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_05_4a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_05_4b": {
 "at": 5,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_06_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_06_1b": {
 "at": 7,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_06_1c": {
 "at": 14,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_06_1d": {
 "at": 32,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_06_1e": {
 "at": 40,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_06_2wa": {
 "at": 0,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_06_2wb": {
 "at": 3,
 "has": "",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_06_2wc": {
 "at": 6,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_06_2wd": {
 "at": 8,
 "has": "elly",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_06_2we": {
 "at": 13,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_06_2la": {
 "at": 0,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_06_3a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_06_3b": {
 "at": 3,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_06_3c": {
 "at": 7,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_06_3d": {
 "at": 10,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_07_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_07_1b": {
 "at": 9,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_07_1c": {
 "at": 10,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_07_1d": {
 "at": 16,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_07_1e": {
 "at": 20,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_07_1f": {
 "at": 24,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_07_1g": {
 "at": 29,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_07_1h": {
 "at": 38,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_07_1i": {
 "at": 49,
 "has": "alek,elly,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_07_2wa": {
 "at": 0,
 "has": "",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_07_2wb": {
 "at": 4,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_07_2la": {
 "at": 0,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_07_3a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_07_3b": {
 "at": 4,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_08_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_08_1b": {
 "at": 4,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_08_1c": {
 "at": 15,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_08_1d": {
 "at": 19,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_08_1e": {
 "at": 31,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_08_2wa": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_08_2wb": {
 "at": 3,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_08_2la": {
 "at": 0,
 "has": "elly,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_08_3a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_08_3b": {
 "at": 4,
 "has": "alek,elly,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_08_3c": {
 "at": 9,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_08_3d": {
 "at": 17,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_08_4a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_08_4b": {
 "at": 4,
 "has": "arthur,dominic",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_09_1a": {
 "at": 0,
 "has": "alek,arthur,dominic,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_09_1b": {
 "at": 5,
 "has": "",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_09_1c": {
 "at": 7,
 "has": "dominic",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_09_1d": {
 "at": 11,
 "has": "alek,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_09_2la": {
 "at": 0,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_09_3a": {
 "at": 0,
 "has": "alek,dominic",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_09_3b": {
 "at": 6,
 "has": "alek,elly,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_09_3c": {
 "at": 15,
 "has": "arthur,hao,lucas",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_09_3d": {
 "at": 21,
 "has": "hao,hero,lucas",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_09_4a": {
 "at": 0,
 "has": "alek,arthur,dominic,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_09_4b": {
 "at": 5,
 "has": "dominic",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_09_4c": {
 "at": 10,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_09_5a": {
 "at": 0,
 "has": "alek,arthur,elly,hao,hero,noa",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_09_5b": {
 "at": 9,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_09_5c": {
 "at": 18,
-"has": "dominic,hero",
-"v": "20270101a",
-"p": "20270101a"
+"has": "hero",
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_10_1a": {
 "at": 0,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_10_1b": {
-"at": 9,
+"at": 7,
 "has": "dominic,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_10_2a": {
 "at": 0,
 "has": "hero,leon",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_10_2b": {
 "at": 3,
 "has": "leon",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_10_2c": {
 "at": 9,
 "has": "hero,leon",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_10_2d": {
 "at": 15,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_10_2e": {
 "at": 22,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_10_2f": {
 "at": 25,
 "has": "hero,leon",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_10_3a": {
 "at": 0,
 "has": "alek,elly,hao",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_10_3b": {
 "at": 5,
 "has": "alek,elly,hao",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_10_4a": {
 "at": 0,
 "has": "alek,elly,hao,hero,leon",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_10_4b": {
 "at": 8,
 "has": "elly",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_10_4c": {
 "at": 11,
 "has": "elly,leon",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_10_5a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_10_5b": {
 "at": 10,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_11_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_11_1b": {
-"at": 6,
+"at": 7,
 "has": "elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_11_1c": {
-"at": 12,
+"at": 13,
 "has": "alek,elly,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_11_2a": {
 "at": 0,
 "has": "alek,arthur,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_11_2b": {
 "at": 6,
 "has": "arthur,hao",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_11_3a": {
 "at": 0,
 "has": "alek,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_11_3b": {
 "at": 5,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_11_3c": {
 "at": 9,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_11_4a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_11_4b": {
 "at": 11,
 "has": "hao,hero,lucas,noa",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_11_5a": {
 "at": 0,
 "has": "hao,hero,lucas",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_11_5b": {
 "at": 10,
 "has": "alek,lucas,noa",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_11_5c": {
 "at": 17,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_11_6a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_11_6b": {
 "at": 6,
 "has": "alek,arthur,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_12_1a": {
 "at": 0,
 "has": "alek,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_12_1b": {
 "at": 6,
 "has": "elly",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_12_1c": {
 "at": 8,
 "has": "dominic",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_12_1d": {
-"at": 15,
+"at": 17,
 "has": "dominic",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_12_2wa": {
 "at": 0,
 "has": "",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_12_2wb": {
 "at": 6,
 "has": "arthur,dominic,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_12_2wc": {
 "at": 11,
 "has": "dominic,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_12_2la": {
 "at": 0,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_12_3a": {
 "at": 0,
 "has": "dominic",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_12_3b": {
 "at": 4,
 "has": "elly",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_12_3c": {
 "at": 9,
 "has": "hao,lucas",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_12_4a": {
 "at": 0,
 "has": "hao,hero,noa",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_12_4b": {
 "at": 4,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_12_5a": {
 "at": 0,
 "has": "arthur,hao,hero,lucas",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_12_6a": {
 "at": 0,
 "has": "jonathan,kane",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_13_1a": {
 "at": 0,
 "has": "arthur,hao,hero,lucas",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_13_1b": {
 "at": 8,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_13_1c": {
 "at": 14,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_13_1d": {
 "at": 22,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_13_1e": {
 "at": 24,
 "has": "hao",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_13_1f": {
 "at": 28,
 "has": "",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_13_1g": {
 "at": 30,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_13_2wa": {
 "at": 0,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_13_2wb": {
 "at": 3,
 "has": "elly,hao",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_13_2la": {
 "at": 0,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_13_3a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_13_3b": {
 "at": 6,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_13_3c": {
 "at": 11,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_13_3d": {
 "at": 16,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_14_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_14_1b": {
 "at": 6,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_14_1c": {
 "at": 12,
 "has": "alek,elly,hao",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_14_1d": {
 "at": 16,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_14_1e": {
 "at": 21,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_14_1f": {
 "at": 27,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_14_1g": {
 "at": 33,
 "has": "alek,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_14_2la": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_14_3a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_14_3b": {
 "at": 5,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_14_3c": {
 "at": 12,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_14_3d": {
 "at": 16,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_14_3e": {
 "at": 20,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_14_3f": {
 "at": 27,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_15_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_15_1b": {
 "at": 8,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_15_1c": {
 "at": 12,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_15_1d": {
 "at": 16,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_15_1e": {
-"at": 28,
+"at": 27,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_15_2wa": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_15_2wb": {
 "at": 7,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_15_2la": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_15_3a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_15_3b": {
 "at": 7,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_15_3c": {
 "at": 9,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_15_4a": {
 "at": 0,
 "has": "arthur,hao,hero,lucas",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_15_4b": {
 "at": 7,
 "has": "alek,hao,hero,lucas",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_15_4c": {
 "at": 11,
 "has": "mei,shawn",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_16_1a": {
 "at": 0,
 "has": "lucas,mei,shawn",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_16_1b": {
 "at": 9,
 "has": "arthur,hao,lucas",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_16_1c": {
 "at": 12,
 "has": "hao,mei,shawn",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_16_1d": {
 "at": 24,
 "has": "alek,hero,noa,shawn",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_16_2a": {
 "at": 0,
 "has": "alek,hao,hero,noa",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_16_2b": {
 "at": 6,
 "has": "hero,noa",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_16_2c": {
 "at": 11,
 "has": "alek,elly,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_16_2d": {
 "at": 15,
 "has": "alek,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_16_5a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_16_5b": {
 "at": 5,
 "has": "alek,hao,hero,noa",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_16_3a": {
 "at": 0,
-"has": "hero",
-"v": "20270101a",
-"p": "20270101a"
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_16_3b": {
 "at": 7,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_16_3c": {
 "at": 15,
 "has": "alek,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_16_4a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_16_4b": {
 "at": 3,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_17_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_17_1b": {
 "at": 5,
 "has": "alek,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_17_1c": {
 "at": 10,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_17_1d": {
 "at": 16,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_17_2a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_17_2b": {
 "at": 7,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_17_2c": {
 "at": 9,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_17_5a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_17_5b": {
 "at": 5,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_17_5c": {
 "at": 9,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_17_6a": {
 "at": 0,
 "has": "alek,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_17_6b": {
 "at": 10,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_17_6c": {
 "at": 13,
 "has": "hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_17_6d": {
 "at": 17,
 "has": "alek,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_17_3a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_17_3b": {
 "at": 6,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_18_1a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_18_1b": {
 "at": 10,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_18_1c": {
 "at": 17,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_18_2a": {
 "at": 0,
 "has": "alek,elly,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_18_2b": {
 "at": 5,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_18_3a": {
 "at": 0,
 "has": "hao",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_18_7a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_18_4a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_18_4b": {
 "at": 4,
 "has": "hao",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_18_6wa": {
 "at": 0,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_18_6la": {
 "at": 0,
 "has": "hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_18_8a": {
 "at": 0,
 "has": "hao",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_18_8b": {
 "at": 5,
 "has": "alek,elly",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_18_5a": {
 "at": 0,
 "has": "alek,elly,hao,hero",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_18_5b": {
 "at": 3,
 "has": "alek,hao,lucas,noa",
-"v": "20270101a",
-"p": "20270101a"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_18_5c": {
 "at": 10,
-"has": "alek,elly,hao,hero,lucas",
-"v": "20270101a",
-"p": "20270101a"
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_19_1a": {
+"at": 0,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_19_1b": {
+"at": 7,
+"has": "alek,lucas,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_19_1c": {
+"at": 11,
+"has": "hao,hero,lucas",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_19_1d": {
+"at": 17,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_19_2a": {
+"at": 0,
+"has": "alek,arthur,lucas,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_19_2b": {
+"at": 5,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_19_2c": {
+"at": 10,
+"has": "alek,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_19_2d": {
+"at": 21,
+"has": "alek,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_19_3a": {
+"at": 0,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_19_3b": {
+"at": 5,
+"has": "elly,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_19_3c": {
+"at": 15,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_19_3d": {
+"at": 21,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_19_4a": {
+"at": 0,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_19_4b": {
+"at": 3,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_19_4c": {
+"at": 7,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_20_1a": {
+"at": 0,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_20_1b": {
+"at": 1,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_20_8a": {
+"at": 0,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_20_8b": {
+"at": 3,
+"has": "",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_20_11wa": {
+"at": 0,
+"has": "elly",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_20_11la": {
+"at": 0,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_20_2a": {
+"at": 0,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_20_4a": {
+"at": 0,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_20_5a": {
+"at": 0,
+"has": "elly",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_20_5b": {
+"at": 3,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_20_6a": {
+"at": 0,
+"has": "alek,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_20_6b": {
+"at": 5,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_20_9wa": {
+"at": 0,
+"has": "alek",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_20_9la": {
+"at": 0,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_20_10a": {
+"at": 0,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_20_7a": {
+"at": 0,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_21_8a": {
+"at": 0,
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_21_8b": {
+"at": 8,
+"has": "noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_21_10wa": {
+"at": 0,
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_21_10wb": {
+"at": 5,
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_21_10wc": {
+"at": 8,
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_21_10la": {
+"at": 0,
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_21_1a": {
+"at": 0,
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_21_1b": {
+"at": 3,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_21_2a": {
+"at": 0,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_21_3a": {
+"at": 0,
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_21_4a": {
+"at": 0,
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_21_4b": {
+"at": 3,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_21_4c": {
+"at": 11,
+"has": "dominic,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_21_9la": {
+"at": 0,
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_21_5a": {
+"at": 0,
+"has": "alek,dominic,elly",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_21_5b": {
+"at": 9,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_21_5c": {
+"at": 12,
+"has": "alek",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_22_1a": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_22_1b": {
+"at": 9,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_22_1c": {
+"at": 15,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_22_1d": {
+"at": 20,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_22_1e": {
+"at": 35,
+"has": "hero",
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_22_2wa": {
 "at": 0,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_22_2wb": {
+"at": 5,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_22_2wc": {
+"at": 9,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_22_2wd": {
+"at": 14,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_22_2la": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_22_3a": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_22_3b": {
+"at": 5,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_22_3c": {
+"at": 9,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_22_3d": {
+"at": 12,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_23_1a": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_23_1b": {
+"at": 5,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_23_1c": {
-"at": 13,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 10,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_23_1d": {
-"at": 15,
+"at": 16,
 "has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_23_1e": {
+"at": 27,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_23_2wa": {
 "at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_23_2wb": {
+"at": 4,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_23_2la": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_23_3a": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_23_3b": {
+"at": 3,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_23_3c": {
+"at": 7,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_23_3d": {
+"at": 10,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_23_4a": {
+"at": 0,
+"has": "alek,elly,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_23_4b": {
+"at": 6,
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_23_4c": {
+"at": 11,
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_24_1a": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_24_1b": {
+"at": 7,
+"has": "caleb,mei",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_24_1c": {
+"at": 18,
 "has": "hero",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_24_1d": {
+"at": 25,
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_24_1e": {
+"at": 36,
+"has": "hao,hero,mei",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_24_2wa": {
+"at": 0,
+"has": "",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_24_2wb": {
+"at": 6,
+"has": "caleb,hao,hero,mei",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_24_2la": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_24_3a": {
+"at": 0,
+"has": "hao,hero,mei",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_24_3b": {
+"at": 5,
+"has": "hao,hero,kane,mei",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_24_3c": {
+"at": 11,
+"has": "hero,kane",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_24_3d": {
+"at": 13,
+"has": "",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_24_3e": {
+"at": 19,
+"has": "hao,hero,mei",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_25_1a": {
+"at": 0,
+"has": "hao,hero,mei",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_25_1b": {
+"at": 4,
+"has": "hao,hero,mei",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_25_1c": {
+"at": 8,
+"has": "hao,hero,kane,mei",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_25_3a": {
+"at": 0,
+"has": "alek,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_25_3b": {
+"at": 5,
+"has": "alek,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_25_4a": {
+"at": 0,
+"has": "alek,dominic",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_25_4b": {
+"at": 3,
+"has": "alek,dominic",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_25_4c": {
+"at": 8,
+"has": "alek,dominic",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_25_5a": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_25_5b": {
+"at": 4,
+"has": "hao,hero,mei",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_25_5c": {
+"at": 8,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_25_2wa": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_25_2wb": {
+"at": 4,
+"has": "hao,hero,mei,shawn",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_25_2la": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_25_6a": {
+"at": 0,
+"has": "hao,hero,mei",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_25_6b": {
+"at": 5,
+"has": "",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_26_1a": {
+"at": 0,
+"has": "",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_26_1b": {
+"at": 2,
+"has": "caleb,mei,shawn",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_26_1c": {
+"at": 8,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_26_1d": {
+"at": 14,
+"has": "caleb,mei,shawn",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_26_1e": {
+"at": 27,
+"has": "hao,hero,mei",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_26_2wa": {
+"at": 0,
+"has": "",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_26_2wb": {
+"at": 7,
+"has": "",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_26_2wc": {
+"at": 9,
+"has": "hao,hero,mei",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_26_2wd": {
+"at": 13,
+"has": "kane",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_26_2la": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_26_3a": {
+"at": 0,
+"has": "hao,hero,mei,shawn",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_26_3b": {
+"at": 5,
+"has": "caleb,mei,shawn",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_26_3c": {
+"at": 12,
+"has": "hao,hero,mei,shawn",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_26_3d": {
+"at": 17,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_27_1a": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_27_1b": {
+"at": 4,
+"has": "",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_27_1c": {
+"at": 8,
+"has": "hero,leon",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_27_1d": {
+"at": 14,
+"has": "leon",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_27_3a": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_27_3b": {
+"at": 9,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_27_4a": {
 "at": 0,
+"has": "hao,hero,leon",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_27_4b": {
+"at": 3,
 "has": "leon",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_27_2wa": {
+"at": 0,
+"has": "hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_27_2wb": {
+"at": 3,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_27_2wc": {
+"at": 7,
+"has": "leon",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_27_2la": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_27_5a": {
+"at": 0,
+"has": "hao,hero,leon",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_27_5b": {
+"at": 8,
+"has": "hao,hero,leon",
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_27_5c": {
-"at": 13,
-"has": "hero,leon",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 10,
+"has": "kane",
+"v": "20270101b",
+"p": "20270101b"
 },
-"anime_cn41t_27_5d": {
-"at": 17,
-"has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"anime_cn41t_28_1a": {
+"at": 0,
+"has": "hao,hero,kane",
+"v": "20270101b",
+"p": "20270101b"
 },
-"anime_cn41t_29_4b": {
+"anime_cn41t_28_1b": {
+"at": 10,
+"has": "hao,hero,kane",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_28_1c": {
+"at": 19,
+"has": "hero,kane",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_28_1d": {
+"at": 27,
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_28_3a": {
+"at": 0,
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_28_3b": {
 "at": 4,
 "has": "hao",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b"
 },
-"anime_cn41t_29_4c": {
-"at": 9,
-"has": "hao,hero,kane",
-"v": "20261231c",
-"p": "20261231p7"
+"anime_cn41t_28_4a": {
+"at": 0,
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b"
 },
-"anime_cn41t_29_4d": {
-"at": 15,
+"anime_cn41t_28_4b": {
+"at": 3,
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_28_4c": {
+"at": 8,
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_28_5a": {
+"at": 0,
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_28_5b": {
+"at": 4,
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_28_5c": {
+"at": 8,
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_28_2la": {
+"at": 0,
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_28_6a": {
+"at": 0,
+"has": "kane",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_28_6b": {
+"at": 7,
+"has": "hero,kane",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_29_1a": {
+"at": 0,
+"has": "hero,kane",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_29_1b": {
+"at": 4,
+"has": "hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_29_3a": {
+"at": 0,
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_29_3b": {
+"at": 7,
 "has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_29_3c": {
+"at": 17,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_29_3d": {
+"at": 20,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_29_2wa": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_29_2wb": {
+"at": 7,
+"has": "hao,hero,kane",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_29_2wc": {
+"at": 12,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_29_2wd": {
+"at": 17,
+"has": "kane",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_29_2la": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_29_4a": {
+"at": 0,
+"has": "hao,hero,lucas",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_29_4b": {
+"at": 8,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_29_5a": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_29_5b": {
+"at": 7,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_30_1a": {
+"at": 0,
+"has": "hao,hero,shawn",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_30_1b": {
+"at": 6,
+"has": "hao,hero,shawn",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_30_3a": {
+"at": 0,
+"has": "hao,hero,shawn",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_30_3b": {
+"at": 8,
+"has": "hao,hero,shawn",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_30_4a": {
+"at": 0,
+"has": "alek,elly,leon",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_30_4b": {
+"at": 8,
+"has": "dominic,leon",
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_30_4c": {
-"at": 12,
-"has": "dominic",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 14,
+"has": "dominic,leon",
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_30_5a": {
 "at": 0,
 "has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_30_5b": {
+"at": 4,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_30_5c": {
+"at": 8,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_30_5d": {
+"at": 15,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_30_2wa": {
+"at": 0,
+"has": "hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_30_2la": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_30_6a": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_30_6b": {
+"at": 3,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_31_1a": {
+"at": 0,
+"has": "leon,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_31_1b": {
+"at": 6,
+"has": "leon,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_31_1c": {
+"at": 12,
+"has": "leon",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_31_3a": {
+"at": 0,
+"has": "alek,dominic,elly",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_31_3b": {
+"at": 4,
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_31_4a": {
 "at": 0,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
 },
-"anime_cn41t_31_4f": {
-"at": 28,
+"anime_cn41t_31_4b": {
+"at": 4,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_31_4c": {
+"at": 18,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_31_4d": {
+"at": 23,
 "has": "hero",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_31_4e": {
+"at": 36,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_31_2wa": {
 "at": 0,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_31_2wb": {
+"at": 4,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_31_2la": {
 "at": 0,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
-},
-"anime_cn41t_31_5c": {
-"at": 5,
 "has": "hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b"
 },
-"anime_cn41t_31_5d": {
-"at": 9,
+"anime_cn41t_31_5a": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_31_5b": {
+"at": 6,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_32_1a": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_32_1b": {
+"at": 6,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_32_1c": {
+"at": 10,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_32_1d": {
+"at": 13,
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_32_2wa": {
+"at": 0,
+"has": "",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_32_2wb": {
+"at": 3,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_32_2la": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_32_3a": {
+"at": 0,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_32_3b": {
+"at": 5,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_32_3c": {
+"at": 12,
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_32_3d": {
+"at": 15,
+"has": "alek,dominic",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_32_4a": {
+"at": 0,
+"has": "dominic,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_32_4b": {
+"at": 5,
+"has": "alek,dominic",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_32_5a": {
+"at": 0,
+"has": "leon,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_32_5b": {
+"at": 6,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_33_1a": {
+"at": 0,
+"has": "leon,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_33_1b": {
+"at": 11,
+"has": "alek,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_33_1c": {
+"at": 18,
 "has": "hero",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_33_2wa": {
+"at": 0,
+"has": "hero,leon",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_33_2wb": {
+"at": 4,
+"has": "alek,elly,hao,hero,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_33_2la": {
+"at": 0,
+"has": "hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_33_3a": {
+"at": 0,
+"has": "alek,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_33_4a": {
+"at": 0,
+"has": "alek,hao,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_33_4b": {
+"at": 5,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_33_4c": {
+"at": 12,
+"has": "elly",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_33_4d": {
+"at": 16,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_33_4e": {
+"at": 19,
+"has": "alek,noa",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_33_4f": {
+"at": 25,
+"has": "alek,dominic",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_33_5a": {
+"at": 0,
+"has": "dominic,hao,hero,leon",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_33_5b": {
+"at": 6,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_34_1a": {
 "at": 0,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_34_1b": {
-"at": 11,
-"has": "dominic,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 10,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_34_1c": {
-"at": 31,
-"has": "hero",
-"v": "20261231c",
-"p": "20261231p7"
+"at": 14,
+"has": "hero,marcus",
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_34_1d": {
-"at": 34,
+"at": 20,
 "has": "alek,elly,hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b"
 },
 "anime_cn41t_34_1e": {
-"at": 35,
+"at": 34,
+"has": "alek,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_34_2wa": {
+"at": 0,
 "has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b"
 },
-"anime_cn41t_34_1f": {
-"at": 37,
-"has": "marcus",
-"v": "20261231c",
-"p": "20261231p7"
+"anime_cn41t_34_2wb": {
+"at": 4,
+"has": "elly,hao,hero,marcus",
+"v": "20270101b",
+"p": "20270101b"
 },
-"anime_cn41t_34_1g": {
-"at": 46,
-"has": "alek,elly,hao",
-"v": "20261231c",
-"p": "20261231p7"
+"anime_cn41t_34_2la": {
+"at": 0,
+"has": "alek,hero",
+"v": "20270101b",
+"p": "20270101b"
 },
-"anime_cn41t_34_1h": {
-"at": 49,
-"has": "hero",
-"v": "20261231c",
-"p": "20261231p7"
+"anime_cn41t_34_3a": {
+"at": 0,
+"has": "alek,hao,hero,marcus",
+"v": "20270101b",
+"p": "20270101b"
 },
-"anime_cn41t_34_1i": {
-"at": 55,
-"has": "",
-"v": "20261231c",
-"p": "20261231p7"
+"anime_cn41t_34_3b": {
+"at": 5,
+"has": "elly,hao,hero,marcus",
+"v": "20270101b",
+"p": "20270101b"
 },
-"anime_cn41t_34_1j": {
-"at": 60,
-"has": "alek,elly",
-"v": "20261231c",
-"p": "20261231p7"
+"anime_cn41t_34_3c": {
+"at": 9,
+"has": "alek,elly,hao,hero,julian,shawn",
+"v": "20270101b",
+"p": "20270101b"
 },
-"anime_cn41t_34_1k": {
-"at": 66,
+"anime_cn41t_34_3d": {
+"at": 17,
 "has": "alek,elly,hao,hero",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b"
 },
-"anime_cn41t_39_1g": {
-"at": 33,
+"anime_cn41t_34_4a": {
+"at": 0,
+"has": "gary,hero,julian,tao",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_34_4b": {
+"at": 6,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_34_4c": {
+"at": 10,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_35_1a": {
+"at": 0,
+"has": "gary,hao,hero,julian",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_35_1b": {
+"at": 9,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_35_1c": {
+"at": 13,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_35_1d": {
+"at": 22,
+"has": "gary,tao",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_35_1e": {
+"at": 26,
+"has": "alek,gary,julian",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_35_2wa": {
+"at": 0,
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_35_2wb": {
+"at": 2,
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_35_2wc": {
+"at": 5,
+"has": "caleb,hao,hero,julian",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_35_2wd": {
+"at": 9,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_35_2we": {
+"at": 12,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_35_2la": {
+"at": 0,
+"has": "hao,hero,julian,tao",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_35_3a": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_35_3b": {
+"at": 7,
+"has": "gary,hao,julian,tao",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_35_3c": {
+"at": 11,
+"has": "hao,hero,julian,lucas,shawn",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_35_3d": {
+"at": 16,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_36_1a": {
+"at": 0,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_36_1b": {
+"at": 10,
+"has": "arthur,lucas,mei",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_36_1c": {
+"at": 13,
+"has": "",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_36_1d": {
+"at": 16,
+"has": "alek,elly,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_36_3a": {
+"at": 0,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_36_3b": {
+"at": 4,
+"has": "kane",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_36_3c": {
+"at": 7,
+"has": "hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_36_3d": {
+"at": 20,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_36_2wa": {
+"at": 0,
+"has": "hero,kane",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_36_2wb": {
+"at": 5,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_36_2la": {
+"at": 0,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_36_4a": {
+"at": 0,
+"has": "alek,mei",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_36_4b": {
+"at": 4,
+"has": "elly,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_36_4c": {
+"at": 7,
+"has": "lucas,wang",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_37_1a": {
+"at": 0,
+"has": "arthur,hao,hero,lucas,wang",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_37_1b": {
+"at": 9,
+"has": "alek,elly,mei",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_37_1c": {
+"at": 13,
+"has": "alek,hao,hero,wang",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_37_1d": {
+"at": 24,
+"has": "arthur,lucas,wang",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_37_1e": {
+"at": 35,
+"has": "elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_37_1f": {
+"at": 40,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_37_1g": {
+"at": 44,
+"has": "arthur,hao",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_37_2la": {
+"at": 0,
+"has": "alek,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_37_3a": {
+"at": 0,
+"has": "hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_37_3b": {
+"at": 8,
+"has": "hao,hero,lucas,wang",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_37_3c": {
+"at": 11,
+"has": "arthur,mei,wang",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_37_3d": {
+"at": 17,
+"has": "lucas,wang",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_37_3e": {
+"at": 19,
+"has": "arthur,lucas,mei",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_37_3f": {
+"at": 23,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_38_1a": {
+"at": 0,
+"has": "arthur,lucas",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_38_1b": {
+"at": 3,
+"has": "alek",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_38_1c": {
+"at": 9,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_38_2a": {
+"at": 0,
+"has": "arthur,lucas",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_38_2b": {
+"at": 5,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_38_3a": {
+"at": 0,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_38_3b": {
+"at": 9,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_38_3c": {
+"at": 14,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_38_3d": {
+"at": 21,
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_38_3e": {
+"at": 35,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_38_4a": {
+"at": 0,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_38_4b": {
+"at": 7,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_38_4c": {
+"at": 19,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_38_5a": {
+"at": 0,
+"has": "arthur,hero,lucas,mei",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_38_5b": {
+"at": 4,
+"has": "arthur,lucas,mei",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_38_5c": {
+"at": 10,
+"has": "hao",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_39_1a": {
+"at": 0,
+"has": "alek,hao,hero,lucas",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_39_1b": {
+"at": 10,
 "has": "harrison",
-"v": "20261231c",
-"p": "20261231p7"
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_39_1c": {
+"at": 18,
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_39_2wa": {
+"at": 0,
+"has": "harrison",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_39_2la": {
+"at": 0,
+"has": "alek,elly",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_39_3a": {
+"at": 0,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_39_3b": {
+"at": 4,
+"has": "elly,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_39_3c": {
+"at": 9,
+"has": "julian,shawn",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_39_3d": {
+"at": 19,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_39_3e": {
+"at": 22,
+"has": "hao,wang",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_39_4wa": {
+"at": 0,
+"has": "elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_39_4la": {
+"at": 0,
+"has": "alek,elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_39_5a": {
+"at": 0,
+"has": "alek,mei,tao",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_39_5b": {
+"at": 5,
+"has": "elly,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_39_5c": {
+"at": 7,
+"has": "hao,max,wang",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_39_5d": {
+"at": 10,
+"has": "hero,lucas,max,wang",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_40_1a": {
+"at": 0,
+"has": "hao,hero,lucas,max,wang",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_40_1b": {
+"at": 3,
+"has": "hao,hero,jonathan",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_40_2a": {
+"at": 0,
+"has": "jonathan,julian,lucas,wang",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_40_2b": {
+"at": 8,
+"has": "alek,hao,julian",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_40_2c": {
+"at": 17,
+"has": "jonathan,max,wang",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_40_3a": {
+"at": 0,
+"has": "elly,hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_40_3b": {
+"at": 6,
+"has": "hao,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_40_4a": {
+"at": 0,
+"has": "hao,lucas",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_40_4b": {
+"at": 7,
+"has": "hao,lucas",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_40_5a": {
+"at": 0,
+"has": "elly,hao,hero,lucas",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_40_5b": {
+"at": 5,
+"has": "hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_40_5c": {
+"at": 11,
+"has": "alek,elly,hao",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_40_6a": {
+"at": 0,
+"has": "alek,elly,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_40_6b": {
+"at": 4,
+"has": "alek",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_40_7a": {
+"at": 0,
+"has": "alek,elly,hero",
+"v": "20270101b",
+"p": "20270101b"
+},
+"anime_cn41t_40_7b": {
+"at": 8,
+"has": "",
+"v": "20270101b",
+"p": "20270101b"
 }
 }
