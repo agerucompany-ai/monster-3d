@@ -65,6 +65,7 @@ const CN_BOARDS={
   cnGate: ["rrrrrrrrr", "rrr...rrr", "xxx...xxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx"],   // 北の門
   cnDeck: ["s.......s", "s.......s", "s.......s", "s..r.r..s", "s.......s", "sss...sss", "sss...sss", "s.......s", "s..r.r..s", "s.......s", "s.......s", "s.......s", "s.......s"],   // 船の上(両わきは海。始めの行は甲板=海の上に立って始まらない)
   cnLink: [".........", "..r...r..", ".........", ".........", ".........", "sss...sss", "sss...sss", "sss...sss", ".........", ".........", ".........", "..r...r..", "........."],   // つないだ2そうの船(35話)。まん中の3行は船の間の海で、その中央3列が つなぎ目の板(ファイアレクスがここを踏むと甲板がゆれる=gim.sway)。ここで向かい合うので、氷の技が海の上の子に当たって早い番から凍る(凍った所が渡り道になる)
+  cnDam:  ["wwwwwwwww", "wwwwwwwww", "wwwwwwwww", ".........", "..r...r..", ".........", "....r....", ".........", ".r.....r.", ".........", "...r.r...", ".........", "........."],   // ダムの上(上が湖=ゲンブ)
   cnTop:  ["sssssssss", "sssssssss", "sssssssss", ".........", "..r...r..", ".........", "....r....", ".........", ".r.....r.", ".........", "...r.r...", ".........", "........."] };   // 防潮堤の上(ふちの向こうが海)。かげ(石)は7マスだけ=テンリュウの大技が全員半分にならない
 
 // ---- 勝負の表(gr_fights.js と同じ形。foe=相手 / anc=古代(一つの番に二回動く。四神とテンリュウはこれ=3Dの場で大きく出る) / me=こちらの隊(台本どおり。2026-12-20 から 一段目で出て 勝負の中でこの姿まで進化できる=cnInit の GR_SCRIPT head:1) / must=1 勝つまで・0 負けて進む / noPick=自分の仲間から足さない / fuse=勝負の中でできる融合 / own=勝負の中で進化できる姿) ----
@@ -129,6 +130,7 @@ c40_21_9:{ep:21, foe:{n:'ドミニク', party:[cnHd(2013),...cnSub(1,1004,1036,1
   c40_31_2:{ep:31, foe:{n:'ヤタクロウ', party:[cnHd1(2051),...cnSub(1,1031,1062,1065,1034)]}, me:[BIRI,SNOP,FALC,1074,1063], own:[1024], board:'cnBrdg', look:'desert', tod:'night', ai:{hpX:2.8,atkX:1.07}},   // 明かりを消した夜。ビリトラ→ボルケン
   c40_32_2:{ep:32, foe:{n:'ディアボーグ', party:[cnHd1(1061),...cnSub(1,1060,1059,1066,1065)]}, me:[FALC,BIRI,SNOP,1063,1074], own:[1003,1024], fuse:[2083], big:CN_BIG_BYAK, board:'cnRuin', look:'agora', tod:'night', ai:{hpX:4.4,atkX:2.2}},   // ろう屋の門。ヤマト(フォルン・ヨルフク・ロアノ)とリュウだけ=エリーのティラチ・アレクのクロッコはろう屋の中
   c40_33_2:{ep:33, foe:{n:'レオン', party:[cnHd1(2046),...cnSub(1,1061,1066,1063,1027)]}, me:[FALC,1074,1063,PIRI,KROK], own:[1003], fuse:[2086], board:'cnSnow', look:'snow', tod:'night', ai:{hpX:1.3,atkX:1.05}},   // 屋上のノクトライガ。ヨルフク1063＋ロアノでクロシェイド
+  c40_33_6:{ep:33, anc:{mid:GENBU, tier:4, tune:{hp:8,atk:3.4}, minions:[1048,1051,1037,1034], escX:1.1}, me:[BIRI,SNOP,KROK,FALC,PIRI], own:[1013,1003], fuse:[2083], big:CN_BIG_BYAK, board:'cnDam', look:'snow', tod:'dawn'},   // 2027-01-02 ゲンブ。四人がそろった勝負。ビャクガの氷で足を止め、クロコディアの水
   c40_34_2:{ep:34, anc:{mid:2048, tier:3, tune:{hp:11,atk:3.4}, minions:[1005,1008,1037,1034], escX:1.35}, me:[FALC,KROK,1063,PIRI,BIRI], own:[1013], fuse:[2082], board:'cnDune', look:'desert', wind:{dir:1}},   // サジンノオロチ(前の28話の表と同じ強さ・砂あらし=横風)。クロコアウル=クロッコ＋ヨルフク
   c40_35_2:{ep:35, tod:'evening', anc:{mid:3291, tier:4, tune:{hp:16,atk:6.2}, minions:[26,111,1051,1049], escX:1.6}, me:[BIRI,SNOP,FALC,PIRI,KROK], own:[1024,1047], fuse:[2083], big:CN_BIG_BYAK, board:'cnPort', look:'aegean', gim:{float:[3291]}},   // セイリュウ。頭はリュウの二体=ビャクガの最後の勝負
   c40_36_2:{ep:36, foe:{n:'ラドーグ', party:[cnHd1(2005),...cnSub(1,1072,1034,179,1020)]}, me:[FALC,1074,1063,1040], own:[1003], fuse:[2085], ban:[BIRI,RAIGA,1024,SNOP,LEPA,1047,2083], board:'cnLink', look:'aegean', ai:{hpX:0.95,atkX:0.8}},   // 船へ飛びうつったのはヤマトだけ=ヤマトの子4体。35話で力尽きたビリトラ・スノピ・ビャクガは40話まで出さない(ban)
@@ -338,14 +340,30 @@ CN_PZ_KIND.candles=(P,c)=>new Promise(res=>{ const q=cnEl('div','pzSq',null,P.bo
   q.addEventListener('pointerdown',ev=>{ if(done) return; down=true; const i=idx(ev.target); last=i; if(i>=0){ C[i].on=!C[i].on; draw(); if(C[i].on) P.miss(); }   /* 火をつけ直す=影がふえる(まちがい) */ try{ q.releasePointerCapture(ev.pointerId); }catch(e){} });
   q.addEventListener('pointermove',ev=>{ if(done||!down) return; const i=idx(document.elementFromPoint(ev.clientX,ev.clientY)); if(i>=0&&i!==last){ last=i; if(C[i].on){ C[i].on=false; draw(); } } });
   const up=()=>{ down=false; last=null; }; addEventListener('pointerup',up); addEventListener('pointercancel',up); P.off.push(()=>{ removeEventListener('pointerup',up); removeEventListener('pointercancel',up); }); draw(); });
-// ---- 水門の三本の棒(33話): つなぐ／切る → 水門を上げる ----
-CN_PZ_KIND.bars=(P,c)=>new Promise(res=>{ const q=cnEl('div','pzSq',null,P.board); q.style.setProperty('--s','min(58vh,92vw)'); q.style.overflow='hidden'; q.style.borderRadius='14px'; const s=cnSvg('svg',{viewBox:'0 0 400 400'},q); let busy=false, lv=0; const st=[1,1,1], B=[];
-  cnSvg('rect',{x:0,y:0,width:400,height:400,fill:'#39404e'},s); cnSvg('rect',{x:28,y:30,width:344,height:340,rx:10,fill:'#252a35',stroke:'#59607a','stroke-width':4},s);
-  [0,1,2].forEach(i=>{ const y=96+i*104, g=cnSvg('g',{class:'hz'},s); g.dataset.k='b'+i; cnSvg('rect',{x:40,y:y-40,width:320,height:80,fill:'transparent'},g); cnSvg('rect',{x:52,y:y-11,width:112,height:22,rx:6,fill:'#9aa3b5'},g); cnSvg('rect',{x:236,y:y-11,width:112,height:22,rx:6,fill:'#9aa3b5'},g); const mid=cnSvg('rect',{x:160,y:y-11,width:80,height:22,rx:6,fill:'#c4ccd9'},g); mid.style.transition='transform .25s,opacity .25s'; const tag=cnSvg('text',{x:200,y:y+40,'text-anchor':'middle','font-size':17,'font-weight':800,fill:'#8fa0c8'},g); B.push({mid,tag,g}); g.addEventListener('click',()=>{ if(busy) return; st[i]=1-st[i]; draw(); }); });
-  const water=cnSvg('rect',{x:0,y:400,width:400,height:0,fill:'#2f7fb8',opacity:.72},s); water.style.transition='all .6s'; water.style.pointerEvents='none';
-  const draw=(col)=>{ B.forEach((b,i)=>{ b.mid.style.transform=st[i]?'':'translateY(-30px) rotate(-14deg)'; b.mid.style.transformOrigin='200px '+(96+i*104)+'px'; b.mid.style.opacity=st[i]?1:.55; b.tag.textContent=st[i]?'つなぐ':'切る'; b.g.dataset.on=st[i]; b.g.querySelectorAll('rect').forEach(r=>{ if(r.getAttribute('fill')!=='transparent') r.style.filter=col?'drop-shadow(0 0 7px '+col+')':''; }); }); const h=lv*96; water.setAttribute('y',400-h); water.setAttribute('height',h); P.w.dataset.lv=lv; };
-  const go=cnEl('button','pzB go','水門を上げる',P.side); go.dataset.k='go'; go.onclick=()=>{ if(busy) return; busy=true; if(st.join('')===c.ans){ draw('#8fe4ff'); lv=0; draw('#8fe4ff'); setTimeout(()=>res(true),1400); return; }
-    P.miss(); lv++; draw('#c8423a'); if(lv>=3){ setTimeout(()=>{ lv=4.2; draw('#c8423a'); },500); setTimeout(()=>{ lv=0; st[0]=st[1]=st[2]=1; draw(); busy=false; },1900); } else setTimeout(()=>{ draw(); busy=false; },700); }; draw(); });
+// ---- 爆薬の箱(33話) 2027-01-02 オーナー「もっとちゃんとしたロジックの謎が欲しい。ダムの爆破を止める暗号とか」----
+const cnClk=(P,host,from)=>{ const d=cnEl('div','bxClk',null,host); const set=()=>{ const m=Math.max(10,from-10*P.n); d.textContent='日の出まで '+m+'分'; d.classList.toggle('red',m<=20); }; set(); return set; };
+const cnHB=(g,a)=>{ let h=0, n=0; for(let i=0;i<a.length;i++){ if(g[i]===a[i]) h++; else if(a.includes(g[i])) n++; } return [h,n]; };
+// 数字の錠: 記録のランプ(緑=数字も場所も合う・黄=数字だけ合う)から、四けたを 一つに しぼる。自分で ためした分も、ランプがついて 記録にのこる。数字を おすと、使わない印(×)をつけられる
+CN_PZ_KIND.code=(P,c)=>new Promise(res=>{ cnEl('style',null,CN_BX_CSS,P.w); let busy=false; const got=[], off=new Set();
+  const bx=cnEl('div','bx',null,P.board), clk=cnClk(P,bx,60), lg=cnEl('div','bxLg',null,bx); lg.innerHTML='<i class="g"></i>数字も場所も合う<i class="y"></i>数字だけ合う';
+  const log=cnEl('div','bxLog',null,bx); const pad=cnEl('div','bxPad',null,P.side), K=[];
+  const row=(g,me)=>{ const r=cnEl('div','bxRow'+(me?' me':''),null,log); for(const ch of g){ const e=cnEl('span',null,ch,r); e.dataset.n=ch; e.onclick=()=>{ off.has(ch)?off.delete(ch):off.add(ch); draw(); }; } const [h,n]=cnHB(g,c.ans), l=cnEl('div','bxL',null,r); for(let i=0;i<4;i++) cnEl('i',i<h?'g':i<h+n?'y':'',null,l); log.scrollTop=log.scrollHeight; };
+  const sl=cnEl('div','pzSlots',null,pad), S=[0,1,2,3].map(i=>{ const d=cnEl('div','pzSlot','',sl); d.dataset.k='s'+i; d.onclick=()=>{ if(!busy){ got.splice(i); draw(); } }; return d; });
+  const ks=cnEl('div','bxKs',null,pad); for(let i=1;i<=9;i++){ const b=cnEl('button','pzChip',String(i),ks); b.dataset.k='n'+i; K.push(b); b.onclick=()=>{ if(busy||got.length>3||got.includes(String(i))) return; got.push(String(i)); draw(); }; }
+  const go=cnEl('button','pzB go','開ける',pad); go.dataset.k='go'; go.onclick=()=>{ if(busy||got.length<4) return; busy=true; const g=got.join(''), ok=g===c.ans; row(g,1); S.forEach(d=>d.classList.add(ok?'ok':'bad')); draw(); if(ok){ setTimeout(()=>res(true),1400); return; } P.miss(); clk(); setTimeout(()=>{ got.length=0; draw(); busy=false; },900); };
+  const draw=()=>{ S.forEach((d,i)=>{ d.textContent=got[i]||''; if(!got[i]) d.className='pzSlot'; else d.classList.add('on'); }); K.forEach((b,i)=>{ b.classList.toggle('used',got.includes(String(i+1))); b.classList.toggle('x',off.has(String(i+1))); }); log.querySelectorAll('span').forEach(e=>e.classList.toggle('x',off.has(e.dataset.n))); go.disabled=got.length<4; };
+  c.log.forEach(g=>row(g)); draw(); });
+// 線を切る順番: ふたのうらの決まりを 全部いっぺんに 守れる順は 一つだけ。まちがえた時は、守れていない決まりが 赤くなる
+CN_PZ_KIND.wires=(P,c)=>new Promise(res=>{ cnEl('style',null,CN_BX_CSS,P.w); let busy=false; const got=[], HEX={赤:'#e0453a',青:'#3f86e8',黄:'#f2c530',白:'#f3f5f8',緑:'#39b266'};
+  const bx=cnEl('div','bx',null,P.board), clk=cnClk(P,bx,50), ru=cnEl('div','bxRu',null,bx), R=c.rules.map((r,i)=>{ const d=cnEl('div',null,r.t,ru); d.dataset.r=i; return d; });
+  const s=cnSvg('svg',{viewBox:'0 0 400 218',class:'bxW'},bx); cnSvg('rect',{x:6,y:4,width:388,height:26,rx:6,fill:'#59607a'},s); cnSvg('rect',{x:6,y:184,width:388,height:32,rx:6,fill:'#59607a'},s);
+  const W=c.wires.map((n,i)=>{ const x=48+i*76, g=cnSvg('g',{class:'hz'},s); g.dataset.k='w'+n; g.style.cursor='pointer'; cnSvg('rect',{x:x-36,y:30,width:72,height:150,fill:'transparent'},g); const A=cnSvg('path',{d:`M${x} 30 C${x-12} 52 ${x+12} 62 ${x} 84`,fill:'none',stroke:HEX[n],'stroke-width':13,'stroke-linecap':'round'},g), M=cnSvg('path',{d:`M${x} 84 V126`,fill:'none',stroke:HEX[n],'stroke-width':13},g), B=cnSvg('path',{d:`M${x} 126 C${x-12} 148 ${x+12} 158 ${x} 180`,fill:'none',stroke:HEX[n],'stroke-width':13,'stroke-linecap':'round'},g);
+    const o=cnSvg('circle',{cx:x,cy:105,r:21,fill:'#101624',stroke:'#fff','stroke-width':3},g), t=cnSvg('text',{x,y:113,'text-anchor':'middle','font-size':25,'font-weight':900,fill:'#fff'},g), nm=cnSvg('text',{x,y:208,'text-anchor':'middle','font-size':19,'font-weight':900,fill:'#fff'},g); nm.textContent=n;
+    g.addEventListener('click',()=>{ if(busy) return; const j=got.indexOf(n); if(j>=0) got.splice(j); else got.push(n); draw(); }); return {n,M,o,t}; });
+  const go=cnEl('button','pzB go','この順で切る',P.side); go.dataset.k='go'; go.onclick=async()=>{ if(busy||got.length<c.wires.length) return; busy=true; const bad=c.rules.map(r=>!r.f(n=>got.indexOf(n)+1)); if(!bad.includes(true)){ for(const n of got){ const w=W.find(v=>v.n===n); w.M.style.opacity=0; w.o.style.opacity=0; w.t.style.opacity=0; await sleep(260); } setTimeout(()=>res(true),900); return; }
+    R.forEach((d,i)=>d.classList.toggle('bad',bad[i])); P.miss(); clk(); setTimeout(()=>{ R.forEach(d=>d.classList.remove('bad')); got.length=0; draw(); busy=false; },1900); };
+  const draw=()=>{ W.forEach(w=>{ const j=got.indexOf(w.n); w.o.style.opacity=w.t.style.opacity=j<0?0:1; w.t.textContent=j<0?'':j+1; }); go.disabled=got.length<c.wires.length; }; draw(); });
+const CN_BX_CSS='.bx{width:min(100%,560px);max-height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:#252a35;box-shadow:inset 0 0 0 4px #59607a}.bxClk{align-self:center;background:#0a0d14;color:#ffcf4a;border-radius:8px;padding:5px 16px;font-size:20px;font-variant-numeric:tabular-nums}.bxClk.red{color:#ff6a5a}.bxLg{display:flex;justify-content:center;align-items:center;gap:6px;font-size:13px}.bxLg i:nth-of-type(2){margin-left:12px}.bx i{display:inline-block;width:15px;height:15px;border-radius:50%;background:#10141d;box-shadow:inset 0 0 0 2px #59607a;flex:none}.bx i.g{background:#3ddc78;box-shadow:0 0 7px #3ddc78}.bx i.y{background:#ffc93a;border-radius:3px;box-shadow:0 0 7px #ffc93a}.bxLog{overflow-y:auto;display:flex;flex-direction:column;gap:6px;min-height:0}.bxRow{display:flex;justify-content:center;align-items:center;gap:7px;flex:none}.bxRow span{width:40px;height:40px;line-height:40px;text-align:center;font-size:24px;border-radius:7px;background:#f1e8cf;color:#22231d;position:relative;cursor:pointer}.bxRow.me span{background:#cfe0f5}.bxRow span.x{opacity:.38}.bxRow span.x:after,.bxKs .x:after{content:"";position:absolute;left:12%;right:12%;top:47%;height:4px;background:#c8423a;transform:rotate(-38deg)}.bxL{display:flex;gap:6px;margin-left:8px}.bxPad{display:flex;flex-direction:column;align-items:center;gap:8px}.bxKs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:300px}.bxKs .pzChip{position:relative;width:50px;height:44px;padding:0;font-size:21px}.bxKs .x{opacity:.5}.bxRu{display:flex;flex-direction:column;gap:5px}.bxRu div{background:#f1e8cf;color:#22231d;border-radius:7px;padding:7px 10px;font-size:16px;line-height:1.35}.bxRu div.bad{background:#c8423a;color:#fff}.cnPz svg.bxW{width:100%;height:auto;flex:0 1 auto;min-height:0;max-height:38vh}@media(orientation:landscape){.bxRu{display:grid;grid-template-columns:1fr 1fr}.bxRu div{font-size:14px}.bx{gap:5px;padding:9px}.bxRow span{width:34px;height:34px;line-height:34px;font-size:21px}.cnPz svg.bxW{max-height:48vh}}.cnPz .go:disabled{opacity:.4}';
 // ---- 読むだけ(迷路の碑文) ----
 CN_PZ_KIND.readonly=(P,c)=>new Promise(res=>{ const t=cnEl('div',null,null,P.board); t.style.cssText='background:#55564c;color:#f1e8cf;border-radius:14px;padding:7% 9%;box-shadow:inset 0 0 0 5px #3c3d35;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(26px,8vmin,50px);line-height:1.8;text-align:center;letter-spacing:.12em'; t.innerHTML=cnRuby(c.text).replace(/\n/g,'<br>'); const b=cnEl('button','pzB go','とじる',P.side); b.dataset.k='go'; b.onclick=()=>res(true); });
 // 暗号ごとの中身
@@ -364,7 +382,8 @@ const CN_PZ={
   c40_28_q2:{kiki:["n2"], kind:'tiles', label:'岩の字', art:false, mirror:['かげのない　へやに','とりは　かえる']   /* 上下さかさにすると行の順も入れかわる=岩では上が「とりは かえる」(絵 b28_2 と同じ) */, ans:['かげのない','へやに','とりは','かえる'], words:['ねむる','とりは','ひかりの','かえる','へやに','みずの','かげのない','うたう'], hint:['水に、うつしてみる。','さかさまの字。上の行が、あとに来る。']},
   c40_28_q3:{kiki:["n3"], kind:'candles', label:'丸い部屋', art:false, n:30, hint:['影が 一枚、消えた時。何が 起きた？','明かりが あるから、影が できる。']},
   c40_29_q1:{kind:'tiles', label:'しまった門', fire:1, ans:['かげのない','へやに','とりは','かえる'], words:['ほしの','とりは','ひかりの','そらに','かえる','さかなは','へやに','みずの','にわに','かげのない','ねむる','うたう'], hint:['水たまりの、あの字。','「……のない、へやに、……は、かえる」。']},
-  c40_33_q1:{kiki:["y1"], kind:'bars', label:'古い水門', ans:'010', hint:['「水」の字を、横に たおす。','まん中は、すっと一本。両わきは、切れている。']},
+  c40_33_q1:{kiki:["y1"], kind:'code', label:'爆薬の箱　数字の錠', ans:'3528', log:['9741','2534','7253','3872'], read:'{緑|みどり}のランプ: {数字|すうじ}も {場所|ばしょ}も {合|あ}っている {数|かず}<br>{黄色|きいろ}のランプ: {数字|すうじ}だけ {合|あ}っている {数|かず}<br>{同|おな}じ{数字|すうじ}は、{二回|にかい} {使|つか}わない', hint:['9741は、ランプが 一つも つかない。この四つの数字は、使わない。','使う数字は 2・3・5・8。7253は、ぜんぶ場所ちがい。']},
+  c40_33_q2:{kind:'wires', label:'爆薬の箱　五本の線', wires:['赤','青','黄','緑','白'], rules:[{t:'黄の すぐ次に、緑を切る。',f:p=>p('緑')===p('黄')+1},{t:'赤は、三番目より 後に切る。',f:p=>p('赤')>3},{t:'赤を、最後に 切ってはいけない。',f:p=>p('赤')!==5},{t:'赤と白を、つづけて 切ってはいけない。',f:p=>Math.abs(p('赤')-p('白'))>1}], sol:['白','黄','緑','赤','青'], hint:['まず、赤が 何番目かを 決める。','赤は 四番目。白は、赤の となりに 来ない。']},
   c40_36_q1:{kiki:["s6","c4"], kind:'acro', label:'計算帳', art:false, ans:'ひによわい', hint:['ふつうに 読むだけでは、わからない。','行の いちばん上の字だけを、右から 順に。'],
     lines:['{一|ひと}せきずつでは しずむ','{二|に}{重|じゅう}に{綱|つな}で つなぐこと','{横|よこ}にびっしり すき{間|ま}なく','{忘|わす}れず{板|いた}を わたすこと','{急|いそ}いでやれば {間|ま}に{合|あ}う']},
   c40_40_q1:{kiki:["s6","c4"], kind:'acro', label:'手紙', art:false, ans:'またあいましよう', hint:['計算帳の時と、同じ手。','行の いちばん上の字だけを、右から 順に。'],
@@ -489,7 +508,7 @@ sc(31,1,BY); sc(31,3,BY); sc(31,4,BY,'せき止め',{nm:'ダムの上',obj:'ダ�
 // 第32話 四人と一人
 sc(32,1,BY,'ろう屋の門',{obj:'ろう屋の門へ'}); bt(32,2,BY); sc(32,3,BY); sc(32,4,BY); sc(32,5,BY);
 // 第33話 もう、おうちに帰っていいよ
-sc(33,1,BY); bt(33,2,BY); sc(33,3,BY); pz(33,'q1',BY); sc(33,4,BY); sc(33,5,BY);   // ask の番号は0から数えて2(cnAsk の返す値)
+sc(33,1,BY); bt(33,2,BY); sc(33,3,BY); pz(33,'q1',BY); sc(33,7,BY); pz(33,'q2',BY); sc(33,4,BY); bt(33,6,BY); sc(33,5,BY);   // ask の番号は0から数えて2(cnAsk の返す値)
 go(34,'g',BY,NO,'in_baiyun',{obj:'龍を起こすのを止めに、都へ'});
 // 第34話 砂の海
 sc(34,1,NO,'干からびた川',{nm:'平原',obj:'砂の平原をぬけて、都へ'}); bt(34,2,NO); sc(34,3,NO); sc(34,4,NO);
@@ -821,7 +840,7 @@ const CN_HITO={
   ["鉱山ではたらく人","glb:folk2",1.66,-39,7,[[-39,7,4],[-32,7,4]],0,[[1,18,"石がとれるようになって、やっと村に仕事ができたんだ。ドミニクに取られたら、また村を出て行くしかないよ。",0],[19,40,"ドミニクの町も、むかし人がいなくなった鉱山の町なんだってな。気もちが分かるから、よけいにくやしいよ。",0]]]],
  cn_front:[
   ["見はりの若い人","glb:folk5",1.66,8,38,[[8,38,4],[8,30,4]],0,[[9,15,"あの華北の隊長さん、じつは四川の村の生まれなんだって。弟さんは今も、この近くに住んでるらしいよ。",0],[16,40,"恐竜たちが北の国境を見はってくれるようになってから、夜に来る人がいなくなったよ。おかげで助かってる。",0]]],
-  ["荷物を運ぶ人","glb:folk2",1.66,-20,14,[[-20,14,4],[-12,14,4]],0,[[11,40,"荷物を運ぶときに見たけど、レオンって人は勝ってもよろこばないんだ。ずっと虎の背中ばかり見てたよ。",0]]]],
+  ["荷物を運ぶ人","glb:folk2",1.66,-20,14,[[-20,14,4],[-12,14,4]],0,[[11,40,"荷物を運ぶときに見たけど、レオンって人は勝ってもよろこばないんだ。ずっと腕の通信機ばかり見てたよ。",0]]]],
  cn_capital:[
   ["庭師のおじさん","glb:folk4",1.66,-10,-20,0,0,[[16,40,"庭のそうじのついでに、石の虎の大きな口へ水を入れてみたことがあるんだ。でも、なんにも起きなかったよ。","c1"]]],
   ["門番の男の人","glb:folk7",1.7,13,-20,0,0,[[16,40,"まえに、石の虎の目をさわった人がいたんだ。そしたら、門がもっとかたくとじただけだったよ。","c2"]]],
@@ -860,9 +879,9 @@ const CN_HITO={
   ["石を運ぶ男の人","glb:folk5",1.68,-46,45,[[-46,45,4],[-39,45,4]],0,[[27,40,"むかし、南の城の門をむりにこわそうとした人がいてね。天井の石がくずれて、たいへんな目にあったらしいよ。",0]]],
   ["ジュリアの店の人","glb:folk0",1.58,-36,45,0,0,[[27,40,"ジュリア社長は二十二で社長になったんだ。初めて会う人には話し方がきついけど、ほんとは人見知りなだけさ。",0]]]],
  cn_baiyun:[
-  ["夜の工事の人","glb:folk2",1.68,6,40,0,1,[[30,40,"古い水門の三本の棒は、「水」の字を横にたおした形にすると開くって昔の工事の人が言ってたよ。下の町に家族がいるんだ。","y1"]]],
+  ["夜の工事の人","glb:folk2",1.68,6,40,0,1,[[30,40,"工事の爆薬の箱は、緑のランプが数字も場所も当たり、黄色は数字だけ当たりなんだ。下の町に家族がいるから、いつも気をつけて使ってるよ。","y1"]]],
   ["食堂のおばさん","glb:folk3",1.56,-9,48,0,1,[[30,40,"ドミニクさんはね、はらのへった人にはだれでも飯を出すんだよ。レオンの虎の分まで、うちの店で作らせたくらいさ。",0]]],
-  ["門の若い兵隊","glb:folk7",1.68,18,28,0,1,[[30,33,"レオンさんは、お金じゃなく虎の薬をもらって戦ってるんだ。虎がせきをすると、試合の前でもすぐ外へ出るよ。",0]]]],
+  ["門の若い兵隊","glb:folk7",1.68,18,28,0,1,[[30,33,"レオンさんは、お金じゃなく、子どもの薬のために戦ってるんだ。腕の通信機が鳴ると、試合の前でもすぐ外へ出るよ。",0]]]],
  cn_north:[
   ["村にのこったおじいさん","glb:folk4",1.55,4,42,0,0,[[1,40,"井戸がかれて、若い人はみんな都へ行ったよ。都へ手紙を出したけど、返事は「順番に」だけだったんだ。",0],[41,41,"うれしいことに、井戸に水がもどったよ。きのうは都から、若い人が三人も帰ってきたんだ。",0]]],
   ["水を運ぶ女の人","glb:folk3",1.58,-5,22,[[-5,22,4],[-5,13,4]],0,[[1,40,"となりの村の井戸まで、毎朝歩いて二時間かかるの。国どうしのけんかなんかより、あたしたちは水がほしいわ。",0]]]],
@@ -1079,7 +1098,8 @@ SPOT_RULE.cn_stele=f=>(()=>cnPz('cn_stele'));
 function cnKitaMig(sv){ const f=sv&&sv.flags; if(!f||!f.ep30) return; const ok=(...k)=>k.forEach(x=>{ if(!f[x]){ f[x]=1; if(/b$/.test(x)) f[x+'_b']=2; } });
   if(f.c40_20) ok('c40_20_8','c40_20_11b','c40_20_9b','c40_20_10'); if(f.c40_21) ok('c40_21_8','c40_21_10b','c40_21_9b','c40_21_5');
   if(f.c40_20_2) ok('c40_20_8','c40_20_11b'); if(f.c40_20_7) ok('c40_20_9b','c40_20_10');
-  if(f.c40_21_1) ok('c40_21_8','c40_21_10b'); }
+  if(f.c40_21_1) ok('c40_21_8','c40_21_10b');
+  if((f.c40_33||f.c40_33_4)&&!f.c40_33_7) ok('c40_33_7','c40_33_q2','c40_33_6b'); }   // 2027-01-02 33話に線の謎とゲンブの勝負を足した分
 function cnWalkMig(sv){ const f=sv&&sv.flags; if(!f||f.cn42Mig) return; f.cn42Mig=1; if(!f.ep30) return;
   for(const t of CN_STEPS) if(f['c40_'+pad2(t.ep)]&&!f[t.id]){ f[t.id]=1; if(t.kind==='battle') f[t.id+'_b']=2; }   // 終わった話は、あとから足した段も済みに(足りないと その段まで戻される)
   if(f.c40_16_q1&&f.c40_16_3) f.c40_16_5=1; if(f.c40_16_4){ f.c40_16_5=1; f.c40_16_g2=1; }   // 16話: 前は 夜の場面3のあとに門の暗号・地下の場面4
