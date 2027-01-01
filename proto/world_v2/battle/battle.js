@@ -1441,7 +1441,7 @@ function tryFusion(a, b, r, c){
   (state.stats||(state.stats={evo:[0,0],fuse:[0,0]})).fuse[nu.owner]++;
   (state.stats.ev||(state.stats.ev=[])).push({k:'fuse', o:nu.owner, sh:hpShare(nu.owner), t:state.turn});
   firstFormShow('fuse',nu.owner,[am,bm],fid);
-  fusionFx(r,c,ca,cb,fid);
+  _fuseMats=[am,bm]; fusionFx(r,c,ca,cb,fid);
   nu.spReady=true; nu.fz=true;   // 融合した子の次の攻撃=必殺技(いちばん豪華なカットイン)
   if(!BT.headless){ showBanner('融合！ '+MID[fid].name); screenFlash('#ffffff',0.55); addShake(0.35); fxRing(r,c,0xffffff,{max:6.5,dur:900,y:0.07}); setTimeout(()=>{ fxPillar(r,c,0xffe0ff,{dur:1300}); fxRing(r,c,0xc080ff,{max:5,dur:900}); },220); }
   setTimeout(()=>{ if(state.units[nu.uid]) animUnit(nu.uid,'cast',{dur:900,flash:true}); },0);
@@ -1469,7 +1469,7 @@ function tryTriple(a, b, c, r, cc){
   (state.stats||(state.stats={evo:[0,0],fuse:[0,0]})).fuse[nu.owner]++;
   (state.stats.ev||(state.stats.ev=[])).push({k:'fuse', n:3, o:nu.owner, sh:hpShare(nu.owner), t:state.turn});
   firstFormShow('fuse',nu.owner,[a.mid,b.mid,c.mid],fid);
-  fusionFx(r,cc,ca,cb,fid);
+  _fuseMats=[a.mid,b.mid,c.mid]; fusionFx(r,cc,ca,cb,fid);
   nu.spReady=true; nu.fz=true;
   if(!BT.headless){ showBanner('3体融合！ '+MID[fid].name); screenFlash('#ffffff',0.7); addShake(0.5); fxRing(r,cc,0xffffff,{max:8,dur:1100,y:0.07}); setTimeout(()=>{ fxPillar(r,cc,0xffe0ff,{dur:1600}); fxRing(r,cc,0xc080ff,{max:6.5,dur:1000}); },220); }
   setTimeout(()=>{ if(state.units[nu.uid]) animUnit(nu.uid,'cast',{dur:900,flash:true}); },0);
@@ -4627,9 +4627,9 @@ function evolveFx2D(r,c){ if(BT.headless) return; const u=unitAt(r,c); const s=u
 }
 // ---- 融合(FX2版): 素材の子が渦を巻いて中央へ吸い込まれ → 光が弾けて新しい子が現れる(3体はもっと大きく) ----
 // 2026-12-21 オーナー「ファイアレクスの融合エフェクト。宇宙までいって、隕石のようにまた参上する」: 3Dの場で 特別な登場のある子(fx.js の ENTRY)は、光が弾けたあと 姿と名前の帯を 落ちてくる時まで待つ(_fuseLand を fx.js が呼ぶ。呼ばれなくても 5秒で出す)
-let _fuseLand=null;
+let _fuseLand=null, _fuseMats=null;
 // 2026-12-23 オーナー「ファイアレクスの融合演出しょぼすぎ」: 隕石の登場は 画面いっぱいの場面(fx.js の cine)にした。3Dの場(VIEW)がない 2Dの盤でも、fx.js が読まれていれば 同じ場面を出す(flat)
-function fuseCineInfo(r,c,fid){ const m=MID[fid]||{}, mv=MV2['fsig_'+fid]; return { name:m.name, sub:'融合！', move:mv?mvNameH(mv):'', img:IMG[fid], mats:(m.recipe||[]).map(x=>IMG[x]), sfx:k=>SFX.play(k), motion:!!FX2.motion, cv:renderer?renderer.domElement:null,
+function fuseCineInfo(r,c,fid){ const m=MID[fid]||{}, rc0=m.recipe||m.recipe3||[], t0=(MID[rc0[0]]||{}).type, L=(_fuseMats&&_fuseMats.length>1?_fuseMats.slice():rc0.slice()); if(L.length===2&&(MID[L[0]]||{}).type!==t0&&(MID[L[1]]||{}).type===t0) L.reverse(); _fuseMats=null; /* 実際に重なった子(3段目なら3段目の絵)。並びはレシピの順 */ const mv=MV2['fsig_'+fid]; return { name:m.name, sub:L.length>2?'3体融合！':'融合！', move:mv?mvNameH(mv):'', img:IMG[fid], mats:L.map(x=>IMG[x]), tys:L.map(x=>(MID[x]||{}).type||'光'), sfx:k=>SFX.play(k), motion:!!FX2.motion, cv:renderer?renderer.domElement:null,
   px(){ if(!renderer||!camera) return null; const w=cell2world(r,c); const v=new THREE.Vector3(w.x, cellH(r,c)+0.3, w.z).project(camera); const rc=renderer.domElement.getBoundingClientRect(); return [rc.left+(v.x+1)/2*rc.width, rc.top+(-v.y+1)/2*rc.height]; } }; }
 function fusionFx(r,c,ca,cb,fid){ let ent=0; const W=(typeof window!=='undefined')?window.MonBattleFX:null; const FV=BT.headless?null:((VIEW&&VIEW.fusion)?VIEW:((W&&W.fusionEntry&&W.fusion)?W:null));
   if(FV&&FV.fusionEntry){ try{ ent=+FV.fusionEntry(fid)||0; }catch(e){ ent=0; } } fusionFxB(r,c,ca,cb,ent);
@@ -4661,7 +4661,7 @@ function fusionFxB(r,c,ca,cb,ent){ if(BT.headless) return; if(ent) BT.fxUntil=Ma
     if(uu && !s2.m3d && k<24 && RENDER3D && M3D.has(uu.mid)){ s2.grp.visible=false; setTimeout(()=>reveal(k+1),50); return; }   // 新しい姿の3Dを待つ(最大1.2秒)
     s2.grp.visible=true; if(s2.m3d){ s2.m3d.hc=(s2.m3d.h||1.25)*0.4; s2.m3d.root.scale.setScalar(s2.m3d.hc); } else { s2.sc=(s2.scT||1.2)*0.4; }
     if(uu) animUnit(nuid,'cast',{dur:900,flash:true}); };
-  setTimeout(()=>{ if(ent){ const st0=state; const fn=()=>{ if(state!==st0) return; reveal(0); if(!state||state.phase==='end') return; const nm=nuid!=null&&state.units[nuid]?MID[state.units[nuid].mid]:null; if(nm&&!(window.MonBattleFX&&window.MonBattleFX.cineOn)) nameBand(r,c,nm.name,n3?'3体融合！':'融合！',nm.type);   /* 名前は 場面の大きな帯が出す */ SFX.play('meteorHit'); if(!VIEW){ fxRing(r,c,0xffd34a,{max:6.5,dur:900,y:0.07}); fxRing(r,c,0xff5a10,{max:4.4,dur:1100}); fxPillar(r,c,0xff7a1a,{dur:1200}); fxFlash(r,c,0xffd34a); } }; _fuseLand=fn; setTimeout(()=>{ if(_fuseLand===fn){ _fuseLand=null; fn(); } }, Math.max(5000, ent+1800)); } else reveal(0);
+  setTimeout(()=>{ if(ent){ const st0=state; const fn=()=>{ if(state!==st0) return; reveal(0); if(!state||state.phase==='end') return; const nm=nuid!=null&&state.units[nuid]?MID[state.units[nuid].mid]:null; if(nm&&!(window.MonBattleFX&&window.MonBattleFX.cineOn)) nameBand(r,c,nm.name,n3?'3体融合！':'融合！',nm.type);   /* 名前は 場面の大きな帯が出す */ SFX.play('meteorHit'); if(!VIEW){ fxRing(r,c,cols[0],{max:6.5,dur:900,y:0.07}); fxRing(r,c,cols[1],{max:4.4,dur:1100}); fxPillar(r,c,cols[1],{dur:1200}); fxFlash(r,c,cols[0]); } }; _fuseLand=fn; setTimeout(()=>{ if(_fuseLand===fn){ _fuseLand=null; fn(); } }, Math.max(5000, ent+1800)); } else reveal(0);
     if(!state||state.phase==='end') return;
     { const nm=nuid!=null&&state.units[nuid]?MID[state.units[nuid].mid]:null; if(nm&&!ent) nameBand(r,c,nm.name,n3?'3体融合！':'融合！',nm.type); const ww=cell2world(r,c); glow3(ww.x,h+0.9,ww.z,0xf0e0ff,0.5,(n3?3.0:2.3),420,{op:0.55}); debris3(ww.x,h+1.0,ww.z,IS_MOBILE?10:16,'oct',0xe6c8ff,{size:0.1,sp:2.8,up:3.4,grav:3,spin:8}); }
     const K=n3?1.5:1;
@@ -6149,7 +6149,7 @@ function doFieldCombo(u, c){ const p=cmbPartner(u,c); const M=FIELD_MAP[c.field]
   if(c.field==='flat'){ state.cmbH=undefined; state.cmbFire=undefined; state.cmbFlat=1; }
   state.cmbT=1; for(const x of Object.values(state.units)) hideOut(x);
   let dealt=0; if(c.token>0) for(const e of alive(1-o)){ if(e.dug>0||e.gwatch) continue; const d=Math.min(e.hp-1, Math.max(1,Math.round(e.maxhp*c.token))); if(d>0){ e.hp-=d; dealt+=d; e.cHitC=(e.cHitC||0)+1; floatText(e.r,e.c,`-${d}`,'#ffd24a','num'); } }
-  gimRedraw(); if(!BT.headless){ fxq.tch=tch; cmbFx(c, fxq); cmbMarks(); }
+  gimRedraw(); if(!BT.headless){ fxq.tch=tch; cmbFx(c, fxq); if(fxq.wait) fxq.marks=1; else cmbMarks(); }
   state.lastCombo={id:c.id, o, dealt, hits:0, tch:n, kills:0, turn:state.turn, mv:0, field:c.field};
   toast(`${IC('combo')}${cmbNameR(c)}！ ${mon(u).name}＋${mon(p).name}`);
   afterAction(); return true; }
@@ -6187,27 +6187,49 @@ function doPairComboB(u, c, t, aim){
   if(fx.cureAll) for(const a of alive(o)){ let n=0; for(const k of fx.cureAll) if(a[k]>0){ a[k]=0; n++; } if(n) floatText(a.r,a.c,IC('cure')+'浄化','#bfffe0'); }
   if(fx.selfBuff) for(const x of liveT){ setBuf(x,'buf',fx.selfBuff,false); floatText(x.r,x.c,'強化','#ffe680','tag'); }
   if(fx.selfDebuff) for(const x of liveT) setBuf(x,'dbf',fx.selfDebuff,true);
-  if(!BT.headless){ fxq.tch=ctx.tch.slice(); fxq.mv=ctx.mv.slice(); cmbFx(c, fxq); if(cseq) cseq.play(fxq); cmbMarks(); }
+  if(!BT.headless){ fxq.tch=ctx.tch.slice(); fxq.mv=ctx.mv.slice(); cmbFx(c, fxq); if(cseq) cseq.play(fxq); if(fxq.wait) fxq.marks=1; else cmbMarks(); }
   state.lastCombo={id:c.id, o, dealt:ctx.dealt, hits:ctx.hits.length+ex.length, tch:ctx.tch.length, kills:ctx.kills||0, turn:state.turn, mv:ctx.mv.length, revived:ctx.revived||null};
   toast(`${IC('combo')}${cmbNameR(c)}！ ${mon(u).name}＋${mon(p).name}`);
   afterAction(); return true; }
 // ---- 演出: 名前の帯(名前＋読み・2体の顔)。カメラは動かさない(オーナー「バトル中勝手にアップにするのやめて」)。3Dの盤は battle3d/fx.js の FX.combo、2Dの盤は 光の柱・輪 ----
-let _cmbCi=null, _cmbCiT=0;
-function cmbBanner(c, q){ if(BT.headless||!ROOT) return; if(!_cmbCi||!_cmbCi.isConnected){ _cmbCi=document.createElement('div'); _cmbCi.id='mb-cmbci'; ROOT.appendChild(_cmbCi); }
-  const col=(ty)=>TYPE_COL[ty]||'#d8a040'; _cmbCi.style.setProperty('--ca', col(q.a.ty)); _cmbCi.style.setProperty('--cb', col(q.b.ty));
-  _cmbCi.innerHTML=`<div class="cb-band"><img class="cb-a" src="${IMG[q.a.mid]||''}" alt=""><div class="cb-nm">${icHTML(cmbNameR(c))}</div><img class="cb-b" src="${IMG[q.b.mid]||''}" alt=""></div>`;
-  { const nm=_cmbCi.querySelector('.cb-nm'); nm.style.fontSize='min(clamp(22px,5.2vh,40px),calc((100vw - 2*min(84px,16vh) - 50px)/'+(c.name.length*1.06).toFixed(2)+'))'; if(!c.yomi) nm.style.paddingTop='0'; }   /* 長い名前でも 2体の絵が画面に入る */ _cmbCi.className=''; void _cmbCi.offsetWidth; _cmbCi.className='on'+(q.owner===1?' foe':'');
-  // 2026-12-23 帯が 当たる所(演出)にかぶらないよう、ねらう相手から遠いほう(盤の上か下)に出す
-  _cmbCi.style.top=''; try{ const cv=renderer.domElement.getBoundingClientRect(), rt=ROOT.getBoundingClientRect(), bd={top:rt.top+_cmbCi.offsetTop,height:_cmbCi.offsetHeight} /* 出はじめは縮んでいる(scaleY)ので 動きの前の大きさで測る */, y=(r,cc)=>{ const w=cell2world(r,cc); return cv.top+(1-new THREE.Vector3(w.x,cellH(r,cc)+0.9,w.z).project(camera).y)/2*cv.height; };
-    const f=q.t?y(q.t.r,q.t.c):(y(q.a.r,q.a.c)+y(q.b.r,q.b.c))/2, land=innerWidth>innerHeight, bot=cv.bottom-bd.height-6-(VIEW?Math.round(innerHeight*0.07)+((VIEW.pad&&VIEW.pad.b)||0):0); /* 2026-12-25 差しこみの小窓(battle3d/arena.js)に 技名の帯をかぶせない */ if(!(VIEW&&land)&&bd.height>0&&bot>bd.top&&Math.abs(bot+bd.height/2-f)>Math.abs(bd.top+bd.height/2-f)) _cmbCi.style.top=(bot-rt.top)+'px'; }catch(e){}
-  clearTimeout(_cmbCiT); _cmbCiT=setTimeout(()=>{ if(_cmbCi) _cmbCi.className=''; }, 1700/SPD()); }
+let _cmbCi=null, _cmbCiT=0, _cmbGo=null, _cmbWait=0;
+const CMB_LEAD=1250;   // 下の画面で 2体が出そろうまで(ms)。盤の上の技は このあと始まる
+// 2027-01-01 オーナー「合体攻撃は誰と誰が合体攻撃してるのか専用エフェクトを下画面でだそう」: 左右から2体が名前といっしょに飛びこむ → まん中で力がぶつかる → 技の名前 → 上の細い帯(2体の顔・名前・技名)だけ残して、下は当たる所のカット(arena.js の小窓)へ
+function cmbBox(){ const rt=ROOT.getBoundingClientRect(), hud=$id('hud'), h=hud?hud.getBoundingClientRect():rt, W=rt.width, H=rt.height, pad=(VIEW&&VIEW.pad)||fltPad(W,H), flt=pad&&(pad.b||pad.r), land=flt?pad.r>0:h.height>H*0.8; let x,y,w,q; const cl=(v,a,b)=>Math.max(a,Math.min(b,v));   /* arena.js subTick の小窓と同じ所 */
+  if(land){ w=Math.min(W*0.44,Math.max(h.width+W*0.1,300)); q=Math.min(H*0.56,w*0.7); x=W-w-6; y=H-q-6; } else if(flt||W<H){ q=cl(H*0.23,120,260); w=Math.min(W-12,q*2.2); x=(W-w)/2; y=H-q-6; } else { const ov=innerHeight*0.07; q=cl(h.height+ov-6,innerHeight*0.25,innerHeight*0.36); w=h.width-12; x=h.left-rt.left+6; y=Math.min(h.top-rt.top-ov,h.bottom-rt.top-q-6); }
+  const top=Math.min(44,q*0.3); return {x,y:y-top,w,h:q+top,top}; }
+function cmbBanner(c, q, lead, ms){ if(BT.headless||!ROOT) return; if(!_cmbCi||!_cmbCi.isConnected){ _cmbCi=document.createElement('div'); _cmbCi.id='mb-cmbci'; ROOT.appendChild(_cmbCi); _cmbCi.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); const f=_cmbGo; if(f) f(); }); }
+  const el=_cmbCi, sp=SPD(), B=cmbBox(), nA=(MID[q.a.mid]||{}).name||'', nB=(MID[q.b.mid]||{}).name||'', nm=icHTML(cmbNameR(c)), hw=B.w/2;
+  const rgb=(ty)=>{ const h=(TYPE_COL[ty]||'#d8a040').slice(1); return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)); }; const A=rgb(q.a.ty), D=rgb(q.b.ty);
+  el.style.cssText=`left:${B.x}px;top:${B.y}px;width:${B.w}px;height:${B.h}px;--ca:${A.join()};--cb:${D.join()};--tp:${B.top}px;--sp:${sp}`;
+  const fs=(n)=>`font-size:${Math.min(B.h*0.13,26,(hw-34)/Math.max(3,n.length)/1.06).toFixed(1)}px`, nl=Math.max(4,(c.name||'').length);
+  const half=(k,n,mid)=>`<div class="cp-h ${k}"><i class="cp-ln"></i><i class="cp-au"></i><img src="${IMG[mid]||''}" alt=""><b style="${fs(n)}">${n}</b></div>`;
+  el.innerHTML=`<div class="cp-big">${half('a',nA,q.a.mid)}${half('b',nB,q.b.mid)}<canvas></canvas><div class="cp-nm"><span>合体攻撃</span><em style="font-size:${Math.min(B.h*0.2,46,(B.w-44)/nl/1.1).toFixed(1)}px">${nm}</em></div></div>`+
+    `<div class="cp-st"><img src="${IMG[q.a.mid]||''}" alt=""><b>${nA}</b><em>${escH(c.name||'')}</em><b>${nB}</b><img class="r" src="${IMG[q.b.mid]||''}" alt=""></div>`;
+  const big=el.querySelectorAll('.cp-h img'); [q.a.mid,q.b.mid].forEach((m,i)=>{ const p=ciHiLoad(m); if(p) p.then(u=>{ if(u&&big[i].isConnected) big[i].src=u; }); });   // こまかい絵が読めたら差しかえる
+  { const st=el.querySelector('.cp-st'), need=Math.max(1,(nA.length+nB.length)*0.8+(c.name||'').length*1.06); st.style.fontSize=Math.max(9,Math.min(16,(B.w-2*(B.top-4)-34)/need)).toFixed(1)+'px'; }
+  el.className=''; void el.offsetWidth; el.className='on'+(q.owner===1?' foe':'')+(lead?'':' mini'); clearTimeout(_cmbCiT); if(lead){ cmbSpark(el.querySelector('canvas'),B,A,D,lead); SFX.play('fuseCharge'); setTimeout(()=>{ if(_cmbCi===el&&state) SFX.play('hitcrit',q.a.ty); },CMB_LEAD*0.44/sp); }
+  if(ms) cmbMini(ms); }
+function cmbMini(ms){ const el=_cmbCi; if(!el) return; el.classList.add('mini'); clearTimeout(_cmbCiT); _cmbCiT=setTimeout(()=>{ el.className=''; el.innerHTML=''; }, ms); }
+// まん中で ぶつかる力(2つの流れ → 白い光 → 火花)と、ななめの光の さけ目
+function cmbSpark(cv,B,A,D,lead){ const R=Math.min(2,window.devicePixelRatio||1), W=B.w, H=B.h; cv.width=W*R; cv.height=H*R; const x=cv.getContext('2d'), t0=performance.now(), P=[], HIT=0.44, mob=IS_MOBILE; let last=t0, burst=false; const cx=W/2, cy=H*0.5, sl=H*0.1;
+  const glow=(px,py,r,c,a)=>{ if(r<1||a<=0) return; const g=x.createRadialGradient(px,py,0,px,py,r); g.addColorStop(0,`rgba(255,255,255,${a})`); g.addColorStop(0.25,`rgba(${c},${a*0.9})`); g.addColorStop(1,`rgba(${c},0)`); x.fillStyle=g; x.fillRect(px-r,py-r,r*2,r*2); };
+  const step=()=>{ if(!cv.isConnected) return; const now=performance.now(), k=(now-t0)/lead, dt=Math.min(50,now-last)/1000; last=now; x.setTransform(R,0,0,R,0,0); x.clearRect(0,0,W,H); if(k>=1.25) return; x.globalCompositeOperation='lighter';
+    if(k<HIT){ for(let i=0;i<(mob?2:4);i++) for(const sd of [-1,1]) P.push({x:cx+sd*W*(0.25+Math.random()*0.28),y:cy+(Math.random()-0.5)*H*0.8,sd,c:sd<0?A:D,l:0,s:2+Math.random()*4,in:1}); }
+    else if(!burst){ burst=true; P.length=0; for(let i=0;i<(mob?36:64);i++){ const a=Math.random()*6.283, v=(0.4+Math.random()*1.5)*W*0.7; P.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v*0.7,c:i%3?(Math.cos(a)<0?A:D):[255,250,220],l:0,s:3+Math.random()*6}); } }
+    for(let i=P.length-1;i>=0;i--){ const p=P[i]; p.l+=dt*(lead>900?1:1.6); let X=p.x, Y=p.y; if(p.in){ const e=dt*(2+p.l*16); p.x+=(cx-p.x)*Math.min(1,e); p.y+=(cy+Math.sin(p.l*14+p.s)*H*0.1-p.y)*Math.min(1,e); if(Math.abs(p.x-cx)<6){ P.splice(i,1); continue; } } else { p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=1-2.6*dt; p.vy*=1-2.6*dt; if(p.l>0.75){ P.splice(i,1); continue; } } const a=p.in?0.9:1-p.l/0.75; x.strokeStyle=`rgba(${p.c},${a})`; x.lineWidth=p.s*(p.in?0.7:a); x.lineCap='round'; x.beginPath(); x.moveTo(X-(p.x-X)*1.6,Y-(p.y-Y)*1.6); x.lineTo(p.x,p.y); x.stroke(); }
+    const grow=Math.min(1,k/HIT); if(k<HIT){ glow(cx-4,cy,H*0.34*grow,A,0.9*grow); glow(cx+4,cy,H*0.34*grow,D,0.9*grow); } else { const q=Math.min(1,(k-HIT)/0.3); glow(cx,cy,H*(0.5+1.3*q),A,0.9*(1-q)); glow(cx,cy,H*(0.4+1.0*q),D,0.9*(1-q)); x.strokeStyle=`rgba(255,255,255,${0.9*(1-q)})`; x.lineWidth=7*(1-q)+1; x.beginPath(); x.ellipse(cx,cy,W*0.62*q,H*0.8*q,0,0,6.283); x.stroke(); }
+    if(k>0.1){ const al=Math.min(1,(k-0.1)*6), n=9; const pts=[]; for(let i=0;i<=n;i++){ const f=i/n; pts.push([cx+sl*(1-2*f)+(i%n?(Math.random()-0.5)*H*0.07:0),H*f]); } for(const [w,c] of [[9,`rgba(${A},${0.45*al})`],[5,`rgba(${D},${0.6*al})`],[2.2,`rgba(255,255,255,${al})`]]){ x.strokeStyle=c; x.lineWidth=w; x.lineJoin='round'; x.beginPath(); pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.stroke(); } }
+    requestAnimationFrame(step); }; requestAnimationFrame(step); }
 const CMB_TCH_HEX={burn:0xff7a1a, ice:0x8adfff, water:0x3aa8ff, dry:0xffffff, grow:0x5fd05a, gloom:0xa050ff, lava:0xff5010, snow:0xeef5fa, pit:0xd09a50, raise:0xd09a50, clear:0xfff2a0, flat:0xd8ff8a, crack:0x8adfff};
 // 合体攻撃の間、数字・撃破・お知らせを溜めておき、当たる時(q.hitAt=FX.combo が決める)に出す
 function cmbSeq(q){ const seq={q:{}, after:[], left:1, done:false, miss:{}}; for(const h of q.hits) seq.q[h.r+','+h.c]=[]; _seq=seq; Promise.resolve().then(()=>{ if(_seq===seq) _seq=null; }); const st=state;
   const flush=(k)=>{ const a=seq.q[k]; if(!a) return; seq.q[k]=null; for(const f of a){ try{ f(); }catch(e){ console.error(e); } } };
   const finish=()=>{ if(seq.done) return; seq.done=true; if(_seq===seq) _seq=null; const live=state===st&&!!scene; if(live){ q.hits.forEach(h=>animUnitAt(h.r,h.c,'hit',{dx:Math.sign(h.c-q.a.c),dz:Math.sign(h.r-q.a.r),kb:0.42})); for(const k in seq.q) flush(k); for(const f of seq.after.splice(0)){ try{ f(); }catch(e){ console.error(e); } } } for(const u in _hold) if(_hold[u]===seq) delete _hold[u]; if(live) syncUnits(); };
-  return {play(qq){ if(!(qq.hitAt>0)) return finish(); setTimeout(finish, qq.hitAt/SPD()); }}; }
-function cmbFx(c, q){ if(BT.headless) return; LH.from=unitAt(q.a.r,q.a.c)?unitAt(q.a.r,q.a.c).uid:null; LH.ty=q.a.ty; cmbBanner(c,q); BT.fxUntil=performance.now()+1500/SPD(); window._cmbFxLog=(window._cmbFxLog||0)+1;
+  return {play(qq){ if(qq.wait){ qq.ready=()=>this.play(qq); return; } if(!(qq.hitAt>0)) return finish(); setTimeout(finish, qq.hitAt/SPD()); }}; }
+function cmbFx(c, q){ if(BT.headless) return; window._cmbFxLog=(window._cmbFxLog||0)+1; const st0=state, lead=cutinOn()?CMB_LEAD/SPD():0; if(!lead){ cmbBanner(c,q,0); cmbMini(1700/SPD()); return cmbFxGo(c,q); }
+  q.wait=true; _cmbWait=1; BT.fxUntil=performance.now()+lead+1500/SPD(); cmbBanner(c,q,lead); let d=false; const go=()=>{ if(d) return; d=true; if(_cmbGo===go) _cmbGo=null; q.wait=false; _cmbWait=0; if(state===st0&&scene){ if(q.marks) try{ cmbMarks(); }catch(e){} try{ cmbFxGo(c,q); }catch(e){ console.error('cmb go',e); } } cmbMini(Math.max(900/SPD(),BT.fxUntil-performance.now())); if(q.ready) q.ready(); }; _cmbGo=go; setTimeout(go,lead); }   // 押すと すぐ技へ
+function cmbFxGo(c, q){ LH.from=unitAt(q.a.r,q.a.c)?unitAt(q.a.r,q.a.c).uid:null; LH.ty=q.a.ty; BT.fxUntil=performance.now()+1500/SPD();
   if(VIEW&&VIEW.combo){ try{ if(window.MonBattleFX) MonBattleFX.rate=SPD(); const T=VIEW.combo(q); if(T!=null){ BT.fxUntil=Math.max(BT.fxUntil||0,performance.now()+T/SPD()); return; } }catch(e){ console.error('view3d combo',e); } }
   const ca=TYPE_HEX[q.a.ty]||0xffe27a, cb=TYPE_HEX[q.b.ty]||0xffe27a; const st=state;
   if(q.field){ fxBeam(q.a.r,q.a.c,ca,{dur:620}); fxBeam(q.b.r,q.b.c,cb,{dur:620}); for(let i=0;i<3;i++) setTimeout(()=>{ if(state===st&&scene){ fxRing(q.a.r,q.a.c,i%2?cb:ca,{max:9,dur:1100,y:0.06}); } }, i*220/SPD()); (q.tch||[]).filter((x,i)=>i%2===0).slice(0,60).forEach(x=>{ const d=Math.max(Math.abs(x.r-q.a.r),Math.abs(x.c-q.a.c)); setTimeout(()=>{ if(state===st&&scene) fxRing(x.r,x.c,CMB_TCH_HEX[x.k]||0xffffff,{max:0.9,dur:520,y:0.05}); }, (300+d*90)/SPD()); }); addShake(0.3); return; }
@@ -6907,14 +6929,41 @@ const CSS=`
 @keyframes ciFuseA{0%{opacity:1;transform:skewY(7deg) translateX(-40%)}20%{opacity:1;transform:skewY(7deg) translateX(0)}46%{opacity:1;transform:skewY(7deg) translateX(55%) scale(.8)}48%{opacity:0;transform:skewY(7deg) translateX(55%) scale(.8)}100%{opacity:0}}
 @keyframes ciFuseB{0%{opacity:1;transform:skewY(7deg) translateX(40%)}20%{opacity:1;transform:skewY(7deg) translateX(0)}46%{opacity:1;transform:skewY(7deg) translateX(-55%) scale(.8)}48%{opacity:0;transform:skewY(7deg) translateX(-55%) scale(.8)}100%{opacity:0}}
 @media (max-width:520px){ #mb-cutin.k-sp .ciA{margin-left:-46vw;height:100%} #mb-cutin.k-evo .ciA,#mb-cutin.k-evo .ciB,#mb-cutin.k-fuse .ciC{margin-left:-46vw;height:100%} #mb-cutin img{height:100%} #mb-cutin.k-fuse .ciA,#mb-cutin.k-fuse .ciB{height:78%} }
-#mb-cmbci{position:absolute;left:0;right:0;top:16%;z-index:44;display:none;pointer-events:none}
-#mb-cmbci.on{display:block;animation:cmbciIn 1.7s ease-out both}
-@keyframes cmbciIn{0%{opacity:0;transform:scaleY(.2)}9%{opacity:1;transform:scaleY(1)}84%{opacity:1}100%{opacity:0}}
-#mb-cmbci .cb-band{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 10px;background:linear-gradient(90deg,transparent 0%,var(--ca) 16%,#141c3c 42%,#141c3c 58%,var(--cb) 84%,transparent 100%);border-top:2px solid #ffe27a;border-bottom:2px solid #ffe27a}
-#mb-cmbci img{width:min(84px,16vh);height:min(84px,16vh);object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
-#mb-cmbci .cb-b{transform:scaleX(-1)}
-#mb-cmbci .cb-nm{font-weight:900;font-size:clamp(22px,5.2vh,40px);letter-spacing:.08em;color:#fff;letter-spacing:.03em;paint-order:stroke fill;-webkit-text-stroke:.17em #1a1030;text-shadow:0 .08em 0 #1a1030;white-space:nowrap;padding-top:.5em}
-#mb-cmbci.foe .cb-band{border-color:#ff8a70}
+#mb-cmbci{position:absolute;z-index:44;display:none;box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#mb-cmbci.on{display:block}#mb-cmbci.mini{pointer-events:none}
+#mb-cmbci .cp-big{position:absolute;inset:0;overflow:hidden;border-radius:14px;border:2px solid #ffd86b;background:#0a0d18;box-shadow:0 0 0 2px rgba(10,13,24,.8),0 0 26px rgba(255,210,90,.5);box-sizing:border-box;animation:cpBox calc(.2s/var(--sp)) ease-out both}
+#mb-cmbci.foe .cp-big{border-color:#ff5a48;box-shadow:0 0 0 2px rgba(10,13,24,.8),0 0 26px rgba(255,70,50,.55)}
+#mb-cmbci.mini .cp-big{opacity:0;transform:scale(1.04);transition:opacity calc(.2s/var(--sp)),transform calc(.2s/var(--sp));animation:none}
+#mb-cmbci .cp-h{position:absolute;top:0;bottom:0;width:56%;overflow:hidden}
+#mb-cmbci .cp-h.a{left:0;--c:var(--ca);clip-path:polygon(0 0,100% 0,79% 100%,0 100%);animation:cpL calc(.26s/var(--sp)) cubic-bezier(.15,.9,.3,1) both}
+#mb-cmbci .cp-h.b{right:0;--c:var(--cb);clip-path:polygon(21% 0,100% 0,100% 100%,0 100%);animation:cpR calc(.26s/var(--sp)) cubic-bezier(.15,.9,.3,1) both}
+#mb-cmbci .cp-h{background:radial-gradient(ellipse at 50% 55%,rgba(var(--c),1) 0%,rgba(var(--c),.72) 40%,rgba(10,13,30,.96) 100%)}
+#mb-cmbci .cp-ln{position:absolute;inset:-20%;background:repeating-linear-gradient(96deg,rgba(255,255,255,0) 0 16px,rgba(255,255,255,.26) 16px 18px,rgba(255,255,255,0) 18px 41px);background-size:200% 100%;animation:cpLn .5s linear infinite}
+#mb-cmbci .cp-h.b .cp-ln{animation-direction:reverse}
+#mb-cmbci .cp-au{position:absolute;left:50%;top:54%;width:86%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.85),rgba(var(--c),.55) 42%,rgba(var(--c),0) 70%)}
+#mb-cmbci .cp-h img{position:absolute;bottom:3%;height:88%;width:84%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.55))}
+#mb-cmbci .cp-h.a img{left:2%;transform:scaleX(-1);animation:cpImA calc(1.25s/var(--sp)) ease-in-out both}
+#mb-cmbci .cp-h.b img{right:2%;animation:cpImB calc(1.25s/var(--sp)) ease-in-out both}
+#mb-cmbci .cp-h b{position:absolute;top:5px;padding:.1em .5em .16em;font-weight:900;line-height:1.2;color:#fff;white-space:nowrap;background:rgba(10,13,28,.82);border-radius:7px;box-shadow:inset 0 0 0 1.5px rgba(var(--c),1)}
+#mb-cmbci .cp-h.a b{left:6px}#mb-cmbci .cp-h.b b{right:6px}
+#mb-cmbci canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#mb-cmbci .cp-nm{position:absolute;left:0;right:0;bottom:5px;text-align:center;animation:cpNm calc(.3s/var(--sp)) calc(.56s/var(--sp)) cubic-bezier(.2,1.6,.4,1) both;white-space:nowrap}
+#mb-cmbci .cp-nm span{display:inline-block;padding:.06em .9em .1em;border-radius:99px;font-weight:900;font-size:12px;letter-spacing:.16em;text-indent:.16em;color:#2a1804;background:linear-gradient(180deg,#fff2b8,#ffc93c)}
+#mb-cmbci.foe .cp-nm span{color:#fff;background:linear-gradient(180deg,#ff8a70,#d83424)}
+#mb-cmbci .cp-nm em{display:block;font-style:normal;font-weight:900;line-height:1.25;color:#fff;letter-spacing:.02em;paint-order:stroke fill;-webkit-text-stroke:.2em #14102c;text-shadow:0 .08em 0 #14102c,0 0 .5em #ffd86b}
+#mb-cmbci .cp-nm rt{font-size:.4em;-webkit-text-stroke:.3em #14102c}
+#mb-cmbci .cp-st{position:absolute;left:0;right:0;top:0;height:var(--tp);display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px;box-sizing:border-box;opacity:0;border-radius:10px;border:2px solid #ffd86b;background:linear-gradient(90deg,rgba(var(--ca),.95),#141a34 38%,#141a34 62%,rgba(var(--cb),.95));white-space:nowrap;overflow:hidden}
+#mb-cmbci.foe .cp-st{border-color:#ff5a48}
+#mb-cmbci.mini .cp-st{opacity:1;transition:opacity calc(.18s/var(--sp))}
+#mb-cmbci .cp-st img{height:calc(100% - 2px);aspect-ratio:1;object-fit:contain;transform:scaleX(-1)}#mb-cmbci .cp-st img.r{transform:none}
+#mb-cmbci .cp-st b{font-size:.8em;font-weight:800;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
+#mb-cmbci .cp-st em{flex:1;text-align:center;font-style:normal;font-weight:900;color:#ffe9a0;text-shadow:0 1px 2px #000}
+@keyframes cpBox{from{opacity:0;transform:scaleY(.3)}to{opacity:1;transform:none}}
+@keyframes cpL{from{transform:translateX(-105%)}to{transform:none}}@keyframes cpR{from{transform:translateX(105%)}to{transform:none}}
+@keyframes cpLn{from{background-position:0 0}to{background-position:82px 0}}
+@keyframes cpImA{0%{transform:translateX(-60%) scaleX(-1)}20%{transform:none;transform:scaleX(-1)}36%{transform:translateX(-7%) scaleX(-1)}45%{transform:translateX(13%) scale(-1.12,1.12)}60%{transform:scale(-1.04,1.04)}100%{transform:scale(-1.1,1.1)}}
+@keyframes cpImB{0%{transform:translateX(60%)}20%{transform:none}36%{transform:translateX(7%)}45%{transform:translateX(-13%) scale(1.12)}60%{transform:scale(1.04)}100%{transform:scale(1.1)}}
+@keyframes cpNm{from{opacity:0;transform:scale(2)}to{opacity:1;transform:none}}
 #mb-actions .bt.cbb.off{opacity:.55;filter:grayscale(.7)}
 #mb-cutin.k-combo .ciBand{background:linear-gradient(100deg,var(--c2) 0%,#b8860b 30%,#ffe27a 50%,#b8860b 70%,var(--c2) 100%)}
 #mb-cutin.k-combo .ciA{opacity:1;left:-4%;height:96%;animation:ciInL .34s cubic-bezier(.2,.9,.3,1.1) both}
@@ -7642,6 +7691,7 @@ const API={ init, startBattle, get view3dOn(){ return !!VIEW; }, get viewIn(){ r
     selCells(){ return sel?{move:((selMoves&&selMoves.move)||[]).filter(p=>!(p[0]===sel.r&&p[1]===sel.c)), fuse:(selMoves&&selMoves.fuse)||[]}:null; },   // 2026-10-30 確認用: 選んだ子の動ける・融合のマス
     selInfo(){ return sel?{uid:sel.uid, mode:selMode, move:selMove&&selMove.id, name:mvName(selMove), range:selMove&&moveRange(sel,selMove), aim:selAim, targets:(selAtks||[]).map(e=>[e.r,e.c])}:null; }, get BT(){ return BT; }, sprites, M3D, aiSide:(o)=>{ aiSide(o); return state.phase; }, endTurn:()=>endTurn(), killLeader(o){ const L=leaderOf(o); if(!L) return false; L.hp=0; killUnit(L); afterAction(); return state.phase; },
     gauge(uid,v){ const u=state.units[uid]; if(u&&v!=null){ u.g=v; syncUnits(); updateUI(); } return u?u.g:null; }, put(uid,r,c){ const u=state.units[uid]; if(!u||unitAt(r,c)) return false; state.board[u.r][u.c]=null; u.r=r; u.c=c; state.board[r][c]=u.uid; syncUnits(); return true; },
+    fuseT(a,b){ const u=state.units[a], v=state.units[b]; return tryFusion(u,v,v.r,v.c); },   /* 確認用 */
     evolve(uid){ const u=state.units[uid]; return u?evolveUnit(u,true):false; }, combo(uid,cid,tuid,aim){ const u=state.units[uid]; const L=u?comboReady(u):[]; const it=L.find(x=>!cid||x.c.id===cid); if(!it) return {ready:L.map(x=>x.c.id), why:u?pairsOf(u.mid).filter(c=>!cid||c.id===cid).map(c=>[c.id,cmbWhy(u,c)]):null}; if(it.c.field) return doFieldCombo(u,it.c); const t=tuid!=null?state.units[tuid]:(comboBestT(u,it.c,it.p)||{}).t; return t?doPairCombo(u,it.c,t,aim||null):null; }, pairs(){ return PAIRS; }, cmbWhy(uid,cid){ const u=state.units[uid], c=PAIRS.find(x=>x.id===cid); return (u&&c)?cmbWhy(u,c):undefined; }, cmbCells(uid,cid,tuid){ const u=state.units[uid], c=PAIRS.find(x=>x.id===cid), t=state.units[tuid]; const p=u&&c?cmbPartner(u,c):null; return (p&&t)?cmbCells(c,u,p,t):null; }, setTerr(r,c,t){ gimSetTerr(r,c,t); }, cmbDmg(uid,cid,tuid){ const u=state.units[uid], c=PAIRS.find(x=>x.id===cid), t=state.units[tuid]; const p=u&&c?cmbPartner(u,c):null; if(!p||!t) return null; const ctx=cmbCtx(u,c,p,t); return {d:cmbDmg(ctx,t), picks:ctx.team.map(m=>Math.round(comboPick(m,t,c).d)), maxhp:t.maxhp, hits:ctx.hits.length}; }, place(uid,r,c){ const u=state.units[uid]; return u?cmbPlace(u,r,c):false; }, addUnit(o,mid,r,c,lv){ if(unitAt(r,c)) return null; const u=addUnit(o,+mid,r,c); unitMul(u, lvRank(lv||30), 1, 1); u.lv=lv||30; if(state.spd){ u.sdone=false; u.wait=true; } syncUnits(); return u.uid; }, kill(uid){ const u=state.units[uid]; if(u){ u.hp=0; killUnit(u); syncUnits(); } }, cmbMarks(){ cmbMarks(); return _cmbG?_cmbG.children.length:0; },   /* 2026-12-21 確認用: 合体攻撃を撃つ */
     ptag(a,b,id){ const A=state.units[a], B=state.units[b], mv=MV2[id]; if(!A||!B||!mv) return null; const p=previewTag(A,B,mv); return p?{text:p.text.replace(/<[^>]*>/g,''), kind:p.kind}:{text:'',kind:''}; },   // 2026-10-30 確認用: 当てる前の印(弱点・いまひとつ)
     moves(uid){ const u=state.units[uid]; return u?movesV2(u).map(m=>({id:m.id,name:mvName(m),type:m.type,role:m.role,target:m.target,range:moveRange(u,m),shape:m.shape})):[]; },   // 2026-10-29 確認用: 技を指定して撃つ

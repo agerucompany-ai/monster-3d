@@ -2879,11 +2879,11 @@ function wildBanned(id){ id=+id; const back={}; for(const k in MEVO){ if(MEVO[k]
 let ENC=null, encCool=0, ENC_AT=null;   /* 2026-12-14 プレイ係「丘で2mの間に4回続けて出会う・場面のすぐあとに出る」: 勝負のあと12秒・前に出会った所から10m歩くまで・場面のあと8秒は野生に出会わない */
 function encFar(){ return !ENC_AT||ENC_AT.map!==MAP||Math.hypot(HERO.x-ENC_AT.x,HERO.z-ENC_AT.z)>3; }   /* 2026-12-22 オーナー「野生と一回戦ったあと、近くにいた他の野生と戦えない」: 18m→3m・勝負のあと20秒→4秒 */   /* 2026-12-16 プレイ係「おばあさんの家から橋まで3回続けて出会う」: 10m→18m・勝負のあと12秒→20秒 */
 function loadScript(src){ return new Promise((res,rej)=>{ const e=document.createElement('script'); e.src=src; e.onload=res; e.onerror=rej; document.head.appendChild(e); }); }
-let FXJS_P=null; function fxJsLoad(){ return FXJS_P||(FXJS_P=loadScript('../battle3d/fx.js?v=20261227x').catch(()=>{ FXJS_P=null; })); }   /* 2026-12-23 演出 fx.js は 2Dの盤でも読む(ファイアレクスの隕石の登場の場面を 2Dの盤にも出す)。読めなくても勝負は始まる */
+let FXJS_P=null; function fxJsLoad(){ return FXJS_P||(FXJS_P=loadScript('../battle3d/fx.js?v=20270101a').catch(()=>{ FXJS_P=null; })); }   /* 2026-12-23 演出 fx.js は 2Dの盤でも読む(ファイアレクスの隕石の登場の場面を 2Dの盤にも出す)。読めなくても勝負は始まる */
 let B3D_P=null, B3D_FX=null;   // 3Dの勝負の部品(表 places.js は最初の勝負で・演出と場 fx.js/arena.js は3Dの勝負が初めて要る時に読む)
 async function b3dPick(opt){ if(opt.special) return null; if(!B3D_P) B3D_P=loadScript('../battle3d/places.js?v=20261223q').catch(()=>null); await B3D_P; if(!window.B3D) return null;
   let zn=''; try{ zn=zoneAt(HERO.x,HERO.z)||''; }catch(err){} const v3=B3D.pick(MAP, zn, {theme:opt.terrainTheme, time:opt.tod||(TODN==='ash'?'evening':TODN), arena:opt.b3dArena}); if(!v3) return null;
-  if(!B3D_FX) B3D_FX=fxJsLoad().then(()=>{ if(!window.MonBattleFX) throw 0; loadScript('../battle3d/moves_kit.js?v=20261223cb').then(()=>loadScript('../battle3d/moves.js?v=20261224c')).then(()=>loadScript('../battle3d/moves_sig.js?v=20261227x')).then(()=>loadScript('../battle3d/moves_combo.js?v=20261224a')).then(()=>{ try{ MonBattleFX.mk&&MonBattleFX.kit.ready&&MonBattleFX.mk.warm(); }catch(e){} }).catch(()=>{});   /* 2026-12-23 技ごとの演出(171本)と 合体攻撃30本(moves_combo.js)。読めなければ 前の演出のまま */ return loadScript('../battle3d/arena.js?v=20261229e'); }); if(v3.real&&!window.B3DReal) await Promise.all([loadScript('../battle3d/kit.js?v=20261223q'),loadScript('../battle3d/real.js?v=20261224f')]).catch(()=>{}); try{ await B3D_FX; }catch(err){ B3D_FX=null; return null; } return window.MonBattleView?v3:null; }
+  if(!B3D_FX) B3D_FX=fxJsLoad().then(()=>{ if(!window.MonBattleFX) throw 0; loadScript('../battle3d/moves_kit.js?v=20261223cb').then(()=>loadScript('../battle3d/moves.js?v=20261224c')).then(()=>loadScript('../battle3d/moves_sig.js?v=20261227x')).then(()=>loadScript('../battle3d/moves_combo.js?v=20261224a')).then(()=>{ try{ MonBattleFX.mk&&MonBattleFX.kit.ready&&MonBattleFX.mk.warm(); }catch(e){} }).catch(()=>{});   /* 2026-12-23 技ごとの演出(171本)と 合体攻撃30本(moves_combo.js)。読めなければ 前の演出のまま */ return loadScript('../battle3d/arena.js?v=20270101a'); }); if(v3.real&&!window.B3DReal) await Promise.all([loadScript('../battle3d/kit.js?v=20261223q'),loadScript('../battle3d/real.js?v=20261224f')]).catch(()=>{}); try{ await B3D_FX; }catch(err){ B3D_FX=null; return null; } return window.MonBattleView?v3:null; }
 function placeAt(x,z){ if(TER.streamQ(x,z)[0]<8) return 'stream'; if(TER.coastD(x,z)<14) return 'seaside'; for(const e of D.grass.tall){ if(inEll(x,z,[e[0],e[1],e[2]+2,e[3]+2])<1) return 'meadow'; } if(x>-34&&x<46&&z>23&&z<50) return 'olive'; return 'meadow'; }
 function inTown(x,z){ if(!D) return true; if(D.quiet) return D.quiet.some(r=>x>r[0]&&x<r[2]&&z>r[1]&&z<r[3]); return !D.nature; }   // 街のマップは全部が静域。quiet(矩形の列)があればその中だけ静域(アテネ・クレタ 2026-10-25)
 // 2026-11-18 オーナー「進まない・バトルでまた動かなくなった」: 物語の段の合間(grRun)・調べる場所・演出(進化/仲間/融合)・物語の行き先に着いた所では勝負を始めない(物語と勝負が重なって止まっていた)
@@ -2897,7 +2897,7 @@ async function startEncounter(e){ ENC=e; BGM.bt=bgmBattleTrack(e); BGM.res=false
   if(e.n){ HERO.yaw=Math.atan2(e.n.x-HERO.x,e.n.z-HERO.z); e.n.yaw=Math.atan2(HERO.x-e.n.x,HERO.z-e.n.z); talkTo(e.n,e.n.o.n+'が勝負をしかけてきた！'); { const sc0=grTrainerScene(e.n); if(sc0&&SC[sc0]&&!(SAVE&&SAVE.flags['seen_'+sc0])){ await sleep(500); bangEl.style.display='none'; talkClose(); await grScene(sc0,e.n); if(SAVE) SAVE.flags['seen_'+sc0]=1; } } }
   if(e.m) toast(e.m.o.toast?e.m.o.toast:e.m.swim?(e.m.o.fuse?'湖のぬし・'+monName(e.m.o.id)+'が、水の中から現れた！':monName(e.m.o.id)+'が、岸に寄ってきた！'):e.m.o.ancient?'古代テリオン・'+monName(e.m.o.id)+'が、こちらを見た！':(e.m.o.boss?monName(e.m.o.id)+'が、嵐の中から現れた！':'野生の'+monName(e.m.o.id)+'が飛び出してきた！'));
   if(e.m&&e.m.o.scene&&SC[e.m.o.scene]&&!(SAVE&&SAVE.flags['seen_'+e.m.o.scene])){ await sleep(500); bangEl.style.display='none'; await storyField(e.m.o.scene); if(SAVE) SAVE.flags['seen_'+e.m.o.scene]=1; }   // 古代テリオン(守り)・ボスに会う場面
-  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261231b');
+  const load=window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20270101a');
   await new Promise(r=>setTimeout(r,e.n?1300:700)); bangEl.style.display='none'; talkClose();
   flashEl.style.opacity=1; await load; await new Promise(r=>setTimeout(r,350));
   PAUSED=true; flashEl.style.opacity=0; const place=placeAt(HERO.x,HERO.z); STATS.battles=(STATS.battles||0)+1;
@@ -3263,7 +3263,7 @@ const BRIEF_NO={};   // 野生のいない土地(村)
 const briefRegion=id=>MAPC[id]?Promise.resolve(MAPC[id]):fetch('regions_t/'+id+'.json?v='+REG_VER).then(r=>r.json()).then(j=>(MAPC[id]=j));
 const briefHas=R=>!!(R&&(R.wild||[]).some(w=>!w.ancient&&!w.boss));
 const briefArc=id=>id.startsWith('cn_')?'china':id.startsWith('eg_')?'egypt':id.startsWith('nr_')?'norse':'greece';
-async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20261231b'); await MONS_P; return window.MonBattle; }
+async function briefLib(){ if(!window.MonBattle) await loadScript('../battle/battle.js?v=20270101a'); await MONS_P; return window.MonBattle; }
 const BRIEF_TK=['plain','forest','wasteland','sea','water','ruins','lava','snow','gloom'];
 function briefBoards(R){ const B=R.battle, out=[]; const add=(tt,a)=>{ if(!tt||typeof tt!=='string') return; let o=out.find(x=>x.tt===tt); if(!o){ o={tt,areas:[]}; out.push(o); } if(a&&!o.areas.includes(a)) o.areas.push(a); };
   if(!B){ add('meadow'); add('olive'); if(R.terrain&&(R.terrain.streams||[]).length) add('stream','川ぞい'); if(R.terrain&&(R.terrain.coast||[]).length) add('seaside','海ぞい'); return out; }   // 盤の指定が無いマップ(オリーブの丘)は placeAt と同じ(草原・オリーブ畑・小川・海辺)
@@ -5710,39 +5710,39 @@ sc(2,2,OA,'泥の岸',{obj:'地図を見て、シダの原を進む'});
 sc(2,3,OA,['浅い沼','向こう岸'],{obj:'その先の、大きな沼へ'});
 // 第3話 雲の上の首
 sc(3,1,OA); bt(3,2,OA); sc(3,3,OA);
-go(4,'g',OA,PL,'in_oasis',{obj:'一晩で着く、骨の道へ'});
+go(4,'g',OA,PL,'in_oasis',{obj:'王の谷へつづく、骨の道へ'});
 // 第4話 音を立てるな
-sc(4,1,PL,'骨の道',{obj:'骨の道を進む'}); bt(4,2,PL,{tod:'morning'}); sc(4,3,PL);
+sc(4,1,PL,'骨の道',{obj:'骨の道を進む'}); bt(4,2,PL,{tod:'night'}); sc(4,3,PL);
 // 第5話 谷の空中戦
-sc(5,1,PL,'群れの頭の岩',{nm:'赤い谷のつり橋',obj:'赤い谷の、つり橋へ'}); bt(5,2,PL,{tod:'noon'}); sc(5,3,PL); sc(5,4,PL,'上流の森への道',{nm:'上流の森',obj:'上流の森へ'});
-go(6,'g',PL,DW,'in_plateau',{obj:'王さまの山をさがして、深い森へ'});
+sc(5,1,PL,'群れの頭の岩',{nm:'赤い谷のつり橋',obj:'赤い谷の、つり橋へ'}); bt(5,2,PL,{tod:'morning'}); sc(5,3,PL); sc(5,4,PL,'上流の森への道',{nm:'上流の森',obj:'上流の森へ'});
+go(6,'g',PL,DW,'in_plateau',{obj:'王の谷をめざして、深い森へ'});
 // 第6話 はぐれた小さな恐竜
-sc(6,1,DW,'森の奥',{obj:'森の奥へ'}); bt(6,2,DW,{tod:'morning'}); sc(6,3,DW);
-go(7,'g',DW,TH,'in_deepwood',{obj:'ティラチについて、王さまの山へ'});
+sc(6,1,DW,'森の奥',{obj:'森の奥へ'}); bt(6,2,DW,{tod:'evening'}); sc(6,3,DW);
+go(7,'g',DW,TH,'in_deepwood',{obj:'雷の岩場をこえて、王の谷へ'});
 // 第7話 三つ数えろ
-sc(7,1,TH,'岩場の入口',{nm:'雷の岩場',obj:'雷の岩場の奥へ'}); bt(7,2,TH,{tod:'morning'}); sc(7,3,TH,'*',{post:()=>cnJoin(1040)});   // 7話の終わりに ギラクワ(1040)が仲間に入る
+sc(7,1,TH,'岩場の入口',{nm:'雷の岩場',obj:'雷の岩場の奥へ'}); bt(7,2,TH,{tod:'noon'}); sc(7,3,TH,'*',{post:()=>cnJoin(1040)});   // 7話の終わりに ギラクワ(1040)が仲間に入る
 go(8,'g',TH,FO,'in_lake',{obj:'恐竜の王に会いに、谷へ'});
 // 第8話 王の谷
-sc(8,1,FO,'群れの広場',{nm:'王の谷',obj:'王の谷のまん中へ'}); bt(8,2,FO,{tod:'evening'}); sc(8,3,FO); sc(8,4,FO);
+sc(8,1,FO,'群れの広場',{nm:'王の谷',obj:'王の谷のまん中へ'}); bt(8,2,FO,{tod:'noon'}); sc(8,3,FO); sc(8,4,FO);
 go(9,'g',FO,FR,'in_fossil',{obj:'門がもたない。急いで四川へ'});
 // 第9話 動く山
 sc(9,1,FR,'守りの柵',{nm:'剣門関',obj:'剣門関の門へ'}); bt(9,2,FR); sc(9,3,FR); sc(9,4,FR,'谷の広場',{nm:'石の橋',obj:'石の橋へ'}); sc(9,5,FR);
 // 第10話 世界一の男
-sc(10,1,FR); sc(10,2,FR,'川の岩',{obj:'川の中の岩へ'}); sc(10,3,FR); sc(10,4,FR); sc(10,5,FR);
+sc(10,1,FR); sc(10,2,FR,'川の岩',{obj:'山のふもとの、陣地の明かりへ'}); sc(10,3,FR); sc(10,4,FR); sc(10,5,FR);
 go(11,'g',FR,BA,'in_front',{obj:'動く山の、止め方をさがす'});
 // 第11話 一人じゃ勝てない
-sc(11,1,BA); sc(11,2,BA,'棚田',{obj:'棚田へ'}); sc(11,3,BA,'かまきり拳の道場',{nm:'棚田の上の小屋',obj:'棚田の上の小屋へ'}); sc(11,4,BA,'動く山の通った道',{obj:'動く山の通った道へ'}); sc(11,5,BA); sc(11,6,BA);
+sc(11,1,BA); sc(11,2,BA,'棚田',{obj:'棚田へ'}); sc(11,3,BA,'かまきり拳の道場',{nm:'棚田の上の小屋',obj:'せまい谷の川へ'}); sc(11,4,BA,'動く山の通った道',{obj:'村の広場へもどる'}); sc(11,5,BA); sc(11,6,BA);
 go(12,'g',BA,FR,'in_bamboo',{obj:'せまい谷で、待ちぶせする'});
 // 第12話 せまい谷
 sc(12,1,FR,'谷の広場',{nm:'せまい谷',obj:'せまい谷へ'}); bt(12,2,FR); sc(12,3,FR,'守りの柵',{nm:'谷のおく',obj:'谷のおくへ'}); sc(12,4,FR); sc(12,5,FR); sc(12,6,FR);
 go(13,'g',FR,VO,'in_thunder',{via:[FO,LK,TH],obj:'森の火を止めに、火山へ'});
 // 第13話 こげた翼
-sc(13,1,'cn_volcano','溶岩の池',{nm:'火山の山道',obj:'火山の山道をのぼる'}); bt(13,2,'cn_volcano',{tod:'night'}); sc(13,3,'cn_volcano');   // 第13話 こげた翼
+sc(13,1,'cn_volcano','溶岩の池',{nm:'火山の山道',obj:'火山の山道をのぼる'}); bt(13,2,'cn_volcano',{tod:'noon'}); sc(13,3,'cn_volcano');   // 第13話 こげた翼
 // 第14話 ほら穴の足音
 sc(14,1,'cn_volcano','火口',{nm:'火山のほら穴',obj:'火山のほら穴へ'}); bt(14,2,'cn_volcano'); sc(14,3,'cn_volcano');   // 第14話 ほら穴の足音(負けて進む。勝った時の場面 2w は無し=いつも 2l)
 // 第15話 足を止めろ
 sc(15,1,'cn_volcano'); bt(15,2,'cn_volcano'); fn(15,'j','cn_volcano',async()=>{ cnJoin(1063); }); sc(15,3,'cn_volcano','ふもとの森',{obj:'ふもとの森へ'}); sc(15,4,'cn_volcano');   // 第15話 足を止めろ。勝ったあと ヨルフクが仲間に
-go(16,'g',VO,CA,'in_gorges',{via:[GO],obj:'上海から来た船を見に、成都へ'});
+go(16,'g',VO,CA,'in_gorges',{via:[GO],obj:'江南の人の話を聞きに、成都の城へ'});
 // 第16話 成都の城
 sc(16,1,'cn_capital'); sc(16,2,'cn_capital','宮殿',{obj:'城の庭へ'});   // 第16話 成都の城(広場の話のあと、歩いて城の庭へ)
 pz(16,'q1','cn_capital',{near:[6,-28.4,1.5],obj:'庭のおくの、石の門へ'});   // 虎の顔のどこかを押す(手がかり=赤い水が 一か所だけ 吸いこまれる)。ちがう所を押すと石がとじて、庭の手前へ戻される
@@ -5766,7 +5766,7 @@ sc(18,7,'cn_gates','石の虎の広間'); sc(18,4,'cn_gates','石の虎の広間
 bt(18,6,'cn_gates',{at:'石の虎の広間'});   // 石の虎=ビャクガが目をあけて、ためす。勝つと融合を覚える
 sc(18,8,'cn_gates','石の虎の広間'); fn(18,'j','cn_gates',async()=>{ cnJoin(2083); },{at:'石の虎の広間'}); sc(18,5,'cn_gates','石の虎の広間');
 go(18,'g9','cn_gates','cn_capital','from_gates',{auto:1});   // 滝から外へ(成都の城の庭にもどる)
-go(19,'g',CA,BA,'in_front',{via:[FR],obj:'次の守り神の相談に、四川の村へ'});
+go(19,'g',CA,BA,'in_front',{via:[FR],obj:'旅のしたくをしに、四川の村へ'});
 // 第19話 ロア
 sc(19,1,BA,'村の広場',{nm:'四川の村',obj:'四川の村の広場へ'}); sc(19,2,BA,'草の原',{obj:'草の原へ'}); sc(19,3,BA); fn(19,'j',BA,async()=>{ cnJoin(1073); }); sc(19,4,BA);   // 第19話 ロア。ロアが仲間に(ピリポンもヤマトがあずかる)
 go(20,'g0',BA,'cn_genbu','station',{auto:1});
@@ -5775,7 +5775,7 @@ sc(20,1,'cn_genbu'); sc(20,8,'cn_genbu','氷の湖のほとり',{nm:'氷の湖',
 pz(20,'q1','cn_genbu',{at:'一つ目の門',nm:'黒い石の門',obj:'しまった黒い石の門を、しらべる'});   // 三×三の石を自分で置く(二と九だけ置いてある)。そろうと こうらが平らになって門が上がる(門の とびらが開く=cn_story.js「北の城」)
 sc(20,4,'cn_genbu'); sc(20,5,'cn_genbu','火のある部屋',{obj:'開いた門の おくへ'}); sc(20,6,'cn_genbu','星の床',{nm:'二つ目の門',obj:'通路をぬけて、おくの門へ'}); bt(20,9,'cn_genbu',{nocast:1}); sc(20,10,'cn_genbu'); sc(20,7,'cn_genbu','火のある部屋',{obj:'火のある部屋で、休む'});
 // 第21話 六つの星
-sc(21,8,'cn_genbu','星の床',{nm:'二つ目の門',obj:'ほる機械が来る前に、二つ目の門へ'}); bt(21,10,'cn_genbu'); sc(21,1,'cn_genbu');   // 第21話 六つの星
+sc(21,8,'cn_genbu','星の床',{nm:'二つ目の門',obj:'城の門の前で、北の軍を止める'}); bt(21,10,'cn_genbu'); sc(21,1,'cn_genbu');   // 第21話 六つの星
 pz(21,'q1','cn_genbu');   // 南の空の星をつないで ひしゃくを作る
 sc(21,2,'cn_genbu');
 pz(21,'q2','cn_genbu');   // 星の石を空と同じ ならびでふむ。六つ目は二つの石を同時に(とけると 亀と蛇の門が開く)
@@ -5788,13 +5788,13 @@ go(22,'g',BA,KU,'in_front',{obj:'だれも通らない、雪の山をこえる'}
 sc(22,1,KU,'北辰便の倉',{nm:'雪の山',obj:'雪の山をのぼる'}); bt(22,2,KU); sc(22,3,KU,'氷河',{nm:'雪のとうげ',obj:'雪のとうげへ'});
 // 第23話 風のうら
 sc(23,1,KU,'ふぶきの谷',{obj:'ふぶきの谷へ'}); bt(23,2,KU); sc(23,3,KU,'谷の出口',{obj:'谷の出口へ'}); sc(23,4,KU);
-go(24,'g',KU,SE,'in_outer',{via:[PIL,PS,GO,OU],obj:'南へ行く船をかりに、江南の町、上海へ'});
+go(24,'g',KU,SE,'in_outer',{via:[PIL,PS,GO,OU],obj:'四川を助けてもらいに、江南の町、上海へ'});
 // 第24話 口の大きな川
-sc(24,1,SE,'港の防波堤',{obj:'港の防波堤へ'}); bt(24,2,SE,{tod:'noon'}); sc(24,3,SE,'こわれたさんばし',{obj:'こわれたさんばしへ'});
+sc(24,1,SE,'港の防波堤',{obj:'港の防波堤へ'}); bt(24,2,SE,{tod:'morning'}); sc(24,3,SE,'こわれたさんばし',{obj:'こわれたさんばしへ'});
 // 第25話 空の歌
 sc(25,1,SE); sc(25,3,SE); pz(25,'q1',SE); sc(25,4,SE); sc(25,5,SE); bt(25,2,SE); sc(25,6,SE);
 // 第26話 船のいない海
-sc(26,1,SE,'沖の船',{obj:'沖の船へ'}); bt(26,2,SE); sc(26,3,SE);
+sc(26,1,SE,'沖の船',{obj:'水門を開けてもらいに、港へ'}); bt(26,2,SE); sc(26,3,SE);
 go(27,'g',SE,KA,'in_factory',{via:[FA],obj:'海は通れない。砂の道で、南の城へ'});
 // 第27話 二回動く耳
 sc(27,1,KA,'砂の道',{obj:'南へ、砂の道を行く'}); sc(27,3,KA,'がけのかげ',{obj:'がけのかげへ'}); sc(27,4,KA,'砂の道',{obj:'もう一度、砂の道へ'}); bt(27,2,KA); sc(27,5,KA,'*',{post:()=>cnJoin(2085)});
@@ -5816,10 +5816,10 @@ sc(32,1,BY,'ろう屋の門',{obj:'ろう屋の門へ'}); bt(32,2,BY); sc(32,3,B
 sc(33,1,BY); bt(33,2,BY); sc(33,3,BY); pz(33,'q1',BY); sc(33,4,BY); sc(33,5,BY);   // ask の番号は0から数えて2(cnAsk の返す値)
 go(34,'g',BY,NO,'in_baiyun',{obj:'龍を起こすのを止めに、都へ'});
 // 第34話 砂の海
-sc(34,1,NO,'干からびた川',{nm:'平原',obj:'平原を南へ'}); bt(34,2,NO); sc(34,3,NO); sc(34,4,NO);
+sc(34,1,NO,'干からびた川',{nm:'平原',obj:'砂の平原をぬけて、都へ'}); bt(34,2,NO); sc(34,3,NO); sc(34,4,NO);
 go(35,'g',NO,FL,'in_baiyun',{via:[BY],obj:'からっぽの町を守りに、川口へもどる'});
 // 第35話 持ち上がる海
-sc(35,1,FL,'冷たい水の船着き場',{nm:'川口の町',obj:'川口の町へ'}); bt(35,2,FL,{tod:'morning'}); sc(35,3,FL);
+sc(35,1,FL,'冷たい水の船着き場',{nm:'川口の町',obj:'川口の町へ'}); bt(35,2,FL,{tod:'evening'}); sc(35,3,FL);
 // 第36話 つないだ船
 sc(36,1,FL); pz(36,'q1',FL); sc(36,3,FL); bt(36,2,FL,{tod:'morning'}); sc(36,4,FL);   // 並びに注意: 暗号と夜の場面(3)が勝負(2)より先
 // 第37話 かさの人
@@ -6282,7 +6282,7 @@ function cnInit(){ for(const k in CN_SC) for(const L of CN_SC[k]) if(L&&L.w==nul
   const _wo=warpOpen; warpOpen=async function(){ await _wo(); const el=$('wpList'); if(!el||!$('warp').classList.contains('on')) return;
     const h=document.createElement('h3'); h.textContent='中国編40話(物語)'; el.appendChild(h); const g=document.createElement('div'); g.className='wg'; el.appendChild(g);
     for(let ep=1;ep<=40;ep++){ const b=document.createElement('button'); b.textContent='第'+ep+'話'; b.onclick=()=>{ cnJump(ep).catch(e=>console.error(e)); }; g.appendChild(b); } };
-  window.CN_DBG={ viewq:()=>camQ(), townRobo:cnTownRobo, town:()=>CN_TOWN, jumpGr:grJump, power:cnPower, goMap:(m,a)=>goMap(m,a||(cnCur()&&cnCur().toAt)), cast:()=>({key:CN_CAST.key,L:CN_CAST.L.map(a=>({id:a.id||a.man||'robo',x:a.x,z:a.z,no:a.no||0,in:!!(a.g||(a.m&&a.m.inst)||(a.n&&a.n.rig))}))}), simOpt:(k,ri)=>{ const F0=CN_F[k], s=CN_STEPS.find(x=>x.F===F0), F=(F0.rounds||[F0])[ri||0]; let e, enemy; if(F.anc){ const o={id:F.anc.mid, ancient:1, tier:F.anc.tier, lv:F.lv, h:1.6, size:9}; e={type:'wild', m:{o,stub:1}, gr:{s,F}, cn:s}; enemy={party:[{mid:o.id,lv:F.lv,fixed:true}], ancient:{tier:o.tier,minions:[]}}; } else { e={type:'trainer', n:{o:{n:F.foe.n}}, gr:{s,F}, cn:s}; enemy={name:F.foe.n, party:F.foe.party.map(x=>Object.assign({lv:F.lv},x))}; } const opt={kind:F.anc?'ancient':'trainer', size:9, terrainTheme:'plain', backdrop:'olive', player:{items:{}}, enemy}; Progress.prepare(opt,{area:MAP}); opt.fusionUnlocked=true; grBattleOpt(e,opt); return opt; }, loadBt:()=>window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20261231b'),   /* 確かめ用(shots/_tool/sim5.py): 表の勝負の opt を組むだけ(AI同士のシム用) */ cur:()=>{ const s=cnCur(); return s&&{id:s.id,ep:s.ep,map:s.map,at:s.at,kind:s.kind,must:s.F?s.F.must:null,to:s.to,near:s.near,ride:s.ride,auto:s.auto}; }, goal:()=>{ const t=cnTarget(), s=cnCur(); return t&&Object.assign({hop:s&&s.kind==='go'?cnNextHop(MAP,s.to):null},t); }, route:cnRoute, rideHere:()=>{ const s=cnRideStep(); return !!(s&&cnRideHere(s)); }, steps:CN_STEPS, run:()=>cnRun(), here:()=>cnHere(cnCur()), obj:()=>cnObjText(GF()), retry:()=>CN_RETRY, fights:CN_F, art:CN_ART, join:cnJoin, jump:cnJump, talk:cnTalkLine, epNow:cnEpNow, npcs:()=>NPCS.map(n=>({n:n.o.n,m:n.o.m,x:n.x,z:n.z,c40:n.o.c40,vis:npcShown(n),rig:!!n.rig,line:cnTalkLine(n.o)})),
+  window.CN_DBG={ viewq:()=>camQ(), townRobo:cnTownRobo, town:()=>CN_TOWN, jumpGr:grJump, power:cnPower, goMap:(m,a)=>goMap(m,a||(cnCur()&&cnCur().toAt)), cast:()=>({key:CN_CAST.key,L:CN_CAST.L.map(a=>({id:a.id||a.man||'robo',x:a.x,z:a.z,no:a.no||0,in:!!(a.g||(a.m&&a.m.inst)||(a.n&&a.n.rig))}))}), simOpt:(k,ri)=>{ const F0=CN_F[k], s=CN_STEPS.find(x=>x.F===F0), F=(F0.rounds||[F0])[ri||0]; let e, enemy; if(F.anc){ const o={id:F.anc.mid, ancient:1, tier:F.anc.tier, lv:F.lv, h:1.6, size:9}; e={type:'wild', m:{o,stub:1}, gr:{s,F}, cn:s}; enemy={party:[{mid:o.id,lv:F.lv,fixed:true}], ancient:{tier:o.tier,minions:[]}}; } else { e={type:'trainer', n:{o:{n:F.foe.n}}, gr:{s,F}, cn:s}; enemy={name:F.foe.n, party:F.foe.party.map(x=>Object.assign({lv:F.lv},x))}; } const opt={kind:F.anc?'ancient':'trainer', size:9, terrainTheme:'plain', backdrop:'olive', player:{items:{}}, enemy}; Progress.prepare(opt,{area:MAP}); opt.fusionUnlocked=true; grBattleOpt(e,opt); return opt; }, loadBt:()=>window.startBattle?Promise.resolve():loadScript('../battle/battle.js?v=20270101a'),   /* 確かめ用(shots/_tool/sim5.py): 表の勝負の opt を組むだけ(AI同士のシム用) */ cur:()=>{ const s=cnCur(); return s&&{id:s.id,ep:s.ep,map:s.map,at:s.at,kind:s.kind,must:s.F?s.F.must:null,to:s.to,near:s.near,ride:s.ride,auto:s.auto}; }, goal:()=>{ const t=cnTarget(), s=cnCur(); return t&&Object.assign({hop:s&&s.kind==='go'?cnNextHop(MAP,s.to):null},t); }, route:cnRoute, rideHere:()=>{ const s=cnRideStep(); return !!(s&&cnRideHere(s)); }, steps:CN_STEPS, run:()=>cnRun(), here:()=>cnHere(cnCur()), obj:()=>cnObjText(GF()), retry:()=>CN_RETRY, fights:CN_F, art:CN_ART, join:cnJoin, jump:cnJump, talk:cnTalkLine, epNow:cnEpNow, npcs:()=>NPCS.map(n=>({n:n.o.n,m:n.o.m,x:n.x,z:n.z,c40:n.o.c40,vis:npcShown(n),rig:!!n.rig,line:cnTalkLine(n.o)})),
     st:()=>({TRANS:!!TRANS,STORY:!!STORY,ENC:!!ENC,PAUSED:!!PAUSED,RUN:CN_RUN,RETRY:CN_RETRY,map:MAP,area:AREA,tod:TODN,hero:[+HERO.x.toFixed(1),+HERO.z.toFixed(1)]}), areas:()=>(D.areas||[]), zone:(x,z)=>zoneAt(x,z) };
   Object.assign(window.CN_DBG,{ reach:(x,z)=>[reachLost(x,z)?1:0,reachNear(x,z)?1:0], encCool:()=>encCool, exitOk:i=>{ const e=D.exits[i]; return !(e.todo||(e.need&&!TESTMODE&&!(SAVE&&SAVE.flags[e.need])&&!grExitOk(e))||(e.side&&!cnSideExitOk(e))); }, viewQ:()=>camQ(), flags:()=>GF() }); }   // 確かめ用(歩いて進む・2026-12-28)
 function cnStepOf(e){ if(!e) return null; if(e.cn) return e.cn; return null; }
