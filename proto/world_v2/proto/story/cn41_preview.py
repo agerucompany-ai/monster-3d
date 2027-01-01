@@ -14,7 +14,8 @@ A=json.load(open(P+'/intro/cn41_art.json',encoding='utf-8')); add={}; nt=0
 for k,v in A.items():
     if v.get('use'): continue
     b=open(f'{P}/intro/{k}.webp','rb').read()
-    if prod(f'intro/{k}.webp')==b: continue
+    pk=k.replace('anime_cn41_','anime_cn41p_')
+    if prod(f'intro/{k}.webp')==b and prod(f'intro/{pk}.webp')==open(f'{P}/intro/{pk}.webp','rb').read(): continue   # 縦だけ直した絵も
     t=k.replace('anime_cn41_','anime_cn41t_'); q=f"{P}/intro/{k.replace('anime_cn41_','anime_cn41p_')}.webp"; shutil.copy(q,q.replace('cn41p_','cn41tp_')); open(f'{P}/intro/{t}.webp','wb').write(b); add[t]=dict(v); v['use']=t; nt+=1
 A.update(add); json.dump(A,open(P+'/intro/cn41t_art.json','w',encoding='utf-8'),ensure_ascii=False,indent=0); print('試し用の絵',nt)
 assert 'intro/cn41_art.json' in h and "'regions/'" in h
