@@ -3,6 +3,7 @@
 #  2026-12-28 オーナー「普通に中国広いから飛行機か新幹線でゲンブのマップに行ったりしないと、南西というか左下に雪山があるの変」: 20話の頭=四川の村から列車で北の城 cn_genbu へ(旅の場面は cn_story.js の cnTravel)・22話の頭=北の城あとから四川の村へ場面が切りかわるだけ・19話は成都→剣門関の谷→四川の村
 #  2026-12-28 オーナー「車の移動が多すぎ。マップを基本的に自分たちで歩いて進まないと」: 乗り物(ride)の段をやめ、どの移動も歩いて出口を通る。via=通る地図の順(道すじを決める)
 import re,os,sys
+if '--yes' not in sys.argv: sys.exit('2027-01-01 から 段と勝負の表は cn_story.js を直接なおしている(目的の文・時こく・聞きこみの段)。これを流すと消える')
 sys.stdout.reconfigure(encoding='utf-8')
 H=os.path.dirname(os.path.abspath(__file__));N=40
 GO={1:"go(1,'g',BA,BD,'in_bamboo',{auto:1,objAway:'丘の空の船乗り場から、中国の四川へ'});",4:"go(4,'g',OA,PL,'in_oasis',{obj:'一晩で着く、骨の道へ'});",6:"go(6,'g',PL,DW,'in_plateau',{obj:'王さまの山をさがして、深い森へ'});",7:"go(7,'g',DW,TH,'in_deepwood',{obj:'ティラチについて、王さまの山へ'});",8:"go(8,'g',TH,FO,'in_lake',{obj:'恐竜の王に会いに、谷へ'});",9:"go(9,'g',FO,FR,'in_fossil',{obj:'門がもたない。急いで四川へ'});",

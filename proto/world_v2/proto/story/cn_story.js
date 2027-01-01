@@ -168,6 +168,8 @@ async function cnQuiz(sid,label,opts,ok){ const i0=CN_STEPS.findIndex(s=>s.id===
 //  pz(話,段,地図) の段で cnPz が窓を出す。中身は CN_PZ[段の id]。手で動かして解く。まちがい=赤く光ってゆれる＋罰(最初から・入口へ戻る など)。
 //  右上: 「絵」(前の場面の絵を見直す)・「読む」(詩や碑文)・「ヒント」(1回目=弱い／3回まちがえた後=強い。答えそのものは出さない)。音が無くても解ける。
 // ============================================================================
+const kk=(ep,id,map,who,need,o)=>S(Object.assign({id:cnKey(ep,id),ep,kind:'kiki',map,at:'*',who,need},o||{}));   // 聞きこみ: who の手がかりを need こ聞くまで
+const cnKkNum=s=>s.who.filter(c=>GF()['ck_'+c]).length;
 const pz=(ep,id,map,o)=>fn(ep,id,map,()=>cnPz(cnKey(ep,id)),o);
 const CN_PZ_CSS='.cnPz{position:fixed;inset:0;z-index:29;background:#0d1424;color:#fff;display:flex;flex-direction:column;box-sizing:border-box;padding:calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));user-select:none;-webkit-user-select:none;touch-action:manipulation;font-weight:800}'
 +'.cnPz .pzBg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.16;filter:blur(3px);pointer-events:none}'
@@ -180,6 +182,7 @@ const CN_PZ_CSS='.cnPz{position:fixed;inset:0;z-index:29;background:#0d1424;colo
 +'.cnPz .ng{animation:pzNg .45s}.cnPz .pzBoard.ng{box-shadow:0 0 0 4px #c8423a inset,0 0 26px #c8423a}@keyframes pzNg{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}'
 +'.cnPz .pzTip{position:absolute;right:0;top:44px;z-index:5;max-width:min(86vw,360px);background:#fffaf0;color:#2c3e66;border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.5;box-shadow:0 4px 18px rgba(0,0,0,.5)}'
 +'.cnPz .pzOv{position:absolute;inset:0;z-index:6;background:rgba(8,12,22,.94);display:flex;align-items:center;justify-content:center;padding:8px}.cnPz .pzOv img{max-width:100%;max-height:100%;border-radius:10px}.cnPz .pzOv .txt{background:#f5efdc;color:#2a2622;border-radius:10px;padding:16px 20px;font-size:19px;line-height:1.9;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;max-height:100%;overflow:auto}.cnPz ruby rt{font-size:.5em}'
++'.cnPz .pzKiki{font-family:inherit;font-size:16px;line-height:1.6;max-width:520px}.cnPz .pzKiki b{display:block;color:#8a5a3a;font-size:13px}.cnPz .pzKiki p{margin:0 0 12px}.cnPz .pzKiki p:last-child{margin:0}'
 +'.cnPz .pzSlots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}.cnPz .pzSlot{min-width:34px;height:40px;padding:0 6px;border-radius:9px;border:2px dashed #8fa0c8;display:flex;align-items:center;justify-content:center;font-size:19px;box-sizing:border-box;background:rgba(255,255,255,.05)}.cnPz .pzSlot.on{border:2px solid #fffaf0;background:#2c3e66}.cnPz .pzSlot.ok{background:#2e8b57;border-color:#bfe8cf}.cnPz .pzSlot.bad{background:#c8423a}'
 +'.cnPz .pzChip{border:2px solid transparent;border-radius:12px;background:#fffaf0;color:#2c3e66;font:inherit;font-size:16px;font-weight:800;padding:9px 13px;cursor:pointer;min-width:44px;min-height:44px;box-sizing:border-box}.cnPz .pzChip.sel{border-color:#e0b040;box-shadow:0 0 0 3px #2c3e66,0 0 0 5px #e0b040}.cnPz .pzChip.used{opacity:.25;pointer-events:none}.cnPz .pzChip img{display:block;width:46px;height:46px;object-fit:contain;margin:0 auto}.cnPz .pzChip.mon{padding:4px 6px;font-size:11px;text-align:center}'
 // 詩(たて書き・右から左)
@@ -198,6 +201,7 @@ function cnPzOpen(sid,o){ const w=cnEl('div','cnPz'); w.id='cnPz'; w.dataset.sid
   const ov=(build)=>{ const v=cnEl('div','pzOv',null,w); build(v); v.onclick=()=>v.remove(); };
   if(art&&!o.noArtBtn){ const b=cnEl('button','pzB','絵',top); b.dataset.k='art'; b.onclick=()=>ov(v=>{ const im=new Image(); im.src=bgUrl(art); im.alt=''; v.appendChild(im); }); }
   if(o.read){ const b=cnEl('button','pzB','読む',top); b.dataset.k='read'; b.onclick=()=>ov(v=>{ const t=cnEl('div','txt',null,v); t.innerHTML=cnRuby(o.read); }); }
+  { const KL=o.kiki?cnKikiL(o.kiki):[]; if(KL.length){ const b=cnEl('button','pzB','聞いた話',top); b.dataset.k='kiki'; b.onclick=()=>ov(v=>{ const t=cnEl('div','txt pzKiki',null,v); for(const [n,x] of KL){ cnEl('b',null,n,t); cnEl('p',null,x,t); } }); } }
   if(o.hint){ const b=cnEl('button','pzB','ヒント',top); b.dataset.k='hint'; P.hintB=b; b.onclick=()=>{ const old=w.querySelector('.pzTip'); if(old){ old.remove(); return; } const t=cnEl('div','pzTip',(P.n>=3&&o.hint[1])?o.hint[1]:o.hint[0],top); t.dataset.lv=(P.n>=3&&o.hint[1])?2:1; t.onclick=()=>t.remove(); P.hinted=(P.hinted||0)+1; }; }
   const main=cnEl('div','pzMain',null,w); P.board=cnEl('div','pzBoard',null,main); P.side=cnEl('div','pzSide',null,main);
   P.miss=()=>{ P.n++; o._n=P.n; w.dataset.miss=P.n; for(const e of [P.board]){ e.classList.remove('ng'); void e.offsetWidth; e.classList.add('ng'); setTimeout(()=>e.classList.remove('ng'),700); } if(P.n>=3&&P.hintB) P.hintB.classList.add('hot'); const t=w.querySelector('.pzTip'); if(t) t.remove(); return P.n; };
@@ -346,24 +350,24 @@ CN_PZ_KIND.bars=(P,c)=>new Promise(res=>{ const q=cnEl('div','pzSq',null,P.board
 CN_PZ_KIND.readonly=(P,c)=>new Promise(res=>{ const t=cnEl('div',null,null,P.board); t.style.cssText='background:#55564c;color:#f1e8cf;border-radius:14px;padding:7% 9%;box-shadow:inset 0 0 0 5px #3c3d35;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(26px,8vmin,50px);line-height:1.8;text-align:center;letter-spacing:.12em'; t.innerHTML=cnRuby(c.text).replace(/\n/g,'<br>'); const b=cnEl('button','pzB go','とじる',P.side); b.dataset.k='go'; b.onclick=()=>res(true); });
 // 暗号ごとの中身
 const CN_PZ={
-  c40_16_q1:{kind:'tiger', label:'石の門　虎の顔', ok:'nose', hint:['赤い水は、どこへ 吸いこまれた？','顔の先。においを かぐ所。'], fail:async()=>{ await cnTp(0,-14,Math.PI); toast('石の門が とじた'); }},
-  c40_18_q1:{kind:'acro', label:'詩の紙', art:false, ans:'にひきでほえろ', hint:['紙を、横にして 見る。','行の いちばん上の字だけを、右から 順に。'],
+  c40_16_q1:{kiki:["c1","c2","c3"], kind:'tiger', label:'石の門　虎の顔', ok:'nose', hint:['赤い水は、どこへ 吸いこまれた？','顔の先。においを かぐ所。'], fail:async()=>{ await cnTp(0,-14,Math.PI); toast('石の門が とじた'); }},
+  c40_18_q1:{kiki:["c4","s6"], kind:'acro', label:'詩の紙', art:false, ans:'にひきでほえろ', hint:['紙を、横にして 見る。','行の いちばん上の字だけを、右から 順に。'],
     lines:['{西|にし}の{門|もん}は かたくとじ','ひとりでは {開|ひら}かない','{牙|きば}に{雷|かみなり} {爪|つめ}に{雪|ゆき}','{伝|でん}{説|せつ}の{虎|とら}は ねむる','{星|ほし}が{消|き}える その{前|まえ}に','えいと{力|ちから}で {押|お}すなかれ','{牢|ろう}{屋|や}のかぎは {声|こえ}にあり']},
-  c40_18_q2:{kind:'place', label:'二つの 足あと', ok:[BIRI,SNOP], mons:[[1001,'フォルン'],[SNOP,'スノピ'],[KROK,'クロッコ'],[BIRI,'ビリトラ'],[PIRI,'ピリポン'],[1063,'ヨルフク'],[TIRA,'ティラチ']], hint:['「牙に雷　爪に雪」。','左のみぞは 銅。右のみぞは 水。雷の子と、雪の子は だれ？'],
+  c40_18_q2:{kiki:["c6"], kind:'place', label:'二つの 足あと', ok:[BIRI,SNOP], mons:[[1001,'フォルン'],[SNOP,'スノピ'],[KROK,'クロッコ'],[BIRI,'ビリトラ'],[PIRI,'ピリポン'],[1063,'ヨルフク'],[TIRA,'ティラチ']], hint:['「牙に雷　爪に雪」。','左のみぞは 銅。右のみぞは 水。雷の子と、雪の子は だれ？'],
     read:'{西|にし}の{門|もん}は　かたくとじ<br>ひとりでは　{開|ひら}かない<br>{牙|きば}に{雷|かみなり}　{爪|つめ}に{雪|ゆき}<br>{伝説|でんせつ}の{虎|とら}は　ねむる<br>{星|ほし}が{消|き}える　その{前|まえ}に<br>えいと{力|ちから}で　{押|お}すなかれ<br>{牢屋|ろうや}のかぎは　{声|こえ}にあり'},
-  c40_18_q3:{kind:'roar', label:'石の虎の 前', mons:[[BIRI,'ビリトラ'],[SNOP,'スノピ']], hint:['かぎは、声にあり。','二つを、同時に。指を 二本つかう。']},
-  c40_20_q1:{kind:'msq', label:'亀のこうら　九つの部屋', fix:[2,9,0,0,0,0,0,0,0], hint:['どの列も、同じ重さ。','ぜんぶ足して、三つの列に分ける。まん中の石は、四つの列に入る。'], read:'{亀|かめ}の{背中|せなか}の、{九|ここの}つの{部屋|へや}。<br>たても、よこも、ななめも、<br>{同|おな}じ{重|おも}さ。'},
-  c40_21_q1:{kind:'stars', label:'南の ひしゃく', hint:['北の ひしゃくと、同じ形。','南の 低い空。北より 小さくて、星が 一つ少ない。'], read:'{北|きた}の{門|もん}は、<br>{南|みなみ}のひしゃくで{開|ひら}く。'},
-  c40_21_q2:{kind:'stones', label:'星の石の 床', hint:['空の星と、同じ ならび。','ひしゃくの 柄の先から。二つならんだ石が さいご。二人で、同時に。'], read:'{北|きた}の{門|もん}は、<br>{南|みなみ}のひしゃくで{開|ひら}く。'},
-  c40_25_q1:{kind:'rings', label:'金の扉　文字の輪', ans:'スコルン', rings:['アスパドギク','ルコオミラワ','マルッニクン','ドンコクワス'], init:[3,4,0,2], hint:['隊長が、いつも だいている子。','赤くて、しっぽに 火がある子。']},
-  c40_28_q1:{kind:'kanji', label:'赤い門', ok:'耳', wait:8, parts:['口','日','耳','木','人','音'], hint:['門に ほってある字を、よく見る。','その字の とおりにする。手をはなして、しずかに 待つ。']},
-  c40_28_q2:{kind:'tiles', label:'岩の字', art:false, mirror:['かげのない　へやに','とりは　かえる']   /* 上下さかさにすると行の順も入れかわる=岩では上が「とりは かえる」(絵 b28_2 と同じ) */, ans:['かげのない','へやに','とりは','かえる'], words:['ねむる','とりは','ひかりの','かえる','へやに','みずの','かげのない','うたう'], hint:['水に、うつしてみる。','さかさまの字。上の行が、あとに来る。']},
-  c40_28_q3:{kind:'candles', label:'丸い部屋', art:false, n:30, hint:['影が 一枚、消えた時。何が 起きた？','明かりが あるから、影が できる。']},
+  c40_18_q3:{kiki:["c5"], kind:'roar', label:'石の虎の 前', mons:[[BIRI,'ビリトラ'],[SNOP,'スノピ']], hint:['かぎは、声にあり。','二つを、同時に。指を 二本つかう。']},
+  c40_20_q1:{kiki:["g1","g2","g3"], kind:'msq', label:'亀のこうら　九つの部屋', fix:[2,9,0,0,0,0,0,0,0], hint:['どの列も、同じ重さ。','ぜんぶ足して、三つの列に分ける。まん中の石は、四つの列に入る。'], read:'{亀|かめ}の{背中|せなか}の、{九|ここの}つの{部屋|へや}。<br>たても、よこも、ななめも、<br>{同|おな}じ{重|おも}さ。'},
+  c40_21_q1:{kiki:["g4"], kind:'stars', label:'南の ひしゃく', hint:['北の ひしゃくと、同じ形。','南の 低い空。北より 小さくて、星が 一つ少ない。'], read:'{北|きた}の{門|もん}は、<br>{南|みなみ}のひしゃくで{開|ひら}く。'},
+  c40_21_q2:{kiki:["g4"], kind:'stones', label:'星の石の 床', hint:['空の星と、同じ ならび。','ひしゃくの 柄の先から。二つならんだ石が さいご。二人で、同時に。'], read:'{北|きた}の{門|もん}は、<br>{南|みなみ}のひしゃくで{開|ひら}く。'},
+  c40_25_q1:{kiki:["s5"], kind:'rings', label:'金の扉　文字の輪', ans:'スコルン', rings:['アスパドギク','ルコオミラワ','マルッニクン','ドンコクワス'], init:[3,4,0,2], hint:['隊長が、いつも だいている子。','赤くて、しっぽに 火がある子。']},
+  c40_28_q1:{kiki:["n1"], kind:'kanji', label:'赤い門', ok:'耳', wait:8, parts:['口','日','耳','木','人','音'], hint:['門に ほってある字を、よく見る。','その字の とおりにする。手をはなして、しずかに 待つ。']},
+  c40_28_q2:{kiki:["n2"], kind:'tiles', label:'岩の字', art:false, mirror:['かげのない　へやに','とりは　かえる']   /* 上下さかさにすると行の順も入れかわる=岩では上が「とりは かえる」(絵 b28_2 と同じ) */, ans:['かげのない','へやに','とりは','かえる'], words:['ねむる','とりは','ひかりの','かえる','へやに','みずの','かげのない','うたう'], hint:['水に、うつしてみる。','さかさまの字。上の行が、あとに来る。']},
+  c40_28_q3:{kiki:["n3"], kind:'candles', label:'丸い部屋', art:false, n:30, hint:['影が 一枚、消えた時。何が 起きた？','明かりが あるから、影が できる。']},
   c40_29_q1:{kind:'tiles', label:'しまった門', fire:1, ans:['かげのない','へやに','とりは','かえる'], words:['ほしの','とりは','ひかりの','そらに','かえる','さかなは','へやに','みずの','にわに','かげのない','ねむる','うたう'], hint:['水たまりの、あの字。','「……のない、へやに、……は、かえる」。']},
-  c40_33_q1:{kind:'bars', label:'古い水門', ans:'010', hint:['「水」の字を、横に たおす。','まん中は、すっと一本。両わきは、切れている。']},
-  c40_36_q1:{kind:'acro', label:'計算帳', art:false, ans:'ひによわい', hint:['ふつうに 読むだけでは、わからない。','行の いちばん上の字だけを、右から 順に。'],
+  c40_33_q1:{kiki:["y1"], kind:'bars', label:'古い水門', ans:'010', hint:['「水」の字を、横に たおす。','まん中は、すっと一本。両わきは、切れている。']},
+  c40_36_q1:{kiki:["s6","c4"], kind:'acro', label:'計算帳', art:false, ans:'ひによわい', hint:['ふつうに 読むだけでは、わからない。','行の いちばん上の字だけを、右から 順に。'],
     lines:['{一|ひと}せきずつでは しずむ','{二|に}{重|じゅう}に{綱|つな}で つなぐこと','{横|よこ}にびっしり すき{間|ま}なく','{忘|わす}れず{板|いた}を わたすこと','{急|いそ}いでやれば {間|ま}に{合|あ}う']},
-  c40_40_q1:{kind:'acro', label:'手紙', art:false, ans:'またあいましよう', hint:['計算帳の時と、同じ手。','行の いちばん上の字だけを、右から 順に。'],
+  c40_40_q1:{kiki:["s6","c4"], kind:'acro', label:'手紙', art:false, ans:'またあいましよう', hint:['計算帳の時と、同じ手。','行の いちばん上の字だけを、右から 順に。'],
     lines:['まだ{寒|さむ}い{日|ひ}が {続|つづ}きますね','たのしい{旅|たび}を していますか','あなたの{計|けい}{算|さん}は みごとでした','{一|いち}{度|ど}だけ ほめてあげます','まちがいは {一|ひと}つもなし','しばらく {北|きた}へ{行|い}きます','よい{子|こ}は まねをしないこと','{後|うし}ろに {気|き}をつけて']},
   cn_stele:{kind:'readonly', label:'石の字', art:false, text:'{日|ひ}は\n{京|みやこ}の {上|うえ}に\nのぼる'} };
 function cnSteps(){   // CN_TOD(場面ごとの時刻・cn_scenes.js)を読んでから組む(cnInit から)
@@ -414,6 +418,7 @@ sc(15,1,'cn_volcano'); bt(15,2,'cn_volcano'); fn(15,'j','cn_volcano',async()=>{ 
 go(16,'g',VO,CA,'in_gorges',{via:[GO],obj:'江南の人の話を聞きに、成都の城へ'});
 // 第16話 成都の城
 sc(16,1,'cn_capital'); sc(16,2,'cn_capital','宮殿',{obj:'城の庭へ'});   // 第16話 成都の城(広場の話のあと、歩いて城の庭へ)
+kk(16,'k','cn_capital',['c1','c2','c3'],3,{obj:'城の人に、石の虎のことを聞く'});
 pz(16,'q1','cn_capital',{near:[6,-28.4,1.5],obj:'庭のおくの、石の門へ'});   // 虎の顔のどこかを押す(手がかり=赤い水が 一か所だけ 吸いこまれる)。ちがう所を押すと石がとじて、庭の手前へ戻される
 sc(16,5,'cn_capital'); sc(16,3,'cn_capital');
 go(16,'g2','cn_capital','cn_gates','from_capital',{obj:'覆面を追って、石の門の かいだんへ'});   // 門が開く→歩いて地下へ
@@ -441,6 +446,7 @@ sc(19,1,BA,'村の広場',{nm:'四川の村',obj:'四川の村の広場へ'}); s
 go(20,'g0',BA,'cn_genbu','station',{auto:1});
 // 第20話 北の城
 sc(20,1,'cn_genbu'); sc(20,8,'cn_genbu','氷の湖のほとり',{nm:'氷の湖',obj:'白い城へ。雪の原を、北へ歩く'}); bt(20,11,'cn_genbu'); sc(20,2,'cn_genbu','城の庭',{nm:'城の庭',obj:'氷の湖をわたって、白い城の庭へ'});   // 第20話 北の城(エリー・アレク・ノア)。地図は北の城 cn_genbu(駅→雪の原→氷の湖→雪の坂→城)
+kk(20,'k','cn_genbu',['g1','g2','g3'],3,{obj:'古いロボットに、亀の門のことを聞く'});
 pz(20,'q1','cn_genbu',{at:'一つ目の門',nm:'黒い石の門',obj:'しまった黒い石の門を、しらべる'});   // 三×三の石を自分で置く(二と九だけ置いてある)。そろうと こうらが平らになって門が上がる(門の とびらが開く=cn_story.js「北の城」)
 sc(20,4,'cn_genbu'); sc(20,5,'cn_genbu','火のある部屋',{obj:'開いた門の おくへ'}); sc(20,6,'cn_genbu','星の床',{nm:'二つ目の門',obj:'通路をぬけて、おくの門へ'}); bt(20,9,'cn_genbu',{nocast:1}); sc(20,10,'cn_genbu'); sc(20,7,'cn_genbu','火のある部屋',{obj:'火のある部屋で、休む'});
 // 第21話 六つの星
@@ -466,6 +472,7 @@ sc(25,1,SE); sc(25,3,SE); pz(25,'q1',SE); sc(25,4,SE); sc(25,5,SE); bt(25,2,SE);
 sc(26,1,SE,'沖の船',{obj:'水門を開けてもらいに、港へ'}); bt(26,2,SE); sc(26,3,SE);
 go(27,'g',SE,KA,'in_factory',{via:[FA],obj:'海は通れない。砂の道で、南の城へ'});
 // 第27話 二回動く耳
+kk(27,'k',KA,['n1','n2','n3'],3,{tod:'noon',obj:'町の人に、南の城のことを聞く'});
 sc(27,1,KA,'砂の道',{obj:'南へ、砂の道を行く'}); sc(27,3,KA,'がけのかげ',{obj:'がけのかげへ'}); sc(27,4,KA,'砂の道',{obj:'もう一度、砂の道へ'}); bt(27,2,KA); sc(27,5,KA,'*',{post:()=>cnJoin(2085)});
 // 第28話 まっ暗な部屋
 sc(28,1,KA); pz(28,'q1',KA);
@@ -530,9 +537,9 @@ function cnAsk(label,opts){ return new Promise(res=>{ const w=document.createEle
   document.body.appendChild(w); }); }
 
 // ---- 段を進める ----
-function cnFill(f){ let last=-1; CN_STEPS.forEach((s,i)=>{ if(f[s.id]) last=i; }); for(let i=0;i<last;i++){ const s=CN_STEPS[i]; if(!f[s.id]&&(s.kind==='go'||s.kind==='tp')) f[s.id]=1; } }   // あとから足した「地図を移る」段は、先の段が済んでいれば済みにする(途中のセーブを前へ戻さない)
+function cnFill(f){ let last=-1; CN_STEPS.forEach((s,i)=>{ if(f[s.id]) last=i; }); for(let i=0;i<last;i++){ const s=CN_STEPS[i]; if(!f[s.id]&&(s.kind==='go'||s.kind==='tp'||s.kind==='kiki')) f[s.id]=1; } }   // あとから足した「地図を移る」段は、先の段が済んでいれば済みにする(途中のセーブを前へ戻さない)
 function cnCur(){ const f=GF(); if(!cnOn()) return null; for(const s of CN_STEPS) if(!f[s.id]) return s; return null; }
-function cnHere(s){ if(!s) return false; if(s.kind==='go'&&!s.auto) return MAP===s.to; if(s.map!==MAP) return false; if(s.near) return Math.hypot(HERO.x-s.near[0],HERO.z-s.near[1])<s.near[2]; if(!s.at||s.at==='*') return true; return (Array.isArray(s.at)?s.at:[s.at]).includes(AREA); }
+function cnHere(s){ if(!s) return false; if(s.kind==='go'&&!s.auto) return MAP===s.to; if(s.map!==MAP) return false; if(s.kind==='kiki') return cnKkNum(s)>=s.need&&!TALK; if(s.near) return Math.hypot(HERO.x-s.near[0],HERO.z-s.near[1])<s.near[2]; if(!s.at||s.at==='*') return true; return (Array.isArray(s.at)?s.at:[s.at]).includes(AREA); }
 let CN_RUN=false, CN_RETRY=false;
 async function cnRun(){ if(CN_RUN) return; CN_RUN=true;
   try{ for(let g=0;g<400;g++){ const s=cnCur(); if(!s||!cnHere(s)||STORY||TRANS||ENC) break; const ok=await cnStep(s); cnTrials(); if(!ok) break; } }
@@ -635,6 +642,7 @@ function cnTarget(){ try{ const s=cnOn()?cnCur():null; if(!s||!D) return null;
   if(s.map!==MAP) return null;
   const pt=n=>{ const p=grAreaPt(n); if(p) return p; const a=(D.areas||[]).find(a=>a.n===n); return a&&(a.pt||a.c||(a.r&&[(a.r[0]+a.r[2])/2,(a.r[1]+a.r[3])/2]))||null; };
   if(s.kind==='go'){ if(!s.ride) return null; const n=Array.isArray(s.ride.at)?s.ride.at[0]:s.ride.at, p=pt(n); return p?{x:p[0],z:p[1],t:s.ride.n,ride:1}:null; }
+  if(s.kind==='kiki'){ const n=cnKkLeft(s)[0]; return n?{x:n.x,z:n.z,t:n.o.n,kiki:1}:null; }
   if(s.near) return {x:s.near[0],z:s.near[1],t:s.nm||'ここ',r:s.near[2]};
   if(s.at&&s.at!=='*'){ const n=Array.isArray(s.at)?s.at[0]:s.at, p=pt(n); return p?{x:p[0],z:p[1],t:s.nm||n}:null; }
   return null; }catch(e){ return null; } }
@@ -802,13 +810,87 @@ const CN_HANASHI_R={   // ロボットの話(ていねいな言葉・ロボッ�
 function cnHanashi(n){ if(!n||!n.o||n.o.cast) return null; const k=CN_KUNI[MAP]; if(!k||typeof MAP!=='string') return null; const e=cnEpNow(), L=(n.o.robo?CN_HANASHI_R:CN_HANASHI)[k].filter(x=>e>=x[0]&&e<=x[1]).map(x=>x[2]); if(!L.length) return null;
   const i=Math.max(0,NPCS.indexOf(n)); n._hn=(n._hn||0)+1; if(n.o.robo&&n._hn%3===1) return n.o.robo; return L[(i*3+n._hn)%L.length]; }   // 人ごとに ちがう話から始まる
 { const _nt=npcTip; npcTip=function(n){ try{ if(cnOn()||(SAVE&&SAVE.flags&&SAVE.flags.c40_40)){ if(!(n._tk=(n._tk||0))&&!n.o.robo){ n._tk=1; const h=grHintLine(); if(h) return h; } const t=cnHanashi(n); if(t) return t; } }catch(e){} return _nt(n); }; }
+// ---- 通行人と聞きこみ(2027-01-01 オーナー「通行人とか増やして、会話で入れきれなかった設定やストーリーの補完」「暗号の手がかりも通行人に聞き込みで分かるような仕掛け」) ----
+//  地図ごとに [名前, 体, 高さ, x, z, 歩く道|0, 夜も出す, [[始めの話, 終わりの話, ことば, 手がかりの印|0]…]]。ことばは Gemini(元=C:/work/cn_naosi/gem/hito_kotoba.txt)。今の話に言う事がある人だけ出る
+//  手がかりは SAVE.flags['ck_印'] に残り、暗号の窓の「聞いた話」で読み返せる(CN_PZ の kiki)。kk(話,段,地図,[印…],いくつ) の段は、その数だけ聞くまで先へ進まない。ほかの人は「だれが知っているか」を教える
+const CN_HITO={
+ cn_bamboo:[
+  ["井戸ばたのおばさん","glb:folk3",1.55,-20,16,0,0,[[10,18,"ルーカスさんは村を一つずつ回って話を聞いてて、家に帰れないんだって。リュウくんがさみしそうで心配だよ。",0],[19,21,"江南の市長さんをゆるすか、村の話し合いは長くつづいたよ。でも、みんなで決めたことだからなっとくしたんだ。",0],[22,29,"雪の城へ行った子たち、さむくないかねえ。井戸に集まるたびに、村のみんなで心配してるんだよ。",0],[41,41,"リュウくんのお姉さんが帰ってきたよ。ルーカスさんも、やっと夕飯の時間に家にいるようになったんだって。",0]]],
+  ["元役人のおじいさん","glb:folk4",1.55,-25,14,[[-25,14,4],[-20,14,4]],0,[[10,18,"ルーカスは若いころ、北の都で働いていたんだよ。「村は、それまで待てない」と言って、やめて帰ってきたんだ。",0],[19,35,"ルーカスには、北の都に今も忘れられない友だちがいるらしい。名前を聞いても、だまって空を見るだけなんだ。",0]]],
+  ["村の女の子","glb:folk8",1.15,10,21,[[10,21,4],[10,27,4]],0,[[1,40,"リュウくんのお姉ちゃん、南の会社へ行ったまま国の線が閉じて帰れないの。髪をむすんでもらったの、うれしかったな。",0]]],
+  ["鉱山ではたらく人","glb:folk2",1.66,-39,7,[[-39,7,4],[-32,7,4]],0,[[1,18,"石がとれるようになって、やっと村に仕事ができたんだ。ドミニクに取られたら、また村を出て行くしかないよ。",0],[19,40,"ドミニクの町も、むかし人がいなくなった鉱山の町なんだってな。気もちが分かるから、よけいにくやしいよ。",0]]]],
+ cn_front:[
+  ["見はりの若い人","glb:folk5",1.66,8,38,[[8,38,4],[8,30,4]],0,[[9,15,"あの華北の隊長さん、じつは四川の村の生まれなんだって。弟さんは今も、この近くに住んでるらしいよ。",0],[16,40,"恐竜たちが北の国境を見はってくれるようになってから、夜に来る人がいなくなったよ。おかげで助かってる。",0]]],
+  ["荷物を運ぶ人","glb:folk2",1.66,-20,14,[[-20,14,4],[-12,14,4]],0,[[11,40,"荷物を運ぶときに見たけど、レオンって人は勝ってもよろこばないんだ。ずっと虎の背中ばかり見てたよ。",0]]]],
+ cn_capital:[
+  ["庭師のおじさん","glb:folk4",1.66,-10,-20,0,0,[[16,40,"庭のそうじのついでに、石の虎の大きな口へ水を入れてみたことがあるんだ。でも、なんにも起きなかったよ。","c1"]]],
+  ["門番の男の人","glb:folk7",1.7,13,-20,0,0,[[16,40,"まえに、石の虎の目をさわった人がいたんだ。そしたら、門がもっとかたくとじただけだったよ。","c2"]]],
+  ["お茶の店のおばあさん","glb:folk9",1.5,-16,2,0,0,[[16,40,"子どものころ、おばあさんから聞いたよ。「あの石の虎は、赤い水のにおいで目をさます」ってね。","c3"]]],
+  ["わらべ歌の女の子","glb:folk8",1.15,3,10,[[3,10,4],[8,10,4]],0,[[16,40,"「横に読んだら虎はねる、頭をたてに読めば起きる」って歌、おばあちゃんに教わったの。","c4"],[16,40,"「一匹ずつの声じゃ、石の虎はねたまま。二匹いっしょにほえたら、やっと目をさます」って歌もあるよ。","c5"]]],
+  ["そうじの男の人","glb:folk2",1.64,26,2,[[26,2,4],[26,10,4]],0,[[16,40,"そうじしてて見つけた古い石の足あと、左のみぞは銅でびりびり、右は水でひんやりするって昔の人が言ってたよ。","c6"]]],
+  ["役場の女の人","glb:folk1",1.58,-3,16,[[-3,16,4],[-3,22,4]],0,[[16,18,"江南の市長さんをゆるせる人と、ゆるせない人が、ちょうど半分ずつなの。どちらの話も、さいごまで聞いてるわ。",0]]],
+  ["市場の商人","glb:folk0",1.68,-30,2,0,0,[[1,18,"国の線が閉じてから、海の塩や魚が高くなったよ。江南でも、四川の石が買えなくて工場が止まってるらしいね。",0],[19,19,"このあいだの夜、庭の門が光って、地面がゆれたんだよ。心配したけど、朝にはみんな元気にもどって来たな。",0],[20,40,"国の線が閉じてから、海の塩や魚が高くなったよ。江南でも、四川の石が買えなくて工場が止まってるらしいね。",0]]]],
+ cn_gorges:[
+  ["ダムの番のおじいさん","glb:folk4",1.55,10,23,[[10,23,4],[10,29,4]],0,[[1,18,"国が一つだったころは、上の村と下の村で水を分ける日を決めてたんだ。川の水には、国の線なんかないからね。",0],[19,40,"国が分かれてから、水を分ける約束のノートは棚にしまったままだよ。いつかまた、使える日が来るといいな。",0],[41,41,"水を分ける日を決めるノートを、また棚から出したよ。今度は、三つの国の字で書いてあるんだ。",0]]],
+  ["貨物列車の運転手","glb:folk7",1.68,65,11,0,0,[[1,40,"国の線が閉じてから、列車はいつも線路の途中で引き返してるんだ。線路は、むこうまでつながっているのにね。",0]]]],
+ cn_pass:[
+  ["鉱山ではたらく女の人","glb:folk3",1.58,1,29,[[1,29,4],[1,37,4]],0,[[1,40,"ロボットにも空飛ぶ車にも、ここの石が少しずつ入ってるの。だから、どの国もずっとこの山を見てるのよ。",0]]]],
+ cn_kunlun:[
+  ["山の案内人","glb:folk2",1.68,-2,44,0,0,[[1,40,"馬のテリオンはね、人が選ぶんじゃないんだ。馬の方が乗せる人を選ぶんだよ。むりに乗ると走ってくれないよ。",0]]],
+  ["山小屋の男の人","glb:folk4",1.68,-14,29,0,0,[[1,40,"冬にこの雪の山をこえる人なんていないよ。でもね、三つの国の線が、ここにだけは引かれていないんだ。",0]]]],
+ cn_genbu:[
+  ["古いそうじロボ","robo:hoku:sweep",1.5,-16,-112,[[-16,-112,4],[-6,-112,4]],1,[[20,21,"石の点は、ぜんぶたすと四十五個です。三つの列に、同じ数ずつ分けるしくみになっています。","g1"],[20,21,"この城には五十年間、だれも来ていません。国が一つだったころは、三つの所から人が来て雪かきをしました。",0]]],
+  ["古い荷物ロボ","robo:hoku:carry",1.5,16,-116,0,1,[[20,21,"まん中の石は、点が五つです。むかし運んでいるときに落としたことがあるので、おぼえています。","g2"]]],
+  ["古い案内ロボ","robo:hoku:walk",1.5,4,-108,0,1,[[20,21,"門の四つのかどに置く石は、どれも二で割れる数になっています。","g3"],[20,21,"南の低い空に、小さなひしゃくの形の星が見えます。星の数は六つです。北の大きなひしゃくは七つです。","g4"]]]],
+ cn_outer:[
+  ["にげてきたお父さん","glb:folk2",1.66,-9,-8,0,0,[[1,40,"海の大きなかげのせいで、ぼくたちの町に住めなくなってね。ここまで逃げたら、上海の人が毛布をくれたんだ。",0]]],
+  ["工場ではたらく人","glb:folk0",1.68,30,7,[[30,7,4],[37,7,4]],0,[[1,40,"四川の石が来なくなって、工場の半分が止まったよ。国の線を閉じたのはこっちも同じだから、文句も言えないな。",0]]]],
+ cn_sea:[
+  ["水門の係の人","glb:folk7",1.68,8,47,0,0,[[24,26,"大きな水門は、市長が町を守るために閉めたんだ。でも、外に船がのこってるのが、ずっと気になっててね。",0]]],
+  ["救助隊の若い人","glb:folk1",1.58,-10,52,0,0,[[24,40,"メイは九歳で海に流された時、ロボットがあきらめたのを知らないおじさんに助けられたんだ。だから救助隊に入ったんだよ。",0]]],
+  ["市長の家の運転手","glb:folk4",1.6,16,48,[[16,48,4],[21,48,4]],0,[[24,40,"ショーンさまは、何でもできるお兄さんが火星へ行って急に市長になったんです。今も夜中まであかりがついてます。",0]]],
+  ["華北からにげてきた人","glb:folk5",1.66,-4,62,0,0,[[24,40,"華北の隊長はね、何の合言葉にも、いつもだいてる相棒の名前を使うんだよ。部下はみんな知ってるんだ。","s5"]]],
+  ["手紙を書いている男の子","glb:folk5",1.15,-18,47,0,0,[[24,40,"友だちに、ひみつの手紙を書いてるんだ。行のいちばん上の字だけを読むと、ひみつの言葉になるんだよ。","s6"],[41,41,"国の線が開いて、ひみつの手紙を書いてた友だちに、やっと会えたんだ！すごくうれしかったよ。",0]]]],
+ cn_factory:[
+  ["見まわりの女の人","glb:folk6",1.6,4,-56,[[4,-56,4],[4,-48,4]],0,[[1,40,"ここはロボットが働くから、人間は十人だけなの。機械の音でにぎやかなのに、話し相手がいなくてさみしいわ。",0]]]],
+ cn_karst:[
+  ["川の漁師","glb:folk2",1.66,-54,27,0,0,[[27,40,"最初の石の門には「門」の字があるんだ。門の中でしずかに耳をすました人だけ通れるって、おじいさんが言ってたよ。","n1"]]],
+  ["灯ろう屋の女の人","glb:folk3",1.58,-39,29,0,0,[[27,28,"城の天井の字は、見上げても読めないんだって。昔の人は下を向いて読んだって、この町に言い伝えがあるのよ。","n2"],[29,41,"この前、空を大きな火の鳥が飛んだよ。昔、むりやり戦いに使われた鳥だから、自由に飛べてよかったね。",0]]],
+  ["お寺のおばあさん","glb:folk9",1.5,-34,29,0,0,[[27,40,"お寺の古い話なんだけどね、城のいちばんおくの丸い部屋では、明かりをふやすほど鳥がにげるんだって。","n3"]]],
+  ["石を運ぶ男の人","glb:folk5",1.68,-46,45,[[-46,45,4],[-39,45,4]],0,[[27,40,"むかし、南の城の門をむりにこわそうとした人がいてね。天井の石がくずれて、たいへんな目にあったらしいよ。",0]]],
+  ["ジュリアの店の人","glb:folk0",1.58,-36,45,0,0,[[27,40,"ジュリア社長は二十二で社長になったんだ。初めて会う人には話し方がきついけど、ほんとは人見知りなだけさ。",0]]]],
+ cn_baiyun:[
+  ["夜の工事の人","glb:folk2",1.68,6,40,0,1,[[30,40,"古い水門の三本の棒は、「水」の字を横にたおした形にすると開くって昔の工事の人が言ってたよ。下の町に家族がいるんだ。","y1"]]],
+  ["食堂のおばさん","glb:folk3",1.56,-9,48,0,1,[[30,40,"ドミニクさんはね、はらのへった人にはだれでも飯を出すんだよ。レオンの虎の分まで、うちの店で作らせたくらいさ。",0]]],
+  ["門の若い兵隊","glb:folk7",1.68,18,28,0,1,[[30,33,"レオンさんは、お金じゃなく虎の薬をもらって戦ってるんだ。虎がせきをすると、試合の前でもすぐ外へ出るよ。",0]]]],
+ cn_north:[
+  ["村にのこったおじいさん","glb:folk4",1.55,4,42,0,0,[[1,40,"井戸がかれて、若い人はみんな都へ行ったよ。都へ手紙を出したけど、返事は「順番に」だけだったんだ。",0],[41,41,"うれしいことに、井戸に水がもどったよ。きのうは都から、若い人が三人も帰ってきたんだ。",0]]],
+  ["水を運ぶ女の人","glb:folk3",1.58,-5,22,[[-5,22,4],[-5,13,4]],0,[[1,40,"となりの村の井戸まで、毎朝歩いて二時間かかるの。国どうしのけんかなんかより、あたしたちは水がほしいわ。",0]]]],
+ cn_fleet:[
+  ["船をなおす漁師","glb:folk2",1.66,20,-44,0,0,[[35,36,"町のみんなはにげたよ。でも、にげる人を運ぶ船がこわれたままじゃこまるから、おれはのこってなおしてるんだ。",0]]],
+  ["わらの人形の男の子","glb:folk5",1.15,6,-60,0,0,[[35,36,"おじいちゃんたちと、わらの人形を作るのを手伝ったんだ。ちゃんと見ててね、顔はぼくがかいたんだよ！",0]]],
+  ["華北の若い兵隊","glb:folk7",1.68,-19,-51,0,0,[[37,40,"負けたのに、救助隊の人が温かいお茶をくれたよ。じつは、おれの村も井戸がかれてるんだ。",0]]],
+  ["石をかぞえるおじいさん","glb:folk4",1.55,-30,-58,0,0,[[37,40,"この川は四川の山から、華北のそばを通って江南の海へ出るんだ。ほら、川には国の線なんかないんだよ。",0]]]] };
+const CN_HITO_L=(o,e)=>o.hito.filter(x=>e>=x[0]&&e<=x[1]);
+function cnHitoNpcs(id){ return (CN_HITO[id]||[]).map(([n,m,h,x,z,path,night,L],i)=>Object.assign({n,m,h,x,z,rot:(i*137)%360,line:'',hito:L,night},path?{path}:{})); }
+{ const _gs=grShown; grShown=function(o){ if(o&&o.hito){ if(!(cnOn()||(SAVE&&SAVE.flags&&SAVE.flags.c40_40))) return false; if(!CN_HITO_L(o,cnEpNow()).length) return false; } return _gs(o); }; }
+const cnCkOf=n=>n&&n.o&&n.o.hito?CN_HITO_L(n.o,cnEpNow()).filter(x=>x[3]):[];
+const cnKkLeft=s=>NPCS.filter(n=>npcShown(n)&&cnCkOf(n).some(x=>s.who.includes(x[3])&&!GF()['ck_'+x[3]])).sort((a,b)=>Math.hypot(a.x-HERO.x,a.z-HERO.z)-Math.hypot(b.x-HERO.x,b.z-HERO.z));
+function cnDirTo(x,z){ const yw=camYawNow(), wx=x-HERO.x, wz=z-HERO.z, dx=wx*Math.cos(yw)-wz*Math.sin(yw), dz=wx*Math.sin(yw)+wz*Math.cos(yw); return Math.hypot(dx,dz)<7?'すぐそこ':Math.abs(dz)>=Math.abs(dx)?(dz<0?'奥の方':'手前の方'):(dx>0?'右の方':'左の方'); }
+function cnKkSay(n,s){ const L=cnKkLeft(s).filter(m=>m!==n); if(!L.length) return ''; const m=L[0], d=cnDirTo(m.x,m.z); return n.o.robo||String(n.o.m).startsWith('robo:')?(m.o.n+'も、くわしいです。'+d+'に、います。'):(m.o.n+'にも聞いてごらん。'+d+'にいるよ。'); }
+function cnHitoTip(n){ const s=cnOn()?cnCur():null, K=s&&s.kind==='kiki'&&s.map===MAP?s:null, f=GF(), e=cnEpNow();
+  if(n.o.hito){ const L=CN_HITO_L(n.o,e); if(!L.length) return null; const w=K&&L.find(x=>x[3]&&K.who.includes(x[3])); n._hi=(n._hi==null?-1:n._hi)+1; const x=(w&&!f['ck_'+w[3]])?w:(L.find(x=>x[3]&&!f['ck_'+x[3]])||(w&&n._hi%2===0?w:L[n._hi%L.length]));
+    if(x[3]&&!f['ck_'+x[3]]){ flag('ck_'+x[3]); saveGame(); objUpdate(); } return x[2]+(K&&cnKkNum(K)<K.need?cnKkSay(n,K):''); }
+  if(K&&!n.o.cast&&cnKkNum(K)<K.need){ n._kk=(n._kk||0)+1; if(n._kk%2===1){ const t=cnKkSay(n,K); if(t) return t; } } return null; }
+{ const _nt=npcTip; npcTip=function(n){ try{ const t=n&&n.o?cnHitoTip(n):null; if(t) return t; }catch(e){ console.warn('hito',e&&e.message); } return _nt(n); }; }
+function cnKikiL(ids){ const f=SAVE&&SAVE.flags||{}, R=[]; for(const m in CN_HITO) for(const a of CN_HITO[m]) for(const x of a[7]) if(x[3]&&ids.includes(x[3])&&f['ck_'+x[3]]) R.push([a[0],x[2]]); return R; }   // 聞いた話=[だれ, ことば]
 window.cnMapName=function(id,d){ if(!CN_MAPJ[id]||d._cn41) return; d._cn41=1; d.name=CN_MAPJ[id]; if(d.intro&&d.intro.n) d.intro.n=d.name;
-  d.npcs=(d.npcs||[]).filter(n=>!/^(トマ|リュウの祖母|母親|鉱山の年寄り)$/.test(n.n)); for(const n of d.npcs) if(n.n==='西街の人') n.n='江南の人'; for(const n of d.npcs) if(n.c40) n.need=(n.n==='ルーカス'||n.n==='アーサー')?'c40_18':'c40_40';  d.npcs=d.npcs.concat(cnTownNpcs(id)); };
+  d.npcs=(d.npcs||[]).filter(n=>!/^(トマ|リュウの祖母|母親|鉱山の年寄り)$/.test(n.n)); for(const n of d.npcs) if(n.n==='西街の人') n.n='江南の人'; for(const n of d.npcs) if(n.c40) n.need=(n.n==='ルーカス'||n.n==='アーサー')?'c40_18':'c40_40';  d.npcs=d.npcs.concat(cnTownNpcs(id),cnHitoNpcs(id)); };
 const cnAreaJ=n=>(MAP&&MAP.startsWith('cn_')&&CN_AREAJ[n])||n;
 
 function cnObjText(f){ const s=cnCur(); if(!s) return null; if(CN_RETRY&&s.kind==='battle') return 'もう一度、勝負する';
   if(s.kind==='go'&&!s.auto&&!(s.ride&&MAP!==s.map)){ if(s.ride) return s.obj||(CN_MAPJ[s.to]+'へ'); const h=cnNextHop(MAP,s.to), t=s.obj||(CN_MAPJ[s.to]+'へ'); return (h&&h!==s.to)?(t+'（'+CN_MAPJ[h]+'を通って）'):t; }
-  if(MAP!==s.map) return s.objAway||(CN_MAPJ[s.map]+'へ'); return s.obj||''; }
+  if(MAP!==s.map) return s.objAway||(CN_MAPJ[s.map]+'へ'); if(s.kind==='kiki') return s.obj+'（'+Math.min(s.need,cnKkNum(s))+'/'+s.need+'）'; return s.obj||''; }
 const CN_OLD=['cn_bund','cn_bamboo','cn_dojo','cn_plateau','guard_w','cn_fossil','cn_kagu','cn_karst','guard_s','cn_pillars','cn_gorges','guard_n','cn_thunder','cn_nue','cn_sajin','cn_capital','cn_champ','cn_kunlun','cn_setsu','cn_sea','cn_ransom','cn_dragon'];   // 本体の古い中国の並び(目的の表示)を飛ばすための旗
 
 // ---- 古いセーブ(30話版・24話版の中国編を進めていた人): 一度だけ(旗 cn40Mig) ----
