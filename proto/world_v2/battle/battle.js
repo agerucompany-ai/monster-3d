@@ -5962,6 +5962,8 @@ function comboUsed(o, c){ return !!(state && state.comboUsed && state.comboUsed[
 // 2026-11-29 オーナー「合体攻撃ができるレベルも設定しないと。序盤でされたらきつい」: 合体に入れるのは Lv15 から(敵も味方も)。覚えた時は progress.js が勝負のあとに出す
 const COMBO_LV=15; window.COMBO_LV=COMBO_LV;
 function comboOk(x){ return !!x && !x.acted && !(x.dug>0) && !x.anc && !(x.freeze>0) && !firstNoAtk(x) && lvOf(x)>=COMBO_LV; }
+// 2027-01-03 オーナー「合体技も買えるように」→「買って覚える」: こちらの合体技は 覚えた物だけ(opts.comboKnown=覚えた id の一覧・Progress)。一覧が無い勝負(物語・試し・オンライン)と 相手の側は今までどおり全部
+function cmbKnown(owner, c){ const L=BT.opts&&BT.opts.comboKnown; return owner!==0||ONLINE||!Array.isArray(L)||L.includes(c.id); }
 function cmbWant(u, c){ if(!u||u.anc||mon(u).role==='fusion') return null; const k=lineKey(u.mid); return k===c.a?c.b:(k===c.b?c.a:null); }
 function cmbMate(a, u, want){ return a.uid!==u.uid && !a.anc && mon(a).role!=='fusion' && lineKey(a.mid)===want; }
 // 組の相手(今すぐ撃てる子: 2マス以内・まだ行動していない)。いなければ null
@@ -6134,10 +6136,10 @@ const CMB_X={
 function cmbNameR(c){ return !c.yomi?(c.kari?'【仮】':'')+c.name:(c.kari?'【仮】':'')+'\u0003'+c.name+'\u0004'+(c.yomi||'')+'\u0005'; }
 // 今 u が呼べる合体の一覧 [{c, p, team, tg}]
 function comboReady(u){ if(!T3() || !u || !comboOk(u)) return []; const out=[];
-  for(const c of pairsOf(u.mid)){ if(comboUsed(u.owner,c)) continue; const p=cmbPartner(u,c); if(!p||!cmbCond(c,u,p)) continue; const tg=c.field?[]:cmbTargets(c,u,p); if(!c.field&&!tg.length) continue; out.push({c, p, team:[u,p], tg}); }
+  for(const c of pairsOf(u.mid)){ if(comboUsed(u.owner,c)||!cmbKnown(u.owner,c)) continue; const p=cmbPartner(u,c); if(!p||!cmbCond(c,u,p)) continue; const tg=c.field?[]:cmbTargets(c,u,p); if(!c.field&&!tg.length) continue; out.push({c, p, team:[u,p], tg}); }
   return out; }
 // 灰色のボタンの札(組は盤にいるが 今は撃てない わけ)。撃てる時は null・組がいない時は ''
-function cmbWhy(u, c){ const p0=cmbPresent(u,c); if(!p0) return ''; if(lvOf(u)<COMBO_LV||lvOf(p0)<COMBO_LV) return 'Lv'+COMBO_LV+'から'; const p=cmbPartner(u,c);
+function cmbWhy(u, c){ const p0=cmbPresent(u,c); if(!p0) return ''; if(!cmbKnown(u.owner,c)) return '店で覚える'; if(lvOf(u)<COMBO_LV||lvOf(p0)<COMBO_LV) return 'Lv'+COMBO_LV+'から'; const p=cmbPartner(u,c);
   if(!p){ if(cheby(p0,u)>TACT.combo.gather) return TACT.combo.gather+'マス以内に'; if(firstNoAtk(u)) return '次の番から'; return '行動済み'; }
   if(!cmbCond(c,u,p)) return c.condTx||'条件'; if(c.field) return null; if(!cmbTargets(c,u,p).length) return '相手が射程の外'; return null; }
 // ---- 地形を変える合体(2026-12-21 オーナー「上位のペアは水と森で地形を森に変えたり…氷と風で全部氷マップに…地面系のやつが平地に戻したり。相手へのダメージもほぼない感じ」) ----
@@ -6264,7 +6266,7 @@ function aiAway(u){ if(!(u.away>0 && u.acted) || !state.units[u.uid]) return; co
 function aiComboSeek(u, r, c){ if(!T3()||u.owner!==1||!(BT.diff&&BT.diff.cmb)) return 0; const ps=pairsOf(u.mid).filter(q=>!q.field&&!comboUsed(1,q)); if(!ps.length) return 0; const mates=alive(1).filter(a=>ps.some(q=>cmbMate(a,u,cmbWant(u,q)))); if(!mates.length) return 0;
   const r0=u.r, c0=u.c; let hit=false; try{ u.r=r; u.c=c; hit=comboReady(u).some(x=>!x.c.field); } finally{ u.r=r0; u.c=c0; } if(hit) return 300;
   let d=9; for(const a of mates) d=Math.min(d,Math.max(Math.abs(a.r-r),Math.abs(a.c-c))); return d<=TACT.combo.gather?25:-Math.min(24,(d-TACT.combo.gather)*8); }
-function aiFormationScore(u, r, c){ if(!T3()) return 0; let s=0; const ps=pairsOf(u.mid).filter(cb=>!comboUsed(u.owner,cb)); if(!ps.length) return 0;
+function aiFormationScore(u, r, c){ if(!T3()) return 0; let s=0; const ps=pairsOf(u.mid).filter(cb=>!comboUsed(u.owner,cb)&&cmbKnown(u.owner,cb)); if(!ps.length) return 0;
   for(const a of alive(u.owner)){ if(a.uid===u.uid || a.acted || !ps.some(cb=>cmbWant(u,cb)===lineKey(a.mid)&&mon(a).role!=='fusion')) continue; const d=Math.max(Math.abs(a.r-r),Math.abs(a.c-c)); if(d<=TACT.combo.gather) s+=TACT.ai.formation; }
   return Math.min(s, TACT.ai.formation*3); }
 // 配置: リーダー=奥の行の得意な地形(＞かげ＞中央)・ほかの子=前の行・得意な地形を先に

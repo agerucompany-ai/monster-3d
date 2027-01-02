@@ -32,6 +32,7 @@ const CFG={
   packLeadLv:2,                               // 群れのリーダー(触った子)は帯のレベル+2
   cradlePrice:150,
   dataPrice:500,                              // 2026-12-06 オーナー「合体攻撃は基本的にジェムでデータを買えるように」: 融合のデータ1つのジェム(データ商人)                            // 「テリオンを生み出す」1回のジェム(中の名前は cradle のまま)
+  comboPrice:300,   // 2027-01-03 オーナー「融合データとか合体技とかも買えるように」→「買って覚える」: 合体技のデータ1つのジェム
   dupGemsBack:75,
   bossLearn:0.33,                             // 2026-10-28 オーナー「だいたい33％」: ボスの姿(進化)・古代テリオン(融合)を倒した時に覚える確率。初めての時だけ・また戦えば何度でも挑める                             // ダブりで相手がLv99の時だけジェムを返す(ふだんのダブりは「その子が1レベル上がる」)
   partyMax:3, partyMaxLate:4, partyMaxFinal:6,   /* 2026-11-21 オーナー: 3→4(ギリシャはここまで)→中国の大会優勝で5→北欧で6 */ followMax:3,    // 連れて歩く数(序盤3・守り②のあと4・中国の大会優勝で5・北欧編に入ったら6=2026-10-27 終盤のボス戦が6対6)・画面でついて歩くのは3
@@ -144,7 +145,7 @@ P.init=function(o){ o=o||{}; BASE=o.base||scriptBase(); if(o.arc) CFG.arc=o.arc;
       const pg=SAVE[CFG.sub]; if(!pg.lines) pg.lines={}; if(!pg.quests) pg.quests={}; if(!pg.log) pg.log=[]; if(!pg.partyMax) pg.partyMax=CFG.partyMax; if(!pg.arc) pg.arc=CFG.arc; if(pg.arc==='egypt') pg.arc='china'; if(pg.forms&&pg.forms[1018]) delete pg.forms[1018];   /* 2026-12-16 ユグドランは進化の姿でなく融合の子になった(前に覚えた「進化の仕方」は消す) */   /* 2026-12-16 エジプト編なし: 前のセーブの編を中国へ */
       pg.roster=pg.roster.filter(c=>mon(c.mid)); pg.party=pg.party.filter(u=>pg.roster.some(c=>c.uid===u));
       if(!pg.party.length&&pg.roster.length) pg.party.push(pg.roster[0].uid);
-      normalizeLearn(pg); fusionPurge(pg); legacySync(); emit('change',pg); return loadMoves().then(()=>P); });
+      normalizeLearn(pg); fusionPurge(pg); legacySync(); emit('change',pg); return Promise.all([loadMoves(),loadPairs()]).then(()=>P); });
   return ready; };
 // ---------------------------------------------------------------- 技(2026-10-27 Phase B): stats_v2.json の覚える技・moves.json。battle.js が読んでいればそれを使う
 let LS={}, MV={}, STV={};
@@ -171,7 +172,7 @@ function dropDom(list){ return list.filter((A,i)=>!list.some((B,j)=>domB(B,A)&&!
 function newMovesBetween(mid, a, b){ const L=LS[mid]||LS[String(mid)]; if(!L||L.fixed) return []; return learnAt(mid).filter(e=>(e.lv||1)>a && (e.lv||1)<=b).map(e=>MV[e.move]); }
 P.movesOf=(c)=>{ const f=formFor(c); return movesAt(f, c.lv); }; P.formFor=formFor; P.newMovesBetween=newMovesBetween;
 P.ready=()=>ready||Promise.reject(new Error('Progress.init を先に'));
-P.attachSave=function(sv, fn){ SAVE=sv; onSave=fn||onSave; fusionBackup(SAVE); migrateRetiredLine(SAVE); if(!SAVE[CFG.sub]) SAVE[CFG.sub]=migrate(SAVE); normalizeLearn(SAVE[CFG.sub]); fusionPurge(SAVE[CFG.sub]); legacySync(); emit('change',prog()); };
+P.attachSave=function(sv, fn){ SAVE=sv; onSave=fn||onSave; fusionBackup(SAVE); migrateRetiredLine(SAVE); if(!SAVE[CFG.sub]) SAVE[CFG.sub]=migrate(SAVE); normalizeLearn(SAVE[CFG.sub]); fusionPurge(SAVE[CFG.sub]); comboMig(); legacySync(); emit('change',prog()); };
 
 // ---------------------------------------------------------------- 仲間・パーティ・牧場
 P.roster=()=>(prog()?prog().roster.slice():[]);
@@ -200,7 +201,7 @@ P.learnFusion=(fid)=>{ const pg=prog(); if(!pg||!mon(fid)) return false; pg.fusi
 P.fusionLearnCheck=()=>{ return [];   /* 2026-12-06 オーナー「合体攻撃は基本的にジェムでデータを買えるように」: Lvで勝手に覚えるのはやめた(データ商人で買う・落ちているデータを拾う) */ const pg=prog(); if(!pg||!(SAVE&&SAVE.unlock&&SAVE.unlock.fusion)) return []; const out=[]; for(const m of Object.values(MON)) if(isFus(m)&&!(pg.fusions&&pg.fusions[m.id])&&fuseLvOk(m.id)){ P.learnFusion(m.id); out.push(m.id); } return out.sort(byOrd); };   // 今 条件を満たした融合を覚える(覚えた分を返す)
 P.monsAll=()=>Object.values(MON); P.fuseSrc=null;   // 2026-12-22 呼ぶ側(greece_town.html の fuseSrcText)が入れる: その融合のテリオンがボスとして出る所の言葉(「〇〇の××に勝つと覚える」)
 P.fuseHint=(fid)=>{ const m=mon(fid); if(!m) return ''; if(P.knowsFusion(fid)) return ''; { let t=''; try{ t=typeof P.fuseSrc==='function'?P.fuseSrc(+fid):''; }catch(e){} if(t) return t; } if(ANCIENT_FUSIONS.includes(+fid)) return '古代テリオンの'+m.name+'に勝つと覚える'; if(!(SAVE&&SAVE.unlock&&SAVE.unlock.fusion)) return '物語で融合を知るまで、まだできない';
-  return `町のデータ商人から、ジェム${CFG.dataPrice}で買える(落ちているデータを拾うこともある)`; };
+  return `町の店で、ジェム${CFG.dataPrice}で買える(宝箱から出ることもある)`; };
 P.hasForm=(mid)=>{ const m=mon(mid); if(!m) return false; return m.role==='fusion'?P.knowsFusion(mid):P.knowsForm(mid); };
 P.fusionKnownList=()=>Object.values(MON).filter(m=>isFus(m)&&P.knowsFusion(m.id)).map(m=>m.id).sort(byOrd);   // 2026-11-13 monsters.json の順(Object.values は id の小さい順になる)
 P.formsList=()=>{ const pg=prog(); const o=new Set(pg&&pg.forms?Object.keys(pg.forms).map(Number).filter(id=>mon(id)&&!(lvForm(id)&&starterLine(id))):[]); for(const id of lvLineForms()) if(lvFormOk(id)) o.add(id); return [...o]; };
@@ -316,6 +317,19 @@ P.dataList=()=>{ const pg=prog(); if(!pg) return []; return Object.values(MON).f
   .map(m=>m.id).sort(byOrd).map(fid=>{ const m=mon(fid); return {fid, name:m.name, recipe:m.recipe.map(nameOf), both:m.recipe.every(r=>P.hasLine(r)), price:CFG.dataPrice, canBuy:pg.gems>=CFG.dataPrice&&!!(SAVE&&SAVE.unlock&&SAVE.unlock.fusion)}; }).sort((a,b)=>(+b.both)-(+a.both)); };   // 材料を両方持っている物を上に
 P.buyFusion=function(fid){ const pg=prog(); if(!pg) return {ok:false, why:'nosave'}; if(!(SAVE&&SAVE.unlock&&SAVE.unlock.fusion)) return {ok:false, why:'lock'}; if(P.knowsFusion(fid)) return {ok:false, why:'have'};
   if(pg.gems<CFG.dataPrice) return {ok:false, why:'gems'}; pg.gems-=CFG.dataPrice; pg.log.unshift({t:Date.now(), n:-CFG.dataPrice, r:'data'}); pg.log=pg.log.slice(0,30); P.learnFusion(fid); P.save(); emit('gems',{n:-CFG.dataPrice,reason:'data',total:pg.gems}); return {ok:true, fid}; };
+// ---------------------------------------------------------------- 2027-01-03 合体技のデータ(店で買う・宝箱で拾う)。覚えた合体技(prog.combos)だけ使える。物語の勝負は覚えていなくても使える(greece_town.html が comboKnown を渡さない)・Lv15から の決まりは そのまま
+//  前のセーブ: もう使えていた合体技(2系統とも Lv15 以上)は 1回だけ まとめて覚える(comboMig)
+let PAIRS=[];
+function loadPairs(){ return fetch(BASE+'data/series.json?v=20261226b').then(r=>r.json()).then(d=>{ PAIRS=((d&&d.pairs)||[]).filter(c=>c&&!c.off&&mon(+c.a)&&mon(+c.b)); comboMig(); }).catch(e=>{ PAIRS=[]; console.warn('合体の表が読めない',e&&e.message); }); }
+const pairLvOk=c=>{ const L=root.COMBO_LV||15; return [c.a,c.b].every(q=>P.hasLine(+q)&&lineLv(baseOf(+q))>=L); };
+function comboMig(){ const pg=prog(); if(!pg||!PAIRS.length||pg.comboV) return; pg.comboV=1; pg.combos=pg.combos||{}; for(const c of PAIRS) if(pairLvOk(c)) pg.combos[c.id]=1; P.save(); }
+P.knowsCombo=(id)=>{ const pg=prog(); return !!(pg&&pg.combos&&pg.combos[id]); };
+P.comboKnown=()=>{ comboMig(); return PAIRS.length?PAIRS.filter(c=>P.knowsCombo(c.id)).map(c=>c.id):null; };   // null=表が読めない時は 止めない(全部使える)
+P.comboList=()=>{ const pg=prog(); if(!pg) return []; comboMig(); return PAIRS.filter(c=>!P.knowsCombo(c.id)&&(P.hasLine(+c.a)||P.hasLine(+c.b))).map(c=>({id:c.id, name:c.name, a:+c.a, b:+c.b, both:P.hasLine(+c.a)&&P.hasLine(+c.b), lvOk:pairLvOk(c), price:CFG.comboPrice, canBuy:pg.gems>=CFG.comboPrice})).sort((x,y)=>(+y.both)-(+x.both)); };
+P.learnCombo=(id)=>{ const pg=prog(); if(!pg||P.knowsCombo(id)||!PAIRS.some(c=>c.id===id)) return false; (pg.combos||(pg.combos={}))[id]=1; P.save(); return true; };
+P.buyCombo=function(id){ const pg=prog(); if(!pg) return {ok:false, why:'nosave'}; if(!PAIRS.some(c=>c.id===id)) return {ok:false, why:'none'}; if(P.knowsCombo(id)) return {ok:false, why:'have'}; if(pg.gems<CFG.comboPrice) return {ok:false, why:'gems'};
+  pg.gems-=CFG.comboPrice; pg.log.unshift({t:Date.now(), n:-CFG.comboPrice, r:'combo'}); pg.log=pg.log.slice(0,30); P.learnCombo(id); emit('gems',{n:-CFG.comboPrice,reason:'combo',total:pg.gems}); return {ok:true, id}; };
+P.pickCombo=function(rnd){ const L=P.comboList(), b=L.filter(x=>x.both), A=b.length?b:L; if(!A.length) return null; const q=A[Math.floor((rnd==null?Math.random():rnd)*A.length)]; P.learnCombo(q.id); return q; };   // 宝箱
 P.pickFusion=function(rnd){ const L=P.dataList(); if(!L.length) return null; const b=L.filter(x=>x.both), q=(b.length?b:L)[Math.floor((rnd==null?Math.random():rnd)*(b.length?b:L).length)]; P.learnFusion(q.fid); P.save(); return q; };   // 道で拾ったデータ(材料を両方持っている物を先に)
 P.addItem=function(k,n){ const it=itemsObj(); if(!it) return 0; it[k]=(+it[k]||0)+(n||1); P.save(); return it[k]; };   // 道で拾った肉
 P.useItem=function(k){ const it=itemsObj(); if(!it||!(+it[k]>0)) return false; it[k]=+it[k]-1; P.save(); return true; };   // battle.js が使った時に呼ぶ(opts.useItem)
@@ -388,7 +402,7 @@ P.prepare=function(opt, ctx){ opt=opt||{}; ctx=ctx||{}; const pl=opt.player||{};
   const kind=opt.kind||'wild';
   opt.recruit=(lead)=>P.recruitRoll(lead);
   opt.recruitable=(mid)=>P.recruitable(mid); opt.useItem=(k)=>P.useItem(k);   // 2026-10-30 肉をあげられる子 / 使った道具をセーブから引く
-  P.ballGift(); opt.player.items=battleItems(); opt.player.items.fball=P.ballCount(); opt.needBall=true;   // 融合1回にフュージョンボール1個(battle.js)
+  P.ballGift(); opt.player.items=battleItems(); opt.player.items.fball=P.ballCount(); opt.needBall=true; opt.comboKnown=P.comboKnown();   // 覚えた合体技だけ   // 融合1回にフュージョンボール1個(battle.js)
   opt.decorate=(res)=>P.applyResult(res,{party, enemy, kind, zeroday, area:ctx.area, foe:(opt.enemy&&opt.enemy.name)||''});
   return opt; };
 // 結果を反映(decorate から1回だけ呼ばれる)。戻り値=結果画面に足す行
@@ -401,7 +415,7 @@ P.applyResult=function(res, ctx){ const rows=[]; const pg=prog(); if(!pg) return
     if(!rest) rows.push(`${nameOf(c.mid)}　EXP +${n}`); if(r.after>r.before){ res.progress.lvup.push(r); rows.push(`<span class="lvup">${nameOf(c.mid)}　Lv${r.before} → Lv${r.after}</span>`);
       for(const id of lineOf(c.mid)) if(lvForm(id)&&gateOk(id)){ const need=evoNeed(id); if(evoOn()&&r.before<need&&r.after>=need&&lineLv(baseOf(id))<=r.after&&!(!starterLine(id)&&pg.forms&&pg.forms[id])){ (res.progress.evo||(res.progress.evo=[])).push({from:lineOf(c.mid)[stageOf(id)-2], to:id}); rows.push(`<span class="lvup">${nameOf(lineOf(c.mid)[stageOf(id)-2])}が進化できるようになった！</span>`); } }
       const f=formFor(c); const nw=newMovesBetween(f, r.before, r.after); if(nw.length){ const L={uid:c.uid, mid:f, name:nameOf(f), moves:nw.map(x=>x.name)}; (res.progress.learn||(res.progress.learn=[])).push(L); rows.push(`<span class="lvup">新しい技を覚えた　${nameOf(f)}「${L.moves.map(rubyByName).join('」「')}」</span>`); } 
-      { const CL=window.COMBO_LV||15; if(r.before<CL&&r.after>=CL){ (res.progress.combo||(res.progress.combo=[])).push(c.mid); rows.push(`<span class="lvup">合体攻撃を覚えた　${nameOf(formFor(c))}(Lv${CL}から、近くの仲間と合体攻撃ができる)</span>`); } }   /* 2026-11-29 オーナー「覚えたって出ないと分からない」 */
+      { const CL=window.COMBO_LV||15; if(r.before<CL&&r.after>=CL&&PAIRS.some(q=>P.knowsCombo(q.id)&&(+q.a===baseOf(c.mid)||+q.b===baseOf(c.mid)))){ (res.progress.combo||(res.progress.combo=[])).push(c.mid); rows.push(`<span class="lvup">合体技が使えるようになった　${nameOf(formFor(c))}</span>`); } }   /* 2026-11-29 オーナー「覚えたって出ないと分からない」 */
     } };
   (res.party||[]).forEach((p,i)=>{ const ent=ctx.party[i]; const c=ent&&P.get(ent.uid); if(!c) return; give(c, Math.max(1,Math.round(total*(p.out?1:CFG.benchExp)))); });
   // 2026-12-11 オーナー「戦いに出してないやつも経験値30%もらえるようにしてよ。レベル低いやつが後半にでてきたときにレベルの上がりが遅い」: その勝負に入っていない仲間(パーティの残り・ほかの仲間)みんなに、盤に出た子1体ぶんの30%。結果の行は Lv が上がった子だけ(EXP の行は出さない)
@@ -486,6 +500,7 @@ img.ui-ic{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.3em;m
 .pgBtn{font-family:inherit;font-weight:800;font-size:15px;line-height:1.1;transition:transform .16s cubic-bezier(.3,1.6,.5,1),filter .12s ease-out;-webkit-tap-highlight-color:transparent;padding:12px 16px;border-radius:14px;border:2px solid rgba(255,255,255,.5);background:rgba(44,62,102,.9);color:#fff;cursor:pointer;flex:1}
 .pgBtn.main{background:linear-gradient(180deg,var(--ui-main-a),var(--ui-main-b));border-color:var(--ui-main-ln);color:var(--ui-main-tx);font-size:18px;padding:16px}
 .pgBtn.risk{background:linear-gradient(180deg,var(--ui-risk-a),var(--ui-risk-b));border-color:rgba(255,170,150,.5);color:#fff}
+.pgShTab{display:flex;gap:6px;margin:2px 0 8px}.pgShTab button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;min-height:46px;border-radius:12px;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#dfe6fa;font:800 15px/1 inherit;font-family:inherit}.pgShTab button.on{background:#2c3e66;border-color:#ffd977;color:#fff}.pgShTab img.ui-ic{width:22px;height:22px;margin:0}.pgPr{display:flex;flex:none}
 .pgShop span{flex:1;display:flex;flex-direction:column;gap:2px}.pgShop small{font-size:12px;color:#9fe0ff;font-weight:800}.pgShop b{min-width:2.6em;text-align:right}.pgBuy{flex:0 0 auto;min-width:96px;padding:10px 12px}.pgBuy:disabled{opacity:.45}
 .pgBtn.gem{background:linear-gradient(180deg,var(--ui-main-a),var(--ui-main-b));border-color:var(--ui-main-ln);color:var(--ui-main-tx)}
 .pgBtn:disabled{background:var(--ui-off);border-color:rgba(255,255,255,.1);color:var(--ui-off-tx)}
@@ -604,7 +619,7 @@ img.ui-ic{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.3em;m
 .pgOdds .lrn{color:#9fe0ff;font-size:11px}
 #pgToast{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);background:rgba(10,14,30,.92);border:1px solid rgba(255,217,119,.6);color:#ffe9a8;font-weight:800;font-size:15px;padding:10px 18px;border-radius:999px;display:none;pointer-events:none;white-space:nowrap}
 `;
-const REASON={shop:'店',shop_paid:'店(有償)',zeroday:'ヴィクター',trainer:'勝負',daily:'ガチャ',cradle:'生み出す',data:'融合のデータ',cradle_paid:'生み出す(有償)',dup:'ダブり',test:'テスト',start:'はじめ'};
+const REASON={shop:'店',shop_paid:'店(有償)',zeroday:'ヴィクター',trainer:'勝負',daily:'ガチャ',cradle:'生み出す',data:'融合のデータ',combo:'合体技のデータ',cradle_paid:'生み出す(有償)',dup:'ダブり',test:'テスト',start:'はじめ'};
 function reasonJP(r){ if(!r) return ''; if(/^quest:/.test(r)) return 'クエスト'; return REASON[r]||r; }
 function el(tag,cls,html){ const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
 UI.mount=function(o){ o=o||{}; if(R) return R; const st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st);
@@ -646,7 +661,7 @@ UI.toast=function(t){ if(!R) return; const e=R.querySelector('#pgToast'); e.text
 UI.refresh=function(){ if(!R) return; R.querySelector('#pgBtGems').innerHTML=ICON('gem')+(+P.totalGems()||0); R.querySelector('#pgHeadGem').innerHTML=ICON('gem')+(+P.totalGems()||0); if(cur) UI.render(); };   // 無料+有償
 let tab='party'; UI.opts={};
 UI.open=function(k,o){ if(!R) UI.mount(); o=o||{}; if(k==='party'){ k='menu'; o.tab=o.tab||'party'; } else if(k==='gems'){ k='menu'; o.tab=o.tab||'items'; }   // 2026-10-27: 仲間・牧場・ジェムは1つのメニュー(タブ)に
-  if(k==='menu'){ tab=o.tab||tab||'party'; UI.opts=o; } cur=k; pick=null; pend=null; UI._hatch=null; if(!R.querySelector('#pgPanel').classList.contains('on')) UI._ot=Date.now(); R.querySelector('#pgPanel').classList.add('on'); R.querySelector('#pgBar').style.visibility='hidden'; UI.render(); emit('ui',{open:k}); };
+  if(k==='menu'){ tab=o.tab||tab||'party'; UI.opts=o; } cur=k; pick=null; pend=null; UI._hatch=null; if(k==='shop') UI._sh='item'; if(k==='data') UI._sh='fuse'; if(!R.querySelector('#pgPanel').classList.contains('on')) UI._ot=Date.now(); R.querySelector('#pgPanel').classList.add('on'); R.querySelector('#pgBar').style.visibility='hidden'; UI.render(); emit('ui',{open:k}); };
 UI.close=function(){ if(!R) return; cur=null; R.querySelector('#pgConfirm').classList.remove('on'); R.querySelector('#pgPanel').classList.remove('on'); R.querySelector('#pgBar').style.visibility=''; emit('ui',{open:null}); };
 UI.isOpen=()=>!!cur; UI.tab=()=>cur==='menu'?tab:null;
 function card(c, opts){ const d=el('div','pgCard'+(opts.on?' on':'')+(opts.pend?' pend':'')); const need=CFG.expNeed(c.lv); const pct=c.lv>=LV_MAX?100:Math.min(100,Math.round(100*(c.exp||0)/need));
@@ -719,6 +734,19 @@ function dailyTab(B){ const rdy=P.daily.ready(); if(rdy) DY=null; const L=P.dail
   const b=el('button','pgBtn main',rdy?'ガチャを回す':(DY?'またあした':'きょうは回した')); b.disabled=!rdy; b.id='pgDaily'; const show=()=>{ w.querySelector('.gt').innerHTML=`${ICON('gem')}<b>+${DY.g}</b>`; w.style.setProperty('--c',DY.c); }; if(DY) show();
   b.onclick=()=>{ if(b.disabled) return; b.disabled=true; w.classList.remove('done'); w.classList.add('go'); const r0=L[0]; w.style.setProperty('--c',r0.c); const hold=UI.refresh; UI.refresh=()=>{}; let r; try{ r=P.daily.pull(); }finally{ UI.refresh=hold; } if(!r.ok){ UI.render(); return; } DY=r; w.style.setProperty('--c',r.c); setTimeout(()=>{ if(cur==='menu'&&tab==='daily'){ show(); w.classList.add('open'); } },1750); setTimeout(()=>{ UI.refresh(); },3100); };
   B.appendChild(w); const a=el('div','pgAct'); a.style.justifyContent='center'; a.appendChild(b); B.appendChild(a); B.appendChild(el('div','pgSec','<span>でるジェム</span>')); const o=el('div','pgOdds'); for(const x of L) o.appendChild(el('div','',`${ICON('gem')}${x.g}<b>${x.w}%</b>`)); B.appendChild(o); }
+function shopCombo(B){ const L=P.comboList(); if(!L.length) B.appendChild(el('div','pgItem',PAIRS.length?'<span>いま売れるデータはない。仲間をふやしたら、また来てくれ。</span>':'<span>通信エラー</span>'));
+    for(const x of L){ const im=q=>`<img src="${IMG(q)}" alt="" style="width:34px;height:34px;object-fit:contain">`; const d=el('div','pgItem pgShop',`<i class="pgPr">${im(x.a)}${im(x.b)}</i><span>${x.name}<small>${nameOf(x.a)}＋${nameOf(x.b)}${x.both?(x.lvOk?'':'　Lv'+(root.COMBO_LV||15)+'から'):'　(仲間が1体たりない)'}</small></span>`);
+      const b=el('button','pgBtn gem pgBuy',`${ICON('gem')}${x.price}`); b.disabled=!x.canBuy; b.dataset.c=x.id;
+      b.onclick=()=>{ if(b.disabled) return; b.disabled=true; const r=P.buyCombo(x.id); UI.toast(r.ok?`合体技「${x.name}」を覚えた！`:(r.why==='gems'?'ジェムがたりない':'買えない')); UI.render(); };
+      d.appendChild(b); B.appendChild(d); } }
+function shopFuse(B){ const lock=!(SAVE&&SAVE.unlock&&SAVE.unlock.fusion);   // 2026-12-06 融合のデータを売る
+    B.appendChild(el('div','pgSec',`<span>融合のデータ</span><span>${ICON('gem')}${CFG.dataPrice}</span>`));
+    if(lock) B.appendChild(el('div','pgItem','<span>融合を、物語でまだ知らない。……知ったら、また来てくれ。</span>'));
+    const L=P.dataList(); if(!L.length) B.appendChild(el('div','pgItem','<span>いま売れるデータはない。仲間をふやしたら、また来てくれ。</span>'));
+    for(const x of L){ const d=el('div','pgItem pgShop',`<img src="${IMG(x.fid)}" alt="" style="width:40px;height:40px;object-fit:contain"><span>${x.name}<small>${x.recipe.join('＋')}${x.both?'':'　(材料が1つたりない)'}</small></span>`);
+      const b=el('button','pgBtn gem pgBuy',`${ICON('gem')}${x.price}`); b.disabled=!x.canBuy;
+      b.onclick=()=>{ if(b.disabled) return; b.disabled=true; const r=P.buyFusion(x.fid); if(!r.ok){ UI.toast(r.why==='gems'?'ジェムがたりない':(r.why==='lock'?'まだ融合を知らない':'買えない')); UI.render(); return; } UI.toast(`${x.name}の融合を覚えた！`); UI.render(); };
+      d.appendChild(b); B.appendChild(d); } }
 UI.render=function(){ const B=R.querySelector('#pgBody'); B.innerHTML=''; const T=R.querySelector('#pgTitle'); const TB=R.querySelector('#pgTabs');
   TB.style.display=cur==='menu'?'grid':'none'; R.querySelector('#pgPanel').classList.toggle('pgMenu',cur==='menu');   /* 2026-12-12 横向きの並べ方(切り替えの行がある時だけ)の印 */ R.querySelector('#pgToTitle').style.display=cur==='menu'&&listeners.some(f=>f.k==='title')?'':'none';   // タイトルへ(on('title') がある時だけ)
   if(cur==='menu'){ T.textContent='メニュー'; TB.innerHTML=TABS.map(([k,n,ic])=>`<button data-t="${k}" class="${k===tab?'on':''}">${ICON(ic)}${n}${k==='daily'&&P.daily.ready()?'<i class="pgDot"></i>':''}</button>`).join('');
@@ -757,21 +785,12 @@ UI.render=function(){ const B=R.querySelector('#pgBody'); B.innerHTML=''; const 
     else if(tab==='daily') dailyTab(B);
     else if(tab==='move') moveTab(B);
   }
-  else if(cur==='shop'){ T.textContent='店'; TB.style.display='none';   // 2026-10-30
+  else if(cur==='shop'||cur==='data'){ T.textContent=cur==='shop'?'店':'データ商人'; TB.style.display='none';   // 2026-10-30 / 2027-01-03 どの店でも 道具・融合・合体技(データ商人は 融合・合体技)
     B.appendChild(el('div','pgItem',`${ICON('gem')}<span>ジェム</span><b id="pgShopGem">${P.gems()}</b>`));
-    for(const x of P.shopList()){ const d=el('div','pgItem pgShop',`${ICON(x.icon)}<span>${x.name}${x.add?`<small>+${Math.round(x.add*100)}%</small>`:(x.k==='fball'?'<small>融合1回</small>':'<small>闘気+50</small>')}</span><b>×${x.have}</b>`);
+    const SH=[['item','道具','meat1'],['fuse','融合','fuse'],['combo','合体技','combo']].filter(q=>cur==='shop'||q[0]!=='item'), sb=el('div','pgShTab',SH.map(([k,n,ic])=>`<button data-s="${k}" class="${UI._sh===k?'on':''}">${ICON(ic)}${n}</button>`).join('')); sb.querySelectorAll('button').forEach(b=>b.onclick=()=>{ UI._sh=b.dataset.s; UI.render(); B.scrollTop=0; }); B.appendChild(sb);
+    if(UI._sh==='fuse') shopFuse(B); else if(UI._sh==='combo') shopCombo(B); else for(const x of P.shopList()){ const d=el('div','pgItem pgShop',`${ICON(x.icon)}<span>${x.name}${x.add?`<small>+${Math.round(x.add*100)}%</small>`:(x.k==='fball'?'<small>融合1回</small>':'<small>闘気+50</small>')}</span><b>×${x.have}</b>`);
       const b=el('button','pgBtn gem pgBuy',`${ICON('gem')}${x.price}`); b.disabled=!x.canBuy; b.dataset.k=x.k;
       b.onclick=async()=>{ if(b.disabled) return; b.disabled=true; let r; try{ r=await P.buyItemAsync(x.k); }catch(e){ r={ok:false, why:'net'}; } if(!r.ok){ b.disabled=!(P.totalGems()>=x.price); UI.toast(r.why==='gems'||r.why==='insufficient'?'ジェムがたりない':(r.why==='busy'?'処理中':'通信エラー')); return; } UI.toast(`${x.name}　×${r.have}`); UI.render(); };
-      d.appendChild(b); B.appendChild(d); } }
-  else if(cur==='data'){ T.textContent='データ商人'; TB.style.display='none';   // 2026-12-06 融合のデータを売る
-    const lock=!(SAVE&&SAVE.unlock&&SAVE.unlock.fusion);
-    B.appendChild(el('div','pgItem',`${ICON('gem')}<span>ジェム</span><b id="pgShopGem">${P.gems()}</b>`));
-    B.appendChild(el('div','pgSec',`<span>融合のデータ</span><span>${ICON('gem')}${CFG.dataPrice}</span>`));
-    if(lock) B.appendChild(el('div','pgItem','<span>融合を、物語でまだ知らない。……知ったら、また来てくれ。</span>'));
-    const L=P.dataList(); if(!L.length) B.appendChild(el('div','pgItem','<span>いま売れるデータはない。仲間をふやしたら、また来てくれ。</span>'));
-    for(const x of L){ const d=el('div','pgItem pgShop',`<img src="${IMG(x.fid)}" alt="" style="width:40px;height:40px;object-fit:contain"><span>${x.name}<small>${x.recipe.join('＋')}${x.both?'':'　(材料が1つたりない)'}</small></span>`);
-      const b=el('button','pgBtn gem pgBuy',`${ICON('gem')}${x.price}`); b.disabled=!x.canBuy;
-      b.onclick=()=>{ if(b.disabled) return; b.disabled=true; const r=P.buyFusion(x.fid); if(!r.ok){ UI.toast(r.why==='gems'?'ジェムがたりない':(r.why==='lock'?'まだ融合を知らない':'買えない')); UI.render(); return; } UI.toast(`${x.name}の融合を覚えた！`); UI.render(); };
       d.appendChild(b); B.appendChild(d); } }
   else if(cur==='cradle'){ T.textContent='生み出す'; const pool=P.cradle.pool(); const price=P.cradle.price();
     const h=el('div'); h.id='pgHatch'; B.appendChild(h);
