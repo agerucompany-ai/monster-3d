@@ -18,7 +18,7 @@ function $id(k){ return IS_NODE?null:document.getElementById('mb-'+k); }
 
 // ---- UIアイコン(2026-10-27): 絵文字の代わりの自前アイコン img/ui/{name}.webp ----
 //   文字列の中では IC('gem') = 目印(\u0001gem\u0002)。HTMLは icHTML/setIc で <img class="ui-ic"> に、キャンバスは icText で drawImage する
-const UI_ICONS=['ally','enemy','area','single','map','atk','heal','burn','poison','freeze','para','dig','cancel','undo','move','combo','cure','revive','elixir','potion','kicrystal','evolve','fuse','fuse3','gem','hint','warn','weak','resist','terrain','leader',
+const UI_ICONS=['ally','enemy','area','single','map','atk','heal','burn','poison','freeze','para','dig','cancel','undo','move','combo','cure','revive','elixir','potion','kicrystal','fball','evolve','fuse','fuse3','gem','hint','warn','weak','resist','terrain','leader',
   'clutch','cover','flag','meat1','meat2','meat3','s_insect','s_greek','s_egypt','s_norse','s_china','s_dragon','s_sea','s_yokai','s_night','s_earth'];   // 2026-10-28 戦術v3: 背水・かげ・シリーズ
 function IC(n){ return '\u0001'+n+'\u0002'; }
 const IMG_VER={2041:'20261217o',2007:'20261225a',2072:'20261225a',2081:'20261225a',2082:'20261225a',1048:'20261225a',2046:'20261226r',16:'20261225a',2045:'20261226r',2053:'20261226r',2056:'20261226r',2087:'20261227x'};   // 2026-12-17 描き直した絵(同じ名前で差しかえ)は版名を付ける。2041=タイガーベア
@@ -584,7 +584,7 @@ function tripleThird(a,b){   // a,bユニットに対し、3体目素材が bの
 function tripleResult(a,b){
   if(!BT.tripleOn||!state||!a||!b||a.uid===b.uid||a.owner!==b.owner) return null;
   const A=mon(a), B=mon(b); if(!A||!B||A.level!==3||B.level!==3||A.role==='fusion'||B.role==='fusion') return null;   // 2026-10-28 オーナー: 3体融合は3体とも3段目(recipe3 は3段目のid)
-  const f=tripleRecipe(a.mid,b.mid); if(!f||!fuseKnownOk(a.owner,f.id)) return null; const c=tripleThird(a,b); return c?{id:f.id, c}:null; }
+  const f=tripleRecipe(a.mid,b.mid); if(!f||!fuseKnownOk(a.owner,f.id)||!ballOK(a.owner,f.id)) return null; const c=tripleThird(a,b); return c?{id:f.id, c}:null; }
 
 // ==== [template 785-799] 盤の地形テーマ ====
 // マップテーマ（火山生成の応用: base敷き詰め+川+ブロブ成長）
@@ -871,6 +871,11 @@ function moveTargets(u){
 }
 function fuseWindow(o){ const T=BT.tune||TUNE; if(!state) return false; return T.fuseBehind==null || hpShare(o)<T.fuseBehind; }   // 既定は勝ち負けを問わない(2026-10-27)
 function fuseRelaxed(o){ const T=BT.tune||TUNE; if((BT.startStage||1)>=3) return true; if(o===0&&state&&state.gim&&state.gim.fuseFree) return true;   /* 2026-12-17 gim.fuseFree: この勝負は始めから融合できる(40話版の35話=ファイアレクスで道を開く勝負。隊が進化済みの姿で出るので「戦いの中で進化した子」がいない) */ return !!(state&&state.fallen&&state.fallen[o]&&state.fallen[o].length>=T.fuseRelax); }   // 2026-10-27: 3段目から出す地方(エジプト後半・北欧)は「戦いの中で進化した子」の条件なし(Lv2 の子は戦いの中で Lv2 に進化できない・融合は普通にできる)。2段目の地方は今まで通り(シムで中国・エジプト前半が易しくなりすぎた)
+// 2027-01-02 オーナー「融合はフュージョンボールを毎回消費」: こちらの融合1回に1個。台本の融合(scrForce・opt.storyFuse)・ひらめいた直後の1回・オンライン・needBall の無い勝負(試し)では減らない
+function ballFree(owner, fid){ if(owner!==0||ONLINE||!(BT.opts&&BT.opts.needBall)||BT._forceEvo) return true; const L=[].concat(BT.opts.storyFuse||[]).flat(3).map(x=>+(x&&x.id!=null?x.id:x)); return L.includes(+fid)||!!(BT._ballFree&&BT._ballFree[+fid]); }
+function ballHave(){ return Math.max(0,+((BT.items||{}).fball)||0); }
+function ballOK(owner, fid){ return ballFree(owner,fid)||ballHave()>0; }
+function ballPay(owner, fid){ if(BT._ballFree&&BT._ballFree[+fid]&&owner===0&&!BT._forceEvo){ delete BT._ballFree[+fid]; return; } if(ballFree(owner,fid)) return; BT.items.fball=ballHave()-1; useItemCb('fball'); undoStack=[]; if(!BT.headless) setTimeout(()=>{ if(state) toast(`${IC('fball')}フュージョンボール 残り${ballHave()}`); },1900); }
 function fusionResult(a,b){
   if(!campFusionOK()) return null;
   if(!a||!b||a.uid===b.uid||a.owner!==b.owner) return null;
@@ -880,6 +885,7 @@ function fusionResult(a,b){
 
   const fid=fusePair(a.mid,b.mid);   // 2段目か3段目どうし・決まった組(recipe)だけ
   if(fid!=null && !fuseKnownOk(a.owner, fid)) return null;   // 2026-10-28: 自分は覚えた融合の仕方だけ(player.fusionKnown)
+  if(fid!=null && !ballOK(a.owner, fid)) return null;
   return fid;
 }
 // 2026-10-28 オーナー「融合の仕方を覚える」: player.fusionKnown(融合体idの配列)を渡した時、自分の子はその融合だけ。渡さない(CPU対戦など)=全部・敵(AI)は今まで通り
@@ -898,7 +904,7 @@ function fuseFlashReady(f){ if(!state) return false; const A=alive(0).filter(u=>
   const late=(hv&&!f.near)||f.turn||state.turn>=4||fell||(!!f.near&&BT.auto);
   const t3=FUSE3.find(x=>x.id===+f.id); if(t3) return t3.mats.every(m=>A.some(u=>u.mid===m));
   for(let i=0;i<A.length;i++) for(let j=i+1;j<A.length;j++) if(fusePair(A[i].mid,A[j].mid)===+f.id && (A[i].evo||A[j].evo||rel) && (late||Math.max(Math.abs(A[i].r-A[j].r),Math.abs(A[i].c-A[j].c))<=(+f.near||2))) return true; return false; }
-function fuseFlashRun(f, then){ f._done=1; BT.fuseKnown.add(+f.id); BT.fusionOn=true; if(FUSE3.some(x=>x.id===+f.id)) BT.tripleOn=true;
+function fuseFlashRun(f, then){ f._done=1; (BT._ballFree||(BT._ballFree={}))[+f.id]=1; BT.fuseKnown.add(+f.id); BT.fusionOn=true; if(FUSE3.some(x=>x.id===+f.id)) BT.tripleOn=true;
   try{ if(BT.opts&&typeof BT.opts.onFuseLearn==='function') BT.opts.onFuseLearn(+f.id); }catch(e){ console.error('onFuseLearn',e); }
   if(BT.headless||window._SIM||typeof document==='undefined'){ if(then) then(); return; }
   const m=MID[+f.id]||{}, mats=(m.recipe3||m.fusion_from||m.recipe||[]).map(Number).filter(x=>MID[x]);
@@ -1419,9 +1425,11 @@ function tryFusion(a, b, r, c){
     else if(fusePair(a.mid,b.mid)==null) toast(`${A.name}と${B.name}の組み合わせでは融合できない`);
     else if(!fuseKnownOk(a.owner, fusePair(a.mid,b.mid))) toast('融合の仕方を覚えていない'+fuseHintOf(fusePair(a.mid,b.mid)));
     else if(!(a.evo||b.evo)) toast('どちらかが、この勝負の中で進化した子なら融合できる');
+    else if(!ballOK(a.owner, fusePair(a.mid,b.mid))) toast('フュージョンボールがない');
     else toast(`${A.name}と${B.name}は融合できない`);
     return;
   }
+  ballPay(a.owner, fid);
   if(a.owner===0 && !ONLINE){ qBump('fuseD'); statBump('fuse'); }   // クエスト計測: 融合
   const ca=TYPE_HEX[mon(a).type], cb=TYPE_HEX[mon(b).type];
   const wasLeader=!!(a.leader||b.leader), am=a.mid, bm=b.mid;
@@ -1453,7 +1461,7 @@ function tryFusion(a, b, r, c){
 // 3体融合(v3 2026-10-25): a が b のマスに重なり、b に隣接する c も一緒に重なって recipe3 の子になる(物語の最後。startBattle の tripleUnlocked で解禁)
 function tryTriple(a, b, c, r, cc){
   const t3=tripleResult(a,b); if(!t3 || !c || t3.c.uid!==c.uid){ toast('3体融合できない'); return; }
-  const fid=t3.id;
+  const fid=t3.id; ballPay(a.owner, fid);
   if(a.owner===0 && !ONLINE){ qBump('fuseD'); statBump('fuse'); }
   const ca=TYPE_HEX[mon(a).type], cb=TYPE_HEX[mon(b).type];
   const wasLeader=!!(a.leader||b.leader||c.leader);
@@ -5118,7 +5126,7 @@ function handlePick(sc, tc){
       }
       const u=unitAt(t[0],t[1]);
       if(u&&u.owner===0&&u.uid!==sel.uid){
-        if(fusionResult(sel,u)==null){ const fp=fusePair(sel.mid,u.mid); toast(fp!=null&&!fuseKnownOk(0,fp)?'融合の仕方を覚えていない'+fuseHintOf(fp):(fp!=null&&!(sel.evo||u.evo))?'どちらかが、この勝負の中で進化した子なら融合できる':`${mon(sel).name}と${mon(u).name}は融合の組合せじゃない`); }
+        if(fusionResult(sel,u)==null){ const fp=fusePair(sel.mid,u.mid); toast(fp!=null&&!fuseKnownOk(0,fp)?'融合の仕方を覚えていない'+fuseHintOf(fp):(fp!=null&&(sel.evo||u.evo)&&!ballOK(0,fp))?'フュージョンボールがない':(fp!=null&&!(sel.evo||u.evo))?'どちらかが、この勝負の中で進化した子なら融合できる':`${mon(sel).name}と${mon(u).name}は融合の組合せじゃない`); }
         selectUnit(u); return;
       }
       if(u&&u.owner!==0){ showMonsterDetail(u.mid, u); return; }   // 射程外の敵=モンスター情報
@@ -5358,10 +5366,10 @@ function updateUI(){ if(BT.headless) return;
   function appendFuseBtns(){ if(!sel||!selMoves||!selMoves.fuse) return; const seen={};
     for(const [fr,fc] of selMoves.fuse){ const partner=unitAt(fr,fc); if(!partner)continue;
       const fid=fusionResult(sel,partner); if(fid==null||seen[fid])continue; seen[fid]=1;
-      ac.appendChild(mkbt(`${IC('fuse')}融合→${MID[fid].name}（${mon(partner).name}と）`,'fuse'+(BT.guide&&BT.guide.fuse&&!sel.acted?' guide':''), !sel.acted, ()=>{ pushUndo(); moveUnit(sel,fr,fc,'pair'); reselectAfter(); })); }
+      ac.appendChild(mkbt(`${IC('fuse')}融合→${MID[fid].name}（${mon(partner).name}と）${ballFree(0,fid)?'':IC('fball')+ballHave()}`,'fuse'+(BT.guide&&BT.guide.fuse&&!sel.acted?' guide':''), !sel.acted, ()=>{ pushUndo(); moveUnit(sel,fr,fc,'pair'); reselectAfter(); })); }
     for(const [fr,fc] of selMoves.fuse){ const partner=unitAt(fr,fc); if(!partner)continue;   // 3体融合(v3): 相手に隣接する3体目も一緒に
       const t3=tripleResult(sel,partner); if(!t3||seen['t'+t3.id])continue; seen['t'+t3.id]=1;
-      ac.appendChild(mkbt(`${IC('fuse3')}3体融合→${MID[t3.id].name}（${mon(partner).name}・${mon(t3.c).name}と）`,'fuse'+(BT.guide&&BT.guide.fuse&&!sel.acted?' guide':''), !sel.acted, ()=>{ pushUndo(); moveUnit(sel,fr,fc,'triple'); reselectAfter(); })); } }
+      ac.appendChild(mkbt(`${IC('fuse3')}3体融合→${MID[t3.id].name}（${mon(partner).name}・${mon(t3.c).name}と）${ballFree(0,t3.id)?'':IC('fball')+ballHave()}`,'fuse'+(BT.guide&&BT.guide.fuse&&!sel.acted?' guide':''), !sel.acted, ()=>{ pushUndo(); moveUnit(sel,fr,fc,'triple'); reselectAfter(); })); } }
   if(sel){
     const m=mon(sel);
     const R=effRange(sel), note=traitNote(sel);
@@ -7096,7 +7104,7 @@ function startBattle(opts){ windFx(false);
   return init(opts.init||{}).then(()=>new Promise((resolve)=>{
     viewSet(opts);
     const kind=KIND_DEFAULTS[opts.kind]?opts.kind:'trainer'; const KD=KIND_DEFAULTS[kind];
-    BT.kind=kind; BT.opts=opts; BT.noEvoWhy=!!(opts&&opts.noEvoWhy); BT.order=(opts.turnOrder==='alt'||ONLINE)?null:'spd';   /* 2026-11-15 オーナー「素早さ順に行動してターン終了をなくす」: 素早さ順を既定に(turnOrder:'alt' で今までの交互) */ BT.v2=(opts.moveSystem?opts.moveSystem!=="v1":!(IS_NODE&&process.env.MOVESYS==="v1")); setStatMode(V2ON()); BT.onEnd=opts.onEnd||null; BT.resolve=resolve; BT.fusedNew=[]; BT.auto=false; BT._autoRun=false; BT._ally=false; BT.leadTop=false; try{ BT.lead=localStorage.getItem('mb_lead')==='1'; }catch(e){ BT.lead=false; } BT.fxUntil=0; CAMV.ptrs.clear(); CAMV.pinch=null; CAMV.drag=null; CAMV.dragged=false;   /* 2026-11-20 前の勝負で残った指の数を持ち越さない */
+    BT.kind=kind; BT.opts=opts; BT._ballFree=null; BT.noEvoWhy=!!(opts&&opts.noEvoWhy); BT.order=(opts.turnOrder==='alt'||ONLINE)?null:'spd';   /* 2026-11-15 オーナー「素早さ順に行動してターン終了をなくす」: 素早さ順を既定に(turnOrder:'alt' で今までの交互) */ BT.v2=(opts.moveSystem?opts.moveSystem!=="v1":!(IS_NODE&&process.env.MOVESYS==="v1")); setStatMode(V2ON()); BT.onEnd=opts.onEnd||null; BT.resolve=resolve; BT.fusedNew=[]; BT.auto=false; BT._autoRun=false; BT._ally=false; BT.leadTop=false; try{ BT.lead=localStorage.getItem('mb_lead')==='1'; }catch(e){ BT.lead=false; } BT.fxUntil=0; CAMV.ptrs.clear(); CAMV.pinch=null; CAMV.drag=null; CAMV.dragged=false;   /* 2026-11-20 前の勝負で残った指の数を持ち越さない */
     try{ BT.fastPref=localStorage.getItem('mb_auto_fast')==='1'; BT.tac=localStorage.getItem('mb_auto_tac')||'nor'; }catch(e){ BT.fastPref=false; BT.tac='nor'; } BT.fast=false;
     setBoardSize(+opts.size||KD.size);
     const pl=opts.player||{}, en=opts.enemy||{};
@@ -7530,7 +7538,7 @@ function simulate(opts){
   const prevHeadless=BT.headless; let res=null;
   BT.headless=true;
   const kind=KIND_DEFAULTS[opts.kind]?opts.kind:'trainer'; const KD=KIND_DEFAULTS[kind];
-  BT.kind=kind; BT.opts=opts; BT.noEvoWhy=!!(opts&&opts.noEvoWhy); BT.order=(opts.turnOrder==='alt'||ONLINE)?null:'spd';   /* 2026-11-15 オーナー「素早さ順に行動してターン終了をなくす」: 素早さ順を既定に(turnOrder:'alt' で今までの交互) */ BT.v2=(opts.moveSystem?opts.moveSystem!=="v1":!(IS_NODE&&process.env.MOVESYS==="v1")); setStatMode(V2ON()); BT.fusedNew=[]; BT.auto=false; setBoardSize(+opts.size||KD.size);
+  BT.kind=kind; BT.opts=opts; BT._ballFree=null; BT.noEvoWhy=!!(opts&&opts.noEvoWhy); BT.order=(opts.turnOrder==='alt'||ONLINE)?null:'spd';   /* 2026-11-15 オーナー「素早さ順に行動してターン終了をなくす」: 素早さ順を既定に(turnOrder:'alt' で今までの交互) */ BT.v2=(opts.moveSystem?opts.moveSystem!=="v1":!(IS_NODE&&process.env.MOVESYS==="v1")); setStatMode(V2ON()); BT.fusedNew=[]; BT.auto=false; setBoardSize(+opts.size||KD.size);
   if(opts.rules){ BT.rules=Object.assign({},BT.rules,opts.rules); MAX_TURN=BT.rules.maxTurn; BT.dmgX=BT.rules.dmgX; }
   const pl=opts.player||{}, en=opts.enemy||{};
   BT.party=normParty(pl.party||pl); BT.enemyParty=normParty(en.party||en); applyStartStage(opts); setOwned(pl, en); ancientSetup(en); alignMinions(opts);

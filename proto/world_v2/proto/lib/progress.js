@@ -19,7 +19,10 @@ const CFG={
   recruitDragon:0.05, recruitMin:0.05, recruitMax:0.50,           // 竜タイプは5%
   // 2026-10-30 店(オーナー承認の数): 肉=戦いの中で野生の子にあげると 倒した時に仲間になる確率に足す(同じ子は足し算)。上限80%・竜30%。闘気の水晶=戦いの中で選んだ子の闘気+50
   //   2026-10-30 オーナー決定: 有償ジェムでも買える。生み出すと同じく 無料ジェムを先に使い、足りない分だけ有償ジェムをサーバーで引く(therion-pay の SPEND shop:600)
-  shop:[{k:'meat1', price:100, add:0.10}, {k:'meat2', price:300, add:0.20}, {k:'meat3', price:600, add:0.35}, {k:'ki', price:150}],
+  shop:[{k:'meat1', price:100, add:0.10}, {k:'meat2', price:300, add:0.20}, {k:'meat3', price:600, add:0.35}, {k:'ki', price:150}, {k:'fball', price:50}],
+  // 2027-01-02 オーナー「一日一回ガチャ回してジェムコインをゲット」「融合はフュージョンボールを毎回消費・買ったり拾ったり」「人との勝負に勝ったらコインもらえる」
+  daily:[{g:50,w:45,c:'#6fc3f0'},{g:100,w:30,c:'#7ad36a'},{g:200,w:16,c:'#ffb53a'},{g:300,w:7,c:'#f0689a'},{g:1000,w:2,c:'#ffe066'}],   // 1日1回・無料。g=ジェム w=重み(たすと100)
+  ballStart:5,   // 融合を覚えた時にもらえるフュージョンボールの数(1回だけ)
   fedMax:0.80, fedMaxDragon:0.30,
   expNeed:(lv)=>Math.round(12+1.6*lv*lv),     // 次のレベルまでのEXP(Lv1→2=14・Lv5=52・Lv10=172・Lv50=4012・Lv98=15378)
   expGain:(enemyLv,stage,kind)=>Math.round((10+4*enemyLv)*([1,1.5,2][stage-1]||1)*({wild:1,trainer:1.5,master:2.5,ancient:2.5}[kind]||1)),   // 倒した相手1体ぶん
@@ -317,6 +320,14 @@ P.pickFusion=function(rnd){ const L=P.dataList(); if(!L.length) return null; con
 P.addItem=function(k,n){ const it=itemsObj(); if(!it) return 0; it[k]=(+it[k]||0)+(n||1); P.save(); return it[k]; };   // 道で拾った肉
 P.useItem=function(k){ const it=itemsObj(); if(!it||!(+it[k]>0)) return false; it[k]=+it[k]-1; P.save(); return true; };   // battle.js が使った時に呼ぶ(opts.useItem)
 
+// ---------------------------------------------------------------- 2027-01-02 1日1回のガチャ・フュージョンボール・人との勝負のジェム
+const dayKey=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };   // その端末の日付。日付を前にもどしても もう一度は回せない(大きい日付だけ通す)
+P.daily={ ready(){ const pg=prog(); return !!pg&&dayKey()>(pg.daily||''); }, odds:()=>CFG.daily.slice(),
+  pull(rnd){ const pg=prog(); if(!pg||!this.ready()) return {ok:false}; const L=CFG.daily; let r=(rnd==null?Math.random():rnd)*L.reduce((a,x)=>a+x.w,0), q=L[L.length-1]; for(const x of L){ r-=x.w; if(r<0){ q=x; break; } } pg.daily=dayKey(); P.addGems(q.g,'daily'); return {ok:true, g:q.g, c:q.c}; } };
+P.ballCount=()=>P.itemCount('fball');
+P.ballGift=function(){ const pg=prog(); if(!pg||pg.ball0||!(SAVE&&SAVE.unlock&&(SAVE.unlock.fusion||SAVE.unlock.fusion1))) return 0; pg.ball0=1; P.addItem('fball',CFG.ballStart); return CFG.ballStart; };   // 融合を知ったら1回だけもらえる(前からのセーブも)
+function winGems(res, ctx){ if(!res.rewards||!(res.rewards.gems>0)) return 0; const pg=prog(), k=(ctx.area||'')+'|'+(ctx.foe||''), t=dayKey(); pg.won=pg.won||{}; if(pg.won[k]===t) return 0; for(const x in pg.won) if(pg.won[x]!==t) delete pg.won[x]; pg.won[k]=t; return res.rewards.gems; }   // 同じ相手からは1日1回
+
 // ---------------------------------------------------------------- 野生・地方の決まり
 P.arc=()=>prog()&&prog().arc||CFG.arc;
 P.setArc=(a)=>{ if(a==='egypt') a='china';   /* 2026-12-16 エジプト編なし: エジプトの地図(試作)に入っても編は中国のまま */ if(prog()&&ARC_POOL[a]){ prog().arc=a; if(a==='norse' && prog().partyMax<CFG.partyMaxFinal) P.setPartyMax(CFG.partyMaxFinal); P.save(); } };   // 北欧編に入ったら6体まで(2026-10-27)
@@ -377,7 +388,8 @@ P.prepare=function(opt, ctx){ opt=opt||{}; ctx=ctx||{}; const pl=opt.player||{};
   const kind=opt.kind||'wild';
   opt.recruit=(lead)=>P.recruitRoll(lead);
   opt.recruitable=(mid)=>P.recruitable(mid); opt.useItem=(k)=>P.useItem(k);   // 2026-10-30 肉をあげられる子 / 使った道具をセーブから引く
-  opt.decorate=(res)=>P.applyResult(res,{party, enemy, kind, zeroday, area:ctx.area});
+  P.ballGift(); opt.player.items=battleItems(); opt.player.items.fball=P.ballCount(); opt.needBall=true;   // 融合1回にフュージョンボール1個(battle.js)
+  opt.decorate=(res)=>P.applyResult(res,{party, enemy, kind, zeroday, area:ctx.area, foe:(opt.enemy&&opt.enemy.name)||''});
   return opt; };
 // 結果を反映(decorate から1回だけ呼ばれる)。戻り値=結果画面に足す行
 P.applyResult=function(res, ctx){ const rows=[]; const pg=prog(); if(!pg) return rows; res.progress={exp:[], lvup:[], gems:0, recruit:res.caught||null};
@@ -395,7 +407,7 @@ P.applyResult=function(res, ctx){ const rows=[]; const pg=prog(); if(!pg) return
   // 2026-12-11 オーナー「戦いに出してないやつも経験値30%もらえるようにしてよ。レベル低いやつが後半にでてきたときにレベルの上がりが遅い」: その勝負に入っていない仲間(パーティの残り・ほかの仲間)みんなに、盤に出た子1体ぶんの30%。結果の行は Lv が上がった子だけ(EXP の行は出さない)
   { const n=Math.max(1,Math.round(total*CFG.restExp)); const K0=res.caught&&res.caught.isNew&&res.caught, nw=K0&&(K0.uid||(K0.card&&K0.card.uid)); for(const c of pg.roster.slice()) if(c&&c.uid&&!got.has(c.uid)&&c.uid!==nw) give(c,n,true); }   // この勝負で仲間になった子には配らない
   if(res.progress.learn&&res.progress.learn.length) UI.learnNotice(res.progress.learn);
-  if(res.rewards){ if(ctx.zeroday&&ctx.kind!=='wild'){ res.progress.gems=res.rewards.gems; if(res.rewards.gems) P.addGems(res.rewards.gems,'zeroday'); } else res.rewards.gems=0; }   // ジェムはヴィクター(手下・幹部)を倒した時だけ(G2)
+  if(res.rewards){ if(ctx.kind==='trainer'||ctx.kind==='master'||(ctx.zeroday&&ctx.kind!=='wild')){ const g=winGems(res,ctx); res.rewards.gems=res.progress.gems=g; if(g) P.addGems(g,ctx.zeroday?'zeroday':'trainer'); } else res.rewards.gems=0; }   // 2027-01-02 オーナー「人との勝負に勝ったらコインもらえる」(前はヴィクターだけ・G2)
   const K=res.caught; if(K&&K.isNew){ if(K.forms&&K.forms.length) rows.push(`<span class="lvup">${formTag(K.forms)}</span>`); /* 2026-12-21 融合を覚えた時の字は札(tag)に出る */
     const c=K.uid&&P.get(K.uid); if(c) rows.push(`${nameOf(c.mid)}　Lv${c.lv}　${K.inParty?'仲間':'牧場'}`); }
   else if(K&&K.miss&&K.tag) rows.push(K.tag);
@@ -570,10 +582,29 @@ img.ui-ic{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.3em;m
 .pgFu .to{width:56px;height:56px}
 .pgFu b{font-size:14px;color:#ffe9a8;margin-left:4px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pgFu i{font-style:normal;color:#9aa7c4}
+.pgDot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 2px #fff;margin-left:5px;vertical-align:.35em}
+.pgGa{position:relative;width:min(64vw,250px);margin:6px auto 2px;--c:#6fc3f0}
+.pgGa svg{display:block;width:100%;overflow:visible}
+.pgGa .hd{transform-origin:74px 196px}
+.pgGa.go .hd{animation:gaH 1s cubic-bezier(.5,0,.4,1) forwards}
+.pgGa.go .cp{animation:gaS .5s ease-in-out 2}
+.pgGa .bl{position:absolute;left:67%;top:76%;width:15%;aspect-ratio:1;margin:-7.5% 0 0 -7.5%;opacity:0}
+.pgGa .bl b,.pgGa .bl i{position:absolute;left:0;right:0;height:50%;display:block}
+.pgGa .bl b{top:0;border-radius:99px 99px 0 0/100% 100% 0 0;background:radial-gradient(circle at 35% 45%,#fff 0 9%,transparent 24%),var(--c);border-bottom:2px solid #33405e}
+.pgGa .bl i{bottom:0;border-radius:0 0 99px 99px/0 0 100% 100%;background:linear-gradient(#fff,#cfd6e6)}
+.pgGa.go .bl{animation:gaD .8s .95s cubic-bezier(.3,.1,.4,1) forwards}
+.pgGa.open .bl b{animation:gaT .45s ease-out forwards}.pgGa.open .bl i{animation:gaU .45s ease-out forwards}
+.pgGa .gt{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.2);opacity:0;white-space:nowrap;font-weight:900;font-size:40px;color:#fff;text-shadow:0 3px 0 #17305a,0 0 20px var(--c);pointer-events:none}
+.pgGa .gt b{color:#fff3b8}
+.pgGa.open .gt{animation:gaG .6s .15s cubic-bezier(.2,1.6,.4,1) forwards}.pgGa.done .gt{opacity:1;transform:translate(-50%,-50%) scale(1)}
+@keyframes gaH{to{transform:rotate(360deg)}}@keyframes gaS{25%{transform:translate(2px,-3px)}75%{transform:translate(-2px,2px)}}
+@keyframes gaD{0%{opacity:0;transform:translateY(-60%) scale(.7)}25%{opacity:1}60%{transform:translate(0,10%) scale(1)}100%{opacity:1;transform:translate(-110%,-210%) scale(2.1) rotate(-20deg)}}
+@keyframes gaT{to{transform:translate(-60%,-170%) rotate(-50deg);opacity:0}}@keyframes gaU{to{transform:translate(50%,150%) rotate(40deg);opacity:0}}
+@keyframes gaG{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .pgOdds .lrn{color:#9fe0ff;font-size:11px}
 #pgToast{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);background:rgba(10,14,30,.92);border:1px solid rgba(255,217,119,.6);color:#ffe9a8;font-weight:800;font-size:15px;padding:10px 18px;border-radius:999px;display:none;pointer-events:none;white-space:nowrap}
 `;
-const REASON={shop:'店',shop_paid:'店(有償)',zeroday:'ヴィクター',cradle:'生み出す',data:'融合のデータ',cradle_paid:'生み出す(有償)',dup:'ダブり',test:'テスト',start:'はじめ'};
+const REASON={shop:'店',shop_paid:'店(有償)',zeroday:'ヴィクター',trainer:'勝負',daily:'ガチャ',cradle:'生み出す',data:'融合のデータ',cradle_paid:'生み出す(有償)',dup:'ダブり',test:'テスト',start:'はじめ'};
 function reasonJP(r){ if(!r) return ''; if(/^quest:/.test(r)) return 'クエスト'; return REASON[r]||r; }
 function el(tag,cls,html){ const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
 UI.mount=function(o){ o=o||{}; if(R) return R; const st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st);
@@ -622,8 +653,8 @@ function card(c, opts){ const d=el('div','pgCard'+(opts.on?' on':'')+(opts.pend?
   d.innerHTML=`${opts.leader?'<i class="ld"></i>':''}${opts.tag?`<span class="tg">${opts.tag}</span>`:''}<img src="${IMG(c.mid)}" alt=""><div class="nm">${nameOf(c.mid)}</div><div class="lv">Lv${c.lv}</div><div class="bar"><i style="width:${pct}%"></i></div>`; d.dataset.uid=c.uid; return d; }
 // メニュー(2026-10-27 オーナー「ステータスとかパーティーの情報みれるタブのような画面欲しいな」): パーティ・牧場・ずかん・もちもの。ラベル・アイコン・数字だけ
 // 2026-11-16 オーナー「課金システムはいらない」: ジェムを買う・有償ジェムの表示をはずした(lib/pay.js は引き継ぎだけに使う)
-const TABS=[['party','パーティ','ally'],['dex','ずかん','evolve'],['fuse','融合','fuse'],['items','もちもの','potion'],['move','引き継ぎ','move']];   // 2026-10-31 引き継ぎ(機種を変えた時・lib/pay.js の TherionPay.transfer)
-const ITEMJ={meat1:['ふつうの肉','meat1'], meat2:['上等な肉','meat2'], meat3:['特上の肉','meat3'], ki:['闘気の水晶','kicrystal']};   // 2026-10-29 盤 v4: 回復の水筒・おやつの材料・〇〇のおやつはなくした(古いセーブに残っていても出さない)。2026-10-30 店の肉・闘気の水晶
+const TABS=[['party','パーティ','ally'],['dex','ずかん','evolve'],['fuse','融合','fuse'],['items','もちもの','potion'],['daily','ガチャ','gem'],['move','引き継ぎ','move']];   // 2026-10-31 引き継ぎ(機種を変えた時・lib/pay.js の TherionPay.transfer)
+const ITEMJ={meat1:['ふつうの肉','meat1'], meat2:['上等な肉','meat2'], meat3:['特上の肉','meat3'], ki:['闘気の水晶','kicrystal'], fball:['フュージョンボール','fball']};   // 2026-10-29 盤 v4: 回復の水筒・おやつの材料・〇〇のおやつはなくした(古いセーブに残っていても出さない)。2026-10-30 店の肉・闘気の水晶
 function terrInfo(){ const MB=root.MonBattle; return MB&&MB.TYPE_TERR&&MB.BRIEF?{TT:MB.TYPE_TERR, J:MB.BRIEF.TERR_JP, H:MB.BRIEF.TERR_HEX, X:Math.round((MB.BRIEF.TERR_X||0.3)*100)}:null; }
 function tnB(t,I){ const h=I.H[t]; const hx=h!=null?'#'+(h>>>0&0xffffff).toString(16).padStart(6,'0'):'#777'; const lt=h!=null&&(((h>>16)&255)*0.299+((h>>8)&255)*0.587+(h&255)*0.114)>150; return `<span class="pgTn${lt?' lt':''}" style="background:${hx}">${I.J[t]||t}</span>`; }
 function canSwap(){ if(UI.opts&&UI.opts.canSwap===false){ UI.toast('入れかえは街の中で'); return false; } return true; }
@@ -678,9 +709,19 @@ function moveTab(B){ const T=root.TherionPay&&root.TherionPay.transfer; const X=
   const no=T.deviceNo(); if(no) B.appendChild(el('div','pgNo','番号 '+no));
 }
 
+// ガチャ(1日1回): まるい機械・ハンドルを回す→カプセルが落ちて開く
+let DY=null;
+function dailyTab(B){ const rdy=P.daily.ready(); if(rdy) DY=null; const L=P.daily.odds(), w=el('div','pgGa'+(DY?' done':'')); const caps=[]; for(let i=0;i<17;i++){ const c=L[(i*3+1)%L.length].c, row=i<6?0:i<12?1:2, k=row===0?i:row===1?i-6:i-12, x=100+(k-(row<2?2.5:2))*21+(row===1?6:0), y=137-row*18; caps.push(`<g class="cp" style="animation-delay:${(i%5)*0.05}s"><circle cx="${x}" cy="${y}" r="11" fill="#fdfdff"/><path d="M${x-11} ${y}a11 11 0 0 1 22 0z" fill="${c}"/><path d="M${x-11} ${y}h22" stroke="#33405e" stroke-width="1.4"/><ellipse cx="${x-4}" cy="${y-5}" rx="3" ry="2" fill="#fff" opacity=".8"/></g>`); }
+  w.innerHTML=`<svg viewBox="0 0 200 262" aria-hidden="true"><defs><linearGradient id="gaB" x1="0" x2="1"><stop offset="0" stop-color="#b8281f"/><stop offset=".28" stop-color="#ff6a50"/><stop offset=".6" stop-color="#e0402f"/><stop offset="1" stop-color="#8e1a16"/></linearGradient><radialGradient id="gaG" cx=".35" cy=".28"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".4" stop-color="#cfeaff" stop-opacity=".22"/><stop offset="1" stop-color="#8fc8f0" stop-opacity=".34"/></radialGradient><linearGradient id="gaY" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".5" stop-color="#e6aa35"/><stop offset="1" stop-color="#a86f14"/></linearGradient></defs>
+    <ellipse cx="100" cy="253" rx="74" ry="8" fill="#000" opacity=".35"/><circle cx="100" cy="88" r="74" fill="#16345a"/><clipPath id="gaC"><circle cx="100" cy="88" r="72"/></clipPath><g clip-path="url(#gaC)">${caps.join('')}</g><circle cx="100" cy="88" r="74" fill="url(#gaG)"/><path d="M44 52q14-26 42-34" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".75"/>
+    <path d="M62 20q38-22 76 0l-6 12H68z" fill="url(#gaB)"/><circle cx="100" cy="7" r="7" fill="url(#gaY)"/><path d="M34 150h132l10 92q0 10-10 10H34q-10 0-10-10z" fill="url(#gaB)"/><rect x="28" y="143" width="144" height="13" rx="6" fill="url(#gaY)"/><rect x="24" y="240" width="152" height="12" rx="6" fill="url(#gaY)"/>
+    <circle cx="74" cy="196" r="25" fill="url(#gaY)"/><circle cx="74" cy="196" r="20" fill="#fff6dc"/><g class="hd"><rect x="54" y="190" width="40" height="12" rx="6" fill="url(#gaB)"/><circle cx="74" cy="196" r="7" fill="url(#gaY)"/></g><rect x="112" y="176" width="44" height="48" rx="12" fill="#3a0d0c"/><rect x="112" y="176" width="44" height="48" rx="12" fill="none" stroke="url(#gaY)" stroke-width="4"/></svg><div class="bl"><b></b><i></i></div><div class="gt"></div>`;
+  const b=el('button','pgBtn main',rdy?'ガチャを回す':(DY?'またあした':'きょうは回した')); b.disabled=!rdy; b.id='pgDaily'; const show=()=>{ w.querySelector('.gt').innerHTML=`${ICON('gem')}<b>+${DY.g}</b>`; w.style.setProperty('--c',DY.c); }; if(DY) show();
+  b.onclick=()=>{ if(b.disabled) return; b.disabled=true; w.classList.remove('done'); w.classList.add('go'); const r0=L[0]; w.style.setProperty('--c',r0.c); const hold=UI.refresh; UI.refresh=()=>{}; let r; try{ r=P.daily.pull(); }finally{ UI.refresh=hold; } if(!r.ok){ UI.render(); return; } DY=r; w.style.setProperty('--c',r.c); setTimeout(()=>{ if(cur==='menu'&&tab==='daily'){ show(); w.classList.add('open'); } },1750); setTimeout(()=>{ UI.refresh(); },3100); };
+  B.appendChild(w); const a=el('div','pgAct'); a.style.justifyContent='center'; a.appendChild(b); B.appendChild(a); B.appendChild(el('div','pgSec','<span>でるジェム</span>')); const o=el('div','pgOdds'); for(const x of L) o.appendChild(el('div','',`${ICON('gem')}${x.g}<b>${x.w}%</b>`)); B.appendChild(o); }
 UI.render=function(){ const B=R.querySelector('#pgBody'); B.innerHTML=''; const T=R.querySelector('#pgTitle'); const TB=R.querySelector('#pgTabs');
   TB.style.display=cur==='menu'?'grid':'none'; R.querySelector('#pgPanel').classList.toggle('pgMenu',cur==='menu');   /* 2026-12-12 横向きの並べ方(切り替えの行がある時だけ)の印 */ R.querySelector('#pgToTitle').style.display=cur==='menu'&&listeners.some(f=>f.k==='title')?'':'none';   // タイトルへ(on('title') がある時だけ)
-  if(cur==='menu'){ T.textContent='メニュー'; TB.innerHTML=TABS.map(([k,n,ic])=>`<button data-t="${k}" class="${k===tab?'on':''}">${ICON(ic)}${n}</button>`).join('');
+  if(cur==='menu'){ T.textContent='メニュー'; TB.innerHTML=TABS.map(([k,n,ic])=>`<button data-t="${k}" class="${k===tab?'on':''}">${ICON(ic)}${n}${k==='daily'&&P.daily.ready()?'<i class="pgDot"></i>':''}</button>`).join('');
     TB.querySelectorAll('button').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; pick=null; pend=null; UI.render(); B.scrollTop=0; emit('ui',{open:'menu',tab}); });
     const party=P.party(), ranch=P.ranch(), max=P.partyMax();
     if(tab==='ranch') tab='party';   // 2026-11-21 オーナー「牧場システムはなくていい」: 持っている子は全部パーティのタブの「ほかの仲間」に
@@ -713,11 +754,12 @@ UI.render=function(){ const B=R.querySelector('#pgBody'); B.innerHTML=''; const 
       B.appendChild(el('div','pgSec','<span>ジェム</span>')); B.appendChild(el('div','pgItem',`${ICON('gem')}<span>ジェム</span><b>${P.gems()}</b>`));
       B.appendChild(el('div','pgSec','<span>きろく</span>'));
       const Lg=el('div','pgLog'); for(const g of (prog()?prog().log:[])) Lg.appendChild(el('div','',`<span>${reasonJP(g.r)}</span><span class="${g.n>=0?'p':'m'}">${g.n>=0?'+':''}${g.n}</span>`)); if(!Lg.children.length) Lg.appendChild(el('div','','<span>なし</span>')); B.appendChild(Lg); }
+    else if(tab==='daily') dailyTab(B);
     else if(tab==='move') moveTab(B);
   }
   else if(cur==='shop'){ T.textContent='店'; TB.style.display='none';   // 2026-10-30
     B.appendChild(el('div','pgItem',`${ICON('gem')}<span>ジェム</span><b id="pgShopGem">${P.gems()}</b>`));
-    for(const x of P.shopList()){ const d=el('div','pgItem pgShop',`${ICON(x.icon)}<span>${x.name}${x.add?`<small>+${Math.round(x.add*100)}%</small>`:'<small>闘気+50</small>'}</span><b>×${x.have}</b>`);
+    for(const x of P.shopList()){ const d=el('div','pgItem pgShop',`${ICON(x.icon)}<span>${x.name}${x.add?`<small>+${Math.round(x.add*100)}%</small>`:(x.k==='fball'?'<small>融合1回</small>':'<small>闘気+50</small>')}</span><b>×${x.have}</b>`);
       const b=el('button','pgBtn gem pgBuy',`${ICON('gem')}${x.price}`); b.disabled=!x.canBuy; b.dataset.k=x.k;
       b.onclick=async()=>{ if(b.disabled) return; b.disabled=true; let r; try{ r=await P.buyItemAsync(x.k); }catch(e){ r={ok:false, why:'net'}; } if(!r.ok){ b.disabled=!(P.totalGems()>=x.price); UI.toast(r.why==='gems'||r.why==='insufficient'?'ジェムがたりない':(r.why==='busy'?'処理中':'通信エラー')); return; } UI.toast(`${x.name}　×${r.have}`); UI.render(); };
       d.appendChild(b); B.appendChild(d); } }
