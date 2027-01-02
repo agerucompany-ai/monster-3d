@@ -8829,6 +8829,7 @@ window.WORLD={ picks:()=>PICKS.map(p=>[p.x,p.z]), camYaw:()=>camYawNow(),  prof:
     return {o,byk,a1,a2,g1,g2,fl:fl.slice(0,20),nfl:fl.length}; },
   G, groundAt, zoneAt:(x,z)=>zoneAt(x,z), goMap, loadMap, map:()=>MAP, save:()=>SAVE, party:()=>PARTY, story:()=>STORY, trans:()=>TRANS, advance, PALM, FOL, flag, progInit, followersSet, enterPlace, paused:()=>PAUSED,
   gr:()=>({SPOT_RULE,AREA_RULE,NPC_RULE,TRAINER_RULE,ruleOf,runRule,onSpot,startEncounter,storyField,SC,D,AREA,MAP,STOPPED29,objText:objText(),lastBattle:WORLD.lastBattle,walkOK,colFree,zoneAt,SPOT_BUSY,STUB_COOL,encCool,ENC:!!ENC,hero:[HERO.x,HERO.z]}) };   // 物語の確かめ用(2026-10-28)
+if(Q.get('map2')==='1'){ try{ const r=new XMLHttpRequest(); r.open('GET','lib/map2.js?v=20270102a',false); r.send(); if(r.status===200) eval(r.responseText); }catch(e){ console.error('map2',e); } }   /* 2027-01-02 地図の作り直しの見本(四川の村だけ)。URLに map2=1 がある時だけ読む。ふだんは何も変わらない */
 })();
 </script>
 </body>
