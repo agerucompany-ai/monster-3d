@@ -9,7 +9,7 @@ FACE='normal smile surprised serious sad angry worry'.split();TODS='morning noon
 BAN=re.compile('三国志|赤壁|軍師|テロアーノ|スチームバイト|ピーグル|コグリフ|トマ')
 # 絵の中に描かれている人(2026-12-30)。いない人が話す時は立ち絵を出す(オーナー「会話に人が出てこなくなった」)
 WIN=json.load(open(H+'/cn41_who.json',encoding='utf-8'))
-GV='20270102a'   # 2027-01-01 Geminiの台本に合わせて描き直した絵(gNN_SS)の版
+GV='20270102b'   # 2027-01-01 Geminiの台本に合わせて描き直した絵(gNN_SS)の版
 SC={};TOD={};ART={};SRC={};n=0;V='20261229b';EPN='22 23 27 29 30 31 34 39'.split();VX={}   # VX=絵の番号がずれた話だけ版を上げる
 for f in sorted(glob.glob(H+'/cn41_src/ep*.txt')):
     ep=os.path.basename(f)[2:4];k=None
