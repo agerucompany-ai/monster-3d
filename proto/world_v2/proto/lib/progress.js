@@ -326,7 +326,7 @@ P.daily={ ready(){ const pg=prog(); return !!pg&&dayKey()>(pg.daily||''); }, odd
   pull(rnd){ const pg=prog(); if(!pg||!this.ready()) return {ok:false}; const L=CFG.daily; let r=(rnd==null?Math.random():rnd)*L.reduce((a,x)=>a+x.w,0), q=L[L.length-1]; for(const x of L){ r-=x.w; if(r<0){ q=x; break; } } pg.daily=dayKey(); P.addGems(q.g,'daily'); return {ok:true, g:q.g, c:q.c}; } };
 P.ballCount=()=>P.itemCount('fball');
 P.ballGift=function(){ const pg=prog(); if(!pg||pg.ball0||!(SAVE&&SAVE.unlock&&(SAVE.unlock.fusion||SAVE.unlock.fusion1))) return 0; pg.ball0=1; P.addItem('fball',CFG.ballStart); return CFG.ballStart; };   // 融合を知ったら1回だけもらえる(前からのセーブも)
-function winGems(res, ctx){ if(!res.rewards||!(res.rewards.gems>0)) return 0; const pg=prog(), k=(ctx.area||'')+'|'+(ctx.foe||''), t=dayKey(); pg.won=pg.won||{}; if(pg.won[k]===t) return 0; for(const x in pg.won) if(pg.won[x]!==t) delete pg.won[x]; pg.won[k]=t; return res.rewards.gems; }   // 同じ相手からは1日1回
+function winGems(res, ctx){ if(!res.rewards||!(res.rewards.gems>0)) return 0; const pg=prog(), k=(ctx.area||'')+'|'+(ctx.foe||'')+'|'+(ctx.enemy||[]).map(e=>e.mid).join(','), t=dayKey(); pg.won=pg.won||{}; if(pg.won[k]===t) return 0; for(const x in pg.won) if(pg.won[x]!==t) delete pg.won[x]; pg.won[k]=t; return res.rewards.gems; }   // 同じ相手からは1日1回(名前＋手持ちで見分ける。「ヴィクター一味」「大会の出場者」は同じ地図に同じ名前で何人もいる)
 
 // ---------------------------------------------------------------- 野生・地方の決まり
 P.arc=()=>prog()&&prog().arc||CFG.arc;
