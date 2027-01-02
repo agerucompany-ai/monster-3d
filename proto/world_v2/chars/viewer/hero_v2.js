@@ -50,6 +50,9 @@ HeroV2.outlineMat=function(map){
   };
   return m; };
 HeroV2.OUTLINE=HeroV2.outlineMat(null);
+// 髪(頂点の色)の材質: 体と同じ2段の影と縁の光
+HeroV2.hairMat=function(sk){ const m=HeroV2.toonMat(null); m.skinning=!!sk; m.vertexColors=true; m.side=THREE.DoubleSide; m.customProgramCacheKey=()=>'heroHair'+(sk?1:0); return m; };
+HeroV2.hairLine=function(sk){ const m=HeroV2.outlineMat(null); m.skinning=!!sk; m.color.set(0x3a241a); m.customProgramCacheKey=()=>'heroHairLine'+(sk?1:0); return m; };
 let SHTEX=null;
 function shadowTex(){ if(SHTEX)return SHTEX; const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d');
   const g=x.createRadialGradient(32,32,2,32,32,31); g.addColorStop(0,'rgba(40,28,20,0.85)'); g.addColorStop(0.55,'rgba(40,28,20,0.45)'); g.addColorStop(1,'rgba(40,28,20,0)');
@@ -64,6 +67,9 @@ HeroV2.setup=function(gltf,opt){
   scene.traverse(o=>{ if(o.isBone||/^mixamorig/.test(o.name)) B[o.name.replace(/^mixamorig:?/,'')]=o;
     if(o.isMesh){ const n=o.name+'|'+(o.parent&&o.parent.name);
       if(/facePatch/.test(n))face=o; else if(/blinkRefFace/.test(n))blinkF=o; else if(/blinkRef/.test(n))blink=o; else if(/holo/.test(n))holo=o; else if(o.isSkinnedMesh)body=o; } });
+  // 2027-01-02 仮想の美容室(hair_salon.js): 元の髪を切り落として 毛束を生やす
+  const salon=(window.HairSalon&&opt.hair!==false)?Object.values(HairSalon.STYLE).find(q=>q.tris&&body.geometry.index&&q.tris===body.geometry.index.count/3):null; let salonHair=null;
+  if(salon){ try{ HairSalon.cut(body,salon); HairSalon.press(body,salon); HairSalon.trimFace(face,salon); if(blinkF&&blinkF.geometry!==face.geometry) HairSalon.trimFace(blinkF,salon); HairSalon.split(body,salon,HeroV2.hairMat(1),opt.outline!==false?HeroV2.hairLine(1):null); salonHair=HairSalon.grow(scene,B.Head,body,salon,HeroV2.hairMat(),opt.outline!==false?HeroV2.hairLine():null); }catch(e){ console.error('hairSalon',e); } }
   const texOpen=body.material.map, texClosed=blink?blink.material.map:null;
   if(blink)blink.visible=false; if(blinkF)blinkF.visible=false;
   let fOpen=null,fClosed=null;
